@@ -1,622 +1,144 @@
-(function(){
-  'use strict';
-  const C=ShiftConfig,D=ShiftDesign,E=ShiftEngine,R=ShiftRoutes,What=ShiftCompare,Scene=ShiftScene;
-  const $=id=>document.getElementById(id),on=(id,fn)=>$(id).onclick=fn,change=(id,fn)=>$(id).onchange=fn;
-  const txt=(id,s)=>$(id).textContent=String(s),html=(id,s)=>$(id).innerHTML=s;
-  const show=(id,b)=>$(id).hidden=!b,press=(id,b)=>$(id).setAttribute('aria-pressed',String(b)),disable=(id,b)=>$(id).disabled=b;
-  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-  const opt=(v,s,k)=>'<option value="'+esc(v)+'"'+(v===k?' selected':'')+'>'+esc(s)+'</option>';
-  const number=(k,name,v,min,max,step=1)=>'<label>'+esc(name)+'<input id="'+k+'" type="number" value="'+v+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>';
-  const editName=(k,name,v,max)=>'<label>'+name+'<input id="'+k+'" type="text" value="'+esc(v)+'" maxlength="'+max+'"></label>';
-  const btn=(id,s,c='')=>'<button class="wide '+c+'" id="'+id+'">'+s+'</button>';
-  const num=v=>v.toLocaleString('en-US'),pad=n=>String(n).padStart(2,'0');
-  const time=t=>pad(Math.floor(t/3600000))+':'+pad(Math.floor(t/60000)%60)+':'+pad(Math.floor(t/1000)%60);
-  const span=ms=>ms<60000?(ms/1000).toFixed(1)+' s':(ms/60000).toFixed(1)+' min';
-  const pct=x=>Math.round(100*x)+'%',sign=x=>(x>0?'+':'')+num(x);
-  const kpi=s=>s.offered-s.refused-s.handed;
-  const defaultId=c=>(c.stations.find(s=>s.type==='process'&&!s.machine)||c.stations.find(s=>s.type==='process')||c.stations[0]).id;
-  const world=$('world'),scene=Scene.create(world);
-  let m=new E.Model(C.preset('parcel')).advance(331000),mode='run',selection=defaultId(m.config);
-  let picking=false,wh,recovering=false,desk;
-  let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false,stamp=null,fraction=0;
-  let draft,undo=[],redo=[],valid,pressed,viewMode='home',paths=true,tags=true,retro=false;
-  let traffic=false,comp,refView=false,notice,epoch=0;
-  const active=()=>mode==='run'||mode==='compare'&&refView?m.config:draft;
-  const find=(c=active())=>D.locate(c,selection);
-  const stationLabel=(s,i)=>pad(i+1)+' · '+s.name;
-  const flowLabel=s=>s.type==='sink'?'Exit':s.type==='source'?'Intake':s.machine?'Machine':'Staffed';
-  function numeric(id){
-    const n=$(id),x=Number(n.value);
-    if(!n.value.trim()||!Number.isFinite(x))throw Error('Enter a number.');
-    return x;
-  }
-  function toast(s){
-    txt('toast',s);show('toast',true);clearTimeout(notice);notice=setTimeout(()=>show('toast',false),3800);
-  }
-  function dialog(title,contents,wide=false){
-    $('modal').classList.toggle('roomy',wide);
-    txt('modalTitle',title);html('body',contents);txt('error','');
-    if(!$('modal').open)$('modal').showModal();
-    $('modal').scrollTop=0;stamp=null;
-  }
-  function close(){if($('modal').open)$('modal').close();stamp=null;}
-  on('close',close);
-  function attempt(action){
-    try{return action();}catch(e){
-      if($('modal').open)txt('error',e.message);else toast(e.message);
-    }
-  }
-  function download(file,data){
-    const link=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:file.endsWith('.csv')?'text/csv':file.endsWith('.html')?'text/html;charset=utf-8':'application/json'}));
-    link.href=url;link.download=file;document.body.appendChild(link);link.click();link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),30000);
-  }
-  function badge(){
-    const b=mode==='build'?'Draft':mode==='compare'?'Preview':m.now===m.end?'Complete':running?'Running':'Paused';
-    txt('badge',b);$('badge').classList.toggle('pause',mode==='run'&&!running);$('badge').classList.toggle('edit',mode!=='run');
-    txt('play',m.now===m.end?'Restart':running?'Ⅱ  Pause':'▶ Run');
-    for(const id of ['step','jump','finish'])disable(id,m.now===m.end);
-  }
-  function heading(){
-    const c=active(),t=D.totals(c);
-    txt('title',c.name);
-    txt('sub',c.width+' × '+c.depth+' m · '+num(c.volume)+' parcels · '+t.people+' staff · '+t.machines+' machine'+(t.machines===1?'':'s')+' · '+c.minutes+' min');
-    txt('footnote',(c.feed?'Imported arrivals':'Synthetic arrivals')+' · Seed '+c.seed+' · One tile per station · Queue visuals are representative');
-    for(const k of ['run','build','compare']){
-      press(k+'Tab',mode===k);show(k==='run'?'liveStrip':k==='build'?'editStrip':'compareStrip',mode===k);show(k==='build'?'editor':k,mode===k);
-    }
-    txt('build',mode==='run'?'Customize':mode==='compare'?'Edit proposal':'Run design');
-    disable('build',mode==='build'&&!valid.ok);
-    disable('compareTab',mode==='build'&&!valid.ok);
-    txt('end',time(m.end));
-    hint();badge();
-  }
-  function hint(){
-    const map=viewMode==='map';
-    for(const id of ['map','home','top'])press(id,viewMode===id);
-    show('world',!map);show('diagram',map);show('viewTools',!map);show('key',map);
-    show('less',!map);show('more',!map);
-    txt('hint',map?'Follow the arrows · Select a station to inspect its rules':mode==='build'?'Drag to move · Arrow keys to nudge · Shift+drag to pan':'Drag to orbit · Scroll to zoom · Shift+drag to pan');
-    txt('focus',map?'Show in 3D':'Focus');
-  }
-  function paint(v,graph=false){
-    show('traffic',mode==='run');
-    show('heat',false);
-    if(viewMode==='map'){
-      if(graph)ShiftFlow.render($('diagram'),active(),selection,select);
-      return;
-    }
-    if(world.clientWidth<20)return;
-    if(!v)v=mode==='run'?m.view():{config:active(),plan:mode==='compare'&&refView?m.plan:valid.plan,stations:[],parcels:[],now:0};
-    scene.draw(v,{selected:selection,paths,labels:tags,invalid:!v.plan.ok,edit:mode==='build',dragging:!!pressed?.drag,traffic:traffic&&mode==='run'});
-    if(traffic&&mode==='run'){
-      const {peak,x,y}=scene.traffic();
-      show('heat',true);show('hotTile',peak>0);
-      txt('heatNote',peak?'Peak '+num(peak)+' completed trips at ('+x+', '+y+')':'No completed aisle trips yet');
-    }
-  }
-  function camera(mode){
-    viewMode=mode;hint();
-    if(mode==='top')scene.top();if(mode==='home')scene.reset();paint(null,true);
-  }
-  for(const id of ['home','top','map'])on(id,()=>camera(id));
-  on('focus',()=>{if(viewMode==='map')camera('home');scene.focus(selection);});
-  on('routes',()=>{press('routes',paths=!paths);paint();});
-  on('traffic',()=>{press('traffic',traffic=!traffic);paint();});
-  on('hotTile',()=>{const {peak,x,y}=scene.traffic();if(peak>0)scene.focusTile(x,y);});
-  on('tags',()=>{press('tags',tags=!tags);paint();});
-  on('pixel',()=>{press('pixel',retro=!retro);scene.retro(retro);});
-  on('less',()=>scene.zoom(.84));on('more',()=>scene.zoom(1.18));
-  window.addEventListener('resize',()=>paint(null,true));
-  function select(id){
-    if(!D.locate(active(),id))return;
-    if(mode==='run'&&id.startsWith('@')){enter();selection=id;renderEditor();return;}
-    selection=id;
-    if(mode==='build')renderEditor();
-    else{if(mode==='run')refresh();paint(null,true);}
-  }
-  function stationList(){
-    html('list',m.config.stations.map((s,i)=>'<button id="station'+i+'" class="station"><span class="num" style="--lane:'+Scene.color(s)+'">'+pad(i+1)+'</span><span class="stitle">'+esc(s.name)+'</span><span id="q'+i+'" class="q"></span><span class="stat" id="stat'+i+'"></span></button>').join(''));
-    m.config.stations.forEach((s,i)=>on('station'+i,()=>select(s.id)));
-    html('selected','<div class="line"><b id="chosen"></b><button id="stop"></button></div><div id="detail" class="fine"></div><div class="line"><span id="busy" class="fine"></span><button class="link" id="editOne">Edit ↗</button></div>');
-    on('editOne',enter);
-    on('stop',()=>attempt(()=>{
-      const s=m.summary().stations.find(t=>t.id===selection);
-      m.command({id:s.id,type:s.stopped?'resume':'stop'});refresh();
-    }));
-  }
-  function refresh(){
-    if(mode!=='run')return;
-    if(m.now>=m.end&&running){running=false;badge();}
-    const v=m.view(),n=v.counts;
-    txt('clock',time(m.now));$('progress').style.width=pct(m.now/m.end);
-    txt('arrived',num(n.offered));txt('handed',num(n.handed));txt('refused',num(n.refused));txt('inside',num(kpi(n)));
-    $('refused').classList.toggle('bad',n.refused>0);
-    for(const [k,q] of [['okBar',n.handed],['openBar',kpi(n)],['lossBar',n.refused]])$(k).style.width=100*q/Math.max(1,n.offered)+'%';
-    txt('flow',num(n.waiting)+' queued · '+num(n.working)+' active · '+num(n.blocked)+' blocked · '+num(n.traveling)+' in transit');
-    show('laneNote',!!m.config.laneGap);
-    if(m.config.laneGap){
-      const wait=v.transfers.reduce((s,t)=>s+t.laneWaitMs,0);
-      const waiting=v.transfers.reduce((s,t)=>s+t.laneWaiting,0);
-      txt('laneNote','Shared aisles · '+waiting+' staged · '+span(wait)+' total delay');
-    }
-    v.stations.forEach((s,i)=>{
-      const def=m.config.stations[i],p=def.type==='process';
-      txt('q'+i,p?s.stopped?'Stopped':s.blocked?s.blocked+' held':num(s.waiting):flowLabel(def));
-      txt('stat'+i,p?pct(s.utilization):num(s.done));press('station'+i,s.id===selection);
-      $('q'+i).classList.toggle('bad',s.stopped||s.blocked>0);
-      if(s.id===selection){
-        txt('chosen',def.name);show('stop',p);disable('stop',m.now===m.end);
-        txt('stop',s.stopped?'Resume':'Stop');$('stop').classList.toggle('bad',s.stopped);
-        txt('detail',p?num(s.working)+' working · '+num(s.incoming)+' incoming · '+num(s.done)+' sent':def.type==='sink'?num(s.done)+' handed off at this exit':num(s.done)+' accepted · '+num(n.refused)+' refused');
-        txt('busy',p?def.servers+' × '+def.seconds+' s · Peak '+s.peak+'/'+def.capacity:flowLabel(def));
-      }
-    });
-    paint(v);
-  }
-  function run(model,auto=true){
-    epoch++;m=model;mode='run';draft=valid=comp=pressed=null;refView=false;undo=[];redo=[];
-    stamp=null;fraction=0;running=auto&&m.now<m.end;
-    if(!find()||selection.startsWith('@'))selection=defaultId(m.config);
-    heading();stationList();refresh();paint(null,true);
-  }
-  function advance(dt){running=false;m.advance(Math.min(m.end,m.now+dt));badge();refresh();}
-  on('play',()=>{if(m.now===m.end)return run(new E.Model(m.config));running=!running;stamp=null;badge();});
-  on('step',()=>advance(60000));on('jump',()=>advance(900000));on('finish',()=>advance(m.end));
-  on('reset',()=>run(new E.Model(m.config),false));
-  function frame(t){
-    requestAnimationFrame(frame);
-    if(recovering||picking||!running||mode!=='run'||$('modal').open||document.hidden){stamp=null;return;}
-    if(stamp===null){stamp=t;return;}
-    if(t-stamp<29)return;
-    const dt=Math.min(250,t-stamp)*Number($('speed').value)+fraction;
-    stamp=t;fraction=dt%1;m.advance(Math.min(m.end,m.now+Math.floor(dt)));refresh();
-  }
-  // Editing keeps the current shift intact. Inputs and feeds are shared until replaced.
-  function enter(){
-    if(mode==='run'){
-      draft=D.clone(m.config);undo=[];redo=[];prior=running;running=false;
-    }
-    epoch++;comp=null;refView=false;mode='build';
-    if(!find())selection=defaultId(draft);
-    renderEditor();
-  }
-  function commit(c,id=selection,render=true){
-    undo.push({draft,selection});if(undo.length>48)undo.shift();
-    draft=c;redo=[];selection=id;
-    if(!find())selection=defaultId(draft);
-    if(render)renderEditor();else validate();
-  }
-  function history(a,b){
-    if(!a.length)return;
-    b.push({draft,selection});const previous=a.pop();draft=previous.draft;selection=previous.selection;renderEditor();
-  }
-  function validate(){
-    valid=D.evaluate(draft);heading();
-    disable('undo',undo.length===0);disable('redo',redo.length===0);
-    for(const id of ['evaluate','apply'])disable(id,!valid.ok);
-    $('validity').classList.toggle('bad',!valid.ok);
-    txt('validity',valid.ok?valid.plan.paths.length+' connections · Layout valid · Running starts a new shift.':valid.error);
-    paint(null,true);
-  }
-  const listOptions=(c,v)=>c.stations.map((s,i)=>opt(s.id,stationLabel(s,i),v)).join('')+
-    c.obstacles.map((o,i)=>opt('@'+i,'Obstacle '+(i+1),v)).join('');
-  function renderEditor(){
-    validate();
-    const s=find(),obs=selection.startsWith('@'),proc=s.type==='process';
-    html('picker','<select id="choose" aria-label="Select floor item">'+listOptions(draft,selection)+'</select>');
-    change('choose',()=>select($('choose').value));
-    const pos='<div class="fields">'+number('x','X · metres',s.x,0,draft.width-(s.w||1))+number('y','Y · metres',s.y,0,draft.depth-(s.h||1))+'</div>';
-    const fields=obs?'<div class="fields">'+number('w','Width · m',s.w,1,draft.width-s.x)+number('h','Depth · m',s.h,1,draft.depth-s.y)+'</div><p>Blocked rectangles force transfers around the obstacle.</p>':
-      editName('stationName','Station name',s.name,48)+(proc?
-      '<div class="fields"><label>Resource<select id="machine">'+opt('no','Workers',s.machine?'yes':'no')+opt('yes','Machines',s.machine?'yes':'no')+'</select></label>'+number('servers','Parallel units',s.servers,1,64)+'</div>'+
-      '<div class="fields three">'+number('seconds','Seconds',s.seconds,.1,3600,'any')+number('variation','Spread ± %',s.variation,0,90,'any')+number('capacity','Capacity',s.capacity,1,100000)+'</div>'+
-      '<p class="fine">Capacity includes service, queues and reserved arrivals.</p>':'<p class="fine gap">'+(s.type==='source'?'Arrivals enter here. A full destination can refuse a parcel.':'Handoffs count as soon as a parcel reaches this exit.')+'</p>');
-    html('form',fields+pos+(!obs&&s.type!=='sink'?'<div id="router"></div>':''));
-    disable('trash',s.type==='source'||s.type==='sink'&&draft.stations.filter(t=>t.type==='sink').length===1);
-    function update(field,value,rebuild=false){
-      const c=D.clone(draft);D.locate(c,selection)[field]=value;commit(c,selection,rebuild);
-    }
-    for(const field of ['x','y',...(obs?['w','h']:proc?['servers','seconds','variation','capacity']:[])]){
-      change(field,()=>attempt(()=>{
-        const el=$(field),n=Number(el.value),current=find();
-        const ranges={seconds:[.1,3600],servers:[1,64],variation:[0,90],capacity:[1,100000],
-          x:[0,draft.width-(current.w||1)],y:[0,draft.depth-(current.h||1)],w:[1,draft.width-current.x],h:[1,draft.depth-current.y]};
-        const [lo,hi]=ranges[field];
-        if(!el.value.trim()||!Number.isFinite(n)||n<lo||n>hi||(!['variation','seconds'].includes(field)&&!Number.isInteger(n))){
-          el.value=current[field];throw Error('Choose '+(field==='variation'||field==='seconds'?'a number':'a whole number')+' from '+lo+' to '+hi+'.');
-        }
-        update(field,n);
-      }));
-    }
-    if(!obs)change('stationName',()=>{
-      const n=$('stationName').value.trim();if(!n){$('stationName').value=find().name;return;}
-      update('name',n);
-      html('choose',listOptions(draft,selection));$('choose').value=selection;
-    });
-    if(proc)change('machine',()=>update('machine',$('machine').value==='yes'));
-    if(!obs&&s.type!=='sink')routing();
-  }
-  function routing(){
-    const choices=draft.stations.filter(s=>s.id!==selection&&s.type!=='source');
-    const rows=find().routes;
-    html('router','<div class="line"><h3>Send parcels to</h3><button class="link" id="connect">+ Route</button></div>'+
-      '<div class="connections titleRow"><span>Destination</span><span>Class</span><span>Weight</span></div>'+
-      rows.map((r,i)=>'<div class="connections"><select aria-label="Destination '+(i+1)+'" id="to'+i+'">'+choices.map(s=>opt(s.id,s.name,r.to)).join('')+'</select><select aria-label="Class '+(i+1)+'" id="when'+i+'">'+
-        ['any','flag','heavy','regular'].map(k=>opt(k,k==='any'?'Other':k==='flag'?'Flagged':k==='heavy'?'Heavy':'Regular',r.when)).join('')+'</select><input type="number" min="1" max="1000" aria-label="Weight '+(i+1)+'" value="'+r.weight+'" id="weight'+i+'"><button aria-label="Delete route '+(i+1)+'" id="del'+i+'">×</button></div>').join('')+
-        '<div class="fine">Specific classes take priority. Other handles the rest. Weights 3 and 1 split matching traffic 75% and 25% on average.</div>');
-    function modify(fn,rebuild){
-      const c=D.clone(draft);fn(D.locate(c,selection).routes);commit(c,selection,rebuild);
-    }
-    on('connect',()=>modify(edges=>{
-      const target=choices.find(t=>!edges.some(e=>t.id===e.to)&&t.type==='sink')||choices.find(t=>t.type==='sink');
-      edges.push({to:target.id,when:'any',weight:1});
-    },true));
-    disable('connect',rows.length>=256);
-    rows.forEach((r,i)=>{
-      for(const field of ['to','when','weight'])change(field+i,()=>attempt(()=>{
-        const el=$(field+i);let v=el.value;
-        if(field==='weight'){
-          v=Number(v);
-          if(!Number.isInteger(v)||v<1||v>1000){el.value=find().routes[i].weight;throw Error('Use a weight from 1 to 1,000.');}
-        }
-        modify(edges=>{edges[i][field]=v;},false);
-      }));
-      on('del'+i,()=>modify(edges=>edges.splice(i,1),true));
-    });
-  }
-  function add(){
-    let edges=[],preferred;
-    for(const s of draft.stations)for(const [i,e] of s.routes.entries()){
-      const id=s.id+':'+i;
-      edges.push([id,s.name+' → '+D.locate(draft,e.to).name+' ('+e.when+')']);
-      if(!preferred&&s.id===selection)preferred=id;
-    }
-    preferred=preferred||edges.find(([key])=>D.locate(draft,key.split(':')[0]).routes[Number(key.split(':')[1])].to===selection)?.[0]||edges[0]?.[0];
-    dialog('Add to floor','<p>Choose an existing connection. You can change the new station’s name, location and routing afterward.</p>'+
-      '<label>Connection<select id="edge">'+edges.map(([k,v])=>opt(k,v,preferred)).join('')+'</select></label>'+
-      btn('insert','Insert a processing station','dark')+btn('parallel','Duplicate a station in parallel')+btn('exit','Split traffic to a new exit')+
-      '<p>A parallel station or new exit takes the same routing class and weight as the chosen branch.</p>'+btn('obstacle','Add a floor obstacle'));
-    for(const mode of ['insert','parallel','exit','obstacle']){
-      disable(mode,!edges.length&&mode!=='obstacle');
-      on(mode,()=>attempt(()=>{
-        const [from,i]=$('edge').value.split(':');const a=D.add(draft,from,mode,Number(i));close();
-        if(mode==='obstacle'&&viewMode==='map')camera('top');
-        commit(a.config,a.id);
-      }));
-    }
-  }
-  on('add',add);on('trash',()=>attempt(()=>commit(D.remove(draft,selection),'*')));
-  on('arrange',()=>attempt(()=>{commit(R.arrange(draft));if(viewMode==='map')camera('top');}));
-  on('undo',()=>history(undo,redo));on('redo',()=>history(redo,undo));
-  function apply(){
-    if(!valid.ok)return;
-    const next=new E.Model(valid.config);run(next);camera('home');toast('New shift started. The floor and routing rules are live.');
-  }
-  function discard(){if(mode!=='run'){run(m,prior);camera('home');}}
-  on('apply',apply);on('accept',apply);on('buildTab',enter);on('back',enter);
-  on('runTab',discard);on('cancel',discard);on('build',()=>mode==='build'?apply():enter());
-  function load(c){
-    if(mode!=='build')enter();
-    commit(c,defaultId(c));camera('home');
-  }
-  on('templates',()=>{
-    dialog('Start from a template','<p>Open a layout as an editable draft. Apply it to start a shift, or discard to return to the live run.</p>'+
-      C.presets().map(p=>{
-        const c=C.preset(p.id);return '<button class="template" id="load-'+p.id+'"><span class="line"><b>'+esc(p.name)+'</b><span class="fine">'+c.width+' × '+c.depth+' m · '+num(c.volume)+' parcels</span></span><span class="sub">'+esc(p.description)+'</span></button>';
-      }).join(''));
-    C.presets().forEach(p=>on('load-'+p.id,()=>{close();load(C.preset(p.id));}));
-  });
-  function setup(){
-    const c=active();
-    dialog('Facility & shift',editName('facility','Project name',c.name,80)+
-      '<div class="fields">'+number('width','Room width · m',c.width,4,200)+number('depth','Room depth · m',c.depth,4,200)+'</div>'+
-      '<div class="fields">'+number('minutes','Shift length · minutes',c.minutes,1,1440)+number('volume','Parcels per shift',c.volume,1,100000)+'</div>'+
-      '<div class="fields"><label>Inbound pattern<select id="pattern">'+(c.feed?opt('feed','Keep imported rows','feed'):'')+
-        [['even','Even'],['waves','Repeated waves'],['front','Early rush']].map(([k,v])=>opt(k,v,c.feed?'feed':c.pattern)).join('')+
-        '</select></label>'+number('seed','Random seed',c.seed,0,4294967295)+'</div>'+
-      '<div class="fields three">'+number('flagPct','Flagged %',c.flagPct,0,100,'any')+number('heavyPct','Heavy %',c.heavyPct,0,100,'any')+number('travel','Transfer m/s',c.speed,.2,5,'any')+'</div>'+
-      number('laneGap','Shared aisle spacing · seconds',c.laneGap||0,0,60,.001)+
-      '<p class="fine">Use 0 for free flow. A positive gap reserves each shared tile and link for at least one metre of travel. Each route has one staging slot.</p>'+
-      '<p id="patternNote"></p><label>Placement<select id="place"><option value="keep">Keep station coordinates</option><option value="fit">Rearrange stations to fit</option></select></label>'+
-      btn('update','Update draft','dark')+btn('arrivalFile','Import CSV arrivals'));
-    function explain(){
-      const k=$('pattern').value;
-      ['flagPct','heavyPct','volume'].forEach(id=>disable(id,k==='feed'));
-      txt('patternNote',({feed:'Imported times and classes override generated demand. Choosing another pattern removes the imported rows from this draft.',even:'Spread all arrivals over the full shift.',waves:'Concentrate arrivals in the first 60% of each roughly half-hour window.',front:'Deliver every parcel in the first 60% of the shift.'})[k]+' Transfers use shortest open routes between station centers.');
-    }
-    explain();change('pattern',explain);
-    on('update',()=>attempt(()=>{
-      const a=D.clone(c);a.name=$('facility').value.trim();a.speed=numeric('travel');a.laneGap=numeric('laneGap');
-      for(const field of ['width','depth','minutes','seed'])a[field]=numeric(field);
-      if($('pattern').value!=='feed'){
-        delete a.feed;a.pattern=$('pattern').value;
-        for(const field of ['volume','heavyPct','flagPct'])a[field]=numeric(field);
-      }
-      if(!Number.isInteger(a.width)||a.width<4||a.width>200||!Number.isInteger(a.depth)||a.depth<4||a.depth>200)throw Error('Each side must be a whole number from 4 to 200 m.');
-      const next=C.normalize($('place').value==='fit'?R.arrange(a):a);
-      close();if(mode!=='build')enter();commit(next);camera('home');
-    }));
-    on('arrivalFile',()=>csvDialog(c));
-  }
-  on('configure',setup);
-  function forecast(){
-    const cont=E.reproduce(m.report());cont.advance(cont.end);
-    const r=cont.summary(),n=r.counts;
-    const row=(s,i)=>'<tr><td>'+esc(m.config.stations[i].name)+'</td><td>'+num(s.done)+'</td><td>'+pct(s.utilization)+'</td><td>'+span(s.blockedMs)+'</td></tr>';
-    const aisles=m.config.laneGap?'<h3>Shared aisles</h3><p>Delay sums elapsed staging time. The final column counts intake refusals due to a full staging slot.</p><table><tr><th>Route</th><th>Delay</th><th>Blocks</th><th>Refused</th></tr>'+
-      r.transfers.slice().sort((a,b)=>b.laneWaitMs-a.laneWaitMs).slice(0,12).map(t=>'<tr><td>'+esc(t.from)+' → '+esc(t.to)+'</td><td>'+span(t.laneWaitMs)+'</td><td>'+num(t.laneBlocks)+'</td><td>'+num(t.laneRefused)+'</td></tr>').join('')+'</table><p class="fine">Up to twelve routes, ordered by staging delay.</p>':'';
-    dialog('Full-shift forecast','<p>Continue from '+time(m.now)+' with stopped stations left offline and no new interventions.</p>'+
-      '<div class="tip"><b>'+num(n.handed)+' / '+num(n.offered)+' handed off</b><br>'+num(n.refused)+' refused · '+num(kpi(n))+' unfinished · '+(n.handed?span(r.meanFlowMs)+' mean time to handoff':'No completions')+'</div>'+
-      '<table><tr><th>Process</th><th>Sent</th><th>Busy</th><th>Blocked</th></tr>'+r.stations.map((s,i)=>m.config.stations[i].type==='process'?row(s,i):'').join('')+'</table>'+
-      '<p>Blocked time sums occupied resource slots waiting for space downstream. Averages cover completed parcels.</p>'+aisles+btn('toCompare','Compare changes','dark'));
-    on('toCompare',()=>{close();compare();});
-  }
-  on('forecast',forecast);
-  function trace(id){
-    const log=m.trace(id);
-    const captions={launch:'Entered aisle','wait-lane':'Waiting for lane',offer:'Arrival',refuse:'Intake refused',arrive:'Reached',depart:'Sent to',start:'Started',finish:'Finished',block:'Held for space',stop:'Outage',resume:'Restored',handoff:'Handed off'};
-    dialog('Trace parcel','<div class="line"><label>Parcel ID<input type="number" id="parcel" min="1" value="'+id+'"></label><button id="lookup">Look up</button></div>'+
-      (log.length?'<p>'+esc(log[0].kind)+' · '+log.length+' recorded events</p><table><tr><th>Elapsed</th><th>Action</th><th>Station</th></tr>'+
-      log.map(e=>'<tr><td>'+time(e.at)+'.'+String(e.at%1000).padStart(3,'0')+'</td><td>'+esc((e.type==='depart'&&e.launchAt!==undefined?'Reserved':captions[e.type]||e.type)+(e.reason==='lane'?' · staging full':'')+(e.laneWaitMs?' · '+span(e.laneWaitMs)+' planned wait':''))+'</td><td>'+esc(D.locate(m.config,e.to||e.station)?.name||'')+'</td></tr>').join('')+'</table>':'<p>That parcel has not arrived. The current arrival count is '+num(m.summary().counts.offered)+'.</p>'));
-    on('lookup',()=>attempt(()=>trace(numeric('parcel'))));
-  }
-  on('trace',()=>trace(Math.max(1,m.summary().counts.offered)));
-  function preview(ref){
-    refView=ref;press('seeReference',ref);press('seeVariant',!ref);heading();paint(null,true);
-  }
-  on('seeReference',()=>preview(true));on('seeVariant',()=>preview(false));
-  function compare(){
-    if(mode==='compare')return;
-    if(mode==='run')enter();
-    if(!valid.ok)return;
-    attempt(()=>{
-      epoch++;comp=What.pair(m.config,valid.config);mode='compare';preview(false);
-      const a=comp.reference.summary,b=comp.proposal.summary,ac=a.counts,bc=b.counts;
-      const row=(label,x,y)=>'<tr><td>'+label+'</td><td>'+x+'</td><td>'+y+'</td></tr>';
-      const delta=bc.handed-ac.handed;
-      html('analysis','<div class="sub">'+esc(m.config.name)+' → '+esc(draft.name)+'</div>'+
-        '<div class="tip'+(comp.same?'':' warn')+'">'+(comp.same?
-          '<b>'+sign(delta)+' handoffs on matching arrivals</b><br>'+num(comp.gained)+' gained · '+num(comp.lost)+' previously completed IDs missed':
-          'Different demand, seeds or shift lengths. The totals cannot isolate the effect of the design.')+'</div>'+
-        '<table><tr><th>Full shift</th><th>Reference</th><th>Proposal</th></tr>'+
-        row('Arrivals',num(ac.offered),num(bc.offered))+row('Handed off',num(ac.handed),num(bc.handed))+
-        row('Refused',num(ac.refused),num(bc.refused))+row('Unfinished',num(kpi(ac)),num(kpi(bc)))+
-        row('Mean flow',ac.handed?span(a.meanFlowMs):'—',bc.handed?span(b.meanFlowMs):'—')+
-        row('People',comp.reference.resources.people,comp.proposal.resources.people)+row('Machines',comp.reference.resources.machines,comp.proposal.resources.machines)+
-        row('Parcel travel',num(Math.round(a.totalMetres))+' m',num(Math.round(b.totalMetres))+' m')+'</table>'+
-        '<p class="fine">Both designs start fresh with no outages. Mean flow covers completed parcels only.</p>');
-      html('experiments','<h3>Test one change</h3><div class="sub">Try an extra worker or machine at each station and different routing weights. Keep the current demand.</div>'+btn('search','Search variations','dark'));
-      on('search',search);
-    });
-  }
-  on('pairExport',()=>download('parcel-outcomes.csv',What.csv(comp)));
-  on('compareTab',compare);on('evaluate',compare);on('improve',compare);
-  // Bounded one-change search. Yield between runs so a user can leave it.
-  function search(){
-    const target=++epoch;const base=valid.config,opts=[];
-    const posts=base.stations.filter(s=>s.type==='process'&&s.servers<64);
-    const index=new Map(comp.proposal.summary.stations.map(s=>[s.id,s]));
-    const score=s=>index.get(s.id).utilization;
-    posts.sort((a,b)=>score(b)-score(a));
-    const runJobs=posts.slice(0,10).map(s=>({config:What.addUnit(base,s.id),label:'Add 1 '+(s.machine?'machine':'worker')+' · '+s.name+(s.capacity===s.servers?' and 1 space':''),id:s.id}));
-    const splits=[];
-    for(const s of base.stations)for(const [i,e] of s.routes.entries()){
-      if(!s.routes.some(other=>other.when===e.when&&other.to!==e.to))continue;
-      for(const w of [1,2,3]){
-        if(e.weight===w||splits.length>=10)continue;
-        const copy=D.clone(base);
-        D.locate(copy,s.id).routes[i].weight=w;
-        splits.push({config:copy,id:s.id,label:s.name+' → '+D.locate(base,e.to).name+' · '+e.when+' weight '+e.weight+' to '+w});
-      }
-    }
-    const candidates=splits.concat(runJobs),n=candidates.length;
-    html('experiments','<h3 id="estimating">Testing variations</h3><div class="sub">Select Edit proposal to cancel.</div>');
-    function next(){
-      if(epoch!==target||mode!=='compare')return;
-      const t=candidates.shift();
-      if(t){
-        const m2=new E.Model(t.config);m2.advance(m2.end);t.summary=m2.summary();
-        opts.push(t);txt('estimating','Tested '+opts.length+' / '+n);
-        setTimeout(next,0);return;
-      }
-      const current=comp.proposal.summary;
-      const best=opts.sort((a,b)=>b.summary.counts.handed-a.summary.counts.handed||a.summary.meanFlowMs-b.summary.meanFlowMs);
-      const showList=[];
-      for(const kind of [splits,runJobs]){
-        const c=best.find(x=>kind.includes(x));if(c)showList.push(c);
-      }
-      for(const c of best)if(!showList.includes(c)&&showList.length<3)showList.push(c);
-      html('experiments','<h3>'+n+' one-change trials</h3><div class="fine">Best tested split and added unit, then an alternative. Select to compare with the original floor.</div>'+
-        showList.map((x,i)=>'<button id="try'+i+'" class="template"><b>'+esc(x.label)+'</b><span class="sub">'+num(x.summary.counts.handed)+' through ('+sign(x.summary.counts.handed-current.counts.handed)+') · '+(x.summary.counts.handed?span(x.summary.meanFlowMs)+' mean':'No handoffs')+'</span></button>').join('')+
-        (!showList.length?'<p>No adjustable stations or routing splits.</p>':''));
-      showList.forEach((x,i)=>on('try'+i,()=>{enter();commit(x.config,x.id);compare();}));
-    }
-    next();
-  }
-  function readFile(id,limit,fn){
-    const node=$(id);
-    let readVersion=0;
-    node.onchange=async()=>{
-      const version=++readVersion,f=node.files?.[0];if(!f)return;
-      try{
-        if(f.size>limit)throw Error('The selected file exceeds '+(limit/1000000)+' MB.');
-        const data=await f.text();
-        if(version!==readVersion||!$('modal').open||$(id)!==node)return;
-        fn(data);
-      }catch(e){
-        if(version===readVersion&&$('modal').open&&$(id)===node)txt('error',e instanceof SyntaxError?'Choose valid JSON.':e.message);
-      }
-    };
-  }
-  function csvDialog(config){
-    dialog('Import arrivals','<p>Use anonymous rows sorted by arrival time in seconds from shift start. Parcel classes are regular, flag and heavy. Import replaces generated arrivals.</p>'+
-      '<pre>arrival_s,kind\n0,regular\n1.25,flag\n10,heavy</pre><p>Up to 100,000 rows within the '+config.minutes+'-minute shift.</p>'+
-      '<input type="file" id="csvFile" accept=".csv,text/csv">'+btn('sample','Download example CSV'));
-    on('sample',()=>download('arrival-example.csv','arrival_s,kind\n0,regular\n1.25,flag\n10,heavy\n'));
-    readFile('csvFile',6000000,data=>{
-      const feed=ShiftArrivals.parse(data,config.minutes);
-      const next=C.normalize({...config,volume:feed.length,feed});close();load(next);
-    });
-  }
-  function verify(r){
-    ShiftCheck.check(r);
-    const replay=E.reproduce(r);
-    if(JSON.stringify(replay.report())!==JSON.stringify(r))throw Error('The report differs from the current simulation. Open its original project instead.');
-    return replay;
-  }
-  function jsonEditor(){
-    dialog('Edit project JSON','<p>Change the complete project, including station IDs and links. The project is validated before it replaces the draft.</p><textarea id="json" spellcheck="false" aria-label="Project JSON"></textarea>'+btn('useJson','Validate and load draft','dark'));
-    $('json').value=JSON.stringify(active(),null,2);
-    on('useJson',()=>attempt(()=>{
-      const project=C.normalize(JSON.parse($('json').value));close();load(project);
-    }));
-  }
-  function files(){
-    const c=active(),clean=D.evaluate(c);
-    dialog('Project files','<p>Save a reusable project or open JSON from another installation. Projects include any imported arrival rows. Files stay on this device unless you share them.</p>'+
-      btn('saveProject','Save project JSON','dark')+btn('editJson','Edit project JSON')+btn('importRows','Import arrivals CSV')+btn('exportRows','Export arrivals CSV')+
-      '<h3>Open a project or shift report</h3><p>A project becomes a draft. A verified report replaces the current session and opens paused.</p><input type="file" id="openFile" accept=".json,application/json">'+
-      (mode==='run'?btn('saveShift','Check & export live shift'):'<p>Return to Simulate to save the active shift.</p>'));
-    for(const k of ['saveProject','exportRows','importRows'])disable(k,!clean.ok);
-    on('editJson',jsonEditor);
-    on('saveProject',()=>{download('parcel-project.json',JSON.stringify(clean.config,null,2));close();toast('Project downloaded.');});
-    on('importRows',()=>csvDialog(clean.config));
-    on('exportRows',()=>attempt(()=>{
-      const out=What.run(clean.config).outcomes;
-      download('arrivals.csv',ShiftArrivals.stringify(out.map(({at,kind})=>({at,kind})),c.minutes));
-    }));
-    if(mode==='run')on('saveShift',()=>attempt(()=>{
-      const r=m.report();verify(r);download('parcel-shift-report.json',JSON.stringify(r));close();toast('Report checked and reproduced.');
-    }));
-    readFile('openFile',40000000,data=>{
-      const obj=JSON.parse(data);
-      if(obj?.summary&&obj?.config){
-        const model=verify(obj);close();run(model,false);camera('home');toast('Verified shift restored.');
-      }else{const next=C.normalize(obj);close();load(next);}
-    });
-  }
-  on('files',files);
-  function local(e){
-    const r=world.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};
-  }
-  world.onpointerdown=e=>{
-    if(pressed||e.button!==0)return;
-    const {x,y}=local(e),p=scene.unproject(x,y);
-    if(!p)return;
-    const id=e.shiftKey?null:scene.pick(x,y);
-    pressed={x,y,lx:x,ly:y,p,id,pan:e.shiftKey,ref:draft,drag:false,pointer:e.pointerId};
-    world.setPointerCapture(e.pointerId);
-    if(mode==='build'&&id)select(id);
-  };
-  world.onpointermove=e=>{
-    const t=pressed;if(!t||e.pointerId!==t.pointer)return;
-    const {x,y}=local(e);
-    if(!t.drag&&Math.hypot(t.x-x,t.y-y)<4)return;
-    t.drag=true;
-    if(t.pan)scene.pan(x-t.lx,y-t.ly);
-    else if(mode==='build'&&t.id){
-      const p=scene.unproject(x,y),o=D.locate(t.ref,t.id);
-      const c=D.move(t.ref,t.id,o.x+p.x-t.p.x,o.y+p.y-t.p.y);
-      const q=D.locate(c,t.id);
-      if(q.x!==find().x||q.y!==find().y){
-        draft=c;const plan=R.plan(c);
-        paint({config:c,plan,stations:[],parcels:[],now:0});
-        txt('validity',plan.ok?'X '+q.x+' m · Y '+q.y+' m':plan.errors[0]);
-        $('validity').classList.toggle('bad',!plan.ok);
-      }
-    }else if(viewMode==='top')scene.pan(x-t.lx,y-t.ly);
-    else scene.turn((t.lx-x)*.009,(y-t.ly)*.008,1);
-    t.lx=x;t.ly=y;
-  };
-  world.onpointerup=e=>{
-    const t=pressed;if(!t||t.pointer!==e.pointerId)return;pressed=null;
-    if(t.pan)return;
-    if(t.drag&&t.id&&mode==='build'){
-      const next=draft;draft=t.ref;commit(next,t.id);
-    }else if(!t.drag){
-      if(t.id)select(t.id);
-      else if(mode==='build'&&t.p.x>=-.5&&t.p.y>=-.5&&t.p.x<draft.width-.5&&t.p.y<draft.depth-.5)
-        commit(D.move(draft,selection,t.p.x,t.p.y));
-    }
-  };
-  world.onpointercancel=()=>{if(pressed&&mode==='build'){draft=pressed.ref;renderEditor();}pressed=null;};
-  world.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);scene.zoom(Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.002))),p.x,p.y);},{passive:false});
-  document.addEventListener('keydown',e=>{
-    if(recovering||picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
-    const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
-    if(mode==='build'&&d){e.preventDefault();const p=find();commit(D.move(draft,selection,p.x+d[0],p.y+d[1]));}
-    else if(mode==='run'&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
-  });
-  on('guide',()=>dialog('A warehouse of your own',
-    '<h3>1 · Start with a floor</h3><p>Open Templates and try Blank workflow or Order fulfillment. In Facility &amp; shift, set your room size in metres, daily volume and parcel mix. Choose Rearrange stations to fit when shrinking a room. Obstacles stay fixed.</p>'+
-    '<h3>2 · Customize the work</h3><p>In Build, drag a station to a grid square or type its coordinates. Each station occupies a one-metre tile. Change parallel workers or machines, seconds per parcel, timing variation and total capacity. Add a stage on any connection, split it in parallel or create a separate exit.</p>'+
-    '<h3>3 · Route each class</h3><p>In Workflow, select a step. Specific rules take priority over Other. Matching weights of 1 and 2 send about one third and two thirds to the respective destinations. A full first destination refuses an arrival. Later stages wait for space.</p>'+
-    '<h3>4 · Try a real comparison</h3><p>Run the Order fulfillment template. Select Build → Order picking. Change the Packing line A weight from 3 to 1. Compare shift shows the difference with the same arrivals. Search variations also tries added workers and machines.</p>'+
-    '<h3>5 · Keep your results</h3><p>Use Open / save for project JSON, arrival CSV and verified runs. Store files locally before leaving the page. Exports include all loaded rows. Trace a parcel by its arrival number or stop a station to observe backpressure.</p>'+
-    '<h3>6 · Test the plan</h3><p>Plan evaluates staffing and routing on fresh shifts. Validate checks predictions against anonymous handoff records. Network connects complete floors with scheduled departures and finite capacity. Open any case below the floor for a synthetic example.</p>'+
-    '<h3>Model boundaries</h3><p>One entrance, up to 64 total stations, multiple exits, no routing loops. Set shared aisle spacing in Facility &amp; shift to reserve contested links and floor tiles. Zero allows unlimited simultaneous travel. Server pools stay at their own stations. Graphics sample up to 250 transfers and representative workers. Physical clearance, vehicle dynamics, ergonomics and site performance require separate validation.</p>'));
-  on('license',()=>{
-    dialog('Developer tools','<p>This offline build uses the same simulation modules as the Node CLI. A saved project can be opened in either environment. The source distribution includes a JSON Schema, six templates, tests and a JavaScript API.</p>'+
-      '<pre>node kit/cli.js run @parcel\nnode kit/cli.js validate my-floor.json\nnode kit/cli.js batch @ecommerce --runs 8 --change pick.to.packA.any=1</pre>'+
-      btn('code','Edit project JSON')+'<h3>License</h3><pre id="legal"></pre>');
-    txt('legal',$('notice').textContent.trim());on('code',jsonEditor);
-  });
-  const api={dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,press,toast,
-    load(c){if(picking||recovering)workspace(false);load(c);}};
-  function workspace(warehouse,board=false){
-    picking=warehouse;recovering=board;stamp=null;
-    for(const id of ['recoveryDesk','rcLinks'])show(id,recovering);
-    press('rcTab',recovering);
-    for(const id of ['warehouse','whLinks'])show(id,picking);
-    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!picking&&!recovering);
-    press('warehouseTab',picking);press('floorTab',!picking&&!recovering);
-    if(recovering){
-      wh?.visible(false);
-      desk??=ShiftDesk.create(api);
-      desk.visible(true);
-      return;
-    }
-    desk?.visible(false);
-    if(picking){
-      wh??=ShiftWarehouse.create(api);
-      wh.visible(true);
-    }else{
-      wh?.visible(false);
-      paint(null,true);
-    }
-  }
-  on('rcTab',()=>workspace(false,true));
-  on('warehouseTab',()=>workspace(true));
-  on('floorTab',()=>workspace(false));
-  on('custodyTab',()=>attempt(()=>ShiftCustodyUI.open(api)));
-  on('cargoTab',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'cargo')));
-  const project=()=>{if(mode==='run')return m.config;if(!valid.ok)throw Error(valid.error);return valid.config;};
-  on('trialsTab',()=>attempt(()=>ShiftTrialsUI.open(api,m.config,mode==='run'?null:project())));
-  on('validateTab',()=>attempt(()=>ShiftFieldUI.open(api,project())));
-  on('caseStudy',()=>attempt(()=>ShiftTrialsUI.open(api,C.preset('ecommerce'),null,true)));
-  on('fieldStudy',()=>attempt(()=>ShiftFieldUI.open(api,mode==='run'?m.config:valid?.ok?valid.config:m.config,true)));
-  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,picking||recovering?m.config:project())));
-  on('scaleStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'scale')));
-  on('networkStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,true)));
-  run(m,running);camera('home');requestAnimationFrame(frame);
-  const jumpTo=new Map([['#scale','scaleStudy'],['#network','networkStudy'],['#staffing','caseStudy'],['#validation','fieldStudy'],
-    ['#cargo','cargoTab'],['#custody','custodyTab'],['#delivery','whDelivery'],['#actuals','whValidate'],['#series','whSeries'],['#slotting','whSample'],['#rescue','whTry'],['#dispatch','whDispatch'],['#orders','whOrders']]);
-  function navigate(){
-    const hash=window.location?.hash;
-    close();
-    if(!hash||['#recovery','#globe','#decision','#target'].includes(hash)){
-      workspace(false,true);
-      if(hash==='#target')$('rcTarget').click();
-      if(hash==='#globe')$('rcGlobeView').click();
-      if(hash==='#decision')$('rcExport').click();
-      return;
-    }
-    workspace(!['#floor','#network','#staffing','#scale','#validation','#cargo'].includes(hash));
-    if(jumpTo.has(hash))$(jumpTo.get(hash)).click();
-  }
-  navigate();window.addEventListener('hashchange',navigate);
-})();
+/* Recovery desk */
+#rcDelay{color:#973f14;background:#ffeadb;display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:12px;padding:5px 10px;white-space:nowrap;border-radius:6px}
+#rcDelay:before{content:"";width:6px;height:6px;border-radius:50%;background:#e66620}
+#rcDelay.good{background:#dff5ec}#rcDelay.good:before{background:#078273}
+#recoveryDesk .heading{padding:clamp(15px,2.3vh,26px) 0}
+.rcLayout{display:grid;grid-template-columns:minmax(0,1fr) clamp(362px,30%,468px);gap:16px}
+.rcModel{display:flex;flex-direction:column;background:linear-gradient(170deg,#fbfdfd,#e2ebf0)}
+.rcToolbar{padding:14px 17px 3px}
+.rcToolbar .seg{background:#e7eeef}
+.rcToolbar .seg button{padding:0 13px}
+.rcToolbar .compact button{padding:0 12px}
+#rcStage{position:relative;isolation:isolate;height:clamp(345px,min(42vw,calc(100svh - 415px)),765px);flex:1 0 auto;overflow:hidden}
+#rcStage canvas{position:absolute;inset:0;touch-action:none;outline-offset:-4px;filter:drop-shadow(0 8px 7px #1e37421c)}
+#rcStage #rcGlobeCanvas{filter:none}
+#rcNoMap{position:absolute;inset:10px;z-index:1;background:white;padding:14px;border-radius:10px;overflow:auto}
+#rcLocation,.rcZoom{position:absolute;z-index:2;bottom:12px}
+#rcLocation{left:18px;font:600 11px ui-monospace,monospace;color:#4d6473;background:#f7fafbe6;padding:5px 7px;border-radius:5px;max-width:60%;overflow-wrap:anywhere;pointer-events:none}
+.rcZoom{right:15px;border-color:#cbd7db}
+.rcZoom button:not(:last-child){font-size:18px}
+#rcEvidence,#rcGeography{padding:13px 19px 10px;background:white;border-top:1px solid var(--line);min-height:168px}
+.rcCaption{margin-bottom:12px}
+.rcCaption>div:first-child{min-width:0}
+#rcParcel{justify-content:flex-start;max-width:100%;padding:0;height:22px;white-space:normal;text-align:left;overflow-wrap:anywhere}
+#rcFact{display:block;color:#0b6657;line-height:1.3;font-size:clamp(15px,1.3vw,19px);letter-spacing:-.35px}
+.rcMilestones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.rcMilestones button{height:auto;min-height:54px;white-space:normal;display:block;text-align:left;padding:7px 10px;background:#f6f9f9;border-color:#e4ebec}
+.rcMilestones button[aria-pressed=true]{background:#e4f3ef;border-color:#66ad9e}
+.rcMilestones span{display:block;color:var(--mid);font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.rcMilestones b{font-size:14px;letter-spacing:-.25px;font-weight:620;display:block;margin-top:3px}
+.rcFoot{margin-top:6px;font-size:11px}
+#rcGeoNote{padding:13px 0}
+.rcOptions{display:flex;flex-direction:column;padding:18px 20px}
+.rcOptions h2,#rcImpact h2{font-size:20px;letter-spacing:-.6px}
+.rcSummary{background:#112f43;color:white;border-radius:11px;padding:16px 17px;margin:13px 0;line-height:1.4}
+#rcCall{font-size:13px;font-weight:600;color:#a7e4d6}
+#rcOutcome{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:5px 0 9px;font-size:15px}
+#rcNet{line-height:1.12;font-size:clamp(35px,3vw,47px);letter-spacing:-1.8px;font-weight:650}
+#rcCounts,#rcRisk{color:#dbedfa;font-size:12px}
+#rcBars{height:7px;margin:8px 0 9px;background:#456072;display:flex;border-radius:4px;overflow:hidden}
+#rcBars i{display:block;height:100%;background:#8bbada}#rcBars i+i{background:#62e1bd}#rcBars i+i+i{background:#f79860}
+.rcGrid{display:grid;grid-template-columns:minmax(0,1fr) 20% 17%;gap:6px;text-align:right;width:100%;padding:0 10px;align-items:center}
+.rcGrid>span:first-child{display:flex;align-items:center;gap:7px;text-align:left;white-space:normal}
+.rcLegend{font-size:11px;color:var(--mid);margin:4px 0 6px}
+#rcPlans .rcGrid{border:1px solid transparent;height:auto;min-height:43px;border-radius:8px;font-size:13px;line-height:1.35;padding-block:5px}
+#rcPlans .rcGrid[aria-pressed=true]{border-color:#8bbcb3;color:#0f544b;background:#eef8f5}
+.rcGrid i{flex-shrink:0;display:inline-block;width:12px;height:12px;border:1px solid #a4b4b7;border-radius:50%}
+.rcGrid[aria-pressed=true] i{border:3.5px solid #057768;background:white}
+.rcGrid em{font-size:10px;background:#d0f1e5;color:#056252;font-weight:700;font-style:normal;padding:2px 5px;border-radius:4px}
+.rcGrid em.blocked{background:#fff1df;color:#904511}
+#rcPolicy{margin:9px 1px 14px;line-height:1.5;min-height:35px}
+.rcMoney{border-top:1px solid var(--line);padding-top:13px;font-size:13px;margin-top:auto}
+.rcMoney strong{font-size:20px;letter-spacing:-.5px}
+.rcTests{margin-top:14px}.rcTests button{flex:1;height:38px}
+#rcImpact{margin-top:16px;padding:18px 21px 12px}#rcServiceNote{margin-top:3px}
+#rcServices{padding:8px 0 3px}
+#rcServices .ledger td:nth-child(2),#rcServices .ledger th:nth-child(2){text-align:left}
+#rcServices .ledger td:nth-child(2){font:550 12px ui-monospace,monospace;color:#485e6b}
+#recoveryDesk .footer{flex-wrap:wrap}
+.rcPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.rcPair>div{min-width:0}.rcPair .ledger{font-size:11px}
+.rcPair .ledger td,.rcPair .ledger th{padding:6px 3px}
+.rcPair .ledger td:last-child{font-weight:480}
+.rcSweep{display:flex;gap:3px;align-items:end;overflow:auto;margin:12px 0 8px}
+.rcSweep button{padding:2px 2px 4px;display:flex;flex-direction:column;flex:1;justify-content:flex-end;align-items:center;min-width:24px;height:111px;border-color:transparent;font-size:11px;border-radius:6px}
+.rcSweep button[aria-pressed=true]{border-color:#5d988f}
+.rcSweep i{display:block;background:#128775;min-height:2px;width:82%;border-radius:3px 3px 0 0}
+.rcSweep .stop i{background:#f17837}.rcSweep .debit i{background:#9baeb8}
+@media(max-width:1150px){
+ header .seg button{padding:0 10px}
+ .rcLayout{grid-template-columns:minmax(0,1fr) 339px;gap:12px}
+ .rcOptions{padding:15px 14px}.rcSummary{padding:13px 14px}
+ .rcToolbar{padding:12px 13px 2px}.rcToolbar .seg button{padding:0 9px;font-size:12px}
+ .rcToolbar .compact button{padding:0 8px}
+ #rcEvidence,#rcGeography{padding:11px 13px 8px;min-height:160px}
+ #rcPlans .rcGrid{font-size:12px}
+ #rcPolicy{font-size:11px}
+ .rcGrid{padding-inline:6px}
+ .rcGrid>span:first-child{gap:5px}
+ .rcMilestones button{padding-inline:7px}
+}
+@media(max-width:1000px){
+ header .seg button{font-size:12px;padding:0 7px}
+ .rcLayout{grid-template-columns:minmax(0,1fr) 322px}
+ .rcToolbar .compact button{padding:0 6px;font-size:11px}
+ .rcTests button{font-size:12px;padding-inline:7px}
+ .rcOptions h2{font-size:18px}
+ .rcMilestones span{font-size:10px}
+ #rcCounts,#rcRisk{font-size:11px}
+}
+@media(min-width:861px) and (max-height:810px){
+ #recoveryDesk .heading{padding-block:12px}
+ .rcSummary{padding:12px 14px;margin:9px 0}
+ #rcPlans .rcGrid{min-height:37px}
+ #rcPolicy{margin:6px 0 9px;min-height:20px}
+ #rcEvidence,#rcGeography{padding-block:7px;min-height:145px}
+ .rcCaption{margin-bottom:8px}
+ #rcStage{height:clamp(290px,min(37vw,calc(100svh - 384px)),460px)}
+}
+@media(max-width:900px){
+ header>.wrap{height:auto;flex-wrap:wrap;gap:8px;padding:8px 0}
+ header .seg{width:100%;order:3;overflow:auto}header .seg button{flex:1}
+}
+@media(max-width:860px){
+ .rcLayout{grid-template-columns:1fr}
+ #rcStage{height:clamp(270px,54vw,435px)}
+ #rcPlans .rcGrid{font-size:13px}
+ #rcPolicy{min-height:0;font-size:12px}
+ #rcEvidence,#rcGeography{min-height:0}
+ .rcPair{grid-template-columns:1fr}
+ .rcOptions{padding:16px}
+ #rcCounts,#rcRisk{font-size:12px}
+}
+@media(max-width:570px){
+ #recoveryDesk .heading{padding:12px 0}
+ #recoveryDesk .actions button{width:auto}
+ .rcToolbar{flex-wrap:wrap;padding:9px 9px 0;gap:6px}
+ .rcToolbar .seg button{padding-inline:7px;font-size:11px}
+ .rcToolbar .compact button{font-size:11px;padding-inline:5px}
+ .rcToolbar .seg,.rcToolbar .compact{flex:1}
+ .rcToolbar button{flex:auto}
+ #rcHubSelect{max-width:49%}
+ #rcLocation{left:9px;font-size:10px;bottom:9px}
+ .rcZoom{bottom:6px;right:7px}
+ #rcStage{height:clamp(260px,75vw,365px)}
+ #rcEvidence .seg button{padding:0 8px;font-size:12px}
+ #rcFact{font-size:14px}
+ #rcParcel{font-size:11px}
+ .rcMilestones{gap:4px}
+ .rcMilestones button{padding:4px;min-height:55px;text-align:center}
+ .rcMilestones b{font-size:12px}
+ .rcMilestones span{font-size:10px}
+ .rcFoot{font-size:10px}
+ #rcImpact{padding:14px 13px}
+ #rcImpact .line,.rcBottom{flex-wrap:wrap}
+ #rcLinks button{font-size:12px}
+ dialog .fields.three{grid-template-columns:1fr 1fr}
+ .rcGrid em{font-size:9px}
+}
+#rcLane{font-size:12px;letter-spacing:.01em;margin-top:4px;color:var(--mid);font-weight:500}
+#rcStage:has(#rcNoMap:not([hidden])) .rcZoom{display:none}
+#rcStage:has(#rcGlobeCanvas:not([hidden])){background:#f4f9fb}
 
 #rcGoalBand{padding:8px 15px;background:#e4f3ef;color:#07594e;flex-wrap:wrap;border-radius:10px;margin-bottom:12px;font-size:13px}
 #rcGoalBand strong{font-weight:600}

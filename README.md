@@ -132,6 +132,12 @@ The best move depends on the objective. Across [70 timetable tests](docs/STRESS1
 
 Choose **100k example** in Network. Four hubs share 40 departures. A feeder delay of 20 minutes strands 2,340 parcels. Moving the last departure 15 minutes later gives all 2,340 a connection. **Only 888 more finish on time.** The [benchmark](docs/SCALE10.md) checks original IDs, terminal times and every hub count for three schedules.
 
+In **Recovery → 100,000-parcel network → Service target**, the original timetable reaches 96,658 on time. A 98% target selects a two-minute hold and an extra trip with 2,500 slots for 98,066 on time. None of the 42 choices meets 99% within the limits. A seven-minute hold and the extra trip reach 98,468, leaving a shortfall of 532. Neither choice causes a new miss in this case. Reproduce the comparison with the same synthetic inputs.
+
+```sh
+node kit/cli.js recovery examples/network-scale.json --upstream West10 --connection Run20 --extra-slots 2500 --target 99
+```
+
 All published cases use synthetic data. These tests establish repeatability under the specified rules. They provide no estimate of a particular carrier’s performance.
 
 ## Questions you can test
