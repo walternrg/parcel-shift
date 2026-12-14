@@ -1,0 +1,207 @@
+{
+  "$schema": "../project.schema.json",
+  "version": 1,
+  "name": "Order fulfillment",
+  "width": 36,
+  "depth": 20,
+  "minutes": 540,
+  "volume": 4500,
+  "seed": 1702,
+  "speed": 1.4,
+  "pattern": "waves",
+  "flagPct": 8,
+  "heavyPct": 7,
+  "stations": [
+    {
+      "id": "in",
+      "name": "Released orders",
+      "type": "source",
+      "x": 1,
+      "y": 10,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": [
+        {
+          "to": "pick",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "pick",
+      "name": "Order picking",
+      "type": "process",
+      "x": 6,
+      "y": 10,
+      "servers": 6,
+      "capacity": 80,
+      "seconds": 23,
+      "variation": 30,
+      "machine": false,
+      "routes": [
+        {
+          "to": "large",
+          "when": "heavy",
+          "weight": 1
+        },
+        {
+          "to": "packA",
+          "when": "any",
+          "weight": 3
+        },
+        {
+          "to": "packB",
+          "when": "any",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "packA",
+      "name": "Packing line A",
+      "type": "process",
+      "x": 14,
+      "y": 16,
+      "servers": 1,
+      "capacity": 40,
+      "seconds": 18,
+      "variation": 25,
+      "machine": false,
+      "routes": [
+        {
+          "to": "label",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "packB",
+      "name": "Packing line B",
+      "type": "process",
+      "x": 14,
+      "y": 10,
+      "servers": 2,
+      "capacity": 32,
+      "seconds": 18,
+      "variation": 25,
+      "machine": false,
+      "routes": [
+        {
+          "to": "label",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "large",
+      "name": "Oversize packing",
+      "type": "process",
+      "x": 14,
+      "y": 4,
+      "servers": 1,
+      "capacity": 15,
+      "seconds": 43,
+      "variation": 25,
+      "machine": false,
+      "routes": [
+        {
+          "to": "label",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "label",
+      "name": "Print and apply",
+      "type": "process",
+      "x": 23,
+      "y": 10,
+      "servers": 1,
+      "capacity": 45,
+      "seconds": 4,
+      "variation": 10,
+      "machine": true,
+      "routes": [
+        {
+          "to": "express",
+          "when": "flag",
+          "weight": 1
+        },
+        {
+          "to": "ground",
+          "when": "heavy",
+          "weight": 1
+        },
+        {
+          "to": "ground",
+          "when": "any",
+          "weight": 4
+        },
+        {
+          "to": "express",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "express",
+      "name": "Express carrier",
+      "type": "sink",
+      "x": 33,
+      "y": 15,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    },
+    {
+      "id": "ground",
+      "name": "Ground carrier",
+      "type": "sink",
+      "x": 33,
+      "y": 5,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 2,
+      "y": 3,
+      "w": 7,
+      "h": 2
+    },
+    {
+      "x": 2,
+      "y": 15,
+      "w": 7,
+      "h": 2
+    },
+    {
+      "x": 18,
+      "y": 7,
+      "w": 2,
+      "h": 7
+    },
+    {
+      "x": 26,
+      "y": 7,
+      "w": 2,
+      "h": 7
+    }
+  ]
+}

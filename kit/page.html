@@ -1,0 +1,80 @@
+<!doctype html>
+<!--
+/*LICENSE*/
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Parcel Shift · Warehouse simulator</title>
+<meta name="theme-color" content="#f4f6f5">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header><div class="wrap line">
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.9</small></div>
+  <div class="line seg"><button id="runTab">Simulate</button><button id="buildTab">Build</button><button id="compareTab">Compare</button></div>
+  <div class="line"><button id="guide" class="plain">Guide</button><button id="files">Open / save</button></div>
+</div></header>
+<noscript>Open this page in a browser with JavaScript enabled.</noscript>
+<main class="wrap">
+<div class="line heading">
+  <div class="title"><div class="line"><h1 id="title"></h1><span id="badge">Live</span></div><div class="sub" id="sub"></div></div>
+  <div class="line actions"><button id="templates">Templates</button><button id="configure">Facility &amp; shift</button><button id="build" class="dark">Customize</button></div>
+</div>
+<div class="layout">
+<section class="stage card">
+  <div class="line view">
+    <div class="line seg"><button id="home">3D floor</button><button id="top">Top</button><button id="map">Workflow</button></div>
+    <div class="line compact" id="viewTools"><button id="routes" aria-pressed="true">Routes</button><button id="tags" aria-pressed="true">Tags</button><button id="pixel" aria-pressed="false">Pixel</button></div>
+    <div id="key" class="sub" hidden>Choose any station</div>
+  </div>
+  <div class="viewport" id="viewport">
+    <canvas width="960" height="590" tabindex="0" id="world" aria-label="Interactive warehouse. Drag to orbit, scroll to zoom, click any station to inspect. Use Build to move it."></canvas>
+    <div id="diagram" hidden></div>
+  </div>
+  <div class="line hint"><span id="hint"></span><div class="line compact"><button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button><button id="focus">Focus</button></div></div>
+  <div id="liveStrip">
+    <div class="line controls"><button id="play" class="dark">Pause</button><strong id="clock">00:00:00</strong><select id="speed" aria-label="Simulation speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="5">5×</option><option value="30">30×</option><option value="120">120×</option><option value="600">600×</option></select><button id="step">+1 min</button><button id="jump">+15 min</button><button id="finish">Finish</button><button id="reset" class="plain">Reset</button></div>
+    <div class="line timeline"><span>Start</span><div class="bar"><i id="progress"></i></div><span id="end"></span></div>
+  </div>
+  <div id="editStrip" hidden>
+    <div class="line controls"><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="arrange">Arrange</button><button id="cancel">Discard</button><button id="apply" class="dark">Run design</button></div>
+    <div id="validity" role="status" class="sub"></div>
+  </div>
+  <div id="compareStrip" hidden>
+    <div class="line controls"><button id="seeReference">Reference</button><button id="seeVariant">Proposal</button><button id="back">Edit proposal</button><button id="accept" class="dark">Run proposal</button></div>
+    <div class="sub">Preview the two floor plans. Neither forecast changes the live run.</div>
+  </div>
+</section>
+<aside class="card">
+  <div id="run">
+    <div class="line section"><h2>Shift monitor</h2><button id="trace" class="link">Trace parcel ↗</button></div>
+    <div class="metrics"><div>Arrivals<b id="arrived"></b></div><div>On floor<b id="inside"></b></div><div>Handed off<b id="handed"></b></div><div>Refused<b id="refused"></b></div></div>
+    <div class="bar stack"><i id="okBar"></i><i id="openBar"></i><i id="lossBar"></i></div>
+    <div id="flow" class="sub"></div>
+    <div class="line section"><h3>Stations</h3><span class="fine">Queue · Utilization</span></div>
+    <div id="list"></div>
+    <div id="selected"></div>
+    <div class="line foot"><button id="forecast">Forecast</button><button id="improve" class="orange">Test a change</button></div>
+  </div>
+  <div id="editor" hidden>
+    <div class="line section"><h2>Build your floor</h2><button id="add" class="dark">+ Add</button></div>
+    <div class="line" id="picker"></div>
+    <div id="form"></div>
+    <div class="line foot"><button id="trash">Remove</button><button class="orange" id="evaluate">Compare shift ↗</button></div>
+  </div>
+  <div id="compare" hidden>
+    <div class="line section"><h2>Compare shifts</h2><button id="pairExport" class="link">Export ↗</button></div>
+    <div id="analysis"></div>
+    <div id="experiments"></div>
+  </div>
+</aside>
+</div>
+<div class="line footer"><div id="footnote">Simulation estimates · Station footprints are schematic</div><button class="plain" id="license">MIT license · Developer tools</button></div>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="line"><h2 id="modalTitle"></h2><button class="plain" id="close" aria-label="Close">✕</button></div><div id="body"></div><div id="error" role="alert"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<script type="text/plain" id="notice">/*LICENSE*/</script>
+<script>/*APP*/</script>
+</body></html>

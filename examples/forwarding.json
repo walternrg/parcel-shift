@@ -1,0 +1,197 @@
+{
+  "$schema": "../project.schema.json",
+  "version": 1,
+  "name": "Freight forwarding",
+  "width": 32,
+  "depth": 18,
+  "minutes": 600,
+  "volume": 6800,
+  "seed": 113,
+  "speed": 1.6,
+  "pattern": "front",
+  "flagPct": 13,
+  "heavyPct": 9,
+  "stations": [
+    {
+      "id": "in",
+      "name": "Inbound freight",
+      "type": "source",
+      "x": 1,
+      "y": 9,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": [
+        {
+          "to": "register",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "name": "Register shipment",
+      "type": "process",
+      "x": 5,
+      "y": 9,
+      "servers": 3,
+      "capacity": 45,
+      "seconds": 8,
+      "variation": 20,
+      "machine": false,
+      "routes": [
+        {
+          "to": "oversize",
+          "when": "heavy",
+          "weight": 1
+        },
+        {
+          "to": "capture",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "capture",
+      "name": "Measure and weigh",
+      "type": "process",
+      "x": 10,
+      "y": 13,
+      "servers": 2,
+      "capacity": 24,
+      "seconds": 5,
+      "variation": 15,
+      "machine": true,
+      "routes": [
+        {
+          "to": "documents",
+          "when": "flag",
+          "weight": 1
+        },
+        {
+          "to": "merge",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "oversize",
+      "name": "Special freight desk",
+      "type": "process",
+      "x": 10,
+      "y": 4,
+      "servers": 2,
+      "capacity": 20,
+      "seconds": 42,
+      "variation": 35,
+      "machine": false,
+      "routes": [
+        {
+          "to": "merge",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "documents",
+      "name": "Document review",
+      "type": "process",
+      "x": 16,
+      "y": 14,
+      "servers": 3,
+      "capacity": 30,
+      "seconds": 58,
+      "variation": 25,
+      "machine": false,
+      "routes": [
+        {
+          "to": "merge",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "name": "Consolidation",
+      "type": "process",
+      "x": 21,
+      "y": 9,
+      "servers": 4,
+      "capacity": 70,
+      "seconds": 11,
+      "variation": 20,
+      "machine": false,
+      "routes": [
+        {
+          "to": "linehaul",
+          "when": "heavy",
+          "weight": 1
+        },
+        {
+          "to": "air",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "linehaul",
+      "name": "Road carrier",
+      "type": "sink",
+      "x": 29,
+      "y": 4,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    },
+    {
+      "id": "air",
+      "name": "Airport transfer",
+      "type": "sink",
+      "x": 29,
+      "y": 13,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 3,
+      "y": 14,
+      "w": 4,
+      "h": 2
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "w": 7,
+      "h": 2
+    },
+    {
+      "x": 15,
+      "y": 5,
+      "w": 2,
+      "h": 4
+    },
+    {
+      "x": 24,
+      "y": 6,
+      "w": 2,
+      "h": 6
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+node_modules/
+local/
+private/
+.DS_Store
+*.csv
+*.log
+.env*
+/parcel-project.json
+/parcel-shift-report.json
+/my-floor.json
+/dist/
+/coverage/
+

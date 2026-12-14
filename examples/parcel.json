@@ -1,0 +1,194 @@
+{
+  "$schema": "../project.schema.json",
+  "version": 1,
+  "name": "Parcel hub",
+  "width": 16,
+  "depth": 11,
+  "minutes": 480,
+  "volume": 2000,
+  "seed": 97001,
+  "speed": 1.25,
+  "pattern": "waves",
+  "flagPct": 10,
+  "heavyPct": 5,
+  "stations": [
+    {
+      "id": "in",
+      "name": "Receiving",
+      "type": "source",
+      "x": 1,
+      "y": 5,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": [
+        {
+          "to": "scale",
+          "when": "heavy",
+          "weight": 1
+        },
+        {
+          "to": "deskA",
+          "when": "any",
+          "weight": 1
+        },
+        {
+          "to": "deskB",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "scale",
+      "name": "Large carton scale",
+      "type": "process",
+      "x": 4,
+      "y": 5,
+      "servers": 1,
+      "capacity": 5,
+      "seconds": 28,
+      "variation": 15,
+      "machine": true,
+      "routes": [
+        {
+          "to": "deskA",
+          "when": "any",
+          "weight": 1
+        },
+        {
+          "to": "deskB",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "deskA",
+      "name": "Scan desk A",
+      "type": "process",
+      "x": 4,
+      "y": 8,
+      "servers": 1,
+      "capacity": 12,
+      "seconds": 13,
+      "variation": 25,
+      "machine": false,
+      "routes": [
+        {
+          "to": "verify",
+          "when": "flag",
+          "weight": 1
+        },
+        {
+          "to": "sort",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "deskB",
+      "name": "Scan desk B",
+      "type": "process",
+      "x": 4,
+      "y": 2,
+      "servers": 1,
+      "capacity": 12,
+      "seconds": 13,
+      "variation": 25,
+      "machine": false,
+      "routes": [
+        {
+          "to": "verify",
+          "when": "flag",
+          "weight": 1
+        },
+        {
+          "to": "sort",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "name": "Automated verification",
+      "type": "process",
+      "x": 8,
+      "y": 5,
+      "servers": 1,
+      "capacity": 6,
+      "seconds": 36,
+      "variation": 30,
+      "machine": true,
+      "routes": [
+        {
+          "to": "sort",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "sort",
+      "name": "Outbound sorter",
+      "type": "process",
+      "x": 11,
+      "y": 5,
+      "servers": 1,
+      "capacity": 12,
+      "seconds": 8,
+      "variation": 12,
+      "machine": true,
+      "routes": [
+        {
+          "to": "out",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "name": "Dispatch",
+      "type": "sink",
+      "x": 14,
+      "y": 5,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 0,
+      "y": 8,
+      "w": 2,
+      "h": 1
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "w": 2,
+      "h": 1
+    },
+    {
+      "x": 8,
+      "y": 8,
+      "w": 1,
+      "h": 1
+    },
+    {
+      "x": 12,
+      "y": 2,
+      "w": 2,
+      "h": 1
+    }
+  ]
+}

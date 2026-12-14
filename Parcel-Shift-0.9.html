@@ -1,0 +1,3628 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Parcel Shift contributors
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Parcel Shift · Warehouse simulator</title>
+<meta name="theme-color" content="#f4f6f5">
+<style>*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#172f3c;--mid:#566971;--line:#dbe3e3;--green:#006d60;--accent:#ff743b;--bad:#ac411a;--muted:#eef3f1;color:var(--ink);background:#f3f5f3;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p,pre{margin:0}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0;border:1px solid #d1dcdb;background:white;border-radius:8px;padding:0 11px;height:35px;font-size:13px;transition:background .12s,border-color .12s}
+button,select{cursor:pointer;font-weight:550}button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button:hover:enabled,select:hover:enabled{border-color:#98afad;background:#f3f8f7}
+button:disabled,input:disabled,select:disabled{cursor:default;opacity:.48}button:active:enabled{transform:translateY(1px)}
+:focus-visible{outline:3px solid #68b6f3;outline-offset:1px}input{width:100%}select{padding:0 7px}
+button.dark{background:var(--ink);border-color:var(--ink);color:white}button.dark:hover:enabled{background:#2c515e}
+button.orange{background:var(--accent);border-color:var(--accent);color:#2a1b0c;font-weight:650}button.orange:hover:enabled{background:#ff915a}
+button.plain,button.link{padding:0 5px;color:var(--mid);background:transparent;border:none}button.link{color:var(--green);font-size:12px;height:27px;font-weight:660}
+button[aria-pressed=true]{color:var(--green);background:#e3f2ec;border-color:#8dbeb7}
+.wrap{width:min(95%,1660px);margin:auto}
+.line,.brand{display:flex;align-items:center;gap:8px}.line{justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--line)}header>.wrap{height:64px}
+.brand{letter-spacing:-.85px;font-size:21px;font-weight:715;white-space:nowrap}.brand small{background:#eff3f1;font:600 11px ui-monospace,monospace;letter-spacing:.1px;padding:3px 6px;border-radius:5px;color:var(--mid)}
+.seg,.compact{background:#eaf0ee;gap:2px;padding:3px;border-radius:10px}
+.seg button,.compact button{border:0;height:30px;padding:0 13px;background:transparent;color:var(--mid);border-radius:7px}
+.seg button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #1635481c;color:var(--ink);font-weight:670}
+header .seg button{height:31px;padding:0 23px}.compact{background:white;border:1px solid var(--line);padding:2px}.compact button{height:27px;font-size:12px;padding:0 10px}
+.compact button[aria-pressed=true]{color:#05554e;background:#e3eee9}
+.heading{padding:clamp(14px,2.1vh,25px) 0;gap:15px}.title{min-width:0}.title .line{justify-content:flex-start;gap:12px;margin-bottom:4px}
+h1{font-size:clamp(23px,2.15vw,32px);font-weight:675;line-height:1.16;letter-spacing:-.045em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+h2{font-weight:665;letter-spacing:-.45px;font-size:18px}h3{font-size:14px;letter-spacing:-.2px}#badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:650;padding:4px 9px;background:#dcf1e9;color:#066352;white-space:nowrap;border-radius:15px}
+#badge:before{content:'';width:6px;height:6px;border-radius:100%;background:currentColor}
+#badge.pause{color:#985214;background:#ffeedf}#badge.edit{color:#1b629b;background:#e3eef8}
+.sub,.fine,.hint,.footer,p{color:var(--mid);font-size:13px;line-height:1.46}.fine,.hint,.footer{font-size:12px}.sub{overflow-wrap:anywhere}.actions button{height:38px;padding:0 15px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(357px,29vw,425px);gap:16px;align-items:start}
+.card{border:1px solid #d7dfde;border-radius:16px;background:white;min-width:0;box-shadow:0 1px 3px #192f3505,0 6px 25px #172e3303;overflow:hidden}
+.stage{background:linear-gradient(#fafbf9,#f0f5f3 82%,#ebf0ed)}
+.view,.hint{padding:11px 17px}.view .seg{border:1px solid var(--line);padding:2px}.view .seg button{font-size:12px;height:28px;padding:0 11px}
+.viewport{height:clamp(365px,min(48vw,calc(100svh - 360px)),840px);position:relative;background:radial-gradient(#cbdedc 1px,transparent 1.35px) center/18px 18px;isolation:isolate}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;filter:drop-shadow(0 12px 11px #152b3921)}canvas:active{cursor:grabbing}
+#diagram{position:absolute;inset:0;overflow:auto;padding:8px;display:flex}
+.graph{flex:none;position:relative;margin:auto;transform-origin:top left}.graph svg{position:absolute;left:0;top:0}
+.node{position:absolute;width:136px;height:58px;display:block;text-align:left;border-radius:11px;border:1px solid #c7d5d6;box-shadow:0 4px 8px #1534380a;white-space:normal;padding:8px}
+.node span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.node small{display:block;font-size:11px;margin-top:6px;color:var(--mid)}
+.hint{padding:6px 17px 12px;position:relative}.hint .compact button:not(:last-child){font-size:17px}
+#compareStrip,#liveStrip,#editStrip{border-top:1px solid var(--line);padding:14px 18px 12px;background:white}
+.controls{justify-content:flex-start;flex-wrap:wrap;gap:7px}.controls button:last-child{margin-left:auto}#play{min-width:80px}#clock{margin:0 4px;font:600 18px ui-monospace,"SF Mono",Consolas,monospace;letter-spacing:-.6px}
+.timeline{color:var(--mid);font-size:11px;margin-top:10px;gap:13px}.bar{height:5px;background:#e6edea;border-radius:6px;overflow:hidden;flex:1}
+.bar i{height:100%;display:block;background:#078877}
+.controls+.sub{margin-top:9px;font-size:12px}
+aside{padding:17px 19px}.section{min-height:28px;margin-bottom:12px}.metrics{display:flex;justify-content:space-between;color:var(--mid);font-size:12px;gap:6px}.metrics b{font-size:clamp(18px,1.6vw,25px);letter-spacing:-.75px;font-weight:640;color:var(--ink);display:block;margin-top:3px}
+#handed,.good{color:var(--green)}.bad,#error{color:var(--bad)!important}.stack{height:6px;display:flex;margin:12px 0 8px}
+#openBar{background:#81b2dd}#lossBar{background:#f17744}
+#flow{font-size:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#list{max-height:clamp(174px,29vh,310px);overflow:auto;margin:0 -6px 10px}
+.station{padding:0 6px;height:38px;width:100%;border:1px solid transparent;display:flex;align-items:center;gap:8px;text-align:left;justify-content:flex-start}
+.station[aria-pressed=true]{background:#edf5f2;border-color:#d6e6df;color:var(--ink)}
+.num{display:inline-flex;align-items:center;justify-content:center;height:21px;min-width:25px;color:white;border-radius:5px;font-size:11px;font-weight:670;background:var(--lane)}
+.station .stitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.station .stat{font-size:12px;color:var(--mid);font-weight:530;min-width:43px;text-align:right}.station .q{font-size:12px;font-weight:560;color:var(--mid)}
+#selected,#experiments{border-radius:11px;padding:12px 13px;background:#eff4f2;overflow-wrap:anywhere}
+#selected b{display:block;line-height:1.38}#selected .fine,#experiments .sub{margin-top:5px}
+#selected button{font-size:12px;height:29px}
+.foot{margin-top:15px;border-top:1px solid var(--line);padding-top:13px}.foot button{flex:1;height:37px}.footer{padding:11px 2px 14px}
+.footer button{font-size:12px;height:26px}#picker select{flex:1;width:100%}#picker{margin:7px 0}
+label{font-size:12px;font-weight:560;line-height:1.4;color:var(--mid);display:block;min-width:0}
+label input,label select{width:100%;display:block;color:var(--ink);margin-top:4px;font-weight:450}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.fields.three{grid-template-columns:1fr 1fr 1fr}
+#form input,#form select{height:31px;padding:0 7px;font-size:13px}
+#form>label{margin-top:10px}.connections{display:grid;grid-template-columns:minmax(80px,1fr) 77px 48px 25px;gap:5px;align-items:center;margin-top:5px}
+.connections.titleRow{color:var(--mid);font-size:11px}.connections button{padding:0;height:27px}
+#router{border-top:1px solid var(--line);margin-top:14px;padding-top:8px}
+#router .fine{margin-top:8px;font-size:11px}
+#trash{color:#a64324}#editor #validity{padding-top:6px}
+.tip{font-size:13px;padding:12px 13px;background:#ebf4f0;color:#19564b;border-radius:10px;line-height:1.45;margin:12px 0}
+.tip.warn{background:#fff0e4;color:#8e4018}
+table{border-collapse:collapse;font-size:13px;width:100%;text-align:right;margin:10px 0 15px}
+th,td{padding:8px 2px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{color:var(--mid);font-weight:550;font-size:12px}
+th:first-child,td:first-child{text-align:left}td:last-child{font-weight:600}
+.wide{margin-top:11px;width:100%;min-height:37px}.gap{margin-top:15px}
+dialog{border:0;color:var(--ink);border-radius:17px;box-shadow:0 20px 100px #0e2a3852;width:min(550px,95vw);max-height:90svh;overflow:auto;padding:21px 24px 24px}
+dialog::backdrop{background:#18354363;backdrop-filter:blur(3px)}dialog p{margin:10px 0 14px;font-size:14px}dialog h2{font-size:21px}dialog h3{font-size:15px;margin:17px 0 6px}dialog>.line{margin-bottom:11px}
+dialog pre{background:var(--muted);padding:12px;font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap;border-radius:9px;line-height:1.48}dialog textarea{margin-top:8px;display:block;width:100%;height:40svh;padding:10px;font:12px/1.5 ui-monospace,monospace;resize:vertical}
+dialog input[type=file]{height:auto;padding:9px;margin-top:8px}#error{margin-top:9px;font-size:13px;overflow-wrap:anywhere}#error:empty{display:none}
+.template{height:auto;display:block;text-align:left;width:100%;white-space:normal;padding:11px 13px;margin-top:8px;border-radius:10px}
+.template .sub{display:block;margin-top:5px;font-weight:430}.template b{font-size:15px}.template .fine{font-size:11px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);max-width:94%;width:max-content;background:var(--ink);color:white;padding:13px 18px;border-radius:10px;box-shadow:0 5px 27px #152c3b2a;font-size:13px;z-index:8;overflow-wrap:anywhere}
+@media (max-height:820px) and (min-width:980px){header>.wrap{height:54px}.heading{padding:11px 0}.view,.hint{padding-top:6px;padding-bottom:6px}.viewport{height:clamp(345px,calc(100svh - 317px),590px)}.card aside,aside{padding:13px 15px}.station{height:33px}.section{margin-bottom:8px}#flow{padding-bottom:9px;margin-bottom:9px}#selected{padding:9px 11px}.foot{margin-top:10px;padding-top:10px}#liveStrip,#editStrip,#compareStrip{padding:10px 14px}.footer{padding-top:5px}}
+@media(max-width:1199px){.wrap{width:96%}.layout{gap:11px}.controls{gap:5px}.controls button,.controls select{padding:0 8px}#clock{font-size:16px;margin:0 2px}#play{min-width:68px}#liveStrip,#editStrip,#compareStrip{padding-left:11px;padding-right:11px}.view,.hint{padding-left:12px;padding-right:12px}.hint{font-size:11px}}
+@media(min-width:980px){.stage{position:sticky;top:10px}}
+@media(max-width:979px){.wrap{width:94%}.layout{grid-template-columns:1fr}.viewport{height:clamp(290px,57vw,565px)}header .seg button{padding:0 14px}.heading{flex-wrap:wrap}.heading .title{max-width:100%}.controls{gap:8px}.actions button{height:34px}.metrics b{font-size:23px}.hint{font-size:12px}}
+@media(max-width:690px){header>.wrap{height:auto;flex-wrap:wrap;gap:8px;padding:9px 0}header .seg{order:3;width:100%}header .seg button{flex:1;padding:0 8px}.brand{font-size:18px}.brand svg{width:26px}.heading{padding:12px 0;gap:9px}.actions{width:100%}.actions button{padding:0 6px;font-size:12px;flex:auto}.sub{font-size:12px}.compact button,.view .seg button{padding:0 6px;font-size:11px}.view,.hint{padding:7px}.hint{font-size:11px}.view{flex-wrap:wrap}.viewport{min-height:220px;height:65vw}.controls{justify-content:space-between}.controls button{flex:auto;font-size:12px}#clock{font-size:15px}.footer{flex-wrap:wrap}.footer button{padding:0}.footer{gap:4px}aside{padding:14px}.metrics b{font-size:19px}dialog{padding:15px 17px}.template .line{flex-wrap:wrap}.template .fine{white-space:normal}}
+
+</style>
+</head>
+<body>
+<header><div class="wrap line">
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.9</small></div>
+  <div class="line seg"><button id="runTab">Simulate</button><button id="buildTab">Build</button><button id="compareTab">Compare</button></div>
+  <div class="line"><button id="guide" class="plain">Guide</button><button id="files">Open / save</button></div>
+</div></header>
+<noscript>Open this page in a browser with JavaScript enabled.</noscript>
+<main class="wrap">
+<div class="line heading">
+  <div class="title"><div class="line"><h1 id="title"></h1><span id="badge">Live</span></div><div class="sub" id="sub"></div></div>
+  <div class="line actions"><button id="templates">Templates</button><button id="configure">Facility &amp; shift</button><button id="build" class="dark">Customize</button></div>
+</div>
+<div class="layout">
+<section class="stage card">
+  <div class="line view">
+    <div class="line seg"><button id="home">3D floor</button><button id="top">Top</button><button id="map">Workflow</button></div>
+    <div class="line compact" id="viewTools"><button id="routes" aria-pressed="true">Routes</button><button id="tags" aria-pressed="true">Tags</button><button id="pixel" aria-pressed="false">Pixel</button></div>
+    <div id="key" class="sub" hidden>Choose any station</div>
+  </div>
+  <div class="viewport" id="viewport">
+    <canvas width="960" height="590" tabindex="0" id="world" aria-label="Interactive warehouse. Drag to orbit, scroll to zoom, click any station to inspect. Use Build to move it."></canvas>
+    <div id="diagram" hidden></div>
+  </div>
+  <div class="line hint"><span id="hint"></span><div class="line compact"><button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button><button id="focus">Focus</button></div></div>
+  <div id="liveStrip">
+    <div class="line controls"><button id="play" class="dark">Pause</button><strong id="clock">00:00:00</strong><select id="speed" aria-label="Simulation speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="5">5×</option><option value="30">30×</option><option value="120">120×</option><option value="600">600×</option></select><button id="step">+1 min</button><button id="jump">+15 min</button><button id="finish">Finish</button><button id="reset" class="plain">Reset</button></div>
+    <div class="line timeline"><span>Start</span><div class="bar"><i id="progress"></i></div><span id="end"></span></div>
+  </div>
+  <div id="editStrip" hidden>
+    <div class="line controls"><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="arrange">Arrange</button><button id="cancel">Discard</button><button id="apply" class="dark">Run design</button></div>
+    <div id="validity" role="status" class="sub"></div>
+  </div>
+  <div id="compareStrip" hidden>
+    <div class="line controls"><button id="seeReference">Reference</button><button id="seeVariant">Proposal</button><button id="back">Edit proposal</button><button id="accept" class="dark">Run proposal</button></div>
+    <div class="sub">Preview the two floor plans. Neither forecast changes the live run.</div>
+  </div>
+</section>
+<aside class="card">
+  <div id="run">
+    <div class="line section"><h2>Shift monitor</h2><button id="trace" class="link">Trace parcel ↗</button></div>
+    <div class="metrics"><div>Arrivals<b id="arrived"></b></div><div>On floor<b id="inside"></b></div><div>Handed off<b id="handed"></b></div><div>Refused<b id="refused"></b></div></div>
+    <div class="bar stack"><i id="okBar"></i><i id="openBar"></i><i id="lossBar"></i></div>
+    <div id="flow" class="sub"></div>
+    <div class="line section"><h3>Stations</h3><span class="fine">Queue · Utilization</span></div>
+    <div id="list"></div>
+    <div id="selected"></div>
+    <div class="line foot"><button id="forecast">Forecast</button><button id="improve" class="orange">Test a change</button></div>
+  </div>
+  <div id="editor" hidden>
+    <div class="line section"><h2>Build your floor</h2><button id="add" class="dark">+ Add</button></div>
+    <div class="line" id="picker"></div>
+    <div id="form"></div>
+    <div class="line foot"><button id="trash">Remove</button><button class="orange" id="evaluate">Compare shift ↗</button></div>
+  </div>
+  <div id="compare" hidden>
+    <div class="line section"><h2>Compare shifts</h2><button id="pairExport" class="link">Export ↗</button></div>
+    <div id="analysis"></div>
+    <div id="experiments"></div>
+  </div>
+</aside>
+</div>
+<div class="line footer"><div id="footnote">Simulation estimates · Station footprints are schematic</div><button class="plain" id="license">MIT license · Developer tools</button></div>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="line"><h2 id="modalTitle"></h2><button class="plain" id="close" aria-label="Close">✕</button></div><div id="body"></div><div id="error" role="alert"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<script type="text/plain" id="notice">MIT License
+
+Copyright (c) 2026 Parcel Shift contributors
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
+<script>/* Orthographic triangle renderer, Z up. Input positions and depth are in metres.
+   Face order controls lighting only. Append ! to a hex color to skip shading. */
+(function () {
+  'use strict';
+
+  function cameraFrame({ yaw, pitch, scale, center = [0, 0, 0], offsetX = 0, offsetY = 0 }, w, h) {
+    const s = Math.sin(yaw),
+      c = Math.cos(yaw),
+      t = Math.sin(pitch),
+      u = Math.cos(pitch);
+    const [x, y, z] = center;
+    return [
+      c * scale,
+      s * scale,
+      w / 2 + offsetX - (c * x + s * y) * scale,
+      s * t * scale,
+      -c * t * scale,
+      -u * scale,
+      h / 2 + offsetY - (s * t * x - c * t * y - u * z) * scale,
+      s * u,
+      -c * u,
+      t,
+      -s * u * x + c * u * y - t * z,
+    ];
+  }
+
+  function light(a, b, c) {
+    const ax = b[0] - a[0],
+      ay = b[1] - a[1],
+      az = b[2] - a[2];
+    const bx = c[0] - a[0],
+      by = c[1] - a[1],
+      bz = c[2] - a[2];
+    const x = ay * bz - by * az,
+      y = az * bx - bz * ax,
+      z = ax * by - bx * ay;
+    const length = Math.sqrt(x * x + y * y + z * z) || 1;
+    const sun = Math.max(0, (-0.48 * x - 0.38 * y + 0.85 * z) / length);
+    return 0.7 + (0.12 * z) / length + 0.28 * sun;
+  }
+
+  // Shared face colors for both renderers. Separate ramps keep steel,
+  // cartons, safety clothing and the two route colors legible at low resolution.
+  const swatches = [
+    0x10132a, 0x1b2540, 0x2b3e57, 0x415974, 0x577088, 0x728da3, 0x8eaabc, 0xa7becd, 0xbecedc, 0xcbd9e6,
+    0xd6e2ee, 0xe5edf6, 0xf1f6fa, 0xfffbec, 0xffe4b0, 0xffcd8e, 0x3d2540, 0x643845, 0x8e5149, 0xb1704f,
+    0xd09457, 0xe6a86c, 0xf6bf84, 0xffd9ad, 0x74233a, 0xb83238, 0xe5492d, 0xff6822, 0xff9325, 0xffb828,
+    0xffdc47, 0xfff097, 0x132d68, 0x173e9b, 0x1c59cc, 0x177aff, 0x469efd, 0x6fc8ff, 0x98deff, 0xcdf6ff,
+    0x06394a, 0x09565b, 0x007365, 0x009d7d, 0x0ebd95, 0x2be5bc, 0x6ef5cf, 0xa5ffe6, 0x2f5844, 0x558841,
+    0x82aa2e, 0xaace24, 0xe5f139, 0xf4ff88, 0xff716c, 0xffac87,
+  ];
+  const matched = new Map();
+  function retroColor(r, g, b) {
+    r = Math.min(255, Math.round(r));
+    g = Math.min(255, Math.round(g));
+    b = Math.min(255, Math.round(b));
+    const key = (r << 16) | (g << 8) | b;
+    let result = matched.get(key);
+    if (result !== undefined) return result;
+    let min = Infinity;
+    for (const s of swatches) {
+      const d = (r - (s >> 16)) ** 2 + (g - ((s >> 8) & 255)) ** 2 + (b - (s & 255)) ** 2;
+      if (d < min) {
+        min = d;
+        result = s;
+      }
+    }
+    matched.set(key, result);
+    return result;
+  }
+
+  function webGL(gl) {
+    function shader(type, code) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, code);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(sh));
+      return sh;
+    }
+    const program = gl.createProgram();
+    gl.attachShader(
+      program,
+      shader(
+        gl.VERTEX_SHADER,
+        `
+      attribute vec3 pos;
+      attribute vec4 rgba;
+      uniform vec2 pixels;
+      varying lowp vec4 color;
+      void main() {
+        gl_Position = vec4(pos.xy * pixels + vec2(-1.,1.), -pos.z / 64., 1.);
+        color = rgba;
+      }`,
+      ),
+    );
+    gl.attachShader(
+      program,
+      shader(
+        gl.FRAGMENT_SHADER,
+        `
+      varying lowp vec4 color;
+      void main() { gl_FragColor = color; }`,
+      ),
+    );
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    const pixels = gl.getUniformLocation(program, 'pixels');
+    const pos = gl.getAttribLocation(program, 'pos'),
+      rgba = gl.getAttribLocation(program, 'rgba');
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.enableVertexAttribArray(pos);
+    gl.vertexAttribPointer(pos, 3, gl.FLOAT, false, 16, 0);
+    gl.enableVertexAttribArray(rgba);
+    gl.vertexAttribPointer(rgba, 4, gl.UNSIGNED_BYTE, true, 16, 12);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    return (data, n, w, h) => {
+      gl.viewport(0, 0, w, h);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (!n) return;
+      gl.uniform2f(pixels, 2 / w, -2 / h);
+      gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, n * 12), gl.STREAM_DRAW);
+      gl.drawArrays(gl.TRIANGLES, 0, n * 3);
+    };
+  }
+
+  // No GPU required. Incremental barycentric rasterization avoids sorting
+  // by triangle centroid, which fails for long conveyors and ground slabs.
+  function software(ctx) {
+    let image, depth, pixels;
+    return (data, n, w, h) => {
+      if (!image || image.width !== w || image.height !== h) {
+        image = ctx.createImageData(w, h);
+        depth = new Float32Array(w * h);
+        pixels = new Uint32Array(image.data.buffer);
+      }
+      pixels.fill(0);
+      depth.fill(-Infinity);
+      const colors = new Uint32Array(data.buffer);
+      for (let i = 0; i < 12 * n; i += 12) {
+        const ax = data[i],
+          ay = data[i + 1],
+          az = data[i + 2];
+        const bx = data[i + 4],
+          by = data[i + 5],
+          bz = data[i + 6];
+        const cx = data[i + 8],
+          cy = data[i + 9],
+          cz = data[i + 10];
+        const left = Math.max(0, Math.floor(Math.min(ax, bx, cx)));
+        const top = Math.max(0, Math.floor(Math.min(ay, by, cy)));
+        const right = Math.min(w, Math.ceil(Math.max(ax, bx, cx)));
+        const bottom = Math.min(h, Math.ceil(Math.max(ay, by, cy)));
+        if (left >= right || top >= bottom) continue;
+        const area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+        if (Math.abs(area) < 1e-6) continue;
+        const ux = (cy - ay) / area,
+          uy = (ax - cx) / area;
+        const vx = (ay - by) / area,
+          vy = (bx - ax) / area;
+        const color = colors[i + 3];
+        for (let y = top; y < bottom; y++) {
+          let u = ux * (left + 0.5 - ax) + uy * (y + 0.5 - ay);
+          let v = vx * (left + 0.5 - ax) + vy * (y + 0.5 - ay);
+          let p = w * y + left;
+          for (let x = left; x < right; x++, p++, u += ux, v += vx) {
+            if (u < -1e-7 || v < -1e-7 || u + v > 1.0000001) continue;
+            const z = az + u * (bz - az) + v * (cz - az);
+            if (z < depth[p]) continue;
+            pixels[p] = color;
+            depth[p] = z;
+          }
+        }
+      }
+      ctx.putImageData(image, 0, 0);
+    };
+  }
+
+  window.createRenderer = function createRenderer(canvas) {
+    const gl = canvas.getContext('webgl', {
+      alpha: true,
+      antialias: true,
+      depth: true,
+      powerPreference: 'low-power',
+    });
+    let paint = gl ? webGL(gl) : software(canvas.getContext('2d'));
+    const palette = new Map();
+    let retro = false;
+    const originalSampling = canvas.style?.imageRendering || '';
+    function setRetro(enabled) {
+      retro = Boolean(enabled);
+      if (canvas.style) canvas.style.imageRendering = retro ? 'pixelated' : originalSampling;
+    }
+    let data = new Float32Array(0),
+      bytes,
+      last;
+    if (gl) {
+      canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+      canvas.addEventListener('webglcontextrestored', () => {
+        paint = webGL(gl);
+        if (last) draw(...last);
+      });
+    }
+    function project(p, camera) {
+      const f = cameraFrame(camera, canvas.clientWidth, canvas.clientHeight);
+      return [
+        f[0] * p[0] + f[1] * p[1] + f[2],
+        f[3] * p[0] + f[4] * p[1] + f[5] * p[2] + f[6],
+        f[7] * p[0] + f[8] * p[1] + f[9] * p[2] + f[10],
+      ];
+    }
+    function draw(mesh, camera) {
+      last = [mesh, camera];
+      const width = canvas.clientWidth,
+        height = canvas.clientHeight;
+      if (!width || !height || (gl && gl.isContextLost())) return;
+      const ratio = retro
+        ? Math.min(0.75, 480 / width, 272 / height)
+        : Math.min(
+            window.devicePixelRatio || 1,
+            gl ? 3 : 2,
+            Math.sqrt((gl ? 6500000 : 2400000) / (width * height)),
+          );
+      const w = Math.max(1, Math.round(width * ratio)),
+        h = Math.max(1, Math.round(height * ratio));
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
+      const f = cameraFrame(camera, width, height);
+      if (mesh.length * 12 > data.length) {
+        data = new Float32Array(Math.ceil(mesh.length * 1.25) * 12);
+        bytes = new Uint8ClampedArray(data.buffer);
+      }
+      let j = 0;
+      for (let i = 0; i < mesh.length; i++) {
+        const tri = mesh[i],
+          key = tri[3];
+        let rgb = palette.get(key);
+        if (!rgb) {
+          const hex = parseInt(key.slice(1, 7), 16);
+          rgb = [hex >> 16, (hex >> 8) & 255, hex & 255, key.endsWith('!')];
+          palette.set(key, rgb);
+        }
+        const k = rgb[3] ? 1 : light(tri[0], tri[1], tri[2]);
+        const cool = Math.max(0, 1 - k);
+        let r = rgb[0] * k,
+          g = rgb[1] * (k + 0.03 * cool),
+          b = rgb[2] * (k + 0.09 * cool);
+        if (retro) {
+          const tone = retroColor(r, g, b);
+          r = tone >> 16;
+          g = (tone >> 8) & 255;
+          b = tone & 255;
+        }
+        for (let m = 0; m < 3; m++) {
+          const p = tri[m],
+            x = p[0],
+            y = p[1],
+            z = p[2];
+          data[j] = (f[0] * x + f[1] * y + f[2]) * (w / width);
+          data[j + 1] = (f[3] * x + f[4] * y + f[5] * z + f[6]) * (h / height);
+          data[j + 2] = f[7] * x + f[8] * y + f[9] * z + f[10];
+          const q = j * 4 + 12;
+          bytes[q] = r;
+          bytes[q + 1] = g;
+          bytes[q + 2] = b;
+          bytes[q + 3] = 255;
+          j += 4;
+        }
+      }
+      paint(data, mesh.length, w, h);
+    }
+    return { draw, project, setRetro };
+  };
+})();
+
+;
+/* Parcel Shift project format. Pure data in, a fresh canonical project out.
+ * Browser and Node use exactly the same validation and templates. */
+(function(root, make) {
+  'use strict';
+  const api = make();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.ShiftConfig = api;
+})(globalThis, function() {
+  'use strict';
+  function fail(path, reason) {
+    throw new RangeError(path + ' ' + reason);
+  }
+  function record(value, path, keys) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) fail(path, 'must be an object.');
+    for (const k of Object.keys(value)) if (!keys.includes(k)) fail(path + '.' + k, 'is not a supported field.');
+    return value;
+  }
+  function list(value, path, min, max, convert) {
+    if (!Array.isArray(value) || value.length < min || value.length > max)
+      fail(path, 'must be an array with ' + min + '–' + max + ' entries.');
+    return Array.from(value, (row, i) => convert(row, path + '[' + i + ']'));
+  }
+  function number(v, path, lo, hi, whole = false) {
+    if (!Number.isFinite(v) || whole && !Number.isSafeInteger(v) || v < lo || v > hi)
+      fail(path, 'must be ' + (whole ? 'an integer' : 'a number') + ' from ' + lo + ' to ' + hi + '.');
+    return v;
+  }
+  const int = (v,p,a,b) => number(v,p,a,b,true);
+  function choice(v, path, choices) {
+    if (!choices.includes(v)) fail(path, 'must be one of ' + choices.join(', ') + '.');
+    return v;
+  }
+  function label(v, path, max) {
+    if (typeof v !== 'string' || !v.trim() || v.trim().length > max || /[\x00-\x1f\x7f]/.test(v))
+      fail(path, 'must be a single line of 1–' + max + ' characters.');
+    return v.trim();
+  }
+
+  function id(v,path) {
+    if (typeof v !== 'string' || !/^[A-Za-z][A-Za-z0-9_-]{0,23}$/.test(v) ||
+        Object.hasOwn(Object.prototype, v))
+      fail(path, 'needs 1–24 letters, numbers, underscores or hyphens. Start with a letter and avoid reserved names.');
+    return v;
+  }
+  const kinds = ['regular','heavy','flag'];
+  const conditions = [...kinds,'any'];
+  const projectKeys = ['$schema','version','name','width','depth','minutes','volume','seed','speed','pattern','flagPct','heavyPct','stations','obstacles','feed'];
+  const stationKeys = ['id','name','type','x','y','servers','capacity','seconds','variation','machine','routes'];
+  const edgeKeys = ['to','when','weight'];
+  const rowKeys = ['at','kind'];
+  const obstacleKeys = ['x','y','w','h'];
+  function edge(raw,path) {
+    record(raw,path,edgeKeys);
+    const {to,when='any',weight=1} = raw;
+    return {to:id(to,path+'.to'),when:choice(when,path+'.when',conditions),weight:int(weight,path+'.weight',1,1000)};
+  }
+  function readStation(raw,path,width,depth) {
+    record(raw,path,stationKeys);
+    const {id:key,type='process',name=key,x,y,servers=1,variation=20,seconds=12,machine=false,routes=[]} = raw;
+    id(key,path+'.id');
+    int(servers,path+'.servers',1,64);
+    const {capacity=Math.max(8,servers)}=raw;
+    if (typeof machine !== 'boolean') fail(path+'.machine','must be true or false.');
+    return {
+      id:key,
+      name:label(name,path+'.name',48),
+      type:choice(type,path+'.type',['source','process','sink']),
+      x:int(x,path+'.x',0,width-1),
+      y:int(y,path+'.y',0,depth-1),
+      servers,
+      capacity:int(capacity,path+'.capacity',servers,100000),
+      seconds:number(seconds,path+'.seconds',.1,3600),
+      variation:number(variation,path+'.variation',0,90),
+      machine,
+      routes:list(routes,path+'.routes',0,256,edge)
+    };
+  }
+  function station(key,type='process',x=0,y=0) {
+    return readStation({id:key,type,x,y},'station',200,200);
+  }
+  function validateGraph(stations) {
+    const byId=new Map(), degree=new Map();
+    for (const s of stations) {
+      if (byId.has(s.id)) fail(s.id,'appears twice. Give each station a distinct ID.');
+      byId.set(s.id,s);
+      degree.set(s.id,0);
+    }
+    const starts=stations.filter(s=>s.type==='source');
+    if (starts.length!==1) fail('The workflow','needs exactly one source.');
+    if (!stations.some(s=>s.type==='sink')) fail('The workflow','needs an exit (sink).');
+    for (const s of stations) {
+      if (s.type==='sink') {
+        if (s.routes.length) fail(s.id,'is an exit. Remove its outgoing routes.');
+        continue;
+      }
+      const matches=new Set();
+      for (const r of s.routes) {
+        if (!byId.has(r.to)) fail(s.id,'points to missing station '+r.to+'.');
+        if (r.to===s.id) fail(s.id,'cannot route back to itself.');
+        if (byId.get(r.to).type==='source') fail(s.id,'cannot send parcels to the source.');
+        matches.add(r.when);
+        degree.set(r.to,degree.get(r.to)+1);
+      }
+      if (!matches.has('any') && !kinds.every(k=>matches.has(k)))
+        fail(s.id,'needs an “any” route or a route for each parcel class.');
+    }
+    // A single root, no other zero-indegree nodes and a completed topological
+    // traversal guarantee that every node is reachable from the source.
+    for (const s of stations) if (s.type!=='source' && degree.get(s.id)===0)
+      fail(s.id,'is unreachable. Connect an incoming route from another station.');
+    const queue=starts.slice();
+    for (let i=0;i<queue.length;i++) {
+      for (const r of queue[i].routes) {
+        const n=degree.get(r.to)-1;
+        degree.set(r.to,n);
+        if (!n) queue.push(byId.get(r.to));
+      }
+    }
+    if (queue.length!==stations.length) {
+      const loop=stations.find(s=>degree.get(s.id)>0);
+      fail('The workflow','contains a cycle. Check connections leading to '+loop.id+'.');
+    }
+  }
+  function normalize(raw) {
+    record(raw,'Project',projectKeys);
+    // The link belongs to an editor and is never loaded or used by the model.
+    if (raw.$schema!==undefined) label(raw.$schema,'$schema',512);
+    const {version=1,name='My facility',width=16,depth=11,minutes=480,seed=97001,
+      speed=1.25,pattern='even',flagPct=10,heavyPct=5,feed,stations,obstacles=[]}=raw;
+    const {volume=feed===undefined?2000:feed?.length}=raw;
+    const out={
+      version:choice(version,'version',[1]),
+      name:label(name,'name',80),
+      width:int(width,'width',4,200),
+      depth:int(depth,'depth',4,200),
+      minutes:int(minutes,'minutes',1,1440),
+      volume:int(volume,'volume',1,100000),
+      seed:int(seed,'seed',0,4294967295),
+      speed:number(speed,'speed',.2,5),
+      pattern:choice(pattern,'pattern',['even','waves','front']),
+      flagPct:number(flagPct,'flagPct',0,100),
+      heavyPct:number(heavyPct,'heavyPct',0,100)
+    };
+    if (flagPct+heavyPct>100) fail('flagPct + heavyPct','cannot exceed 100%.');
+    out.stations=list(stations,'stations',2,64,(s,p)=>readStation(s,p,width,depth));
+    validateGraph(out.stations);
+    out.obstacles=list(obstacles,'obstacles',0,100,(r,p)=>{
+      record(r,p,obstacleKeys);
+      const {x,y,w=1,h=1}=r;
+      return {x:int(x,p+'.x',0,width-1),y:int(y,p+'.y',0,depth-1),
+        w:int(w,p+'.w',1,width-x),h:int(h,p+'.h',1,depth-y)};
+    });
+    if (feed!==undefined) {
+      if (!Array.isArray(feed)||feed.length!==volume)
+        fail('feed','must contain exactly one arrival per parcel in volume.');
+      let previous=0;
+      out.feed=list(feed,'feed',1,100000,(r,p)=>{
+        record(r,p,rowKeys);
+        const at=int(r.at,p+'.at',previous,minutes*60000);
+        previous=at;
+        return {at,kind:choice(r.kind,p+'.kind',kinds)};
+      });
+    }
+    return out;
+  }
+
+  // Compact declarations keep the six bundled examples legible. The exported
+  // project files contain explicit fields and do not depend on these helpers.
+  const to=(id,when='any',weight=1)=>({to:id,when,weight});
+  const source=(name,x,y,...routes)=>({id:'in',name,type:'source',x,y,routes});
+  const exit=(id,name,x,y)=>({id,name,type:'sink',x,y});
+  const step=(id,name,x,y,servers,capacity,seconds,variation,machine,...routes)=>
+    ({id,name,type:'process',x,y,servers,capacity,seconds,variation,machine,routes});
+  const block=(x,y,w=1,h=1)=>({x,y,w,h});
+  const samples = {
+    parcel: {
+      name:'Parcel hub',
+      description:'Two staffed scan desks, a large-carton scale and a separate verification path.',
+      width:16,depth:11,minutes:480,volume:2000,seed:97001,speed:1.25,pattern:'waves',flagPct:10,heavyPct:5,
+      stations:[
+        source('Receiving',1,5,to('scale','heavy'),to('deskA'),to('deskB')),
+        step('scale','Large carton scale',4,5,1,5,28,15,true,to('deskA'),to('deskB')),
+        step('deskA','Scan desk A',4,8,1,12,13,25,false,to('verify','flag'),to('sort')),
+        step('deskB','Scan desk B',4,2,1,12,13,25,false,to('verify','flag'),to('sort')),
+        step('verify','Automated verification',8,5,1,6,36,30,true,to('sort')),
+        step('sort','Outbound sorter',11,5,1,12,8,12,true,to('out')),
+        exit('out','Dispatch',14,5)
+      ],
+      obstacles:[block(0,8,2),block(0,2,2),block(8,8),block(12,2,2)]
+    },
+    forwarding: {
+      name:'Freight forwarding',
+      description:'Separate document checks, oversize handling and export consolidation.',
+      width:32,depth:18,minutes:600,volume:6800,seed:113,speed:1.6,pattern:'front',flagPct:13,heavyPct:9,
+      stations:[
+        source('Inbound freight',1,9,to('register')),
+        step('register','Register shipment',5,9,3,45,8,20,false,to('oversize','heavy'),to('capture')),
+        step('capture','Measure and weigh',10,13,2,24,5,15,true,to('documents','flag'),to('merge')),
+        step('oversize','Special freight desk',10,4,2,20,42,35,false,to('merge')),
+        step('documents','Document review',16,14,3,30,58,25,false,to('merge')),
+        step('merge','Consolidation',21,9,4,70,11,20,false,to('linehaul','heavy'),to('air')),
+        exit('linehaul','Road carrier',29,4),exit('air','Airport transfer',29,13)
+      ],
+      obstacles:[block(3,14,4,2),block(7,0,7,2),block(15,5,2,4),block(24,6,2,6)]
+    },
+    returns: {
+      name:'Returns center',
+      description:'Inspect returns and route them to restocking, repair, or a separate disposition.',
+      width:20,depth:14,minutes:480,volume:1200,seed:701,speed:1,pattern:'even',flagPct:16,heavyPct:8,
+      stations:[
+        source('Returns counter',1,7,to('check')),
+        step('check','Identify return',4,7,1,15,19,30,false,to('inspect')),
+        step('inspect','Condition inspection',8,7,2,18,42,30,false,
+          to('repair','flag',4),to('reject','flag',1),to('bulk','heavy'),to('stock')),
+        step('repair','Repair bench',13,11,2,20,180,45,false,to('stock')),
+        step('bulk','Large item desk',13,3,1,8,70,15,false,to('stock')),
+        exit('reject','Disposition hold',18,11),exit('stock','Return to stock',18,5)
+      ],
+      obstacles:[block(3,2,5,1),block(10,9,1,3),block(15,8,3)]
+    },
+    ecommerce: {
+      name:'Order fulfillment',
+      description:'Fix a packing bottleneck by changing staff or routing weights.',
+      width:36,depth:20,minutes:540,volume:4500,seed:1702,speed:1.4,pattern:'waves',flagPct:8,heavyPct:7,
+      stations:[
+        source('Released orders',1,10,to('pick')),
+        step('pick','Order picking',6,10,6,80,23,30,false,to('large','heavy'),to('packA','any',3),to('packB','any',2)),
+        step('packA','Packing line A',14,16,1,40,18,25,false,to('label')),
+        step('packB','Packing line B',14,10,2,32,18,25,false,to('label')),
+        step('large','Oversize packing',14,4,1,15,43,25,false,to('label')),
+        step('label','Print and apply',23,10,1,45,4,10,true,to('express','flag'),to('ground','heavy'),to('ground','any',4),to('express')),
+        exit('express','Express carrier',33,15),exit('ground','Ground carrier',33,5)
+      ],
+      obstacles:[block(2,3,7,2),block(2,15,7,2),block(18,7,2,7),block(26,7,2,7)]
+    },
+    sorter: {
+      name:'Regional sorter',
+      description:'A 100,000-parcel shift with parallel inductions, manual review and regional exits.',
+      width:100,depth:55,minutes:840,volume:100000,seed:4407,speed:3.5,pattern:'waves',flagPct:2,heavyPct:4,
+      stations:[
+        source('Inbound merge',2,27,to('induct1'),to('induct2'),to('induct3'),to('induct4')),
+        ...[47,34,20,7].map((y,i)=>step('induct'+(i+1),'Induction '+(i+1),17,y,1,80,.95,10,true,
+          to('manual','flag'),to('large','heavy'),to(i<2?'north':'south'))),
+        step('manual','Review team',38,33,4,70,36,35,false,to('north'),to('south')),
+        step('large','Large freight bypass',38,21,2,60,10,15,true,to('oversize')),
+        step('north','Upper sorter',63,40,2,150,1.05,8,true,to('region1','any',3),to('region2','any',2),to('region3')),
+        step('south','Lower sorter',63,14,2,150,1.05,8,true,to('region4'),to('region5','any',2),to('region6','any',2)),
+        exit('oversize','Freight exit',97,27),
+        ...[50,42,35,19,12,4].map((y,i)=>exit('region'+(i+1),'Region '+(i+1),97,y))
+      ],
+      obstacles:[block(9,10,2,12),block(9,33,2,12),block(26,10,6,10),block(26,35,6,10),block(49,9,5,15),block(49,31,5,15),block(77,12,4,30)]
+    },
+    minimal: {
+      name:'Blank workflow',
+      description:'Start small with one workbench between entry and exit.',
+      width:8,depth:6,minutes:240,volume:300,seed:1,speed:1,pattern:'even',flagPct:0,heavyPct:0,
+      stations:[
+        source('Entry',1,3,to('work')),
+        step('work','Workbench',4,3,1,8,17,20,false,to('out')),
+        exit('out','Exit',6,3)
+      ]
+    }
+  };
+  function presets() {
+    return Object.entries(samples).map(([id,{name,description}])=>({id,name,description}));
+  }
+  function preset(key='parcel') {
+    if (typeof key!=='string'||!Object.hasOwn(samples,key)) fail('Template','must be one of '+Object.keys(samples).join(', ')+'.');
+    const {description,...project}=samples[key];
+    return normalize(project);
+  }
+  return Object.freeze({normalize,presets,preset,station});
+});
+
+
+;
+/* Floor geometry in one-metre cells. Origins and destinations occupy tiles.
+ * Other stations and rectangular obstructions cannot be crossed. */
+(function (root, create) {
+  if (typeof module === 'object' && module.exports) module.exports = create();
+  else root.ShiftRoutes = create();
+})(globalThis, function () {
+  'use strict';
+
+  const integer = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  const failed = errors => ({ok:false, errors, paths:[]});
+  const WALL = 1, STATION = 2;
+  const tag = (s,i) => typeof s?.id === 'string' && /^[a-zA-Z0-9_.-]{1,48}$/.test(s.id)
+    ? s.id : 'station ' + (i+1);
+
+  function read(config, positions=true, edges=true) {
+    const errors = [];
+    const {width, depth, stations, obstacles=[]} = config || {};
+    if (!integer(width,4,200) || !integer(depth,4,200))
+      errors.push('Set room width and depth to whole metres from 4 to 200.');
+    if (!Array.isArray(stations) || stations.length > 64)
+      errors.push('Use an array of up to 64 stations.');
+    if (!Array.isArray(obstacles) || obstacles.length > 100)
+      errors.push('Use an array of up to 100 rectangular obstacles.');
+    if (errors.length) return {errors};
+
+    // A one-tile border prevents wraparound from one row to the next.
+    const stride=width+2, count=stride*(depth+2);
+    const key = (x,y) => (y+1)*stride+x+1;
+    const point = k => ({x:k%stride-1,y:Math.floor(k/stride)-1});
+    const inside = p => integer(p?.x,0,width-1) && integer(p.y,0,depth-1);
+    const tiles = new Uint8Array(count).fill(WALL);
+    for (let y=0;y<depth;y++) tiles.fill(0,key(0,y),key(width,y));
+    for (const [i,o] of obstacles.entries()) {
+      const {w=1,h=1}=o || {};
+      if (!inside(o) || !integer(w,1,width-o.x) || !integer(h,1,depth-o.y)) {
+        errors.push('Obstacle '+(i+1)+' needs a whole, positive width and height and must fit inside the room.');
+        continue;
+      }
+      let overlap=false;
+      for (let y=o.y;y<o.y+h;y++) for (let x=o.x;x<o.x+w;x++) {
+        const k=key(x,y);
+        if (tiles[k]) overlap=true;
+        tiles[k]=WALL;
+      }
+      if (overlap) errors.push('Obstacle '+(i+1)+' overlaps an earlier obstacle. Separate the rectangles.');
+    }
+
+    const byId=new Map(), cell=[], links=[];
+    for (const [i,s] of stations.entries()) {
+      if (edges && (typeof s?.id !== 'string' || !s.id.trim() || byId.has(s.id))) {
+        errors.push('Station '+(i+1)+' needs a unique, nonempty ID.');
+        continue;
+      }
+      if (edges) byId.set(s.id,i);
+      if (!positions) continue;
+      if (!inside(s)) {
+        errors.push('Move '+tag(s,i)+' to a whole tile inside the room.');
+        continue;
+      }
+      const k=key(s.x,s.y);
+      if (tiles[k]) errors.push(tag(s,i)+' overlaps '+(tiles[k]===WALL?'an obstacle':'another station')+'. Choose a free tile.');
+      else tiles[k]=STATION;
+      cell[i]=k;
+    }
+    if (errors.length) return {errors};
+    if (edges) for (const [i,s] of stations.entries()) {
+      const targets=new Set();
+      if (s.routes !== undefined && !Array.isArray(s.routes)) {
+        errors.push('Use an array of routes at '+tag(s,i)+'.');
+        continue;
+      }
+      for (const r of s.routes || []) {
+        const j=byId.get(r?.to);
+        if (j === undefined) {
+          errors.push('Choose an existing route destination at '+tag(s,i)+'.');
+          break;
+        }
+        targets.add(j);
+      }
+      links.push([...targets]);
+    }
+    return {errors,width,depth,tiles,cell,key,point,stations,links,step:[1,stride,-1,-stride]};
+  }
+
+  // One breadth-first search per origin. A station may be the final step of
+  // a route but never a shortcut on the way to any other destination.
+  function trace(b,checkOnly) {
+    const {tiles,stations,links,cell,step,point}=b;
+    const prev=new Int32Array(tiles.length), queue=new Int32Array(tiles.length);
+    // A dense graph can reuse a long aisle hundreds of times. Share read-only
+    // coordinates within a plan without sharing any mutable station record.
+    const paths=[], errors=[], cache=[];
+    const coord=k=>cache[k] || (cache[k]=Object.freeze(point(k)));
+    for (const [i,targets] of links.entries()) {
+      if (!targets.length) continue;
+      const start=cell[i];
+      prev.fill(-1);
+      prev[start]=start;
+      queue[0]=start;
+      const goals=new Set(targets.map(j=>cell[j]));
+      goals.delete(start);
+      for (let head=0,tail=1; head<tail && goals.size; head++) {
+        const k=queue[head];
+        for (const delta of step) {
+          const n=k+delta;
+          if (tiles[n]===WALL || prev[n]!==-1) continue;
+          prev[n]=k;
+          if (tiles[n]===STATION) goals.delete(n);
+          else queue[tail++]=n;
+        }
+      }
+      if (checkOnly) {
+        if (goals.size) return false;
+        continue;
+      }
+      for (const j of targets) {
+        const end=cell[j];
+        if (prev[end]===-1) {
+          errors.push('No open path from '+tag(stations[i],i)+' to '+tag(stations[j],j)+'. Clear an aisle or move a station.');
+          break;
+        }
+        const points=[];
+        for (let k=end;;k=prev[k]) {
+          points.push(coord(k));
+          if (k===start) break;
+        }
+        paths.push({from:stations[i].id,to:stations[j].id,points:points.reverse(),distance:points.length-1});
+      }
+    }
+    if (checkOnly) return true;
+    return errors.length ? failed(errors) : {ok:true, errors, paths};
+  }
+
+  function plan(config) {
+    const b=read(config);
+    return b.errors.length ? failed(b.errors) : trace(b,false);
+  }
+
+  // Offer a central free tile. Prefer one off the current route network so
+  // adding a disconnected station to a valid draft need not reroute the rest.
+  function vacancy(config) {
+    const b=read(config,true,false);
+    if (b.errors.length) return null;
+    const {width,depth,tiles,key}=b;
+    const used=new Set();
+    for (const path of plan(config).paths) for (const p of path.points) used.add(key(p.x,p.y));
+    let best=null,score=Infinity;
+    for (let y=0;y<depth;y++) for (let x=0;x<width;x++) {
+      const k=key(x,y);
+      if (tiles[k]) continue;
+      const cost=(used.has(k)?1e6:0)+(2*x+1-width)**2+(2*y+1-depth)**2;
+      if (cost<score) {score=cost; best={x,y};}
+    }
+    return best;
+  }
+
+  // Longest upstream chain places each level one column further east.
+  // Break ties by input order, and open cycles deterministically so unfinished
+  // diagrams can still be positioned before workflow validation.
+  function levels(b) {
+    const {stations,links}=b;
+    const incoming=stations.map(()=>0), depth=stations.map(()=>0);
+    const remaining=new Set(stations.keys());
+    for (const row of links) for (const j of row) incoming[j]++;
+    while (remaining.size) {
+      let i;
+      for (const next of remaining) if (!incoming[next]) {i=next; break;}
+      if (i===undefined) i=remaining.values().next().value;
+      remaining.delete(i);
+      for (const j of links[i]) if (remaining.has(j)) {
+        incoming[j]--;
+        depth[j]=Math.max(depth[j],depth[i]+1);
+      }
+    }
+    if (!links.some(r=>r.length)) {
+      const order=['source','process','sink'];
+      stations.forEach((s,i)=>{ depth[i]=Math.max(0,order.indexOf(s.type)); });
+    }
+    const groups=[];
+    for (const i of stations.keys()) (groups[depth[i]] ||= []).push(i);
+    return groups.filter(Boolean);
+  }
+
+  // Prefer the largest connected free area if a wall cuts the room in two.
+  function spaces(b) {
+    const {tiles,step}=b;
+    const seen=tiles.slice(), areas=[];
+    for (let k=0;k<seen.length;k++) {
+      if (seen[k]) continue;
+      const a=[k];
+      seen[k]=1;
+      for (let h=0;h<a.length;h++) for (const d of step) {
+        const n=a[h]+d;
+        if (seen[n]) continue;
+        seen[n]=1;
+        a.push(n);
+      }
+      areas.push(a);
+    }
+    return areas.sort((a,b)=>b.length-a.length);
+  }
+
+  // If blockages break the regular aisle patterns, grow one connected
+  // aisle and reserve it. Each extension opens as many new adjacent tiles
+  // as possible. Any subset of those tiles can now hold connected stations.
+  function aisleSides(b,area) {
+    const UNSEEN=1, SIDE=2, AISLE=3;
+    const state=new Uint8Array(b.tiles.length), options=[[],[],[],[],[]];
+    for (const k of area) state[k]=UNSEEN;
+    const score=k=>b.step.reduce((n,d)=>n+(state[k+d]===UNSEEN),0);
+    const extend=k=>{
+      state[k]=AISLE;
+      for (const d of b.step) {
+        const next=k+d;
+        if (state[next]!==UNSEEN) continue;
+        state[next]=SIDE;
+        options[score(next)].push(next);
+      }
+    };
+    extend(area[0]);
+    for (let i=4;i>0;) {
+      if (!options[i].length) {i--;continue;}
+      const k=options[i].pop(), n=score(k);
+      if (n<i) options[n].push(k);
+      else {extend(k);i=4;}
+    }
+    return (x,y)=>state[b.key(x,y)]===SIDE;
+  }
+
+  function place(b,groups,area) {
+    const {stations,point,key}=b;
+    const all=area.map(point);
+    let left=Infinity,bottom=Infinity,right=-1,top=-1;
+    for (const {x,y} of all) {
+      left=Math.min(left,x); bottom=Math.min(bottom,y);
+      right=Math.max(right,x); top=Math.max(top,y);
+    }
+    const width=right-left+1, height=top-bottom+1;
+    const spaced=(i,n,size)=>Math.floor((i+.5)*size/n);
+    const ordered=groups.flat();
+    function attempt(positions) {
+      if (positions.length!==stations.length) return false;
+      const tiles=b.tiles.slice();
+      const cell=positions.map(p=>key(p.x,p.y));
+      for (const k of cell) tiles[k]=STATION;
+      return trace({...b,tiles,cell},true);
+    }
+    // Fold a long unbranched workflow into evenly spaced rows when there is
+    // no room for a column per step. Alternate rows face opposite directions.
+    if (groups.length>width && stations.length===groups.length &&
+        b.links.every(r=>r.length<=1) && area.length===width*height) {
+      const pos=[], rows=Math.ceil(stations.length/width);
+      const span=Math.ceil(stations.length/rows);
+      ordered.forEach((index,k)=>{
+        const row=Math.floor(k/span), x=spaced(k%span,span,width);
+        pos[index]={x:left+(row%2?width-1-x:x),y:top-spaced(row,rows,height)};
+      });
+      if (attempt(pos)) return pos;
+    }
+    for (const vertical of [false,true]) {
+      const oriented=all.map(p=>({p,u:vertical?top-p.y:p.x-left,v:vertical?p.x-left:top-p.y}));
+      const w=vertical?height:width, h=vertical?width:height;
+      // Leave open aisles between rows or columns on alternate passes.
+      const patterns=[()=>true, (u,v)=>v%3!==1 && u!==Math.floor(w/2),
+        (u,v)=>u%3!==1 && v!==Math.floor(h/2), (u,v)=>!(u%2) && !(v%2)];
+      let sides;
+      if (!vertical) patterns.push((u,v,p)=>(sides ||= aisleSides(b,area))(p.x,p.y));
+      for (const allow of patterns) {
+        const pool=oriented.filter(({u,v,p})=>allow(u,v,p));
+        if (pool.length<stations.length) continue;
+        const pos=[];
+        for (const [level,group] of groups.entries()) {
+          const u=spaced(level,groups.length,w);
+          for (const [row,index] of group.entries()) {
+            const v=spaced(row,group.length,h);
+            let winner=0, distance=Infinity;
+            for (let n=0;n<pool.length;n++) {
+              const d=(u-pool[n].u)**2+(v-pool[n].v)**2;
+              if (d<distance) {winner=n; distance=d;}
+              if (!d) break;
+            }
+            pos[index]=pool[winner].p;
+            pool[winner]=pool[pool.length-1];
+            pool.pop();
+          }
+        }
+        if (attempt(pos)) return pos;
+      }
+      // A completely filled room can still fit a chain with adjacent steps.
+      const snake=oriented.sort((a,b)=>a.v-b.v || (a.v%2?b.u-a.u:a.u-b.u));
+      const pos=[];
+      ordered.forEach((index,n)=>{pos[index]=snake[n].p;});
+      if (attempt(pos)) return pos;
+    }
+    return null;
+  }
+
+  function arrange(config) {
+    const b=read(config,false);
+    if (b.errors.length) throw new RangeError(b.errors[0]);
+    const clone=()=>JSON.parse(JSON.stringify(config));
+    if (!b.stations.length) return clone();
+    const groups=levels(b), areas=spaces(b);
+    const all=areas.flat();
+    if (all.length<b.stations.length) throw new RangeError('Too few free tiles for the stations. Enlarge the room or remove an obstacle.');
+    const choices=areas.filter(a=>a.length>=b.stations.length).slice(0,4);
+    if (areas.length>1) choices.push(all);
+    for (const area of choices) {
+      const pos=place(b,groups,area);
+      if (!pos) continue;
+      const copy=clone();
+      copy.stations.forEach((s,i)=>Object.assign(s,pos[i]));
+      return copy;
+    }
+    if (plan(config).ok) return clone();
+    throw new RangeError('Could not place all routes. Clear more aisle space, enlarge the room or place the stations manually.');
+  }
+  return Object.freeze({plan,arrange,vacancy});
+});
+
+;
+/* One anonymous delivery per input row. Shift times are exact milliseconds. */
+(function(root, make) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = make();
+  else root.ShiftArrivals = make();
+})(globalThis, function() {
+  'use strict';
+
+  const header = 'arrival_s,kind';
+  const limit = 100000;
+  const kinds = new Set(['regular','flag','heavy']);
+
+  function cutoff(minutes) {
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440)
+      throw new RangeError('Shift length must be 1–1,440 whole minutes.');
+    return minutes * 60000;
+  }
+  function checkLength(n) {
+    if (n < 1 || n > limit) throw new RangeError('Supply 1–100,000 arrival rows.');
+  }
+  function check(row, until, previous, line) {
+    const where = 'Line ' + line;
+    if (!Number.isSafeInteger(row?.at) || row.at < 0 || row.at > until)
+      throw new RangeError(where + ' needs an arrival from 0 to ' + (until / 1000) + ' seconds.');
+    if (row.at < previous)
+      throw new RangeError(where + ' arrives before the previous row. Sort earliest first.');
+    if (!kinds.has(row.kind)) throw new RangeError(where + ' needs regular, flag or heavy.');
+  }
+
+  // A valid time or kind never contains a comma, quote or newline. Permit a
+  // spreadsheet to quote the whole cell. Don't echo unexpected input values.
+  function cell(s) {
+    const v = s.trim();
+    return v.startsWith('"') && v.endsWith('"') ? v.slice(1,-1) : v;
+  }
+  function split(line) { return line.split(',',3).map(cell); }
+
+  function parse(text, minutes = 1440) {
+    const until = cutoff(minutes);
+    if (typeof text !== 'string') throw new TypeError('Expected CSV text.');
+    if (text.length > 8000000) throw new RangeError('CSV exceeds 8 million characters.');
+    const lines = text.replace(/^\uFEFF/,'').split(/\r\n|\r|\n/,limit+3);
+    if (lines[lines.length-1] === '') lines.pop();
+    const fields = split(lines[0] || '');
+    if (fields.length !== 2 || fields[0] !== 'arrival_s' || fields[1] !== 'kind')
+      throw new Error('Use the header arrival_s,kind and remove other columns.');
+    checkLength(lines.length-1);
+    const rows = [];
+    let previous = 0;
+    for (let i = 1; i < lines.length; i++) {
+      const cells = split(lines[i]);
+      if (cells.length !== 2) throw new Error('Line ' + (i+1) + ' needs exactly two columns.');
+      if (!/^(?:\d+(?:\.\d{1,3})?|\.\d{1,3})$/.test(cells[0]))
+        throw new RangeError('Line ' + (i+1) + ' needs seconds with at most three decimal places.');
+      const row = {at:Math.round(Number(cells[0]) * 1000), kind:cells[1]};
+      check(row,until,previous,i+1);
+      rows.push(row);
+      previous = row.at;
+    }
+    return rows;
+  }
+  function stringify(rows, minutes = 1440) {
+    const until = cutoff(minutes);
+    if (!Array.isArray(rows)) throw new TypeError('Expected an array of arrivals.');
+    checkLength(rows.length);
+    const out = [header];
+    let previous = 0;
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      check(row,until,previous,i+2);
+      out.push((row.at / 1000) + ',' + row.kind);
+      previous = row.at;
+    }
+    return out.join('\n') + '\n';
+  }
+  return Object.freeze({parse,stringify});
+});
+
+
+;
+/* Parcel Shift · configurable discrete-event model.
+ * Time and deadlines are integer milliseconds. A frame samples the state,
+ * never determines service durations or chooses a route. */
+(function(root, make) {
+  if (typeof module === 'object' && module.exports) module.exports = make(require('./config.js'), require('./routes.js'));
+  else root.ShiftEngine = make(root.ShiftConfig, root.ShiftRoutes);
+})(globalThis, function(Config, Routes) {
+  'use strict';
+
+  // The same original and station get the same draw even after a change in
+  // staffing, queue order, branch choice, renderer speed, or another job.
+  function hash(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    return h;
+  }
+  function fraction(seed, id, channel) {
+    let x = seed ^ Math.imul(id, 0x9e3779b1) ^ Math.imul(channel, 0x85ebca6b);
+    x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
+    x = Math.imul(x ^ (x >>> 15), 0x846ca68b);
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+
+  // Indexed arrays avoid shifting an entire intake backlog on each start.
+  class FIFO {
+    constructor() { this.rows = []; this.pos = 0; }
+    get length() { return this.rows.length - this.pos; }
+    push(row) { this.rows.push(row); }
+    shift() {
+      const row = this.rows[this.pos];
+      this.rows[this.pos++] = undefined;
+      if (this.pos === this.rows.length) {
+        this.rows.length = this.pos = 0;
+      } else if (this.pos >= 512 && this.pos * 2 >= this.rows.length) {
+        this.rows = this.rows.slice(this.pos);
+        this.pos = 0;
+      }
+      return row;
+    }
+  }
+
+  function earlier(a, b) {
+    return a.at !== b.at ? a.at < b.at : a.priority !== b.priority ? a.priority < b.priority : a.order < b.order;
+  }
+  class Calendar {
+    constructor() { this.heap = []; this.order = 0; }
+    first() { return this.heap[0]; }
+    _place(i, event) {
+      this.heap[i] = event;
+      event.slot = i;
+    }
+    _insert(i, event) {
+      const h = this.heap;
+      while (i > 0) {
+        const p = (i - 1) >>> 1;
+        if (!earlier(event, h[p])) break;
+        this._place(i, h[p]);
+        i = p;
+      }
+      this._place(i, event);
+    }
+    add(event) {
+      // Preserve the original tie order when resuming an interrupted job.
+      if (event.order === undefined) event.order = ++this.order;
+      this._insert(this.heap.length, event);
+    }
+    remove(i = 0) {
+      const h = this.heap, tail = h.pop();
+      if (i === h.length) return;
+      if (i > 0 && earlier(tail, h[(i-1) >>> 1])) {
+        this._insert(i, tail);
+        return;
+      }
+      while (2*i + 1 < h.length) {
+        let c = 2*i + 1;
+        if (c+1 < h.length && earlier(h[c+1], h[c])) c++;
+        if (!earlier(h[c], tail)) break;
+        this._place(i, h[c]);
+        i = c;
+      }
+      this._place(i, tail);
+    }
+  }
+
+  function offer(config, id) {
+    if (config.feed) return config.feed[id-1];
+    const {seed, volume, pattern, minutes, flagPct, heavyPct} = config;
+    const end = minutes * 60000;
+    const x = (id - 1 + fraction(seed, id, 1)) / volume;
+    let at = x * end;
+    if (pattern === 'front') at = x * .6 * end;
+    if (pattern === 'waves') {
+      const n = Math.ceil(minutes / 30);
+      const part = x * n, bin = Math.floor(part);
+      at = (bin + (part-bin) * .6) * end / n;
+    }
+    const r = fraction(seed, id, 2) * 100;
+    const kind = r < flagPct ? 'flag' : r < flagPct + heavyPct ? 'heavy' : 'regular';
+    return {at:Math.min(end-1, Math.floor(at)), kind};
+  }
+
+  function station(c) {
+    return {
+      c, id:c.id, process:c.type === 'process', stopped:false, done:0, peak:0,
+      incoming:0, queue:new FIFO(), jobs:new Set(), ready:new Set(), waitingForSpace:new Set(),
+      edges:new Map(), rules:{}, serviceKey:hash('duration/' + c.id), routeKey:hash('branch/' + c.id),
+      started:0, waitMs:0, changed:0, busyMs:0, blockedMs:0, pausedMs:0
+    };
+  }
+  function prepare(s) {
+    for (const kind of ['regular','flag','heavy']) {
+      const rs = s.c.routes;
+      const use = rs.some(r => r.when === kind) ? kind : 'any';
+      let total = 0;
+      const choices = [];
+      for (const r of rs) {
+        if (r.when !== use) continue;
+        total += r.weight;
+        choices.push({edge:s.edges.get(r.to), upper:total});
+      }
+      s.rules[kind] = {choices,total};
+    }
+  }
+  function choose(seed, s, p) {
+    const {choices,total} = s.rules[p.kind];
+    if (choices.length === 1) return choices[0].edge;
+    const u = fraction(seed, p.id, s.routeKey) * total;
+    for (const c of choices) if (u < c.upper) return c.edge;
+    throw Error('No matching route from ' + s.id);
+  }
+
+  const occupied = s => s.incoming + s.queue.length + s.jobs.size + s.ready.size;
+  const space = s => !s.process || occupied(s) < s.c.capacity;
+  function accrue(s, now) {
+    const dt = now - s.changed;
+    if (s.stopped) s.pausedMs += dt * s.c.servers;
+    else {
+      s.busyMs += dt * s.jobs.size;
+      s.blockedMs += dt * s.ready.size;
+    }
+    s.changed = now;
+  }
+  function sampleStation(s, now) {
+    const dt = now - s.changed, working = s.jobs.size, blocked = s.ready.size;
+    const capacityMs = s.process ? s.c.servers * now : 0;
+    const busyMs = s.busyMs + (s.stopped ? 0 : dt * working);
+    const blockedMs = s.blockedMs + (s.stopped ? 0 : dt * blocked);
+    const pausedMs = s.pausedMs + (s.stopped ? dt * s.c.servers : 0);
+    const job = s.jobs.values().next().value;
+    const left = job ? (s.stopped ? job.left : job.ticket.at - now) : 0;
+    return {
+      id:s.id, working, waiting:s.queue.length, blocked, incoming:s.incoming,
+      done:s.done, stopped:s.stopped, utilization:capacityMs ? busyMs/capacityMs : 0,
+      blockedMs, busyMs, progress:job ? 1-left/job.duration : blocked ? 1 : 0,
+      peak:s.peak, pausedMs, idleMs:capacityMs-busyMs-blockedMs-pausedMs,
+      started:s.started, meanWaitMs:s.started ? s.waitMs/s.started : 0
+    };
+  }
+
+  function metres(t, now) {
+    return (now - t.start) * t.edge.path.distance / t.edge.duration;
+  }
+  function position(t, now) {
+    const {points, distance} = t.edge.path;
+    const d = metres(t,now), i = Math.min(Math.floor(d),distance-1);
+    const a = points[i], b = points[i+1];
+    return {id:t.p.id,kind:t.p.kind,x:a.x+(b.x-a.x)*(d-i),y:a.y+(b.y-a.y)*(d-i)};
+  }
+
+  class Model {
+    constructor(config = Config.preset(), {onEvent, traceId} = {}) {
+      if (onEvent !== undefined && typeof onEvent !== 'function') throw TypeError('Expected an event callback.');
+      this.config = Config.normalize(config);
+      this.plan = Routes.plan(this.config);
+      if (!this.plan.ok) throw RangeError(this.plan.errors[0]);
+      this.now = 0;
+      this.end = this.config.minutes * 60000;
+      this.commands = [];
+      this._onEvent = onEvent;
+      this._traceId = traceId;
+      this._trace = [];
+      this._source = null;
+      this._stations = new Map();
+      this._links = [];
+      this._calendar = new Calendar();
+      this._inFlight = new Map();
+      this._offered = this._refused = this._handed = this._flow = 0;
+      for (const c of this.config.stations) {
+        const s = station(c);
+        this._stations.set(c.id,s);
+        if (c.type === 'source') this._source = s;
+      }
+      for (const path of this.plan.paths) {
+        const edge = {
+          path, to:this._stations.get(path.to), starts:0,
+          duration:Math.ceil(path.distance*1000/this.config.speed),
+          departed:0, incoming:0
+        };
+        this._links.push(edge);
+        this._stations.get(path.from).edges.set(path.to,edge);
+      }
+      for (const s of this._stations.values()) if (s.c.type !== 'sink') prepare(s);
+      this._next = offer(this.config,1);
+      this.advance(0);
+    }
+
+    _event(type,s,p,fields) {
+      const watching = this._traceId !== undefined && (p ? p.id === this._traceId : this._watched === s);
+      if (!this._onEvent && !watching) return;
+      const event = {at:this.now,type,id:p ? p.id : null,station:s.id,...fields};
+      if (watching) {
+        this._trace.push(event);
+        if (type === 'arrive') this._watched = s;
+        if (type === 'depart' || type === 'handoff') this._watched = null;
+      }
+      if (this._onEvent) this._onEvent(event);
+    }
+
+    _offer() {
+      const p = {id:++this._offered,kind:this._next.kind,at:this.now,arrived:this.now};
+      this._next = p.id < this.config.volume ? offer(this.config,p.id+1) : null;
+      const source = this._source;
+      this._event('offer',source,p,{kind:p.kind});
+      const edge = choose(this.config.seed,source,p);
+      if (!space(edge.to)) {
+        this._refused++;
+        this._event('refuse',source,p,{to:edge.to.id});
+      } else this._ship(source,p,edge);
+    }
+
+    // Reserve a station position before leaving the upstream server.
+    // Finishing transit converts the reservation to a queued parcel.
+    _ship(s,p,edge) {
+      s.done++;
+      const target = edge.to;
+      edge.departed++;
+      edge.incoming++;
+      edge.starts += this.now;
+      target.incoming++;
+      target.peak = Math.max(target.peak,occupied(target));
+      const trip = {at:this.now+edge.duration,priority:1,start:this.now,edge,p};
+      this._calendar.add(trip);
+      this._inFlight.set(p.id,trip);
+      this._event('depart',s,p,{to:target.id,duration:edge.duration});
+    }
+
+    _arrive(trip) {
+      const {p,edge} = trip, s = edge.to;
+      this._inFlight.delete(p.id);
+      edge.incoming--;
+      edge.starts -= trip.start;
+      s.incoming--;
+      p.arrived = this.now;
+      this._event('arrive',s,p,{from:edge.path.from});
+      if (s.process) {
+        s.queue.push(p);
+        this._start(s);
+      } else {
+        s.done++;
+        this._handed++;
+        this._flow += this.now-p.at;
+        this._event('handoff',s,p);
+      }
+    }
+
+    _schedule(job) {
+      if (job.ticket === null) job.ticket = {at:0,priority:0,job};
+      job.ticket.at = this.now+job.left;
+      this._calendar.add(job.ticket);
+    }
+
+    _start(s) {
+      if (s.stopped) return;
+      while (s.queue.length && s.jobs.size+s.ready.size < s.c.servers) {
+        accrue(s,this.now);
+        const p = s.queue.shift();
+        const u = fraction(this.config.seed,p.id,s.serviceKey);
+        const duration = Math.round(s.c.seconds*1000*(1+(2*u-1)*s.c.variation/100));
+        const job = {p,s,duration,left:duration,ticket:null,edge:null};
+        s.jobs.add(job);
+        s.started++;
+        s.waitMs += this.now-p.arrived;
+        this._schedule(job);
+        this._event('start',s,p,{duration});
+      }
+    }
+
+    _finish(ticket) {
+      const job = ticket.job, {s,p} = job;
+      accrue(s,this.now);
+      s.jobs.delete(job);
+      this._event('finish',s,p);
+      job.edge = choose(this.config.seed,s,p);
+      const dest = job.edge.to;
+      if (!space(dest)) {
+        s.ready.add(job);
+        dest.waitingForSpace.add(job);
+        this._event('block',s,p,{to:dest.id});
+        return;
+      }
+      this._release(job);
+    }
+
+    _release(job) {
+      const {s,p,edge} = job;
+      this._ship(s,p,edge);
+      this._start(s);
+      // One open slot may free an arbitrarily long chain of upstream
+      // servers. Topology validation bounds recursion by station count.
+      this._drain(s);
+    }
+
+    _drain(s) {
+      if (!s.waitingForSpace.size || !space(s)) return;
+      // First completed eligible job wins. Stopped origins retain their
+      // place in the set until they reopen.
+      for (const job of s.waitingForSpace) {
+        if (job.s.stopped) continue;
+        s.waitingForSpace.delete(job);
+        accrue(job.s,this.now);
+        job.s.ready.delete(job);
+        this._release(job);
+        if (!space(s)) break;
+      }
+    }
+
+    advance(to) {
+      if (!Number.isSafeInteger(to) || to < this.now || to > this.end)
+        throw RangeError('Advance to a whole millisecond between now and the shift cutoff.');
+      while (true) {
+        const event = this._calendar.first();
+        const arrival = this._next?.at ?? Infinity;
+        if (event && event.at <= arrival && event.at <= to) {
+          this._calendar.remove();
+          this.now = event.at;
+          if (event.priority === 0) this._finish(event);
+          else this._arrive(event);
+        } else if (arrival <= to) {
+          this.now = arrival;
+          this._offer();
+        } else break;
+      }
+      this.now = to;
+      return this;
+    }
+
+    command({type,id}) {
+      const s = this._stations.get(id);
+      if (this.now === this.end) throw Error('Shift ended.');
+      if (!s?.process) throw RangeError('Select a process station.');
+      if (type !== (s.stopped ? 'resume' : 'stop'))
+        throw RangeError(s.stopped ? 'Resume the stopped station.' : 'This station is running.');
+      accrue(s,this.now);
+      s.stopped = type === 'stop';
+      this.commands.push({at:this.now,type,id});
+      this._event(type,s,null);
+      if (s.stopped) {
+        for (const job of s.jobs) {
+          job.left = job.ticket.at-this.now;
+          this._calendar.remove(job.ticket.slot);
+        }
+      } else {
+        for (const job of s.jobs) this._schedule(job);
+        for (const edge of s.edges.values()) this._drain(edge.to);
+        this._start(s);
+      }
+      return this;
+    }
+
+    summary() {
+      const counts = {
+        offered:this._offered,refused:this._refused,handed:this._handed,
+        working:0,waiting:0,blocked:0,traveling:this._inFlight.size
+      };
+      const stations = [];
+      for (const s of this._stations.values()) {
+        const sample = sampleStation(s,this.now);
+        stations.push(sample);
+        counts.working += sample.working;
+        counts.waiting += sample.waiting;
+        counts.blocked += sample.blocked;
+      }
+      // Every trip on one edge has the same duration. Summing start
+      // timestamps gives the exact total elapsed travel in O(edges).
+      const transfers = this._links.map(e => ({
+        from:e.path.from,to:e.path.to,departed:e.departed,incoming:e.incoming,
+        metres:(e.departed-e.incoming+(this.now*e.incoming-e.starts)/e.duration)*e.path.distance
+      }));
+      const totalMetres = transfers.reduce((sum,t) => sum+t.metres,0);
+      return {
+        now:this.now,end:this.end,commands:this.commands.map(c=>({...c})),
+        counts,meanFlowMs:this._handed ? this._flow/this._handed : 0,
+        totalMetres,stations,transfers
+      };
+    }
+
+    view() {
+      const parcels = [];
+      for (const trip of this._inFlight.values()) {
+        parcels.push(position(trip,this.now));
+        if (parcels.length === 250) break;
+      }
+      return {config:this.config,plan:this.plan,...this.summary(),parcels};
+    }
+
+    trace(id) {
+      if (!Number.isSafeInteger(id) || id < 1 || id > this.config.volume)
+        throw RangeError('Use a parcel ID from 1 to ' + this.config.volume + '.');
+      if (id > this._offered) return [];
+      return replay(this.config,this.commands,this.now,{traceId:id})._trace;
+    }
+
+    report() {
+      return JSON.parse(JSON.stringify({version:1,config:this.config,plan:this.plan,summary:this.summary()}));
+    }
+  }
+
+  function replay(config,commands,now,options) {
+    const m = new Model(config,options);
+    for (const command of commands) m.advance(command.at).command(command);
+    return m.advance(now);
+  }
+  function reproduce(report,options) {
+    if (report?.version !== 1 || !report.config || !Array.isArray(report.summary?.commands))
+      throw TypeError('Expected a version 1 run report.');
+    return replay(report.config,report.summary.commands,report.summary.now,options);
+  }
+  return Object.freeze({Model,reproduce});
+});
+
+;
+/* Inspect a saved report independently of the model, its queue and its planner.
+ * All durations are in integer milliseconds. Distances include partial journeys.
+ * Reports are aggregates. Passing does not establish individual parcel identity. */
+(function(root,make) {
+  if (typeof module === 'object' && module.exports) module.exports = make();
+  else root.ShiftCheck = make();
+})(globalThis,function() {
+  'use strict';
+
+  const kinds = ['regular','flag','heavy'];
+  const range = (x,a,b) => Number.isFinite(x) && x >= a && x <= b;
+  const whole = (x,a=0,b=Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(x) && x >= a && x <= b;
+  const close = (x,y) => Math.abs(x-y) <= 1e-9*Math.max(1,Math.abs(y));
+  const label = (from,to) => from+' → '+to;
+  function requireThat(pass,reason) {
+    if (!pass) throw new Error('Shift check failed. '+reason);
+  }
+
+  // This independent reader applies the two input counters only. It never
+  // draws service times, chooses a station or replays the simulation.
+  function draw(seed,n,key) {
+    const avalanche=(value,shift,multiplier)=>Math.imul(value^(value>>>shift),multiplier);
+    const bits=seed^Math.imul(0x9e3779b1,n)^Math.imul(0x85ebca6b,key);
+    const next=avalanche(avalanche(bits,16,0x7feb352d),15,0x846ca68b);
+    return ((next^(next>>>16))>>>0)/4294967296;
+  }
+  function arrivals(c,now,end) {
+    const {seed,minutes,volume,feed,flagPct,heavyPct,pattern}=c;
+    requireThat(whole(volume,1,100000) && whole(seed,0,0xffffffff) && range(flagPct,0,100) &&
+      range(heavyPct,0,100-flagPct+1e-12) && ['even','front','waves'].includes(pattern),'Invalid arrival settings.');
+    if (feed!==undefined) requireThat(Array.isArray(feed) && feed.length===volume,'Invalid arrival list.');
+    const windows=Math.ceil(minutes/30), times=[], totals={regular:0,flag:0,heavy:0};
+    let prev=0;
+    for (let i=1;i<=volume;i++) {
+      let at,kind;
+      if (feed) {
+        const r=feed[i-1];
+        requireThat(whole(r?.at,prev,end) && kinds.includes(r.kind),'Invalid arrival '+i+'.');
+        at=r.at;kind=r.kind;prev=at;
+      } else {
+        const rank=(i-1+draw(seed,i,1))/volume;
+        const bin=rank*windows,window=Math.floor(bin);
+        const elapsed=pattern==='even'?rank*end:pattern==='front'?rank*.6*end:
+          (window+(bin-window)*.6)*end/windows;
+        at=Math.min(end-1,Math.floor(elapsed));
+        const u=100*draw(seed,i,2);
+        kind=u<flagPct?'flag':u<flagPct+heavyPct?'heavy':'regular';
+      }
+      if(at<=now){times.push(at);totals[kind]++;}
+    }
+    return {times,totals};
+  }
+
+  // Use an unpadded grid and walk a complete flood from each origin. Obstacles
+  // block travel. A station terminates a path even when it is not our target.
+  function floor(c,plan) {
+    const {width:w,depth:h,stations,obstacles}=c;
+    requireThat(whole(w,4,200)&&whole(h,4,200)&&range(c.speed,.2,5),'Invalid room or speed.');
+    requireThat(Array.isArray(stations)&&whole(stations.length,2,64)&&
+      Array.isArray(obstacles)&&obstacles.length<=100,'Invalid floor inventory.');
+    requireThat(plan?.ok===true && Array.isArray(plan.paths),'Missing route plan.');
+    const board=new Int8Array(w*h), nodes=new Map(), paths=new Map();
+    const cell=p=>p.y*w+p.x;
+    const inside=p=>whole(p?.x,0,w-1)&&whole(p?.y,0,h-1);
+    for (const ob of obstacles) {
+      requireThat(inside(ob)&&whole(ob.w,1,w-ob.x)&&whole(ob.h,1,h-ob.y),'Obstacle outside the floor.');
+      for(let y=ob.y;y<ob.y+ob.h;y++)for(let x=ob.x;x<ob.x+ob.w;x++){
+        requireThat(!board[y*w+x],'Overlapping obstacles.');
+        board[y*w+x]=-1;
+      }
+    }
+    let source;
+    for(const s of stations){
+      requireThat(inside(s)&&!board[cell(s)],'Station overlaps another item or is outside the floor.');
+      board[cell(s)]=1;
+      requireThat(typeof s.id==='string'&&/^[a-zA-Z][a-zA-Z0-9_-]{0,23}$/.test(s.id)&&!nodes.has(s.id),
+        'Unknown or duplicate station ID.');
+      requireThat(['source','process','sink'].includes(s.type)&&Array.isArray(s.routes)&&s.routes.length<=256&&
+        whole(s.servers,1,64)&&whole(s.capacity,s.servers,100000)&&range(s.seconds,.1,3600)&&
+        range(s.variation,0,90),s.id+' has invalid station settings.');
+      const node={s,inbound:[],outbound:[],stops:[],stopped:false,first:Infinity,mask:0};
+      nodes.set(s.id,node);
+      if(s.type==='source'){
+        requireThat(!source,'Multiple sources.');
+        source=node;
+      }
+    }
+    requireThat(source,'No source.');
+    for(const from of nodes.values()){
+      for(const r of from.s.routes){
+        const to=nodes.get(r?.to);
+        requireThat(to&&to!==source&&from.s.type!=='sink'&&[...kinds,'any'].includes(r.when)&&
+          whole(r.weight,1,1000),'Invalid route from '+from.s.id+'.');
+        const key=label(from.s.id,r.to);
+        if(!paths.has(key)){
+          const edge={from,to,key,mask:0};
+          paths.set(key,edge);from.outbound.push(edge);to.inbound.push(edge);
+        }
+      }
+      if(from.s.type==='sink') continue;
+      kinds.forEach((kind,index)=>{
+        const match=from.s.routes.some(r=>r.when===kind)?kind:'any';
+        const routes=from.s.routes.filter(r=>r.when===match);
+        requireThat(routes.length,from.s.id+' cannot route '+kind+'.');
+        for(const r of routes)paths.get(label(from.s.id,r.to)).mask|=1<<index;
+      });
+    }
+    // A visited set independent of station ordering also rejects cycles.
+    const order=[],visited=new Set(),active=new Set();
+    function visit(n) {
+      requireThat(!active.has(n),'Loop at '+n.s.id+'.');
+      if(visited.has(n))return;
+      active.add(n);
+      for(const edge of n.outbound)visit(edge.to);
+      visited.add(n);active.delete(n);order.unshift(n);
+    }
+    visit(source);
+    requireThat(visited.size===nodes.size,'Unreachable stations.');
+    requireThat(plan.paths.length===paths.size,'Missing or duplicate path.');
+    for(const p of plan.paths){
+      const edge=paths.get(label(p?.from,p?.to));
+      requireThat(edge&&!edge.route&&p.from===edge.from.s.id&&p.to===edge.to.s.id,'Unknown or duplicate path.');
+      edge.route=p;
+    }
+    const dist=new Int32Array(w*h),queue=new Int32Array(w*h);
+    for(const n of order){
+      if(!n.outbound.length)continue;
+      dist.fill(-1);
+      const start=cell(n.s);
+      let head=0,tail=1;
+      queue[0]=start;dist[start]=0;
+      function add(k,d){
+        if(board[k]===-1||dist[k]!==-1)return;
+        dist[k]=d;
+        if(board[k]===0)queue[tail++]=k;
+      }
+      while(head<tail){
+        const k=queue[head++], d=dist[k]+1;
+        if(k%w!==0)add(k-1,d);
+        if(k%w!==w-1)add(k+1,d);
+        if(k>=w)add(k-w,d);
+        if(k+w<dist.length)add(k+w,d);
+      }
+      for(const edge of n.outbound){
+        const {points,distance}=edge.route,goal=cell(edge.to.s);
+        requireThat(whole(distance,1,w*h-1)&&distance===dist[goal]&&Array.isArray(points)&&
+          points.length===distance+1,edge.key+' has incorrect path length.');
+        let last;
+        for(let i=0;i<=distance;i++){
+          const p=points[i];
+          requireThat(inside(p)&&dist[cell(p)]===i&&(i===0?cell(p)===start:
+            Math.abs(p.x-last.x)+Math.abs(p.y-last.y)===1)&&
+            (i===distance?cell(p)===goal:i===0||!board[cell(p)]),edge.key+' has a bad path step at '+i+'.');
+          last=p;
+        }
+        edge.ms=Math.ceil(1000*distance/c.speed);
+      }
+    }
+    return {nodes,paths,order,source};
+  }
+
+
+  function shutdowns(graph,summary) {
+    const {commands,now,end}=summary;
+    requireThat(Array.isArray(commands),'Missing intervention log.');
+    let last=0;
+    for(const action of commands){
+      const n=graph.nodes.get(action?.id);
+      requireThat(n?.s.type==='process' && whole(action.at,last,now)&&action.at<end&&
+        action.type===(n.stopped?'resume':'stop'),'Incorrect station intervention.');
+      last=action.at;
+      if(n.stopped)n.stops[n.stops.length-1][1]=last;
+      else n.stops.push([last,now]);
+      n.stopped=!n.stopped;
+    }
+  }
+  const sum=(a,f)=>a.reduce((s,item)=>s+f(item),0);
+  const occupied=m=>m.incoming+m.waiting+m.working+m.blocked;
+  function amount(mean,n,now,name) {
+    const total=mean*n;
+    requireThat(range(mean,0,n?now:0)&&Math.abs(total-Math.round(total))<.005,name+' is not a possible mean.');
+    return Math.round(total);
+  }
+  function check(report) {
+    requireThat(report?.version===1&&report.config?.version===1&&report.summary,'Expected a version 1 report.');
+    const {config:c,summary:s,plan}=report;
+    const {now,end,counts}=s;
+    requireThat(whole(c.minutes,1,1440)&&end===c.minutes*60000&&whole(now,0,end),'Invalid clock.');
+    const graph=floor(c,plan);
+    const {order,nodes,paths,source}=graph;
+    const {times,totals}=arrivals(c,now,end);
+    const offered=times.length;
+    const states=['working','blocked','waiting','traveling'];
+    requireThat(counts?.offered===offered && [...states,'handed','refused'].every(k=>whole(counts[k],0,offered)) &&
+      offered===counts.refused+counts.handed+sum(states,k=>counts[k]),'Arrival or parcel conservation mismatch.');
+    const accepted=offered-counts.refused;
+    shutdowns(graph,s);
+    requireThat(Array.isArray(s.stations)&&s.stations.length===nodes.size,'Station ledger size differs.');
+    for(const entry of s.stations){
+      const n=nodes.get(entry?.id);
+      requireThat(n&&!n.m,'Duplicate or unknown station ledger.');
+      n.m=entry;
+    }
+    requireThat(Array.isArray(s.transfers)&&s.transfers.length===paths.size,'Link ledger size differs.');
+    let transportMs=0,uncertainty=0;
+    for(const t of s.transfers){
+      const e=paths.get(label(t?.from,t?.to));
+      requireThat(e&&!e.m&&e.from.s.id===t.from&&e.to.s.id===t.to,'Duplicate or unknown link ledger.');
+      e.m=t;
+      requireThat(whole(t.departed,0,accepted)&&whole(t.incoming,0,t.departed)&&Number.isFinite(t.metres),
+        e.key+' invalid transfer count.');
+      const d=e.route.distance,complete=t.departed-t.incoming;
+      const elapsed=(t.metres-complete*d)*e.ms/d;
+      // The simulator accumulates in-flight distances in floating point.
+      const eps=Math.max(.0001,Number.EPSILON*e.ms*t.departed*t.incoming*2);
+      requireThat(range(elapsed,-eps,t.incoming*(e.ms-1)+eps)&&Math.abs(elapsed-Math.round(elapsed))<=eps,
+        e.key+' distance inconsistent with transit time.');
+      transportMs+=complete*e.ms+Math.round(elapsed);
+      uncertainty+=eps;
+    }
+    requireThat(Number.isFinite(s.totalMetres)&&close(s.totalMetres,sum(s.transfers,t=>t.metres)),
+      'Total distance differs from the sum of the links.');
+    let handed=0,knownMs=transportMs,possibleExtraMs=0;
+    source.mask=7;
+    source.first=times[0]??Infinity;
+    const maxFor=mask=>sum(kinds.filter((_,i)=>mask&(1<<i)),k=>totals[k]);
+    for(const node of order){
+      const {s:spec,m,stops,first,inbound,outbound}=node,{id,servers,capacity}=spec;
+      const assert=(ok,msg)=>requireThat(ok,id+' '+msg);
+      const process=spec.type==='process',sink=spec.type==='sink';
+      const entering=sum(inbound,e=>e.m.departed),leaving=sum(outbound,e=>e.m.departed);
+      const occ=occupied(m);
+      assert(['done','peak','started','waiting','blocked','incoming','working'].every(k=>whole(m[k],0,accepted))&&
+        ['idleMs','busyMs','pausedMs','blockedMs'].every(k=>whole(m[k],0,servers*now))&&
+        range(m.progress,0,1)&&range(m.utilization,0,1),'invalid ledger counts or clock.');
+      assert(m.incoming===sum(inbound,e=>e.m.incoming)&&m.done===(sink?entering-m.incoming:leaving)&&
+        (node===source?m.done===accepted:entering===m.done+occ),'does not balance inbound and outbound parcels.');
+      assert(m.peak>=occ&&m.peak<=entering&&(!entering||m.peak>0)&&(!process||m.peak<=capacity),
+        'reservation peak cannot fit its traffic or capacity.');
+      assert(m.stopped===node.stopped&&m.pausedMs===servers*sum(stops,([a,b])=>b-a),
+        'stop history and paused clock differ.');
+      const slots=process?servers*now:0;
+      assert(m.busyMs+m.pausedMs+m.blockedMs+m.idleMs===slots&&
+        close(m.utilization,slots?m.busyMs/slots:0),'worker or machine time does not balance.');
+      const waitingMs=amount(m.meanWaitMs,m.started,now,id+' waiting time');
+      let ready=first;
+      if(process){
+        const completed=m.done+m.blocked;
+        const lo=Math.round(spec.seconds*1000*(1-spec.variation/100));
+        const hi=Math.round(spec.seconds*1000*(1+spec.variation/100));
+        let running=Math.max(0,now-first);
+        ready=first+lo;
+        for(const [a,b] of stops){
+          running-=Math.max(0,b-Math.max(first,a));
+          if(a<ready)ready+=Math.max(0,b-Math.max(first,a));
+        }
+        assert(m.started===completed+m.working&&m.blocked+m.working<=servers&&
+          (!m.waiting||m.stopped||m.blocked+m.working===servers),'job counts cannot fit available servers.');
+        assert(m.working?m.progress<1:m.progress===(m.blocked?1:0),'progress conflicts with worker state.');
+        assert(m.busyMs>=completed*lo && m.busyMs<=m.started*hi-m.working&&
+          m.busyMs+m.blockedMs<=running*servers && completed<=servers*Math.floor(running/lo),
+          'service clock outside duration or staffing bounds.');
+        if(m.blocked||m.blockedMs){
+          assert(outbound.some(({to})=>to.s.type==='process'&&to.m.peak===to.s.capacity),
+            'reported blocking without a full downstream station.');
+          if(m.blocked&&!m.stopped)assert(outbound.some(({to})=>to.s.type==='process'&&occupied(to.m)===to.s.capacity),
+            'has a blocked server with no current downstream constraint.');
+        }
+        knownMs+=m.busyMs+m.blockedMs+waitingMs;
+        possibleExtraMs+=m.pausedMs+m.waiting*now;
+      }else{
+        assert(m.started===0&&m.waiting===0&&m.working===0&&m.blocked===0&&m.progress===0,
+          'source or sink cannot process jobs.');
+        if(sink)handed+=m.done;
+      }
+      for(const e of outbound){
+        const mask=e.mask&node.mask;
+        const edge=e.m;
+        assert(edge.departed<=maxFor(mask),'traffic exceeds the number eligible for '+e.to.s.id+'.');
+        assert((!edge.departed||ready<=now)&&
+          (edge.departed===edge.incoming||ready+e.ms<=now),'link delivered earlier than physically possible.');
+        e.to.mask|=mask;
+        e.to.first=Math.min(e.to.first,ready+e.ms);
+      }
+    }
+    if(counts.refused)requireThat(source.outbound.some(e=>e.to.s.type==='process'&&e.to.m.peak===e.to.s.capacity),
+      'Refusal without any full first station.');
+    requireThat(handed===counts.handed&&states.every(k=>
+      sum(order,n=>n.m[k==='traveling'?'incoming':k])===counts[k]),'Floor and station counts differ.');
+
+    // At a cut through the shift, every accepted millisecond has to belong
+    // to transport, service, blocking, a pre-start wait or an occupied pause.
+    // Only waits still in queue and the occupied part of pauses are unreported.
+    const deliveredMs=amount(s.meanFlowMs,handed,now,'Handoff time');
+    let oldest=0,wipMax=0,deliveredMax=0;
+    for(let i=0;i<accepted;i++){
+      const age=now-times[i];
+      oldest+=age;
+      if(i<accepted-handed)wipMax+=age;
+      if(i<handed)deliveredMax+=age;
+    }
+    requireThat(deliveredMs<=deliveredMax && knownMs<=oldest+uncertainty &&
+      knownMs<=deliveredMs+wipMax+uncertainty && deliveredMs<=knownMs+possibleExtraMs+uncertainty,
+      'Handoff, travel and station times cannot be reconciled.');
+    return {ok:true,now,counts:{...counts},stations:nodes.size,transfers:paths.size};
+  }
+  return Object.freeze({check});
+});
+
+
+;
+/* Small public editing functions. Each operation produces a new project.
+ * Drafts may be incomplete. Call evaluate() before simulating them.
+ * Feed rows are immutable inputs and shared across undo checkpoints. */
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./config.js'),require('./routes.js'));
+  else root.ShiftDesign=make(root.ShiftConfig,root.ShiftRoutes);
+})(globalThis,function(C,R){
+  'use strict';
+  function clone(c){
+    return {...c,stations:c.stations.map(s=>({...s,routes:s.routes.map(e=>({...e}))})),obstacles:c.obstacles.map(o=>({...o}))};
+  }
+  function locate(c,id){return id?.startsWith('@')?c.obstacles[Number(id.slice(1))]:c.stations.find(s=>s.id===id);}
+  function evaluate(c){
+    try{
+      const config=C.normalize(c);
+      const plan=R.plan(config);
+      if(!plan.ok)return {ok:false,error:plan.errors[0],plan};
+      return {ok:true,config,plan};
+    }catch(e){return {ok:false,error:e.message,plan:R.plan(c)};}
+  }
+  function available(c){
+    const p=R.vacancy(c);
+    if(!p)throw Error('Fix any overlaps or enlarge the room to free a tile.');
+    return p;
+  }
+  function newId(c,base){
+    for(let i=1;i<1000;i++)if(!locate(c,base+i))return base+i;
+    throw Error('No available station ID.');
+  }
+  function add(c,from,mode='insert',routeIndex=0){
+    const a=clone(c),p=available(a);
+    if(mode==='obstacle'){
+      if(a.obstacles.length>=100)throw Error('The floor already has 100 obstacles.');
+      a.obstacles.push({...p,w:1,h:1});
+      return {config:a,id:'@'+(a.obstacles.length-1)};
+    }
+    if(a.stations.length>=64)throw Error('The floor already has 64 stations.');
+    const origin=locate(a,from),edge=origin?.routes?.[routeIndex];
+    if(!edge)throw Error('Choose a connection to extend.');
+    const exit=mode==='exit', key=newId(a,exit?'exit':'work');
+    let station=C.station(key,exit?'sink':'process',p.x,p.y);
+    if(exit){
+      station.name='Exit '+key.slice(4);
+      origin.routes.splice(routeIndex+1,0,{...edge,to:key});
+    }else if(mode==='parallel'){
+      const original=locate(a,edge.to);
+      if(original.type!=='process')throw Error('Choose a connection leading to a work station.');
+      station={...original,...p,id:key,name:original.name.slice(0,41)+' copy',routes:original.routes.map(e=>({...e}))};
+      origin.routes.splice(routeIndex+1,0,{...edge,to:key});
+    }else if(mode==='insert'){
+      station.name='Work station '+key.slice(4);
+      station.routes=[{to:edge.to,when:'any',weight:1}];
+      edge.to=key;
+    }else throw Error('Unknown type of addition.');
+    a.stations.push(station);
+    return {config:a,id:key};
+  }
+  function remove(c,id){
+    const a=clone(c),s=locate(a,id);
+    if(!s)throw Error('Select an item.');
+    if(id.startsWith('@')){a.obstacles.splice(Number(id.slice(1)),1);return a;}
+    if(s.type==='source')throw Error('Keep the intake point. It can be moved or renamed.');
+    if(s.type==='sink'&&a.stations.filter(r=>r.type==='sink').length===1)throw Error('Add a second exit before removing this one.');
+    const destinations=new Set(s.routes.map(e=>e.to));
+    // Bypass only an unambiguous destination. Other connections need review.
+    for(const source of a.stations){
+      if(destinations.size===1){
+        for(const e of source.routes)if(e.to===s.id)e.to=s.routes[0].to;
+      }else source.routes=source.routes.filter(e=>e.to!==s.id);
+    }
+    a.stations=a.stations.filter(n=>n.id!==s.id);
+    return a;
+  }
+  function move(c,id,x,y){
+    const a=clone(c),p=locate(a,id);
+    if(!p||!Number.isFinite(x)||!Number.isFinite(y))throw Error('Select an item and an available tile.');
+    p.x=Math.max(0,Math.min(c.width-(p.w||1),Math.round(x)));
+    p.y=Math.max(0,Math.min(c.depth-(p.h||1),Math.round(y)));
+    return a;
+  }
+  function totals(c){
+    const p=c.stations.filter(s=>s.type==='process');
+    return {stations:p.length,people:p.reduce((v,s)=>v+(s.machine?0:s.servers),0),
+      machines:p.reduce((v,s)=>v+(s.machine?s.servers:0),0)};
+  }
+  function sameInput(a,b){
+    if(a.seed!==b.seed||a.volume!==b.volume||a.minutes!==b.minutes)return false;
+    if(a.feed||b.feed)return !!a.feed&&!!b.feed&&a.feed.every((row,i)=>row.at===b.feed[i].at&&row.kind===b.feed[i].kind);
+    return ['pattern','heavyPct','flagPct'].every(k=>a[k]===b[k]);
+  }
+  return Object.freeze({clone,locate,evaluate,add,remove,move,totals,sameInput});
+});
+
+;
+/* A clean shift on each candidate. Match completions by original ID. */
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./engine.js'),require('./design.js'));
+  else root.ShiftCompare=make(root.ShiftEngine,root.ShiftDesign);
+})(globalThis,function(E,D){
+  'use strict';
+  function run(config){
+    const outcomes=new Array(config.volume);
+    const m=new E.Model(config,{onEvent:e=>{
+      if(e.type==='offer')outcomes[e.id-1]={id:e.id,at:e.at,kind:e.kind,status:'unfinished',end:null};
+      if(e.type==='handoff'||e.type==='refuse'){
+        const r=outcomes[e.id-1]; r.status=e.type;r.end=e.at;
+      }
+    }});
+    m.advance(m.end);
+    return {summary:m.summary(),outcomes,resources:D.totals(m.config)};
+  }
+  function pair(a,b){
+    const same=D.sameInput(a,b);
+    const reference=run(a),proposal=run(b);
+    let gained=0,lost=0;
+    if(same)for(const [i,r] of reference.outcomes.entries()){
+      const p=proposal.outcomes[i];
+      if(r.at!==p.at||r.kind!==p.kind)throw Error('Arrival pairing failed.');
+      if(r.status!=='handoff'&&p.status==='handoff')gained++;
+      if(r.status==='handoff'&&p.status!=='handoff')lost++;
+    }
+    return {same,reference,proposal,gained:same?gained:null,lost:same?lost:null};
+  }
+  function csv(result){
+    const out=['variant,id,arrival_ms,kind,status,end_ms'];
+    for(const k of ['reference','proposal'])for(const r of result[k].outcomes){
+      out.push([k,r.id,r.at,r.kind,r.status,r.end??''].join(','));
+    }
+    return out.join('\n')+'\n';
+  }
+  function addUnit(config,id){
+    const p=D.clone(config),s=D.locate(p,id);
+    if(!s||s.type!=='process'||s.servers>=64)throw Error('Choose a processing station below 64 units.');
+    s.servers++;s.capacity=Math.max(s.servers,s.capacity);return p;
+  }
+  return {pair,run,csv,addUnit};
+});
+
+;
+// Parcel Shift · configurable floor. Geometry is in metres. Grid positions
+// are cell centres. Values for operating equipment come from a single live
+// model snapshot. Earlier studio geometry supplies the dock and workbench kit.
+(function (root) {
+  'use strict';
+  const { cos, sin, PI: pi } = Math;
+  let mesh=[];
+  function rect(a, b, c, d, color) {
+    mesh.push([a, b, c, color], [a, c, d, color]);
+  }
+  function box(x, y, z, w, d, h, c) {
+    const l = x - w / 2,
+      r = x + w / 2,
+      f = y - d / 2,
+      b = y + d / 2,
+      m = z - h / 2,
+      t = z + h / 2;
+    let p = [l, f, m],
+      q = [r, f, m],
+      u = [r, b, m],
+      v = [l, b, m],
+      A = [l, f, t],
+      B = [r, f, t],
+      C = [r, b, t],
+      D = [l, b, t];
+    rect(A, B, C, D, c);
+    rect(q, p, v, u, c);
+    rect(p, q, B, A, c);
+    rect(q, u, C, B, c);
+    rect(u, v, D, C, c);
+    rect(v, p, A, D, c);
+  }
+  // In-plane floor markings and ambient contact patches.
+  function tile(x, y, z, w, d, c) {
+    rect(
+      [x - w / 2, y - d / 2, z],
+      [x + w / 2, y - d / 2, z],
+      [x + w / 2, y + d / 2, z],
+      [x - w / 2, y + d / 2, z],
+      c,
+    );
+  }
+  function ring(x, y, z, w, d, c, n = 16) {
+    for (let i = 0; i < n; i++) {
+      const a = (i * 2 * pi) / n,
+        b = ((i + 1) * 2 * pi) / n;
+      mesh.push([[x, y, z], [x + cos(a) * w, y + sin(a) * d, z], [x + cos(b) * w, y + sin(b) * d, z], c]);
+    }
+  }
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = (a) => {
+    const n = Math.hypot(...a);
+    return a.map((x) => x / n);
+  };
+  function rod(p, q, r, c, rr = r, n = 8) {
+    const dir = unit(q.map((x, i) => x - p[i])),
+      u = unit(cross(dir, Math.abs(dir[2]) < 0.8 ? [0, 0, 1] : [0, 1, 0])),
+      v = cross(dir, u);
+    const a = [],
+      b = [];
+    for (let i = 0; i < n; i++) {
+      const ang = (i * 2 * pi) / n,
+        off = u.map((x, j) => x * cos(ang) + v[j] * sin(ang));
+      a.push(p.map((x, j) => x + off[j] * r));
+      b.push(q.map((x, j) => x + off[j] * rr));
+    }
+    for (let i = 0; i < n; i++) {
+      const k = (i + 1) % n;
+      rect(a[i], a[k], b[k], b[i], c);
+      if (i > 0 && i + 1 < n) mesh.push([a[0], a[k], a[i], c], [b[0], b[i], b[k], c]);
+    }
+  }
+  function at(x, y, angle, action) {
+    const start = mesh.length,
+      c = cos(angle),
+      s = sin(angle);
+    action();
+    const points = new Set();
+    for (let j = start; j < mesh.length; j++) for (let i = 0; i < 3; i++) points.add(mesh[j][i]);
+    for (const p of points) {
+      const [a, b] = p;
+      p[0] = x + a * c - b * s;
+      p[1] = y + a * s + b * c;
+    }
+  }
+  const coal = '#2b404e',
+    navy = '#364d60',
+    metal = '#93a9b4',
+    yellow = '#ffbe1d',
+    white = '#eff5f7',
+    light = '#d4e0e5';
+  function shade(w = 1, d = 1) {
+    for (let i = 0; i < 4; i++) {
+      const f = (3 - i) * 0.068;
+      tile(
+        0.03 + f * 0.4,
+        -0.035 - f * 0.16,
+        0.008 + i * 0.002,
+        w + f,
+        d + f,
+        ['#c0cdd4', '#b6c5ce', '#a7b8c2', '#95a9b5'][i],
+      );
+    }
+  }
+  function leg(x, y) {
+    box(x, y, 0.022, 0.175, 0.16, 0.044, dark);
+    box(x, y, 0.093, 0.056, 0.056, 0.112, metal);
+    box(x, y, 0.42, 0.087, 0.085, 0.57, metal);
+    box(x, y, 0.631, 0.104, 0.11, 0.122, navy);
+  }
+
+  const dark = '#172d3e', signs = [-1, 1];
+  const amber = '#ffac18!', red = '#ff402b!', green = '#49ffb8!';
+  const clamp = n => Math.max(0, Math.min(n, 1));
+  const smooth = n => clamp(n) ** 2 * (3 - 2 * clamp(n));
+  function chevron(x, y, angle, w, color, z = 0.022) {
+    at(x, y, angle, () => {
+      for (const s of signs) rect([-w*.8,s*w,z], [w*.17,0,z], [w,0,z], [0,s*w,z], color);
+    });
+  }
+  const paint = '#f8fcff!', steel = '#627c8b';
+
+  function color(it){
+    if(it.type==='source')return '#1375db';
+    if(it.type==='sink')return '#008576';
+    return it.machine?'#714ec1':'#c75e21';
+  }
+  // Transform a complete mesh section once per shared vertex.
+  function transform(start,move){
+    const seen=new Set();
+    for(let i=start;i<mesh.length;i++)for(let j=0;j<3;j++){
+      const p=mesh[i][j];
+      if(!seen.has(p)){seen.add(p);move(p);}
+    }
+  }
+  // Render in world metres centred around the room origin. Sites refer to
+  // cell centres, while the scene API accepts unshifted grid coordinates.
+  function room(config) {
+    const w=config.width,d=config.depth;
+    return {w,d,x:(w-1)/2,y:(d-1)/2,span:Math.hypot(w,d)};
+  }
+  function floor(r,edit,detail) {
+    const {w,d}=r;
+    box(0,0,-.174,w+.32,d+.32,.322,metal);
+    box(0,0,-.047,w+.34,d+.34,.092,edit?'#a0b6bc':'#b9cbd3');
+    if(w*d<=1600){
+      const width=edit?.963:.98;
+      for(let x=0;x<w;x++)for(let y=0;y<d;y++){
+        const c=['#d1dde3','#d4dfe4','#d4e0e3','#d0dce1'][(x*43+y*13)%4];
+        tile(x-r.x,y-r.y,0,width,width,c);
+        if(edit&&detail>1){
+          tile(x-r.x,y-r.y,.002,.075,.016,steel);
+          tile(x-r.x,y-r.y,.002,.016,.075,steel);
+        }
+      }
+    }else{
+      tile(0,0,0,w,d,'#d2dfe5');
+      const step=!detail&&!edit?5:1;
+      for(let x=step;x<w;x+=step)tile(x-w/2,0,.001,x%5===0?.064:.021,d,edit?metal:'#bdcdd3');
+      for(let y=step;y<d;y+=step)tile(0,y-d/2,.001,w,y%5===0?.064:.021,edit?metal:'#bdcdd3');
+    }
+    for(let k=0;k<4;k++)at(0,0,k*pi/2,()=>{
+      const half=(k%2?d:w)/2,f=-(k%2?w:d)/2;
+      tile(0,f+.037,.004,2*half-.05,.042,white);
+      box(0,f-.163,-.214,2*half+.324,.024,.059,coal);
+      box(0,f-.167,-.057,2*half+.31,.022,.035,light);
+      for(const s of signs){
+        box(s*(half-.48),f-.172,-.128,.85,.018,.105,yellow);
+        box(s*(half+.05),f-.17,-.128,.18,.021,.116,navy);
+      }
+      for(let i=0;i<=half*2;i++)tile(i-half,f-.071,.003,i%5===0?.048:.022,.127,coal);
+      if(detail>0)for(let i=0;i<half*2;i++)tile(i-half+.5,f-.106,.003,.01,.058,steel);
+    });
+  }
+
+  function door(x, number) {
+    box(x,5.104,1.185,2.782,.12,2.37,coal);
+    box(x,5.025,1.109,2.52,.047,2.21,'#829ba9');
+    for(let i=0;i<12;i++) box(x,4.991,.113+.186*i,2.51,.035,.162,'#b4c4cb');
+    for(const k of [-1,0,1]) {
+      box(x+k*.712,4.966,1.589,.518,.042,.248,navy);
+      box(x+k*.712,4.94,1.589,.457,.024,.193,'#709eb0!');
+      box(x+k*.712,4.926,1.655,.455,.007,.023,'#9bc9d7!');
+    }
+    box(x,4.962,2.35,2.886,.195,.172,metal);
+    box(x,5.054,2.672,.74,.103,.258,navy);
+    for(let i=0;i<number;i++) box(x+.16*i-(number-1)*.08,4.995,2.675,.068,.023,.162,paint);
+    for(const s of signs) {
+      const p=x+s*1.367;
+      box(p,4.981,1.14,.122,.12,2.28,navy);
+      box(p,4.957,.472,.133,.122,.944,yellow);
+      for(const h of [.26,.662])box(p,4.888,h,.132,.021,.133,coal);
+      box(p,4.957,2.132,.066,.144,.098,green);
+    }
+  }
+
+  function walls({w,d},back,side,detail){
+    if(back)at(0,d/2-5,0,()=>{
+      box(0,5.19,1.44,w+.39,.12,2.88,'#c8d5db');
+      box(0,5.086,.32,w+.37,.104,.64,'#8da1ad');
+      box(0,5.033,.68,w+.37,.044,.086,'#ff741b');
+      box(0,5.127,2.923,w+.42,.25,.113,navy);
+      box(0,5.047,.101,w+.37,.125,.2,navy);
+      if(detail>=2&&w<=40)for(let x=-w/2+.09;x<w/2;x+=.175)
+        box(x,5.125,1.75,.013,.016,2.26,light);
+      const count=Math.max(1,Math.floor(w/3.25));
+      for(let j=0;j<=count;j++) {
+        const x=-w/2+j*w/count;
+        box(x,5.067,1.452,.136,.16,2.902,navy);
+        box(x,4.981,.482,.143,.043,.964,yellow);
+      }
+      for(let i=0;i<count;i++){
+        const x=-w/2+(i+.5)*w/count;
+        // Alternate dock doors and light wells along modular wall bays.
+        if(i===0||i===count-1||i%3===0) {
+          if(detail>0&&count<=12)door(x,i%4+1);
+          else {
+            box(x,5.028,1.2,2.8,.12,2.4,navy);
+            box(x,4.996,1.1,2.51,.09,2.2,metal);
+            tile(x,5.018,2.401,2.8,.18,steel);
+          }
+        }else at(x,0,0,()=>{
+          box(0,5.06,1.696,2.534,.11,1.535,navy);
+          for(let j=0;j<2;j++)box(0,4.992,1.326+j*.737,2.379,.034,.689,['#7cb4cd!','#a2cfe1!'][j]);
+          if(detail>0){
+            for(const s of signs)box(s*.405,4.973,1.694,.034,.044,1.456,navy);
+            box(0,4.997,.939,2.646,.27,.09,metal);
+            box(0,5.009,2.654,1.216,.223,.102,metal);
+            box(0,4.974,2.613,1.048,.166,.064,'#faffec!');
+            for(let k=0;k<3;k++)box(-.066+k*.066,5.035,.66,.024,.044,.461,navy);
+          }
+        });
+      }
+    });
+    if(side)at(5-w/2,0,0,()=>{
+      box(-5.119,0,.676,.156,d+.386,1.352,light);
+      box(-5.055,0,.26,.097,d+.373,.516,metal);
+      box(-5.006,0,.574,.048,d+.369,.066,'#ff741b');
+      box(-5.112,0,1.374,.21,d+.422,.082,navy);
+      const count=Math.ceil(d/2.15);
+      for(let k=0;k<=count;k++){
+        const y=(k/count-.5)*d;
+        box(-5.058,y,.687,.157,.098,1.374,navy);
+        box(-4.982,y,.347,.096,.121,.694,yellow);
+        if(detail>1&&k<count&&k%2===0){
+          box(-5.014,y+.85,.967,.156,.601,.433,metal);
+          for(let i=0;i<4;i++)box(-4.928,y+.85,.86+.07*i,.045,.504,.034,navy);
+        }
+      }
+    });
+  }
+
+  function rack(accent) {
+    shade(.946,.9);
+    for(const s of signs) {
+      for(const f of signs) {
+        const x=s*.446,y=f*.414;
+        box(x,y,.085,.081,.079,.106,metal);
+        rod([x-.037,y,.063],[x+.037,y,.063],.062,dark);
+        box(x,y,1.31,.065,.063,2.406,navy);
+        box(x,y,.302,.071,.074,.246,yellow);
+        box(x,y,2.509,.078,.077,.066,light);
+      }
+      box(s*.447,0,2.48,.067,.894,.061,accent);
+      rod([s*.441,.418,.207],[-s*.441,.418,2.463],.018,steel,.018,5);
+    }
+    for(const z of [.2,.78,1.36,1.94]) {
+      box(0,0,z-.034,.957,.899,.065,metal);
+      box(0,-.461,z-.038,.97,.033,.068,accent);
+      box(-.279,-.483,z-.035,.13,.012,.038,paint);
+      for(const s of signs) {
+        box(.465*s,0,z-.031,.043,.921,.081,accent);
+        box(.449*s,.413,z+.121,.081,.079,.042,metal);
+      }
+    }
+    box(0,.418,2.48,.948,.088,.131,accent);
+    box(0,.367,2.476,.554,.011,.054,green);
+    for(let k=0;k<3;k++)tile(.029*k+.236,.414,2.549,.013,.056,paint);
+  }
+  function stand(accent) {
+    shade(.907,.895);
+    for(const s of signs) {
+      for(const f of signs)leg(.38*s,.353*f);
+      box(.38*s,0,.225,.056,.772,.074,navy);
+    }
+    box(0,.357,.225,.755,.055,.072,navy);
+    box(0,0,.739,.944,.962,.138,coal);
+    box(0,-.476,.762,.957,.036,.091,accent);
+    box(.248,-.491,.766,.204,.012,.046,dark);
+    for(let k=0;k<3;k++)box(.19+.041*k,-.496,.766,.024,.014,.023,k===0?green:metal);
+  }
+  function scanner(accent) {
+    stand(accent);
+    box(0,0,.843,.966,.955,.071,metal);
+    box(0,0,.888,.822,.796,.024,'#718c9a');
+    for(const s of signs) {
+      for(const f of signs) {
+        tile(s*.334,f*.339,.902,.086,.022,paint);
+        tile(s*.366,f*.31,.902,.022,.065,paint);
+      }
+      box(.449*s,.127,1.207,.081,.128,.798,navy);
+      box(.449*s,.124,.973,.095,.147,.144,accent);
+      box(.449*s,.122,1.266,.086,.099,.411,dark);
+      box(.404*s,.124,1.266,.013,.043,.376,'#a9efe6!');
+      box(.439*s,.051,1.282,.027,.018,.244,metal);
+    }
+    box(0,.116,1.664,.986,.364,.17,dark);
+    box(0,.113,1.765,.989,.361,.057,accent);
+    for(const s of signs) {
+      tile(.416*s,.111,1.796,.038,.253,paint);
+      box(.274*s,.104,1.556,.166,.175,.052,'#f5ffed!');
+      box(.487*s,.106,1.66,.024,.208,.054,metal);
+    }
+    box(0,.111,1.552,.247,.208,.067,metal);
+    rod([0,.109,1.458],[0,.109,1.533],.066,coal,.076,12);
+    rod([0,.109,1.445],[0,.109,1.46],.044,green,.044,12);
+    box(0,-.076,1.667,.662,.035,.045,'#a9e1ef!');
+    // Recessed rear terminal keeps the handoff aperture clear.
+    box(-.319,.428,1.104,.064,.059,.51,navy);
+    box(-.251,.419,1.278,.354,.068,.222,dark);
+    box(-.251,.379,1.278,.32,.015,.192,'#0b3344!');
+    for(let k=0;k<3;k++)box(-.298,.368,1.32-k*.044,.153-k*.021,.012,.017,k?light:green);
+    box(.35,.225,1.824,.084,.081,.076,navy);
+    box(.35,.225,1.897,.071,.073,.076,green);
+  }
+  function outlet(accent) {
+    stand(accent);
+    for(let k=0;k<11;k++) {
+      const y=(k-5)*.089;
+      rod([-.418,y,.858],[.418,y,.858],.042,k%2 ? light : '#a6bac4',.042,10);
+    }
+    for(const s of signs) {
+      box(s*.447,0,.823,.093,.987,.157,navy);
+      box(s*.448,0,.902,.095,.98,.052,accent);
+      for(const f of signs)box(s*.448,f*.419,.923,.099,.134,.077,yellow);
+      box(s*.446,.006,.947,.067,.472,.039,metal);
+      box(s*.443,-.291,.935,.061,.099,.023,green);
+      box(s*.479,.169,.747,.032,.188,.085,steel);
+    }
+    for(const base of [-.36,0]) for(const s of signs)for(let j=0;j<3;j++) {
+      tile(s*(.194-j*.081),base+.089*j,.902,.119,.036,accent);
+    }
+    // Drive motor and ribbed gearbox below the roller bed.
+    rod([-.422,.056,.571],[-.083,.056,.571],.094,navy,.094,10);
+    for(let i=0;i<4;i++)box(-.372+.046*i,.056,.577,.021,.174,.158,steel);
+    box(-.143,.054,.629,.117,.179,.201,metal);
+  }
+  const timber = ['#c88b50','#dda661','#ce9457','#e4aa68','#d89d5e'];
+  function pallet(variant) {
+    shade(.97,.97);
+    for(const x of [-.393,0,.393]) {
+      box(x,0,.021,.131,.974,.042,'#b58150');
+      for(const y of [-.391,0,.391])box(x,y,.085,.128,.128,.09,'#946440');
+    }
+    for(let j=0;j<7;j++)box(0,-.418+j*.14,.143,.967,.123,.037,'#d4a373');
+    const tiers=variant % 3 === 0 ? 3 : 4;
+    for(let k=0;k<tiers;k++)for(const s of signs) for(const f of signs) {
+      const x=s*.223,y=f*.223,h=.54+k*.38;
+      box(x,y,h-.19,.435,.436,.376,timber[(s+f+2+2*k+variant)%5]);
+      if(f<0) {
+        box(x,-.444,h-.046,.043,.009,.081,'#efba80');
+        box(x-.111,-.446,h-.092,.086,.007,.093,white);
+        box(x-.111,-.451,h-.098,.053,.007,.024,coal);
+      }
+      if(s>0) {
+        box(.444,y,h-.046,.009,.056,.087,'#aa703e');
+        box(.446,y+.106,h-.091,.009,.075,.084,white);
+      }
+      if(k===tiers-1) {
+        tile(x,y,h,.047,.437,'#fac785');
+        tile(x-.116,y+.038,h,.108,.122,paint);
+        for(let i=0;i<5;i++) tile(x-.152+.018*i,y+.012,h+.003,i%2?.008:.012,.041,coal);
+      }
+    }
+    const top=.166+tiers*.38;
+    for(const s of signs) {
+      tile(.308*s,0,top,.033,.898,navy);
+      tile(0,.27*s,top+.003,.898,.032,navy);
+      for(const f of signs) {
+        box(.308*s,.45*f,(top+.149)/2,.033,.014,top-.144,navy);
+        box(.449*f,.27*s,(top+.149)/2,.014,.032,top-.145,navy);
+      }
+      box(.308*s,-.458,top-.111,.048,.013,.062,metal);
+    }
+  }
+
+  const kraft = ['#cb863f', '#d89951', '#dfaa6f', '#e7af65', '#d1975e'];
+  function parcelMesh({parcel, z}) {
+    const {length:l, width:w, height:h} = parcel.body;
+    const x=0,y=0,top = z + h, f = y - w / 2, r = x + l / 2;
+    const tape = parcel.kind === 'flag' ? '#ff7e25' : '#f4c582';
+    const label = Math.min(0.144, l * 0.345, w * 0.68, h * 0.8);
+    box(x, y, z + h / 2, l, w, h, kraft[parcel.id % kraft.length]);
+    tile(x, y, top + 0.002, 0.055, w, tape);
+    tile(x, y, top + 0.003, 0.009, w, '#bf8745');
+    const fold = Math.min(0.068, h * 0.78);
+    box(x, f, top - fold / 2, 0.054, 0.006, fold, tape);
+    box(r, y, top - fold / 2, 0.006, Math.min(w, 0.065), fold, '#aa7341');
+    if (parcel.kind === 'heavy') {
+      for (const s of signs) {
+        const u = x + l * 0.4 * s;
+        tile(u, y, top + 0.004, 0.028, w, coal);
+        box(u, f, z + h / 2, 0.029, 0.007, h, coal);
+      }
+    }
+    const cx = x - l * 0.231;
+    tile(cx, y, top + 0.005, label, label * 1.29, '#fffdf7!');
+    box(x + 0.23 * l, f - 0.002, top - label * 0.646, label, 0.006, label * 0.986, '#fffdf7');
+    box(x + 0.24 * l, f - 0.006, top - label * 0.792, label * 0.638, 0.004, label * 0.237, coal);
+    for (let i = -3; i <= 3; i++) {
+      tile(cx + i * label * 0.117, y - 0.171 * label, top + 0.007,
+        label * ((parcel.id >> (i + 3)) & 1 ? 0.09 : 0.049), label * 0.467, dark);
+    }
+    tile(cx - 0.079 * label, y + 0.269 * label, top + 0.007, label * 0.642, 0.11 * label, coal);
+  }
+
+  // Camera-facing tags use geometry so both WebGL and the offline exporter
+  // resolve the same pixels and tags act as part of each equipment hit area.
+  const glyphs = {
+    A:[2,5,7,5,5],B:[6,5,6,5,6],O:[7,5,5,5,7],
+    0:[7,5,5,5,7],1:[2,6,2,2,7],2:[7,1,7,4,7],3:[7,1,7,1,7],
+    4:[5,5,7,1,1],5:[7,4,7,1,7],6:[7,4,7,5,7],
+    7:[7,1,1,1,1],8:[7,5,7,5,7],9:[7,5,7,1,7],
+  };
+  // A worktable, terminal, lamp, and roller build a human-operated station.
+  function table(accent){
+    stand(accent);
+    box(0,0,.842,.978,.943,.07,metal);
+    box(0,-.04,.891,.741,.71,.018,steel);
+    for(const s of signs){
+      tile(s*.306,.196,.904,.076,.018,paint);
+      tile(s*.34,.16,.904,.018,.09,paint);
+      box(.452*s,.354,1.136,.054,.061,.528,navy);
+      box(.452*s,.354,1.317,.069,.083,.096,accent);
+    }
+    box(0,.357,1.397,.976,.109,.079,navy);
+    box(0,.35,1.352,.743,.128,.035,'#feffce!');
+    box(-.242,.34,1.082,.336,.065,.246,dark);
+    box(-.242,.301,1.082,.304,.02,.208,'#14425a');
+    for(let j=0;j<3;j++)box(-.244,.282,1.126-j*.044,.219-j*.032,.029,.013,j?white:green);
+    box(.354,.172,.956,.106,.214,.094,coal);
+    box(.354,.199,1.01,.075,.082,.036,white);
+    box(.419,-.346,1.181,.056,.056,.616,navy);
+    box(.419,-.346,1.492,.109,.11,.128,dark);
+  }
+
+  function simpleUnit(it,accent,detail){
+    if(it.type==='source'){
+      for(const s of signs)box(s*.416,.36,1.236,.087,.08,2.34,navy);
+      for(let i=0;i<4;i++) {
+        const z=.166+.58*i;
+        box(0,0,z,.94,.95,.067,metal);
+        box(0,-.46,z,.94,.054,.069,accent);
+      }
+      box(0,.359,2.415,.94,.129,.089,accent);
+      return;
+    }
+    if(detail){
+      for(const f of signs)for(const s of signs)box(s*.39,.399*f,.39,.091,.091,.78,metal);
+      box(0,0,.737,.975,.94,.109,navy);
+    }else box(0,0,.398,.918,.901,.796,navy);
+    box(0,0,.85,.974,.948,.1,accent);
+    if(it.type==='sink'){
+      if(detail)for(let i=0;i<9;i++)box(0,(i-4)*.098,.897,.764,.073,.047,light);
+    }else if(it.machine){
+      for(const s of signs)box(.439*s,0,1.291,.088,.112,.782,navy);
+      box(0,0,1.685,.96,.276,.119,accent);
+    }else box(0,.413,1.134,.95,.078,.451,navy);
+  }
+
+  function block(o,i,detail){
+    const w=o.w,h=o.h;
+    if(w*h<=4&&detail>=2){
+      for(let x=0;x<w;x++)for(let y=0;y<h;y++)at(x-(w-1)/2,y-(h-1)/2,0,()=>pallet(i+x+y));
+      return;
+    }
+    // A single exclusion zone replaces individual stacks for large footprints.
+    shade(w,h);
+    box(0,0,.118,w-.052,h-.052,.236,coal);
+    box(0,0,.806,w-.101,h-.101,1.137,'#c18b52');
+    tile(0,0,1.378,w-.089,h-.089,'#e6ac70');
+    const rows=Math.max(1,Math.min(h,8)),cols=Math.max(1,Math.min(w,8));
+    for(let k=0;k<cols;k++){
+      const x=((k+.5)/cols-.5)*w;
+      tile(x,0,1.379,.084,h-.094,'#f6c88d');
+      if(!k)continue;
+      tile(x-w/(2*cols),0,1.381,.023,h-.087,'#855835');
+    }
+    for(let k=1;k<rows;k++)tile(0,(k/rows-.5)*h,1.381,w-.086,.024,'#855835');
+    for(const s of signs){
+      tile(0,s*(h/2-.277),1.383,w-.074,.065,navy);
+      tile(s*(w/2-.277),0,1.384,.065,h-.069,navy);
+      for(const a of signs){
+        box(s*(w/2-.277),a*(h/2-.048),.808,.066,.022,1.145,navy);
+        box(a*(w/2-.048),s*(h/2-.277),.808,.022,.066,1.145,navy);
+      }
+    }
+  }
+  const span=(spans,id,action)=>{
+    const start=mesh.length;
+    action();
+    if(mesh.length>start)spans.push({start,end:mesh.length,id});
+  };
+  const key=(x,y)=>x+256*y;
+  function arrange(view,r,detail) {
+    const {config,plan}=view;
+    const obstacles=(config.obstacles||[]).map((o,i)=>({
+      id:'@'+i,index:i,type:'obstacle',w:o.w,h:o.h,
+      x:o.x+(o.w-1)/2-r.x,y:o.y+(o.h-1)/2-r.y
+    }));
+    // Staff glyphs prefer unused floor space. The node model may have
+    // more simultaneous servers than a single illustrative worktable.
+    const occupied=new Set(config.stations.map(it=>key(it.x,it.y))),used=new Set();
+    for(const p of plan?.paths||[])for(const q of p.points)used.add(key(q.x,q.y));
+    for(const o of config.obstacles||[])for(let y=o.y;y<o.y+o.h;y++)
+      for(let x=o.x;x<o.x+o.w;x++)occupied.add(key(x,y));
+    const stations=config.stations.map((it,index)=>{
+      const site={...it,index,x:it.x-r.x,y:it.y-r.y,angle:0,worker:false,accent:color(it)+'!'};
+      if(it.type!=='process'||it.machine||detail<1)return site;
+      const dirs=[[0,-1],[1,0],[-1,0],[0,1]];
+      const options=dirs.map(([dx,dy],i)=>({x:it.x+dx,y:it.y+dy,i})).filter(q=>
+        q.x>=0 && q.y>=0 && q.x<r.w && q.y<r.d && !occupied.has(key(q.x,q.y))
+      );
+      const chosen=options.find(q=>!used.has(key(q.x,q.y)))||options[0];
+      if(chosen){
+        occupied.add(key(chosen.x,chosen.y));
+        site.angle=chosen.i*pi/2;
+        site.worker={x:chosen.x-r.x,y:chosen.y-r.y,heading:site.angle+pi/2};
+      }
+      return site;
+    });
+    return {obstacles,stations};
+  }
+  function routes(view,r,detail,selected){
+    const list=view.plan?.paths||[],byId=new Map(view.config.stations.map(q=>[q.id,q]));
+    const segments=new Map();
+    // Shared segments are drawn once. Connections to the selected station
+    // take priority. Suppress tiny per-tile arrows on long routes.
+    const related=p=>selected&&(p.from===selected||p.to===selected);
+    for(const p of list){
+      const highlight=related(p),station=byId.get(p.from);
+      if(!station)continue;
+      const accent=highlight?'#f27427!':color(station)+'!';
+      for(let i=1;i<p.points.length;i++){
+        const a=p.points[i-1],b=p.points[i],k=a.x+b.x+512*(a.y+b.y);
+        if(!segments.has(k)||highlight)segments.set(k,{a,b,accent,highlight});
+      }
+    }
+    const stripe=detail===0?.31:detail===1?.194:.093,step=detail>=2?2:detail===1?4:8;
+    let serial=0;
+    for(const {a,b,accent,highlight} of segments.values()){
+      const x=(a.x+b.x)*.5-r.x,y=(a.y+b.y)*.5-r.y,horizontal=a.x!==b.x;
+      const wide=stripe*(highlight?1.5:1);
+      const z=highlight?.024:.019;
+      tile(x,y,z-.002,horizontal?1.14:wide+.073,horizontal?wide+.073:1.14,paint);
+      tile(x,y,z,horizontal?1+wide:wide,horizontal?wide:1+wide,accent);
+      if((serial++%step===0||highlight&&detail)&&segments.size<3000){
+        const angle=Math.atan2(b.y-a.y,b.x-a.x);
+        chevron(x,y,angle,wide+.065,paint,z+.001);
+        chevron(x,y,angle,wide+.036,accent,z+.002);
+      }
+    }
+  }
+  function surround(it,status){
+    const w=it.w||1,h=it.h||1;
+    for(const s of signs){
+      tile(s*w*.5,0,.037,.088,h+.11,status);
+      tile(0,s*h*.5,.037,w+.11,.088,status);
+      for(const f of signs) {
+        tile(s*(w*.5+.025),f*(h*.5-.097),.038,.117,.32,status);
+        tile(f*(w*.5-.097),s*(h*.5+.025),.038,.32,.117,status);
+      }
+    }
+  }
+  function architecture(view,r,detail,back,side,options) {
+    const spans=[],items=arrange(view,r,detail);
+    const {edit,paths,invalid,dragging,selected}=options;
+    mesh=[];
+    floor(r,edit,detail);
+    walls(r,back,side,detail);
+    if(paths!==false)routes(view,r,detail,selected);
+    const status=invalid?red:dragging?green:amber;
+    const lots=items.obstacles.reduce((n,o)=>n+o.h*o.w,0);
+    for(const o of items.obstacles)span(spans,o.id,()=>at(o.x,o.y,0,()=>{
+      block(o,o.index,lots<=26?detail:1);
+      if(o.id===selected)surround(o,status);
+    }));
+    for(const it of items.stations)span(spans,it.id,()=>at(it.x,it.y,it.angle,()=>{
+      if(detail>1){
+        if(it.type==='source')rack(it.accent);
+        else if(it.type==='sink')outlet(it.accent);
+        else if(it.machine)scanner(it.accent);
+        else table(it.accent);
+      }else simpleUnit(it,it.accent,detail);
+      if(it.id===selected)surround(it,status);
+    }));
+    return {items,spans,base:mesh};
+  }
+
+  function pick(renderer, frame, x, y) {
+    const {camera, faces, spans} = frame;
+    const samples = [[0,0],[3,0],[-3,0],[0,3],[0,-3],[3,3],[-3,3],[3,-3],[-3,-3]]
+      .map(([dx,dy]) => ({x:x+dx, y:y+dy, z:-Infinity, id:null}));
+    const cache = new Map();
+    function project(v) {
+      if (!cache.has(v)) cache.set(v, renderer.project(v, camera));
+      return cache.get(v);
+    }
+    let index = 0;
+    for (let i = 0; i < faces.length; i++) {
+      const offset = i;
+      while (index < spans.length && offset >= spans[index].end) index++;
+      const span = spans[index];
+      const id = span && offset >= span.start ? span.id : null;
+      const face = faces[i];
+      const a = project(face[0]), b = project(face[1]), c = project(face[2]);
+      if (x + 3 < Math.min(a[0],b[0],c[0]) || x - 3 > Math.max(a[0],b[0],c[0]) ||
+          y + 3 < Math.min(a[1],b[1],c[1]) || y - 3 > Math.max(a[1],b[1],c[1])) continue;
+      const bx = b[0]-a[0], by = b[1]-a[1], cx = c[0]-a[0], cy = c[1]-a[1];
+      const area = bx*cy - by*cx;
+      if (Math.abs(area) < 1e-8) continue;
+      for (const pixel of samples) {
+        const dx = pixel.x-a[0], dy = pixel.y-a[1];
+        const u = (dx*cy - dy*cx)/area, v = (dy*bx - dx*by)/area;
+        if (u < 0 || v < 0 || u+v > 1) continue;
+        const z = (1-u-v)*a[2] + u*b[2] + v*c[2];
+        if (z >= pixel.z) { pixel.z = z; pixel.id = id; }
+      }
+    }
+    return samples.find(pixel => pixel.id != null)?.id ?? null;
+  }
+
+  const mix = (a,b,t) => a+(b-a)*t;
+  const between = (a,b,t) => a.map((x,k)=>mix(x,b[k],t));
+  // Equal-length two-link chain. Project the bend pole into the end plane.
+  function joint(a,b,length,pole) {
+    const dir=b.map((x,i)=>x-a[i]);
+    const axis=unit(dir);
+    const dot=axis.reduce((d,v,i)=>d+v*pole[i],0);
+    const bend=unit(pole.map((x,i)=>x-axis[i]*dot));
+    const radius=Math.sqrt(Math.max(0,length**2-(Math.hypot(...dir)/2)**2));
+    return between(a,b,.5).map((x,i)=>x+bend[i]*radius);
+  }
+
+  // The articulated operator represents the visible service position.
+  // Work progress freezes with the station clock, including on an outage.
+  function operator(site,job){
+    const w=site.worker;
+    const yaw=w.heading+pi/2;
+    const accent=site.accent,vest='#d6ee44',boots='#1b2c3a';
+    const clothes='#294052',skin=site.index%2?'#a66846':'#d8996d';
+    const active=job.working||job.blocked;
+    const fraction=job.working?clamp(job.progress||0):0;
+    const reach=active?.45+.5*smooth(fraction/.15)*smooth((1-fraction)/.15):0;
+    const feet=[{y:.056,z:0},{y:-.056,z:0}];
+    const hip=.935-.48*Math.max(...feet.map(p=>p.y*p.y))-.102*reach;
+    const sway=(feet[0].y-feet[1].y)*.023;
+    const lean=-.021-.098*reach;
+    const shoulder=hip+.47;
+
+    at(w.x,w.y,yaw,()=>{
+      ring(.073,-.034,.026,.383,.282,'#bac8d0');
+      ring(.058,-.022,.027,.32,.241,'#9aaeb9');
+      ring(0,.009,.029,.256,.159,'#8096a3');
+      for(const k of [0,1]) {
+        const f=feet[k],x=signs[k]*.112,y=f.y,z=f.z+.016;
+        if(z<.045) ring(x+.023,y-.033,.031,.096,.159,'#748c9a');
+        const ankle=[x,y,z+.109],pelvis=[x+sway,0,hip];
+        const knee=joint(ankle,pelvis,.427,[0,-1,0]);
+        box(x,y-.044,z+.025,.128,.272,.051,dark);
+        box(x,y-.031,z+.069,.128,.245,.061,boots);
+        box(x,y+.012,z+.104,.128,.148,.079,coal);
+        rod(ankle,knee,.064,clothes,.08);
+        rod(knee,pelvis,.083,navy,.099);
+        rod([x,y,z+.15],[x,y,z+.19],.067,metal,.073);
+      }
+      const trunk=(z,r,h,top,c)=>rod(
+        [sway,lean*z/.47,hip+z],[sway,lean*(z+h)/.47,hip+z+h],r,c,top,12);
+      trunk(-.061,.161,.535,.205,clothes);
+      trunk(-.024,.174,.061,.181,boots);
+      trunk(.061,.181,.412,.208,vest);
+      trunk(.137,.192,.041,.197,white);
+      trunk(.209,.198,.037,.20,white);
+      for(const s of signs) for(const f of signs) {
+        rod([sway+s*.113,lean*.42+f*.144,hip+.204],
+          [sway+s*.125,lean+f*.152,shoulder],.023,white,.025,5);
+      }
+      // Helmet, peak, reflective patch, face shield and ear guards.
+      const hx=sway,hy=lean-.018-.042*reach;
+      rod([sway,lean,shoulder-.026],[hx,hy,shoulder+.119],.08,skin,.081);
+      rod([hx,hy-.029,shoulder+.082],[hx,hy,shoulder+.284],.092,skin,.121,12);
+      box(hx,hy-.106,shoulder+.198,.165,.033,.042,boots);
+      rod([hx,hy,shoulder+.239],[hx,hy,shoulder+.324],.134,accent,.098,12);
+      rod([hx,hy,shoulder+.322],[hx,hy,shoulder+.341],.102,accent,.055,12);
+      box(hx,hy-.126,shoulder+.246,.215,.15,.021,accent);
+      box(hx,hy-.132,shoulder+.288,.069,.015,.029,white);
+      for(const s of signs) {
+        box(hx+s*.12,hy,shoulder+.225,.037,.081,.096,boots);
+        box(hx+s*.136,hy,shoulder+.225,.024,.062,.078,accent);
+        const upper=[sway+.197*s,lean,shoulder-.029];
+
+        const resting=[s*.252,lean-.095,shoulder-.569];
+        const sweep=sin(fraction*6*pi);
+        const task=[s*(.221+.046*sweep),-.51-.074*s*sweep,.998+.032*s*sweep];
+        const hand=between(resting,task,reach);
+        const elbow=joint(upper,hand,.331,[s*.62,.85,-.93]);
+        rod(upper,elbow,.086,clothes,.063);
+        rod(elbow,hand,.066,navy,.043);
+        rod(between(upper,elbow,.42),between(upper,elbow,.52),.08,accent,.079);
+        const tip=[hand[0],hand[1]-.035-.061*reach,hand[2]-.071+.043*reach];
+        rod(hand,tip,.049,'#98aab1',.043);
+      }
+    });
+  }
+  function carton(id,kind,z,detail){
+    const heavy=kind==='heavy';
+    const body=heavy?{length:.66,width:.56,height:.46}:{length:.455,width:.391,height:.34};
+    if(detail>=2)parcelMesh({parcel:{body,id,kind},z});
+    else{
+      box(0,0,z+body.height/2,body.length,body.width,body.height,kraft[id%5]);
+      tile(0,0,z+body.height+.01,.105,body.width,kind==='flag'?amber:paint);
+    }
+  }
+  function jobState(it,state,detail){
+    const status=state.stopped?red:state.blocked?amber:state.working?green:metal;
+    const id=(state.done||0)+it.index,load=state.working||state.blocked;
+    at(it.x,it.y,it.angle,()=>{
+      if(it.type==='source') {
+        const qty=(state.waiting||0)+(state.blocked||0)+(state.working||0);
+        for(let i=0;i<Math.min(qty,4);i++)carton(id+i,'regular',.202+.58*i,detail);
+        box(0,.367,2.476,.557,.015,.057,status);
+      }else if(it.type==='sink'){
+        if(load)carton(id,'regular',.941,detail);
+        for(const s of signs)box(s*.443,-.291,.936,.062,.101,.026,status);
+      }else{
+        if(it.machine){
+          box(.35,.225,1.897,.076,.077,.083,status);
+          box(0,-.079,1.667,.654,.035,.042,status);
+          if(state.working){
+            const y=.186*cos((state.progress||0)*8*pi);
+            tile(0,y,1.263,.46,.034,green);
+          }
+        }else box(.419,-.346,1.514,.114,.12,.084,status);
+        if(load)carton(id,'regular',.905,detail);
+      }
+      const total=it.capacity||1,fill=clamp((state.waiting||0)/total);
+      if(fill>0){
+        box(0,-.505,.73,.967,.041,.097,dark);
+        box(-.46+.46*fill,-.531,.73,.92*fill,.023,.063,fill===1?red:amber);
+      }
+      if(state.stopped||state.blocked)surround(it,status);
+    });
+    if(it.worker){
+      if(detail>=2)operator(it,state);
+      else at(it.worker.x,it.worker.y,it.angle,()=>{
+        box(0,0,.488,.328,.275,.915,navy);
+        box(0,0,1.196,.429,.33,.541,'#d6ee44');
+        box(0,0,1.31,.452,.365,.062,white);
+        box(0,0,1.582,.238,.238,.228,'#ab6c4c');
+        box(0,0,1.703,.284,.29,.132,it.accent);
+      });
+    }
+  }
+
+  function foreground(view,shell,r,detail,spans){
+    const state=new Map((view.stations||[]).map(job=>[job.id,job]));
+    for(const it of shell.items.stations)span(spans,it.id,()=>jobState(it,state.get(it.id)||{},detail));
+    const samples=view.parcels||[];
+    const d=samples.length>36?0:samples.length>18?1:detail;
+    for(const p of samples){
+      at(p.x-r.x,p.y-r.y,0,()=>{
+        const atPort=shell.items.stations.some(it=>Math.max(Math.abs(it.x+r.x-p.x),Math.abs(it.y+r.y-p.y))<.76);
+        if(d>=1&&!atPort){
+          ring(.05,-.061,.034,.385,.31,'#9eb1b9');
+          box(0,0,.14,.61,.53,.154,navy);
+          box(0,0,.259,.596,.522,.085,metal);
+          box(0,0,.499,.152,.15,.46,steel);
+          for(const s of signs){
+            box(.224*s,-.266,.15,.067,.018,.04,green);
+            if(d>1) {
+              box(.139*s,0,.517,.044,.266,.431,navy);
+              box(.132*s,-.137,.544,.057,.014,.166,yellow);
+              box(.307*s,0,.224,.03,.355,.049,'#26c2ae!');
+              box(.31*s,.14,.766,.097,.053,.078,yellow);
+              for(const f of signs)
+                rod([.243*s-.039,.165*f,.088],[.243*s+.039,.165*f,.088],.076,coal,.076,6);
+            }
+          }
+        }
+        if(!atPort){
+          box(0,0,.781,.716,.605,.105,navy);
+          box(0,0,.864,.714,.602,.072,p.kind==='flag'?amber:p.kind==='heavy'?dark:metal);
+        }
+        carton(p.id,p.kind,.902,d);
+      });
+    }
+    return state;
+  }
+
+  const assetHeight=it=>it.type==='source'?2.57:it.type==='sink'?1.34:it.type==='obstacle'?1.76:it.machine?1.93:1.58;
+  // Keep labels aligned to the viewport in both the WebGL and the CPU renderer.
+  // A fixed pixel size makes tiny stations addressable on a large site.
+  function labels(items,state,camera,options,spans,r,canvas){
+    const {yaw,pitch,scale}=camera;
+    const c=cos(yaw),s=sin(yaw),p=cos(pitch),t=sin(pitch);
+    const u=(scale>14?2:1.79)/scale;
+    const occupied=[];
+    const labels=items.stations.concat(items.obstacles).filter(it=>options.selected===it.id||
+      (options.labels!==false&&it.type!=='obstacle'));
+    labels.sort((a,b)=>Number(b.id===options.selected)-Number(a.id===options.selected));
+    for(const it of labels){
+      const focus=it.id===options.selected;
+      const job=state.get(it.id);
+      const id=(it.type==='obstacle'?'O':'')+String(it.index+1).padStart(2,'0');
+      const w=(id.length*4+4)*u/2;
+      const x=it.x,y=it.y,h=assetHeight(it);
+      const a=x*c+y*s,b=(y*c-x*s)*t+h*p;
+      const px=canvas.clientWidth/2+camera.offsetX+a*scale;
+      const py=canvas.clientHeight/2+camera.offsetY-b*scale;
+      const boundary=5.4*u*scale;
+      if(px<0||px>canvas.clientWidth||py<-1||py>canvas.clientHeight+32)continue;
+      let lift=p*(.145+6*u);
+      let visible=false,dx=0;
+      const top=pitch>1.56;
+      for(const [offset,extra] of (top?[[0,0]]:[[0,0],[0,11],[-13,5],[13,5],[0,22]])){
+        const dy=Math.min(py-boundary-2,(lift+extra*u)*scale);
+        const left=Math.max(w*scale+1,Math.min(px+offset*u*scale,canvas.clientWidth-w*scale-1));
+        if(!occupied.some(q=>Math.abs(q.x-left)<q.w+(w+u)*scale&&Math.abs(q.y-py+dy)<11*u*scale)){
+          lift=dy/scale;dx=(left-px)/scale;visible=true;
+          break;
+        }
+      }
+      if(!visible)continue;
+      const accent=options.invalid&&focus?red:focus?amber:job?.stopped?red:job?.blocked?amber:it.accent;
+      occupied.push({x:px+dx*scale,y:py-lift*scale,w:w*scale});
+      function pt(x,y,d){
+        const horizontal=a+dx+x,vertical=b+lift+y,z=r.span/2+5+d;
+        return [c*horizontal+s*(p*z-t*vertical),s*horizontal-c*(p*z-t*vertical),p*vertical+t*z];
+      }
+      function patch(x,y,width,height,col,z){
+        const l=x-width/2,f=x+width/2,m=y-height/2,n=y+height/2;
+        rect(pt(l,m,z),pt(f,m,z),pt(f,n,z),pt(l,n,z),col);
+      }
+      span(spans,it.id,()=>{
+        if(lift>4*u)
+          rect(pt(-u*.35,0,.001),pt(u*.35,0,.001),pt(-dx+u*.35,-lift,.001),pt(-dx-u*.35,-lift,.001),accent);
+        patch(0,-u*.5,w*2+u*.76,10*u,paint,.003);
+        patch(0,-u*.5,w*2,9.37*u,accent,.006);
+        patch(0,0,w*2,7.92*u,focus?'#152a36!':job?.stopped?'#c7271e!':job?.blocked?'#994408!':it.accent,.008);
+        if(it.type==='process'&&job&&job.waiting){
+          const ratio=clamp(job.waiting/Math.max(1,it.capacity));
+          patch(0,-4.54*u,w*2,1.48*u,dark,.01);
+          patch(-w*(1-ratio),-4.54*u,2*w*ratio,1.48*u,ratio>.8?red:amber,.011);
+        }
+        for(let i=0;i<id.length;i++)glyphs[id[i]].forEach((bits,j)=>{
+          for(let k=0;k<3;k++)if(bits&(4>>k)){
+            const col=i*4+k-(id.length*4-2)/2;
+            patch(col*u,(2-j)*u,1.016*u,1.016*u,paint,.011);
+          }
+        });
+      });
+    }
+  }
+
+  function cameraFor(canvas,r,yaw,pitch,zoom,panX,panY){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    const width=Math.abs(cos(yaw))*(r.w+.58)+Math.abs(sin(yaw))*(r.d+.58);
+    const depth=Math.abs(sin(yaw))*(r.w+.58)+Math.abs(cos(yaw))*(r.d+.58);
+    const vertical=sin(pitch)*depth+cos(pitch)*3.55;
+    const gutter=Math.min(18,w*.08,h*.08);
+    const scale=zoom*Math.min((w-gutter*2)/width,(h-gutter*2)/vertical);
+    return {yaw,pitch,scale,center:[0,0,0],offsetX:panX,offsetY:panY+scale*cos(pitch)*1.36};
+  }
+
+  function create(canvas){
+    const renderer=root.createRenderer(canvas);
+    let last,frame,current,shell;
+    const startYaw=.225,startPitch=.565;
+    let yaw=startYaw,pitch=startPitch,magnify=1,panX=0,panY=0,overview=true;
+    function draw(view,options={}){
+      last=[view,options];
+      if(canvas.clientWidth<20||canvas.clientHeight<20)return;
+      const config=view.config,r=room(config);
+      if(overview){
+        // Show the long dimension across wide viewports. Rectangular
+        // facilities get a steeper default view without altering top mode.
+        const rotate=r.d>r.w*1.45&&canvas.clientWidth>canvas.clientHeight;
+        yaw=rotate?pi/2-startYaw:startYaw;
+        const stretch=rotate?r.d/r.w:r.w/r.d;
+        pitch=Math.min(.81,startPitch+Math.max(0,stretch-1.46)*.54);
+      }
+      const back=cos(yaw)>.08&&pitch<1.45,side=sin(yaw)>.09&&pitch<1.45;
+      const real=cameraFor(canvas,r,yaw,pitch,magnify,panX,panY);
+      const detail=real.scale>19&&config.stations.length<=16?2:real.scale>=6?1:0;
+      const {edit,paths,selected,invalid,dragging}=options;
+      const signature=JSON.stringify([r,back,side,detail,edit,paths,selected,invalid,dragging,
+        config.stations,config.obstacles,view.plan?.ok]);
+      // The fixed-function renderer clips at ±64 depth units. Fit structures
+      // and label planes inside this range, preserving all metric ratios.
+      const divisor=Math.max(1,(r.span/2+6)/58);
+      const shrink=p=>{p[0]/=divisor;p[1]/=divisor;p[2]/=divisor;};
+      if(signature!==current){
+        shell=architecture(view,r,detail,back,side,options);
+        if(divisor>1)transform(0,shrink);
+        current=signature;
+      }
+      const spans=shell.spans.slice();
+      mesh=shell.base.slice();
+      const states=foreground(view,shell,r,detail,spans);
+      labels(shell.items,states,real,options,spans,r,canvas);
+      if(divisor>1)transform(shell.base.length,shrink);
+      const camera={...real,scale:real.scale*divisor};
+      frame={camera,faces:mesh,spans,divisor,real,r};
+      renderer.draw(mesh,camera);
+    }
+    function repaint(){if(last)draw(...last);}
+    function project(x,y,z=0){
+      if(!frame)return null;
+      const {r,divisor:d,camera}=frame;
+      const p=renderer.project([(x-r.x)/d,(y-r.y)/d,z/d],camera);
+      return {x:p[0],y:p[1]};
+    }
+    function unproject(px,py,z=0){
+      if(!frame)return null;
+      const {real:{scale,yaw,pitch},r}=frame;
+      const zero=project(r.x,r.y,z);
+      const u=(px-zero.x)/scale,v=(zero.y-py)/(scale*sin(pitch));
+      return {x:r.x+u*cos(yaw)-v*sin(yaw),y:r.y+u*sin(yaw)+v*cos(yaw)};
+    }
+    const maxZoom=()=>frame?Math.max(5,frame.r.span/6):5;
+    function zoom(factor,px=canvas.clientWidth/2,py=canvas.clientHeight/2){
+      overview=false;
+      const next=Math.max(.55,Math.min(maxZoom(),magnify*factor));
+      const k=next/magnify;
+      panX=k*panX+(1-k)*(px-canvas.clientWidth/2);
+      panY=k*panY+(1-k)*(py-canvas.clientHeight/2);
+      magnify=next;repaint();
+    }
+    function focus(id){
+      if(!frame)return;
+      const it=shell.items.stations.concat(shell.items.obstacles).find(p=>p.id===id);
+      if(!it)return;
+      overview=false;
+      const {r,real}=frame;
+      const scale=Math.min(canvas.clientWidth/(6+(it.w||1)),canvas.clientHeight/(5+(it.h||1)));
+      magnify=Math.min(maxZoom(),Math.max(1,scale*magnify/real.scale));
+      const size=cameraFor(canvas,r,yaw,pitch,magnify,0,0).scale;
+      panX=-(it.x*cos(yaw)+it.y*sin(yaw))*size;
+      panY=((it.y*cos(yaw)-it.x*sin(yaw))*sin(pitch)-.36*cos(pitch))*size;
+      repaint();
+    }
+    return {
+      draw,project,unproject,zoom,focus,
+      pick(px,py){
+        if(!frame)return null;
+        if(pitch===pi/2){
+          // A far-away overhead label can cover several tiles. Prefer the
+          // exact tile under the pointer, including a moving carton above it.
+          const p=unproject(px,py),x=Math.round(p.x)-frame.r.x,y=Math.round(p.y)-frame.r.y;
+          const {stations,obstacles}=shell.items;
+          const hits=stations.filter(it=>it.x===x&&it.y===y).concat(
+            obstacles.filter(it=>Math.abs(it.x-x)<it.w/2&&Math.abs(it.y-y)<it.h/2));
+          const hit=hits.find(it=>it.id===last[1].selected)||hits[0];
+          if(hit)return hit.id;
+          // A nearby tag or illustrative worker must not occupy an empty
+          // tile during editing, particularly on crowded overview maps.
+          if(last[1].edit)return null;
+        }
+        return pick(renderer,frame,px,py);
+      },
+      reset(){overview=true;yaw=startYaw;pitch=startPitch;magnify=1;panX=panY=0;repaint();},
+      top(){overview=false;yaw=0;pitch=pi/2;magnify=1;panX=panY=0;repaint();},
+      turn(a=0,b=0,d=1){
+        overview=false;
+        // Preserve the centre of interest after a pan or focus command.
+        const anchor=frame&&unproject(canvas.clientWidth/2,canvas.clientHeight/2,1.36);
+        yaw+=a;pitch=Math.max(.2,Math.min(pi/2,pitch+b));
+        magnify=Math.max(.55,Math.min(maxZoom(),magnify*d));
+        if(anchor){
+          const {r}=frame,x=anchor.x-r.x,y=anchor.y-r.y;
+          const size=cameraFor(canvas,r,yaw,pitch,magnify,0,0).scale;
+          panX=-(x*cos(yaw)+y*sin(yaw))*size;
+          panY=(y*cos(yaw)-x*sin(yaw))*sin(pitch)*size;
+        }
+        repaint();
+      },
+      pan(dx,dy){overview=false;panX+=dx;panY+=dy;repaint();},
+      retro(enabled){renderer.setRetro(enabled);repaint();}
+    };
+  }
+  const api=Object.freeze({create,color});
+  root.ShiftScene=api;
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(globalThis);
+
+
+;
+/* A secondary, non-spatial workflow view. Even cyclic drafts remain editable. */
+(function(root){
+  'use strict';
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  function render(el,c,selected,choose){
+    const byId=new Map(c.stations.map((s,i)=>[s.id,{s,i,n:0,col:0}]));
+    const list=[...byId.values()];
+    for(const v of list)for(const r of v.s.routes)byId.get(r.to).n++;
+    const todo=list.filter(v=>!v.n);
+    for(let i=0;i<todo.length;i++){
+      const v=todo[i];
+      for(const r of v.s.routes){
+        const t=byId.get(r.to);
+        t.col=Math.max(t.col,v.col+1);
+        if(!--t.n)todo.push(t);
+      }
+    }
+    if(todo.length!==list.length)list.forEach((v,i)=>{v.col=Math.floor(i/4);});
+    const cols=Array.from({length:Math.max(...list.map(v=>v.col))+1},()=>[]);
+    list.forEach(v=>cols[v.col].push(v));
+    const gap=201,h=Math.max(...cols.map(col=>col.length))*94+32,w=cols.length*gap-48;
+    cols.forEach((col,i)=>col.forEach((v,j)=>{
+      v.x=i*gap+8;v.y=h/2-29+94*(j-(col.length-1)/2);
+    }));
+    let lines='',boxes='';
+    for(const {s,i,x,y} of list){
+      const seen=new Set();
+      for(const r of s.routes){
+        if(seen.has(r.to))continue;
+        seen.add(r.to);
+        const t=byId.get(r.to), a=x+136,b=y+29,d=t.x-6,f=t.y+29, step=30;
+        const color=s.id===selected||t.s.id===selected?'#e56d32':'#91aaa9';
+        lines+='<path d="M '+a+' '+b+' C '+(a+step)+' '+b+' '+(d-step)+' '+f+' '+d+' '+f+'" fill="none" stroke="'+color+'" stroke-width="2"/><path d="M '+(d-2)+' '+(f-4)+' l 8 4 -8 4z" fill="'+color+'"/>';
+      }
+      const title=s.type==='source'?'Intake':s.type==='sink'?'Dispatch':s.servers+' × '+s.seconds+' s';
+      boxes+='<button id="node'+i+'" aria-pressed="'+(s.id===selected)+'" title="'+esc(s.name)+'" class="node" style="left:'+x+'px;top:'+y+'px"><span>'+esc(s.name)+'</span><small>'+String(i+1).padStart(2,'0')+' · '+title+'</small></button>';
+    }
+    el.innerHTML='<div class="graph" style="width:'+w+'px;height:'+h+'px"><svg width="'+w+'" height="'+h+'" aria-hidden="true">'+lines+'</svg>'+boxes+'</div>';
+    list.forEach(({s,i})=>{document.getElementById('node'+i).onclick=()=>choose(s.id);});
+  }
+  root.ShiftFlow={render};
+})(globalThis);
+
+;
+(function(){
+  'use strict';
+  const C=ShiftConfig,D=ShiftDesign,E=ShiftEngine,R=ShiftRoutes,What=ShiftCompare,Scene=ShiftScene;
+  const $=id=>document.getElementById(id),on=(id,fn)=>$(id).onclick=fn,change=(id,fn)=>$(id).onchange=fn;
+  const txt=(id,s)=>$(id).textContent=String(s),html=(id,s)=>$(id).innerHTML=s;
+  const show=(id,b)=>$(id).hidden=!b,press=(id,b)=>$(id).setAttribute('aria-pressed',String(b)),disable=(id,b)=>$(id).disabled=b;
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const opt=(v,s,k)=>'<option value="'+esc(v)+'"'+(v===k?' selected':'')+'>'+esc(s)+'</option>';
+  const number=(k,name,v,min,max,step=1)=>'<label>'+esc(name)+'<input id="'+k+'" type="number" value="'+v+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>';
+  const editName=(k,name,v,max)=>'<label>'+name+'<input id="'+k+'" type="text" value="'+esc(v)+'" maxlength="'+max+'"></label>';
+  const btn=(id,s,c='')=>'<button class="wide '+c+'" id="'+id+'">'+s+'</button>';
+  const num=v=>v.toLocaleString('en-US'),pad=n=>String(n).padStart(2,'0');
+  const time=t=>pad(Math.floor(t/3600000))+':'+pad(Math.floor(t/60000)%60)+':'+pad(Math.floor(t/1000)%60);
+  const span=ms=>ms<60000?(ms/1000).toFixed(1)+' s':(ms/60000).toFixed(1)+' min';
+  const pct=x=>Math.round(100*x)+'%',sign=x=>(x>0?'+':'')+num(x);
+  const kpi=s=>s.offered-s.refused-s.handed;
+  const defaultId=c=>(c.stations.find(s=>s.type==='process'&&!s.machine)||c.stations.find(s=>s.type==='process')||c.stations[0]).id;
+  const world=$('world'),scene=Scene.create(world);
+  let m=new E.Model(C.preset('parcel')).advance(331000),mode='run',selection=defaultId(m.config);
+  let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false,stamp=null,fraction=0;
+  let draft,undo=[],redo=[],valid,pressed,viewMode='home',paths=true,tags=true,retro=false;
+  let comp,refView=false,notice,epoch=0;
+  const active=()=>mode==='run'||mode==='compare'&&refView?m.config:draft;
+  const find=(c=active())=>D.locate(c,selection);
+  const stationLabel=(s,i)=>pad(i+1)+' · '+s.name;
+  const flowLabel=s=>s.type==='sink'?'Exit':s.type==='source'?'Intake':s.machine?'Machine':'Staffed';
+  function numeric(id){
+    const n=$(id),x=Number(n.value);
+    if(!n.value.trim()||!Number.isFinite(x))throw Error('Enter a number.');
+    return x;
+  }
+  function toast(s){
+    txt('toast',s);show('toast',true);clearTimeout(notice);notice=setTimeout(()=>show('toast',false),3800);
+  }
+  function dialog(title,contents){
+    txt('modalTitle',title);html('body',contents);txt('error','');
+    if(!$('modal').open)$('modal').showModal();
+    $('modal').scrollTop=0;stamp=null;
+  }
+  function close(){if($('modal').open)$('modal').close();stamp=null;}
+  on('close',close);
+  function attempt(action){
+    try{return action();}catch(e){
+      if($('modal').open)txt('error',e.message);else toast(e.message);
+    }
+  }
+  function download(file,data){
+    const link=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:file.endsWith('.csv')?'text/csv':'application/json'}));
+    link.href=url;link.download=file;document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  function badge(){
+    const b=mode==='build'?'Draft':mode==='compare'?'Preview':m.now===m.end?'Complete':running?'Running':'Paused';
+    txt('badge',b);$('badge').classList.toggle('pause',mode==='run'&&!running);$('badge').classList.toggle('edit',mode!=='run');
+    txt('play',m.now===m.end?'Restart':running?'Ⅱ  Pause':'▶ Run');
+    for(const id of ['step','jump','finish'])disable(id,m.now===m.end);
+  }
+  function heading(){
+    const c=active(),t=D.totals(c);
+    txt('title',c.name);
+    txt('sub',c.width+' × '+c.depth+' m · '+num(c.volume)+' parcels · '+t.people+' staff · '+t.machines+' machine'+(t.machines===1?'':'s')+' · '+c.minutes+' min');
+    txt('footnote',(c.feed?'Imported arrivals':'Synthetic arrivals')+' · Seed '+c.seed+' · One tile per station · Queue visuals are representative');
+    for(const k of ['run','build','compare']){
+      press(k+'Tab',mode===k);show(k==='run'?'liveStrip':k==='build'?'editStrip':'compareStrip',mode===k);show(k==='build'?'editor':k,mode===k);
+    }
+    txt('build',mode==='run'?'Customize':mode==='compare'?'Edit proposal':'Run design');
+    disable('build',mode==='build'&&!valid.ok);
+    disable('compareTab',mode==='build'&&!valid.ok);
+    txt('end',time(m.end));
+    hint();badge();
+  }
+  function hint(){
+    const map=viewMode==='map';
+    for(const id of ['map','home','top'])press(id,viewMode===id);
+    show('world',!map);show('diagram',map);show('viewTools',!map);show('key',map);
+    show('less',!map);show('more',!map);
+    txt('hint',map?'Follow the arrows · Select a station to inspect its rules':mode==='build'?'Drag to move · Arrow keys to nudge · Shift+drag to pan':'Drag to orbit · Scroll to zoom · Shift+drag to pan');
+    txt('focus',map?'Show in 3D':'Focus');
+  }
+  function paint(v,graph=false){
+    if(viewMode==='map'){
+      if(graph)ShiftFlow.render($('diagram'),active(),selection,select);
+      return;
+    }
+    if(world.clientWidth<20)return;
+    if(!v)v=mode==='run'?m.view():{config:active(),plan:mode==='compare'&&refView?m.plan:valid.plan,stations:[],parcels:[],now:0};
+    scene.draw(v,{selected:selection,paths,labels:tags,invalid:!v.plan.ok,edit:mode==='build',dragging:!!pressed?.drag});
+  }
+  function camera(mode){
+    viewMode=mode;hint();
+    if(mode==='top')scene.top();if(mode==='home')scene.reset();paint(null,true);
+  }
+  for(const id of ['home','top','map'])on(id,()=>camera(id));
+  on('focus',()=>{if(viewMode==='map')camera('home');scene.focus(selection);});
+  on('routes',()=>{press('routes',paths=!paths);paint();});
+  on('tags',()=>{press('tags',tags=!tags);paint();});
+  on('pixel',()=>{press('pixel',retro=!retro);scene.retro(retro);});
+  on('less',()=>scene.zoom(.84));on('more',()=>scene.zoom(1.18));
+  window.addEventListener('resize',()=>paint(null,true));
+  function select(id){
+    if(!D.locate(active(),id))return;
+    if(mode==='run'&&id.startsWith('@')){enter();selection=id;renderEditor();return;}
+    selection=id;
+    if(mode==='build')renderEditor();
+    else{if(mode==='run')refresh();paint(null,true);}
+  }
+  function stationList(){
+    html('list',m.config.stations.map((s,i)=>'<button id="station'+i+'" class="station"><span class="num" style="--lane:'+Scene.color(s)+'">'+pad(i+1)+'</span><span class="stitle">'+esc(s.name)+'</span><span id="q'+i+'" class="q"></span><span class="stat" id="stat'+i+'"></span></button>').join(''));
+    m.config.stations.forEach((s,i)=>on('station'+i,()=>select(s.id)));
+    html('selected','<div class="line"><b id="chosen"></b><button id="stop"></button></div><div id="detail" class="fine"></div><div class="line"><span id="busy" class="fine"></span><button class="link" id="editOne">Edit ↗</button></div>');
+    on('editOne',enter);
+    on('stop',()=>attempt(()=>{
+      const s=m.summary().stations.find(t=>t.id===selection);
+      m.command({id:s.id,type:s.stopped?'resume':'stop'});refresh();
+    }));
+  }
+  function refresh(){
+    if(mode!=='run')return;
+    if(m.now>=m.end&&running){running=false;badge();}
+    const v=m.view(),n=v.counts;
+    txt('clock',time(m.now));$('progress').style.width=pct(m.now/m.end);
+    txt('arrived',num(n.offered));txt('handed',num(n.handed));txt('refused',num(n.refused));txt('inside',num(kpi(n)));
+    $('refused').classList.toggle('bad',n.refused>0);
+    for(const [k,q] of [['okBar',n.handed],['openBar',kpi(n)],['lossBar',n.refused]])$(k).style.width=100*q/Math.max(1,n.offered)+'%';
+    txt('flow',num(n.waiting)+' queued · '+num(n.working)+' active · '+num(n.blocked)+' blocked · '+num(n.traveling)+' in transit');
+    v.stations.forEach((s,i)=>{
+      const def=m.config.stations[i],p=def.type==='process';
+      txt('q'+i,p?s.stopped?'Stopped':s.blocked?s.blocked+' held':num(s.waiting):flowLabel(def));
+      txt('stat'+i,p?pct(s.utilization):num(s.done));press('station'+i,s.id===selection);
+      $('q'+i).classList.toggle('bad',s.stopped||s.blocked>0);
+      if(s.id===selection){
+        txt('chosen',def.name);show('stop',p);disable('stop',m.now===m.end);
+        txt('stop',s.stopped?'Resume':'Stop');$('stop').classList.toggle('bad',s.stopped);
+        txt('detail',p?num(s.working)+' working · '+num(s.incoming)+' incoming · '+num(s.done)+' sent':def.type==='sink'?num(s.done)+' handed off at this exit':num(s.done)+' accepted · '+num(n.refused)+' refused');
+        txt('busy',p?def.servers+' × '+def.seconds+' s · Peak '+s.peak+'/'+def.capacity:flowLabel(def));
+      }
+    });
+    paint(v);
+  }
+  function run(model,auto=true){
+    epoch++;m=model;mode='run';draft=valid=comp=pressed=null;refView=false;undo=[];redo=[];
+    stamp=null;fraction=0;running=auto&&m.now<m.end;
+    if(!find()||selection.startsWith('@'))selection=defaultId(m.config);
+    heading();stationList();refresh();paint(null,true);
+  }
+  function advance(dt){running=false;m.advance(Math.min(m.end,m.now+dt));badge();refresh();}
+  on('play',()=>{if(m.now===m.end)return run(new E.Model(m.config));running=!running;stamp=null;badge();});
+  on('step',()=>advance(60000));on('jump',()=>advance(900000));on('finish',()=>advance(m.end));
+  on('reset',()=>run(new E.Model(m.config),false));
+  function frame(t){
+    requestAnimationFrame(frame);
+    if(!running||mode!=='run'||$('modal').open||document.hidden){stamp=null;return;}
+    if(stamp===null){stamp=t;return;}
+    if(t-stamp<29)return;
+    const dt=Math.min(250,t-stamp)*Number($('speed').value)+fraction;
+    stamp=t;fraction=dt%1;m.advance(Math.min(m.end,m.now+Math.floor(dt)));refresh();
+  }
+  // Editing keeps the current shift intact. Inputs and feeds are shared until replaced.
+  function enter(){
+    if(mode==='run'){
+      draft=D.clone(m.config);undo=[];redo=[];prior=running;running=false;
+    }
+    epoch++;comp=null;refView=false;mode='build';
+    if(!find())selection=defaultId(draft);
+    renderEditor();
+  }
+  function commit(c,id=selection,render=true){
+    undo.push({draft,selection});if(undo.length>48)undo.shift();
+    draft=c;redo=[];selection=id;
+    if(!find())selection=defaultId(draft);
+    if(render)renderEditor();else validate();
+  }
+  function history(a,b){
+    if(!a.length)return;
+    b.push({draft,selection});const previous=a.pop();draft=previous.draft;selection=previous.selection;renderEditor();
+  }
+  function validate(){
+    valid=D.evaluate(draft);heading();
+    disable('undo',undo.length===0);disable('redo',redo.length===0);
+    for(const id of ['evaluate','apply'])disable(id,!valid.ok);
+    $('validity').classList.toggle('bad',!valid.ok);
+    txt('validity',valid.ok?valid.plan.paths.length+' connections · Layout valid · Running starts a new shift.':valid.error);
+    paint(null,true);
+  }
+  const listOptions=(c,v)=>c.stations.map((s,i)=>opt(s.id,stationLabel(s,i),v)).join('')+
+    c.obstacles.map((o,i)=>opt('@'+i,'Obstacle '+(i+1),v)).join('');
+  function renderEditor(){
+    validate();
+    const s=find(),obs=selection.startsWith('@'),proc=s.type==='process';
+    html('picker','<select id="choose" aria-label="Select floor item">'+listOptions(draft,selection)+'</select>');
+    change('choose',()=>select($('choose').value));
+    const pos='<div class="fields">'+number('x','X · metres',s.x,0,draft.width-(s.w||1))+number('y','Y · metres',s.y,0,draft.depth-(s.h||1))+'</div>';
+    const fields=obs?'<div class="fields">'+number('w','Width · m',s.w,1,draft.width-s.x)+number('h','Depth · m',s.h,1,draft.depth-s.y)+'</div><p>Blocked rectangles force transfers around the obstacle.</p>':
+      editName('stationName','Station name',s.name,48)+(proc?
+      '<div class="fields"><label>Resource<select id="machine">'+opt('no','Workers',s.machine?'yes':'no')+opt('yes','Machines',s.machine?'yes':'no')+'</select></label>'+number('servers','Parallel units',s.servers,1,64)+'</div>'+
+      '<div class="fields three">'+number('seconds','Seconds',s.seconds,.1,3600,'any')+number('variation','Spread ± %',s.variation,0,90,'any')+number('capacity','Capacity',s.capacity,1,100000)+'</div>'+
+      '<p class="fine">Capacity includes service, queues and reserved arrivals.</p>':'<p class="fine gap">'+(s.type==='source'?'Arrivals enter here. A full destination can refuse a parcel.':'Handoffs count as soon as a parcel reaches this exit.')+'</p>');
+    html('form',fields+pos+(!obs&&s.type!=='sink'?'<div id="router"></div>':''));
+    disable('trash',s.type==='source'||s.type==='sink'&&draft.stations.filter(t=>t.type==='sink').length===1);
+    function update(field,value,rebuild=false){
+      const c=D.clone(draft);D.locate(c,selection)[field]=value;commit(c,selection,rebuild);
+    }
+    for(const field of ['x','y',...(obs?['w','h']:proc?['servers','seconds','variation','capacity']:[])]){
+      change(field,()=>attempt(()=>{
+        const el=$(field),n=Number(el.value),current=find();
+        const ranges={seconds:[.1,3600],servers:[1,64],variation:[0,90],capacity:[1,100000],
+          x:[0,draft.width-(current.w||1)],y:[0,draft.depth-(current.h||1)],w:[1,draft.width-current.x],h:[1,draft.depth-current.y]};
+        const [lo,hi]=ranges[field];
+        if(!el.value.trim()||!Number.isFinite(n)||n<lo||n>hi||(!['variation','seconds'].includes(field)&&!Number.isInteger(n))){
+          el.value=current[field];throw Error('Choose '+(field==='variation'||field==='seconds'?'a number':'a whole number')+' from '+lo+' to '+hi+'.');
+        }
+        update(field,n);
+      }));
+    }
+    if(!obs)change('stationName',()=>{
+      const n=$('stationName').value.trim();if(!n){$('stationName').value=find().name;return;}
+      update('name',n);
+      html('choose',listOptions(draft,selection));$('choose').value=selection;
+    });
+    if(proc)change('machine',()=>update('machine',$('machine').value==='yes'));
+    if(!obs&&s.type!=='sink')routing();
+  }
+  function routing(){
+    const choices=draft.stations.filter(s=>s.id!==selection&&s.type!=='source');
+    const rows=find().routes;
+    html('router','<div class="line"><h3>Send parcels to</h3><button class="link" id="connect">+ Route</button></div>'+
+      '<div class="connections titleRow"><span>Destination</span><span>Class</span><span>Weight</span></div>'+
+      rows.map((r,i)=>'<div class="connections"><select aria-label="Destination '+(i+1)+'" id="to'+i+'">'+choices.map(s=>opt(s.id,s.name,r.to)).join('')+'</select><select aria-label="Class '+(i+1)+'" id="when'+i+'">'+
+        ['any','flag','heavy','regular'].map(k=>opt(k,k==='any'?'Other':k==='flag'?'Flagged':k==='heavy'?'Heavy':'Regular',r.when)).join('')+'</select><input type="number" min="1" max="1000" aria-label="Weight '+(i+1)+'" value="'+r.weight+'" id="weight'+i+'"><button aria-label="Delete route '+(i+1)+'" id="del'+i+'">×</button></div>').join('')+
+        '<div class="fine">Specific classes take priority. Other handles the rest. Weights 3 and 1 split matching traffic 75% and 25% on average.</div>');
+    function modify(fn,rebuild){
+      const c=D.clone(draft);fn(D.locate(c,selection).routes);commit(c,selection,rebuild);
+    }
+    on('connect',()=>modify(edges=>{
+      const target=choices.find(t=>!edges.some(e=>t.id===e.to)&&t.type==='sink')||choices.find(t=>t.type==='sink');
+      edges.push({to:target.id,when:'any',weight:1});
+    },true));
+    disable('connect',rows.length>=256);
+    rows.forEach((r,i)=>{
+      for(const field of ['to','when','weight'])change(field+i,()=>attempt(()=>{
+        const el=$(field+i);let v=el.value;
+        if(field==='weight'){
+          v=Number(v);
+          if(!Number.isInteger(v)||v<1||v>1000){el.value=find().routes[i].weight;throw Error('Use a weight from 1 to 1,000.');}
+        }
+        modify(edges=>{edges[i][field]=v;},false);
+      }));
+      on('del'+i,()=>modify(edges=>edges.splice(i,1),true));
+    });
+  }
+  function add(){
+    let edges=[],preferred;
+    for(const s of draft.stations)for(const [i,e] of s.routes.entries()){
+      const id=s.id+':'+i;
+      edges.push([id,s.name+' → '+D.locate(draft,e.to).name+' ('+e.when+')']);
+      if(!preferred&&s.id===selection)preferred=id;
+    }
+    preferred=preferred||edges.find(([key])=>D.locate(draft,key.split(':')[0]).routes[Number(key.split(':')[1])].to===selection)?.[0]||edges[0]?.[0];
+    dialog('Add to floor','<p>Choose an existing connection. You can change the new station’s name, location and routing afterward.</p>'+
+      '<label>Connection<select id="edge">'+edges.map(([k,v])=>opt(k,v,preferred)).join('')+'</select></label>'+
+      btn('insert','Insert a processing station','dark')+btn('parallel','Duplicate a station in parallel')+btn('exit','Split traffic to a new exit')+
+      '<p>A parallel station or new exit takes the same routing class and weight as the chosen branch.</p>'+btn('obstacle','Add a floor obstacle'));
+    for(const mode of ['insert','parallel','exit','obstacle']){
+      disable(mode,!edges.length&&mode!=='obstacle');
+      on(mode,()=>attempt(()=>{
+        const [from,i]=$('edge').value.split(':');const a=D.add(draft,from,mode,Number(i));close();
+        if(mode==='obstacle'&&viewMode==='map')camera('top');
+        commit(a.config,a.id);
+      }));
+    }
+  }
+  on('add',add);on('trash',()=>attempt(()=>commit(D.remove(draft,selection),'*')));
+  on('arrange',()=>attempt(()=>{commit(R.arrange(draft));if(viewMode==='map')camera('top');}));
+  on('undo',()=>history(undo,redo));on('redo',()=>history(redo,undo));
+  function apply(){
+    if(!valid.ok)return;
+    const next=new E.Model(valid.config);run(next);camera('home');toast('New shift started. The floor and routing rules are live.');
+  }
+  function discard(){if(mode!=='run'){run(m,prior);camera('home');}}
+  on('apply',apply);on('accept',apply);on('buildTab',enter);on('back',enter);
+  on('runTab',discard);on('cancel',discard);on('build',()=>mode==='build'?apply():enter());
+  function load(c){
+    if(mode!=='build')enter();
+    commit(c,defaultId(c));camera('home');
+  }
+  on('templates',()=>{
+    dialog('Start from a template','<p>Open a layout as an editable draft. Apply it to start a shift, or discard to return to the live run.</p>'+
+      C.presets().map(p=>{
+        const c=C.preset(p.id);return '<button class="template" id="load-'+p.id+'"><span class="line"><b>'+esc(p.name)+'</b><span class="fine">'+c.width+' × '+c.depth+' m · '+num(c.volume)+' parcels</span></span><span class="sub">'+esc(p.description)+'</span></button>';
+      }).join(''));
+    C.presets().forEach(p=>on('load-'+p.id,()=>{close();load(C.preset(p.id));}));
+  });
+  function setup(){
+    const c=active();
+    dialog('Facility & shift',editName('facility','Project name',c.name,80)+
+      '<div class="fields">'+number('width','Room width · m',c.width,4,200)+number('depth','Room depth · m',c.depth,4,200)+'</div>'+
+      '<div class="fields">'+number('minutes','Shift length · minutes',c.minutes,1,1440)+number('volume','Parcels per shift',c.volume,1,100000)+'</div>'+
+      '<div class="fields"><label>Inbound pattern<select id="pattern">'+(c.feed?opt('feed','Keep imported rows','feed'):'')+
+        [['even','Even'],['waves','Repeated waves'],['front','Early rush']].map(([k,v])=>opt(k,v,c.feed?'feed':c.pattern)).join('')+
+        '</select></label>'+number('seed','Random seed',c.seed,0,4294967295)+'</div>'+
+      '<div class="fields three">'+number('flagPct','Flagged %',c.flagPct,0,100,'any')+number('heavyPct','Heavy %',c.heavyPct,0,100,'any')+number('travel','Transfer m/s',c.speed,.2,5,'any')+'</div>'+
+      '<p id="patternNote"></p><label>Placement<select id="place"><option value="keep">Keep station coordinates</option><option value="fit">Rearrange stations to fit</option></select></label>'+
+      btn('update','Update draft','dark')+btn('arrivalFile','Import CSV arrivals'));
+    function explain(){
+      const k=$('pattern').value;
+      ['flagPct','heavyPct','volume'].forEach(id=>disable(id,k==='feed'));
+      txt('patternNote',({feed:'Imported times and classes override generated demand. Choosing another pattern removes the imported rows from this draft.',even:'Spread all arrivals over the full shift.',waves:'Concentrate arrivals in the first 60% of each roughly half-hour window.',front:'Deliver every parcel in the first 60% of the shift.'})[k]+' Transfers use shortest open routes between station centers.');
+    }
+    explain();change('pattern',explain);
+    on('update',()=>attempt(()=>{
+      const a=D.clone(c);a.name=$('facility').value.trim();a.speed=numeric('travel');
+      for(const field of ['width','depth','minutes','seed'])a[field]=numeric(field);
+      if($('pattern').value!=='feed'){
+        delete a.feed;a.pattern=$('pattern').value;
+        for(const field of ['volume','heavyPct','flagPct'])a[field]=numeric(field);
+      }
+      if(!Number.isInteger(a.width)||a.width<4||a.width>200||!Number.isInteger(a.depth)||a.depth<4||a.depth>200)throw Error('Each side must be a whole number from 4 to 200 m.');
+      const next=C.normalize($('place').value==='fit'?R.arrange(a):a);
+      close();if(mode!=='build')enter();commit(next);camera('home');
+    }));
+    on('arrivalFile',()=>csvDialog(c));
+  }
+  on('configure',setup);
+  function forecast(){
+    const cont=E.reproduce(m.report());cont.advance(cont.end);
+    const r=cont.summary(),n=r.counts;
+    const row=(s,i)=>'<tr><td>'+esc(m.config.stations[i].name)+'</td><td>'+num(s.done)+'</td><td>'+pct(s.utilization)+'</td><td>'+span(s.blockedMs)+'</td></tr>';
+    dialog('Full-shift forecast','<p>Continue from '+time(m.now)+' with stopped stations left offline and no new interventions.</p>'+
+      '<div class="tip"><b>'+num(n.handed)+' / '+num(n.offered)+' handed off</b><br>'+num(n.refused)+' refused · '+num(kpi(n))+' unfinished · '+(n.handed?span(r.meanFlowMs)+' mean time to handoff':'No completions')+'</div>'+
+      '<table><tr><th>Process</th><th>Sent</th><th>Busy</th><th>Blocked</th></tr>'+r.stations.map((s,i)=>m.config.stations[i].type==='process'?row(s,i):'').join('')+'</table>'+
+      '<p>Blocked time sums occupied resource slots waiting for space downstream. Averages cover completed parcels.</p>'+btn('toCompare','Compare changes','dark'));
+    on('toCompare',()=>{close();compare();});
+  }
+  on('forecast',forecast);
+  function trace(id){
+    const log=m.trace(id);
+    const captions={offer:'Arrival',refuse:'Intake refused',arrive:'Reached',depart:'Sent to',start:'Started',finish:'Finished',block:'Held for space',stop:'Outage',resume:'Restored',handoff:'Handed off'};
+    dialog('Trace parcel','<div class="line"><label>Parcel ID<input type="number" id="parcel" min="1" value="'+id+'"></label><button id="lookup">Look up</button></div>'+
+      (log.length?'<p>'+esc(log[0].kind)+' · '+log.length+' recorded events</p><table><tr><th>Elapsed</th><th>Action</th><th>Station</th></tr>'+
+      log.map(e=>'<tr><td>'+time(e.at)+'.'+String(e.at%1000).padStart(3,'0')+'</td><td>'+esc(captions[e.type]||e.type)+'</td><td>'+esc(D.locate(m.config,e.to||e.station)?.name||'')+'</td></tr>').join('')+'</table>':'<p>That parcel has not arrived. The current arrival count is '+num(m.summary().counts.offered)+'.</p>'));
+    on('lookup',()=>attempt(()=>trace(numeric('parcel'))));
+  }
+  on('trace',()=>trace(Math.max(1,m.summary().counts.offered)));
+  function preview(ref){
+    refView=ref;press('seeReference',ref);press('seeVariant',!ref);heading();paint(null,true);
+  }
+  on('seeReference',()=>preview(true));on('seeVariant',()=>preview(false));
+  function compare(){
+    if(mode==='compare')return;
+    if(mode==='run')enter();
+    if(!valid.ok)return;
+    attempt(()=>{
+      epoch++;comp=What.pair(m.config,valid.config);mode='compare';preview(false);
+      const a=comp.reference.summary,b=comp.proposal.summary,ac=a.counts,bc=b.counts;
+      const row=(label,x,y)=>'<tr><td>'+label+'</td><td>'+x+'</td><td>'+y+'</td></tr>';
+      const delta=bc.handed-ac.handed;
+      html('analysis','<div class="sub">'+esc(m.config.name)+' → '+esc(draft.name)+'</div>'+
+        '<div class="tip'+(comp.same?'':' warn')+'">'+(comp.same?
+          '<b>'+sign(delta)+' handoffs on matching arrivals</b><br>'+num(comp.gained)+' gained · '+num(comp.lost)+' previously completed IDs missed':
+          'Different demand, seeds or shift lengths. The totals cannot isolate the effect of the design.')+'</div>'+
+        '<table><tr><th>Full shift</th><th>Reference</th><th>Proposal</th></tr>'+
+        row('Arrivals',num(ac.offered),num(bc.offered))+row('Handed off',num(ac.handed),num(bc.handed))+
+        row('Refused',num(ac.refused),num(bc.refused))+row('Unfinished',num(kpi(ac)),num(kpi(bc)))+
+        row('Mean flow',ac.handed?span(a.meanFlowMs):'—',bc.handed?span(b.meanFlowMs):'—')+
+        row('People',comp.reference.resources.people,comp.proposal.resources.people)+row('Machines',comp.reference.resources.machines,comp.proposal.resources.machines)+
+        row('Parcel travel',num(Math.round(a.totalMetres))+' m',num(Math.round(b.totalMetres))+' m')+'</table>'+
+        '<p class="fine">Both designs start fresh with no outages. Mean flow covers completed parcels only.</p>');
+      html('experiments','<h3>Test one change</h3><div class="sub">Try an extra worker or machine at each station and different routing weights. Keep the current demand.</div>'+btn('search','Search variations','dark'));
+      on('search',search);
+    });
+  }
+  on('pairExport',()=>download('parcel-outcomes.csv',What.csv(comp)));
+  on('compareTab',compare);on('evaluate',compare);on('improve',compare);
+  // Bounded one-change search. Yield between runs so a user can leave it.
+  function search(){
+    const target=++epoch;const base=valid.config,opts=[];
+    const posts=base.stations.filter(s=>s.type==='process'&&s.servers<64);
+    const index=new Map(comp.proposal.summary.stations.map(s=>[s.id,s]));
+    const score=s=>index.get(s.id).utilization;
+    posts.sort((a,b)=>score(b)-score(a));
+    const runJobs=posts.slice(0,10).map(s=>({config:What.addUnit(base,s.id),label:'Add 1 '+(s.machine?'machine':'worker')+' · '+s.name+(s.capacity===s.servers?' and 1 space':''),id:s.id}));
+    const splits=[];
+    for(const s of base.stations)for(const [i,e] of s.routes.entries()){
+      if(!s.routes.some(other=>other.when===e.when&&other.to!==e.to))continue;
+      for(const w of [1,2,3]){
+        if(e.weight===w||splits.length>=10)continue;
+        const copy=D.clone(base);
+        D.locate(copy,s.id).routes[i].weight=w;
+        splits.push({config:copy,id:s.id,label:s.name+' → '+D.locate(base,e.to).name+' · '+e.when+' weight '+e.weight+' to '+w});
+      }
+    }
+    const candidates=splits.concat(runJobs),n=candidates.length;
+    html('experiments','<h3 id="estimating">Testing variations</h3><div class="sub">Select Edit proposal to cancel.</div>');
+    function next(){
+      if(epoch!==target||mode!=='compare')return;
+      const t=candidates.shift();
+      if(t){
+        const m2=new E.Model(t.config);m2.advance(m2.end);t.summary=m2.summary();
+        opts.push(t);txt('estimating','Tested '+opts.length+' / '+n);
+        setTimeout(next,0);return;
+      }
+      const current=comp.proposal.summary;
+      const best=opts.sort((a,b)=>b.summary.counts.handed-a.summary.counts.handed||a.summary.meanFlowMs-b.summary.meanFlowMs);
+      const showList=[];
+      for(const kind of [splits,runJobs]){
+        const c=best.find(x=>kind.includes(x));if(c)showList.push(c);
+      }
+      for(const c of best)if(!showList.includes(c)&&showList.length<3)showList.push(c);
+      html('experiments','<h3>'+n+' one-change trials</h3><div class="fine">Best tested split and added unit, then an alternative. Select to compare with the original floor.</div>'+
+        showList.map((x,i)=>'<button id="try'+i+'" class="template"><b>'+esc(x.label)+'</b><span class="sub">'+num(x.summary.counts.handed)+' through ('+sign(x.summary.counts.handed-current.counts.handed)+') · '+(x.summary.counts.handed?span(x.summary.meanFlowMs)+' mean':'No handoffs')+'</span></button>').join('')+
+        (!showList.length?'<p>No adjustable stations or routing splits.</p>':''));
+      showList.forEach((x,i)=>on('try'+i,()=>{enter();commit(x.config,x.id);compare();}));
+    }
+    next();
+  }
+  function readFile(id,limit,fn){
+    const node=$(id);
+    node.onchange=async()=>{
+      const f=node.files?.[0];if(!f)return;
+      try{
+        if(f.size>limit)throw Error('The selected file exceeds '+(limit/1000000)+' MB.');
+        const data=await f.text();
+        if(!$('modal').open||$(id)!==node)return;
+        fn(data);
+      }catch(e){
+        if($('modal').open&&$(id)===node)txt('error',e instanceof SyntaxError?'Choose valid JSON.':e.message);
+      }
+    };
+  }
+  function csvDialog(config){
+    dialog('Import arrivals','<p>Use anonymous rows sorted by arrival time in seconds from shift start. Parcel classes are regular, flag and heavy. Import replaces generated arrivals.</p>'+
+      '<pre>arrival_s,kind\n0,regular\n1.25,flag\n10,heavy</pre><p>Up to 100,000 rows within the '+config.minutes+'-minute shift.</p>'+
+      '<input type="file" id="csvFile" accept=".csv,text/csv">'+btn('sample','Download example CSV'));
+    on('sample',()=>download('arrival-example.csv','arrival_s,kind\n0,regular\n1.25,flag\n10,heavy\n'));
+    readFile('csvFile',6000000,data=>{
+      const feed=ShiftArrivals.parse(data,config.minutes);
+      const next=C.normalize({...config,volume:feed.length,feed});close();load(next);
+    });
+  }
+  function verify(r){
+    ShiftCheck.check(r);
+    const replay=E.reproduce(r);
+    if(JSON.stringify(replay.report())!==JSON.stringify(r))throw Error('The report differs from the current simulation. Open its original project instead.');
+    return replay;
+  }
+  function jsonEditor(){
+    dialog('Edit project JSON','<p>Change the complete project, including station IDs and links. The project is validated before it replaces the draft.</p><textarea id="json" spellcheck="false" aria-label="Project JSON"></textarea>'+btn('useJson','Validate and load draft','dark'));
+    $('json').value=JSON.stringify(active(),null,2);
+    on('useJson',()=>attempt(()=>{
+      const project=C.normalize(JSON.parse($('json').value));close();load(project);
+    }));
+  }
+  function files(){
+    const c=active(),clean=D.evaluate(c);
+    dialog('Project files','<p>Save a reusable project or open JSON from another installation. Projects include any imported arrival rows. Files stay on this device unless you share them.</p>'+
+      btn('saveProject','Save project JSON','dark')+btn('editJson','Edit project JSON')+btn('importRows','Import arrivals CSV')+btn('exportRows','Export arrivals CSV')+
+      '<h3>Open a project or shift report</h3><p>A project becomes a draft. A verified report replaces the current session and opens paused.</p><input type="file" id="openFile" accept=".json,application/json">'+
+      (mode==='run'?btn('saveShift','Check & export live shift'):'<p>Return to Simulate to save the active shift.</p>'));
+    for(const k of ['saveProject','exportRows','importRows'])disable(k,!clean.ok);
+    on('editJson',jsonEditor);
+    on('saveProject',()=>{download('parcel-project.json',JSON.stringify(clean.config,null,2));close();toast('Project downloaded.');});
+    on('importRows',()=>csvDialog(clean.config));
+    on('exportRows',()=>attempt(()=>{
+      const out=What.run(clean.config).outcomes;
+      download('arrivals.csv',ShiftArrivals.stringify(out.map(({at,kind})=>({at,kind})),c.minutes));
+    }));
+    if(mode==='run')on('saveShift',()=>attempt(()=>{
+      const r=m.report();verify(r);download('parcel-shift-report.json',JSON.stringify(r));close();toast('Report checked and reproduced.');
+    }));
+    readFile('openFile',40000000,data=>{
+      const obj=JSON.parse(data);
+      if(obj?.summary&&obj?.config){
+        const model=verify(obj);close();run(model,false);camera('home');toast('Verified shift restored.');
+      }else{const next=C.normalize(obj);close();load(next);}
+    });
+  }
+  on('files',files);
+  function local(e){
+    const r=world.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};
+  }
+  world.onpointerdown=e=>{
+    if(pressed||e.button!==0)return;
+    const {x,y}=local(e),p=scene.unproject(x,y);
+    if(!p)return;
+    const id=e.shiftKey?null:scene.pick(x,y);
+    pressed={x,y,lx:x,ly:y,p,id,pan:e.shiftKey,ref:draft,drag:false,pointer:e.pointerId};
+    world.setPointerCapture(e.pointerId);
+    if(mode==='build'&&id)select(id);
+  };
+  world.onpointermove=e=>{
+    const t=pressed;if(!t||e.pointerId!==t.pointer)return;
+    const {x,y}=local(e);
+    if(!t.drag&&Math.hypot(t.x-x,t.y-y)<4)return;
+    t.drag=true;
+    if(t.pan)scene.pan(x-t.lx,y-t.ly);
+    else if(mode==='build'&&t.id){
+      const p=scene.unproject(x,y),o=D.locate(t.ref,t.id);
+      const c=D.move(t.ref,t.id,o.x+p.x-t.p.x,o.y+p.y-t.p.y);
+      const q=D.locate(c,t.id);
+      if(q.x!==find().x||q.y!==find().y){
+        draft=c;const plan=R.plan(c);
+        paint({config:c,plan,stations:[],parcels:[],now:0});
+        txt('validity',plan.ok?'X '+q.x+' m · Y '+q.y+' m':plan.errors[0]);
+        $('validity').classList.toggle('bad',!plan.ok);
+      }
+    }else if(viewMode==='top')scene.pan(x-t.lx,y-t.ly);
+    else scene.turn((t.lx-x)*.009,(y-t.ly)*.008,1);
+    t.lx=x;t.ly=y;
+  };
+  world.onpointerup=e=>{
+    const t=pressed;if(!t||t.pointer!==e.pointerId)return;pressed=null;
+    if(t.pan)return;
+    if(t.drag&&t.id&&mode==='build'){
+      const next=draft;draft=t.ref;commit(next,t.id);
+    }else if(!t.drag){
+      if(t.id)select(t.id);
+      else if(mode==='build'&&t.p.x>=-.5&&t.p.y>=-.5&&t.p.x<draft.width-.5&&t.p.y<draft.depth-.5)
+        commit(D.move(draft,selection,t.p.x,t.p.y));
+    }
+  };
+  world.onpointercancel=()=>{if(pressed&&mode==='build'){draft=pressed.ref;renderEditor();}pressed=null;};
+  world.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);scene.zoom(Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.002))),p.x,p.y);},{passive:false});
+  document.addEventListener('keydown',e=>{
+    if($('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+    if(mode==='build'&&d){e.preventDefault();const p=find();commit(D.move(draft,selection,p.x+d[0],p.y+d[1]));}
+    else if(mode==='run'&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
+  });
+  on('guide',()=>dialog('A warehouse of your own',
+    '<h3>1 · Start with a floor</h3><p>Open Templates and try Blank workflow or Order fulfillment. In Facility &amp; shift, set your room size in metres, daily volume and parcel mix. Choose Rearrange stations to fit when shrinking a room. Obstacles stay fixed.</p>'+
+    '<h3>2 · Customize the work</h3><p>In Build, drag a station to a grid square or type its coordinates. Each station occupies a one-metre tile. Change parallel workers or machines, seconds per parcel, timing variation and total capacity. Add a stage on any connection, split it in parallel or create a separate exit.</p>'+
+    '<h3>3 · Route each class</h3><p>In Workflow, select a step. Specific rules take priority over Other. Matching weights of 1 and 2 send about one third and two thirds to the respective destinations. A full first destination refuses an arrival. Later stages wait for space.</p>'+
+    '<h3>4 · Try a real comparison</h3><p>Run the Order fulfillment template. Select Build → Order picking. Change the Packing line A weight from 3 to 1. Compare shift shows the difference with the same arrivals. Search variations also tries added workers and machines.</p>'+
+    '<h3>5 · Keep your results</h3><p>Use Open / save for project JSON, arrival CSV and verified runs. Store files locally before leaving the page. Exports include all loaded rows. Trace a parcel by its arrival number or stop a station to observe backpressure.</p>'+
+    '<h3>Model boundaries</h3><p>One entrance, up to 64 total stations, multiple exits, no routing loops. Transfer links have travel time and unlimited concurrency. Server pools stay at their own stations. Graphics sample up to 250 transfers and representative workers. Physical clearance, shared-aisle conflicts, ergonomics and site performance require separate validation.</p>'));
+  on('license',()=>{
+    dialog('Developer tools','<p>This offline build uses the same simulation modules as the Node CLI. A saved project can be opened in either environment. The source distribution includes a JSON Schema, six templates, tests and a JavaScript API.</p>'+
+      '<pre>node kit/cli.js run @parcel\nnode kit/cli.js validate my-floor.json\nnode kit/cli.js batch @ecommerce --runs 8 --change pick.to.packA.any=1</pre>'+
+      btn('code','Edit project JSON')+'<h3>License</h3><pre id="legal"></pre>');
+    txt('legal',$('notice').textContent.trim());on('code',jsonEditor);
+  });
+  run(m,running);camera('home');requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

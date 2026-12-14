@@ -1,0 +1,68 @@
+{
+  "$schema": "../project.schema.json",
+  "version": 1,
+  "name": "Blank workflow",
+  "width": 8,
+  "depth": 6,
+  "minutes": 240,
+  "volume": 300,
+  "seed": 1,
+  "speed": 1,
+  "pattern": "even",
+  "flagPct": 0,
+  "heavyPct": 0,
+  "stations": [
+    {
+      "id": "in",
+      "name": "Entry",
+      "type": "source",
+      "x": 1,
+      "y": 3,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": [
+        {
+          "to": "work",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "name": "Workbench",
+      "type": "process",
+      "x": 4,
+      "y": 3,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 17,
+      "variation": 20,
+      "machine": false,
+      "routes": [
+        {
+          "to": "out",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "name": "Exit",
+      "type": "sink",
+      "x": 6,
+      "y": 3,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    }
+  ],
+  "obstacles": []
+}

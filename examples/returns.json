@@ -1,0 +1,172 @@
+{
+  "$schema": "../project.schema.json",
+  "version": 1,
+  "name": "Returns center",
+  "width": 20,
+  "depth": 14,
+  "minutes": 480,
+  "volume": 1200,
+  "seed": 701,
+  "speed": 1,
+  "pattern": "even",
+  "flagPct": 16,
+  "heavyPct": 8,
+  "stations": [
+    {
+      "id": "in",
+      "name": "Returns counter",
+      "type": "source",
+      "x": 1,
+      "y": 7,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": [
+        {
+          "to": "check",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "name": "Identify return",
+      "type": "process",
+      "x": 4,
+      "y": 7,
+      "servers": 1,
+      "capacity": 15,
+      "seconds": 19,
+      "variation": 30,
+      "machine": false,
+      "routes": [
+        {
+          "to": "inspect",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "inspect",
+      "name": "Condition inspection",
+      "type": "process",
+      "x": 8,
+      "y": 7,
+      "servers": 2,
+      "capacity": 18,
+      "seconds": 42,
+      "variation": 30,
+      "machine": false,
+      "routes": [
+        {
+          "to": "repair",
+          "when": "flag",
+          "weight": 4
+        },
+        {
+          "to": "reject",
+          "when": "flag",
+          "weight": 1
+        },
+        {
+          "to": "bulk",
+          "when": "heavy",
+          "weight": 1
+        },
+        {
+          "to": "stock",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "repair",
+      "name": "Repair bench",
+      "type": "process",
+      "x": 13,
+      "y": 11,
+      "servers": 2,
+      "capacity": 20,
+      "seconds": 180,
+      "variation": 45,
+      "machine": false,
+      "routes": [
+        {
+          "to": "stock",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "bulk",
+      "name": "Large item desk",
+      "type": "process",
+      "x": 13,
+      "y": 3,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 70,
+      "variation": 15,
+      "machine": false,
+      "routes": [
+        {
+          "to": "stock",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "reject",
+      "name": "Disposition hold",
+      "type": "sink",
+      "x": 18,
+      "y": 11,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    },
+    {
+      "id": "stock",
+      "name": "Return to stock",
+      "type": "sink",
+      "x": 18,
+      "y": 5,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 3,
+      "y": 2,
+      "w": 5,
+      "h": 1
+    },
+    {
+      "x": 10,
+      "y": 9,
+      "w": 1,
+      "h": 3
+    },
+    {
+      "x": 15,
+      "y": 8,
+      "w": 3,
+      "h": 1
+    }
+  ]
+}

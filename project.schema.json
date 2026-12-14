@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Parcel Shift project v1",
+  "description": "One rectangular facility, a directed workflow and one shift of parcel offers. Use ShiftConfig.normalize and ShiftRoutes.plan to check cross-field rules, graph reachability and actual paths.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["stations"],
+  "properties": {
+    "$schema": {
+      "type": "string", "minLength": 1, "maxLength": 512, "pattern": "^(?=.*\\S)[^\\u0000-\\u001F\\u007F]+$",
+      "description": "Optional editor hint. The simulator discards it without loading external resources."
+    },
+    "version": {"type":"integer","const":1,"default":1},
+    "name": {"type":"string","minLength":1,"maxLength":80,"pattern":"^(?=.*\\S)[^\\u0000-\\u001F\\u007F]+$","default":"My facility"},
+    "width": {"type":"integer","minimum":4,"maximum":200,"default":16,"description":"East to west in metres."},
+    "depth": {"type":"integer","minimum":4,"maximum":200,"default":11,"description":"South to north in metres."},
+    "minutes": {"type":"integer","minimum":1,"maximum":1440,"default":480,"description":"Duration of the shift."},
+    "volume": {"type":"integer","minimum":1,"maximum":100000,"description":"Number of parcels. Defaults to the feed length or 2,000 generated arrivals."},
+    "seed": {"type":"integer","minimum":0,"maximum":4294967295,"default":97001,"description":"Use the same seed to compare alternatives."},
+    "speed": {"type":"number","minimum":0.2,"maximum":5,"default":1.25,"description":"Travel speed between stations in metres per second."},
+    "pattern": {"type":"string","enum":["even","waves","front"],"default":"even","description":"Generated arrival timing. A feed overrides this setting."},
+    "flagPct": {"type":"number","minimum":0,"maximum":100,"default":10,"description":"Percentage of generated parcels flagged for exceptions."},
+    "heavyPct": {"type":"number","minimum":0,"maximum":100,"default":5,"description":"Percentage of generated parcels classed as heavy. The two percentages together cannot exceed 100."},
+    "stations": {
+      "type":"array","minItems":2,"maxItems":64,
+      "items":{"$ref":"#/$defs/station"},
+      "allOf":[
+        {"contains":{"type":"object","required":["type"],"properties":{"type":{"const":"source"}}},"minContains":1,"maxContains":1},
+        {"contains":{"type":"object","required":["type"],"properties":{"type":{"const":"sink"}}},"minContains":1}
+      ],
+      "description":"Exactly one source, at least one sink and any number of process stations within the overall limit."
+    },
+    "obstacles": {
+      "type":"array","minItems":0,"maxItems":100,"default":[],
+      "items":{"$ref":"#/$defs/obstacle"},
+      "description":"Rectangular blocks in metres, measured from their southwest corner."
+    },
+    "feed": {
+      "type":"array","minItems":1,"maxItems":100000,
+      "items":{"$ref":"#/$defs/offer"},
+      "description":"Optional measured arrival rows, sorted by elapsed time. Equal times are processed in file order."
+    }
+  },
+  "$defs": {
+    "key": {
+      "type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]{0,23}$",
+      "not":{"enum":["constructor","hasOwnProperty","isPrototypeOf","propertyIsEnumerable","toLocaleString","toString","valueOf"]},
+      "description":"Case-sensitive station ID. Begin with a letter and use up to 24 ASCII letters, digits, underscores or hyphens."
+    },
+    "x":{"type":"integer","minimum":0,"maximum":199,"description":"Tile column counted east from zero at the west edge."},
+    "y":{"type":"integer","minimum":0,"maximum":199,"description":"Tile row counted north from zero at the south edge."},
+    "obstacle": {
+      "type":"object","additionalProperties":false,"required":["x","y"],
+      "properties":{
+        "x":{"$ref":"#/$defs/x"},"y":{"$ref":"#/$defs/y"},
+        "w":{"type":"integer","minimum":1,"maximum":200,"default":1},
+        "h":{"type":"integer","minimum":1,"maximum":200,"default":1}
+      }
+    },
+    "station": {
+      "type":"object","additionalProperties":false,"required":["id","x","y"],
+      "properties":{
+        "id":{"$ref":"#/$defs/key"},
+        "name":{"type":"string","minLength":1,"maxLength":48,"pattern":"^(?=.*\\S)[^\\u0000-\\u001F\\u007F]+$","description":"Display name. Defaults to the station ID."},
+        "type":{"type":"string","enum":["source","process","sink"],"default":"process"},
+        "x":{"$ref":"#/$defs/x"},"y":{"$ref":"#/$defs/y"},
+        "servers":{"type":"integer","minimum":1,"maximum":64,"default":1,"description":"Workers or machines that can process parcels simultaneously."},
+        "capacity":{"type":"integer","minimum":1,"maximum":100000,"description":"Total station slots, including active work and inbound reservations. Defaults to the larger of eight or the server count."},
+        "seconds":{"type":"number","minimum":0.1,"maximum":3600,"default":12,"description":"Base service time in seconds."},
+        "variation":{"type":"number","minimum":0,"maximum":90,"default":20,"description":"Maximum percentage variation on either side of the base time."},
+        "machine":{"type":"boolean","default":false,"description":"Count parallel servers at this station as machines instead of people."},
+        "routes":{"type":"array","maxItems":256,"items":{"$ref":"#/$defs/route"}}
+      },
+      "if":{"required":["type"],"properties":{"type":{"const":"sink"}}},
+      "then":{"properties":{"routes":{"type":"array","maxItems":0}}},
+      "else":{"required":["routes"],"properties":{"routes":{"type":"array","minItems":1}}}
+    },
+    "route": {
+      "type":"object","additionalProperties":false,"required":["to"],
+      "properties":{
+        "to":{"$ref":"#/$defs/key"},
+        "when":{"type":"string","enum":["any","regular","flag","heavy"],"default":"any","description":"Exact class rules take priority over any."},
+        "weight":{"type":"integer","minimum":1,"maximum":1000,"default":1,"description":"Relative routing weight among eligible rules."}
+      }
+    },
+    "offer": {
+      "type":"object","additionalProperties":false,"required":["at","kind"],
+      "properties":{
+        "at":{"type":"integer","minimum":0,"maximum":86400000,"description":"Elapsed milliseconds from the start, up to the configured cutoff."},
+        "kind":{"type":"string","enum":["regular","flag","heavy"]}
+      }
+    }
+  }
+}

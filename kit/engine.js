@@ -1,0 +1,429 @@
+/* Parcel Shift · configurable discrete-event model.
+ * Time and deadlines are integer milliseconds. A frame samples the state,
+ * never determines service durations or chooses a route. */
+(function(root, make) {
+  if (typeof module === 'object' && module.exports) module.exports = make(require('./config.js'), require('./routes.js'));
+  else root.ShiftEngine = make(root.ShiftConfig, root.ShiftRoutes);
+})(globalThis, function(Config, Routes) {
+  'use strict';
+
+  // The same original and station get the same draw even after a change in
+  // staffing, queue order, branch choice, renderer speed, or another job.
+  function hash(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    return h;
+  }
+  function fraction(seed, id, channel) {
+    let x = seed ^ Math.imul(id, 0x9e3779b1) ^ Math.imul(channel, 0x85ebca6b);
+    x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
+    x = Math.imul(x ^ (x >>> 15), 0x846ca68b);
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+
+  // Indexed arrays avoid shifting an entire intake backlog on each start.
+  class FIFO {
+    constructor() { this.rows = []; this.pos = 0; }
+    get length() { return this.rows.length - this.pos; }
+    push(row) { this.rows.push(row); }
+    shift() {
+      const row = this.rows[this.pos];
+      this.rows[this.pos++] = undefined;
+      if (this.pos === this.rows.length) {
+        this.rows.length = this.pos = 0;
+      } else if (this.pos >= 512 && this.pos * 2 >= this.rows.length) {
+        this.rows = this.rows.slice(this.pos);
+        this.pos = 0;
+      }
+      return row;
+    }
+  }
+
+  function earlier(a, b) {
+    return a.at !== b.at ? a.at < b.at : a.priority !== b.priority ? a.priority < b.priority : a.order < b.order;
+  }
+  class Calendar {
+    constructor() { this.heap = []; this.order = 0; }
+    first() { return this.heap[0]; }
+    _place(i, event) {
+      this.heap[i] = event;
+      event.slot = i;
+    }
+    _insert(i, event) {
+      const h = this.heap;
+      while (i > 0) {
+        const p = (i - 1) >>> 1;
+        if (!earlier(event, h[p])) break;
+        this._place(i, h[p]);
+        i = p;
+      }
+      this._place(i, event);
+    }
+    add(event) {
+      // Preserve the original tie order when resuming an interrupted job.
+      if (event.order === undefined) event.order = ++this.order;
+      this._insert(this.heap.length, event);
+    }
+    remove(i = 0) {
+      const h = this.heap, tail = h.pop();
+      if (i === h.length) return;
+      if (i > 0 && earlier(tail, h[(i-1) >>> 1])) {
+        this._insert(i, tail);
+        return;
+      }
+      while (2*i + 1 < h.length) {
+        let c = 2*i + 1;
+        if (c+1 < h.length && earlier(h[c+1], h[c])) c++;
+        if (!earlier(h[c], tail)) break;
+        this._place(i, h[c]);
+        i = c;
+      }
+      this._place(i, tail);
+    }
+  }
+
+  function offer(config, id) {
+    if (config.feed) return config.feed[id-1];
+    const {seed, volume, pattern, minutes, flagPct, heavyPct} = config;
+    const end = minutes * 60000;
+    const x = (id - 1 + fraction(seed, id, 1)) / volume;
+    let at = x * end;
+    if (pattern === 'front') at = x * .6 * end;
+    if (pattern === 'waves') {
+      const n = Math.ceil(minutes / 30);
+      const part = x * n, bin = Math.floor(part);
+      at = (bin + (part-bin) * .6) * end / n;
+    }
+    const r = fraction(seed, id, 2) * 100;
+    const kind = r < flagPct ? 'flag' : r < flagPct + heavyPct ? 'heavy' : 'regular';
+    return {at:Math.min(end-1, Math.floor(at)), kind};
+  }
+
+  function station(c) {
+    return {
+      c, id:c.id, process:c.type === 'process', stopped:false, done:0, peak:0,
+      incoming:0, queue:new FIFO(), jobs:new Set(), ready:new Set(), waitingForSpace:new Set(),
+      edges:new Map(), rules:{}, serviceKey:hash('duration/' + c.id), routeKey:hash('branch/' + c.id),
+      started:0, waitMs:0, changed:0, busyMs:0, blockedMs:0, pausedMs:0
+    };
+  }
+  function prepare(s) {
+    for (const kind of ['regular','flag','heavy']) {
+      const rs = s.c.routes;
+      const use = rs.some(r => r.when === kind) ? kind : 'any';
+      let total = 0;
+      const choices = [];
+      for (const r of rs) {
+        if (r.when !== use) continue;
+        total += r.weight;
+        choices.push({edge:s.edges.get(r.to), upper:total});
+      }
+      s.rules[kind] = {choices,total};
+    }
+  }
+  function choose(seed, s, p) {
+    const {choices,total} = s.rules[p.kind];
+    if (choices.length === 1) return choices[0].edge;
+    const u = fraction(seed, p.id, s.routeKey) * total;
+    for (const c of choices) if (u < c.upper) return c.edge;
+    throw Error('No matching route from ' + s.id);
+  }
+
+  const occupied = s => s.incoming + s.queue.length + s.jobs.size + s.ready.size;
+  const space = s => !s.process || occupied(s) < s.c.capacity;
+  function accrue(s, now) {
+    const dt = now - s.changed;
+    if (s.stopped) s.pausedMs += dt * s.c.servers;
+    else {
+      s.busyMs += dt * s.jobs.size;
+      s.blockedMs += dt * s.ready.size;
+    }
+    s.changed = now;
+  }
+  function sampleStation(s, now) {
+    const dt = now - s.changed, working = s.jobs.size, blocked = s.ready.size;
+    const capacityMs = s.process ? s.c.servers * now : 0;
+    const busyMs = s.busyMs + (s.stopped ? 0 : dt * working);
+    const blockedMs = s.blockedMs + (s.stopped ? 0 : dt * blocked);
+    const pausedMs = s.pausedMs + (s.stopped ? dt * s.c.servers : 0);
+    const job = s.jobs.values().next().value;
+    const left = job ? (s.stopped ? job.left : job.ticket.at - now) : 0;
+    return {
+      id:s.id, working, waiting:s.queue.length, blocked, incoming:s.incoming,
+      done:s.done, stopped:s.stopped, utilization:capacityMs ? busyMs/capacityMs : 0,
+      blockedMs, busyMs, progress:job ? 1-left/job.duration : blocked ? 1 : 0,
+      peak:s.peak, pausedMs, idleMs:capacityMs-busyMs-blockedMs-pausedMs,
+      started:s.started, meanWaitMs:s.started ? s.waitMs/s.started : 0
+    };
+  }
+
+  function metres(t, now) {
+    return (now - t.start) * t.edge.path.distance / t.edge.duration;
+  }
+  function position(t, now) {
+    const {points, distance} = t.edge.path;
+    const d = metres(t,now), i = Math.min(Math.floor(d),distance-1);
+    const a = points[i], b = points[i+1];
+    return {id:t.p.id,kind:t.p.kind,x:a.x+(b.x-a.x)*(d-i),y:a.y+(b.y-a.y)*(d-i)};
+  }
+
+  class Model {
+    constructor(config = Config.preset(), {onEvent, traceId} = {}) {
+      if (onEvent !== undefined && typeof onEvent !== 'function') throw TypeError('Expected an event callback.');
+      this.config = Config.normalize(config);
+      this.plan = Routes.plan(this.config);
+      if (!this.plan.ok) throw RangeError(this.plan.errors[0]);
+      this.now = 0;
+      this.end = this.config.minutes * 60000;
+      this.commands = [];
+      this._onEvent = onEvent;
+      this._traceId = traceId;
+      this._trace = [];
+      this._source = null;
+      this._stations = new Map();
+      this._links = [];
+      this._calendar = new Calendar();
+      this._inFlight = new Map();
+      this._offered = this._refused = this._handed = this._flow = 0;
+      for (const c of this.config.stations) {
+        const s = station(c);
+        this._stations.set(c.id,s);
+        if (c.type === 'source') this._source = s;
+      }
+      for (const path of this.plan.paths) {
+        const edge = {
+          path, to:this._stations.get(path.to), starts:0,
+          duration:Math.ceil(path.distance*1000/this.config.speed),
+          departed:0, incoming:0
+        };
+        this._links.push(edge);
+        this._stations.get(path.from).edges.set(path.to,edge);
+      }
+      for (const s of this._stations.values()) if (s.c.type !== 'sink') prepare(s);
+      this._next = offer(this.config,1);
+      this.advance(0);
+    }
+
+    _event(type,s,p,fields) {
+      const watching = this._traceId !== undefined && (p ? p.id === this._traceId : this._watched === s);
+      if (!this._onEvent && !watching) return;
+      const event = {at:this.now,type,id:p ? p.id : null,station:s.id,...fields};
+      if (watching) {
+        this._trace.push(event);
+        if (type === 'arrive') this._watched = s;
+        if (type === 'depart' || type === 'handoff') this._watched = null;
+      }
+      if (this._onEvent) this._onEvent(event);
+    }
+
+    _offer() {
+      const p = {id:++this._offered,kind:this._next.kind,at:this.now,arrived:this.now};
+      this._next = p.id < this.config.volume ? offer(this.config,p.id+1) : null;
+      const source = this._source;
+      this._event('offer',source,p,{kind:p.kind});
+      const edge = choose(this.config.seed,source,p);
+      if (!space(edge.to)) {
+        this._refused++;
+        this._event('refuse',source,p,{to:edge.to.id});
+      } else this._ship(source,p,edge);
+    }
+
+    // Reserve a station position before leaving the upstream server.
+    // Finishing transit converts the reservation to a queued parcel.
+    _ship(s,p,edge) {
+      s.done++;
+      const target = edge.to;
+      edge.departed++;
+      edge.incoming++;
+      edge.starts += this.now;
+      target.incoming++;
+      target.peak = Math.max(target.peak,occupied(target));
+      const trip = {at:this.now+edge.duration,priority:1,start:this.now,edge,p};
+      this._calendar.add(trip);
+      this._inFlight.set(p.id,trip);
+      this._event('depart',s,p,{to:target.id,duration:edge.duration});
+    }
+
+    _arrive(trip) {
+      const {p,edge} = trip, s = edge.to;
+      this._inFlight.delete(p.id);
+      edge.incoming--;
+      edge.starts -= trip.start;
+      s.incoming--;
+      p.arrived = this.now;
+      this._event('arrive',s,p,{from:edge.path.from});
+      if (s.process) {
+        s.queue.push(p);
+        this._start(s);
+      } else {
+        s.done++;
+        this._handed++;
+        this._flow += this.now-p.at;
+        this._event('handoff',s,p);
+      }
+    }
+
+    _schedule(job) {
+      if (job.ticket === null) job.ticket = {at:0,priority:0,job};
+      job.ticket.at = this.now+job.left;
+      this._calendar.add(job.ticket);
+    }
+
+    _start(s) {
+      if (s.stopped) return;
+      while (s.queue.length && s.jobs.size+s.ready.size < s.c.servers) {
+        accrue(s,this.now);
+        const p = s.queue.shift();
+        const u = fraction(this.config.seed,p.id,s.serviceKey);
+        const duration = Math.round(s.c.seconds*1000*(1+(2*u-1)*s.c.variation/100));
+        const job = {p,s,duration,left:duration,ticket:null,edge:null};
+        s.jobs.add(job);
+        s.started++;
+        s.waitMs += this.now-p.arrived;
+        this._schedule(job);
+        this._event('start',s,p,{duration});
+      }
+    }
+
+    _finish(ticket) {
+      const job = ticket.job, {s,p} = job;
+      accrue(s,this.now);
+      s.jobs.delete(job);
+      this._event('finish',s,p);
+      job.edge = choose(this.config.seed,s,p);
+      const dest = job.edge.to;
+      if (!space(dest)) {
+        s.ready.add(job);
+        dest.waitingForSpace.add(job);
+        this._event('block',s,p,{to:dest.id});
+        return;
+      }
+      this._release(job);
+    }
+
+    _release(job) {
+      const {s,p,edge} = job;
+      this._ship(s,p,edge);
+      this._start(s);
+      // One open slot may free an arbitrarily long chain of upstream
+      // servers. Topology validation bounds recursion by station count.
+      this._drain(s);
+    }
+
+    _drain(s) {
+      if (!s.waitingForSpace.size || !space(s)) return;
+      // First completed eligible job wins. Stopped origins retain their
+      // place in the set until they reopen.
+      for (const job of s.waitingForSpace) {
+        if (job.s.stopped) continue;
+        s.waitingForSpace.delete(job);
+        accrue(job.s,this.now);
+        job.s.ready.delete(job);
+        this._release(job);
+        if (!space(s)) break;
+      }
+    }
+
+    advance(to) {
+      if (!Number.isSafeInteger(to) || to < this.now || to > this.end)
+        throw RangeError('Advance to a whole millisecond between now and the shift cutoff.');
+      while (true) {
+        const event = this._calendar.first();
+        const arrival = this._next?.at ?? Infinity;
+        if (event && event.at <= arrival && event.at <= to) {
+          this._calendar.remove();
+          this.now = event.at;
+          if (event.priority === 0) this._finish(event);
+          else this._arrive(event);
+        } else if (arrival <= to) {
+          this.now = arrival;
+          this._offer();
+        } else break;
+      }
+      this.now = to;
+      return this;
+    }
+
+    command({type,id}) {
+      const s = this._stations.get(id);
+      if (this.now === this.end) throw Error('Shift ended.');
+      if (!s?.process) throw RangeError('Select a process station.');
+      if (type !== (s.stopped ? 'resume' : 'stop'))
+        throw RangeError(s.stopped ? 'Resume the stopped station.' : 'This station is running.');
+      accrue(s,this.now);
+      s.stopped = type === 'stop';
+      this.commands.push({at:this.now,type,id});
+      this._event(type,s,null);
+      if (s.stopped) {
+        for (const job of s.jobs) {
+          job.left = job.ticket.at-this.now;
+          this._calendar.remove(job.ticket.slot);
+        }
+      } else {
+        for (const job of s.jobs) this._schedule(job);
+        for (const edge of s.edges.values()) this._drain(edge.to);
+        this._start(s);
+      }
+      return this;
+    }
+
+    summary() {
+      const counts = {
+        offered:this._offered,refused:this._refused,handed:this._handed,
+        working:0,waiting:0,blocked:0,traveling:this._inFlight.size
+      };
+      const stations = [];
+      for (const s of this._stations.values()) {
+        const sample = sampleStation(s,this.now);
+        stations.push(sample);
+        counts.working += sample.working;
+        counts.waiting += sample.waiting;
+        counts.blocked += sample.blocked;
+      }
+      // Every trip on one edge has the same duration. Summing start
+      // timestamps gives the exact total elapsed travel in O(edges).
+      const transfers = this._links.map(e => ({
+        from:e.path.from,to:e.path.to,departed:e.departed,incoming:e.incoming,
+        metres:(e.departed-e.incoming+(this.now*e.incoming-e.starts)/e.duration)*e.path.distance
+      }));
+      const totalMetres = transfers.reduce((sum,t) => sum+t.metres,0);
+      return {
+        now:this.now,end:this.end,commands:this.commands.map(c=>({...c})),
+        counts,meanFlowMs:this._handed ? this._flow/this._handed : 0,
+        totalMetres,stations,transfers
+      };
+    }
+
+    view() {
+      const parcels = [];
+      for (const trip of this._inFlight.values()) {
+        parcels.push(position(trip,this.now));
+        if (parcels.length === 250) break;
+      }
+      return {config:this.config,plan:this.plan,...this.summary(),parcels};
+    }
+
+    trace(id) {
+      if (!Number.isSafeInteger(id) || id < 1 || id > this.config.volume)
+        throw RangeError('Use a parcel ID from 1 to ' + this.config.volume + '.');
+      if (id > this._offered) return [];
+      return replay(this.config,this.commands,this.now,{traceId:id})._trace;
+    }
+
+    report() {
+      return JSON.parse(JSON.stringify({version:1,config:this.config,plan:this.plan,summary:this.summary()}));
+    }
+  }
+
+  function replay(config,commands,now,options) {
+    const m = new Model(config,options);
+    for (const command of commands) m.advance(command.at).command(command);
+    return m.advance(now);
+  }
+  function reproduce(report,options) {
+    if (report?.version !== 1 || !report.config || !Array.isArray(report.summary?.commands))
+      throw TypeError('Expected a version 1 run report.');
+    return replay(report.config,report.summary.commands,report.summary.now,options);
+  }
+  return Object.freeze({Model,reproduce});
+});

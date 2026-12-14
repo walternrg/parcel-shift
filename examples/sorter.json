@@ -1,0 +1,402 @@
+{
+  "$schema": "../project.schema.json",
+  "version": 1,
+  "name": "Regional sorter",
+  "width": 100,
+  "depth": 55,
+  "minutes": 840,
+  "volume": 100000,
+  "seed": 4407,
+  "speed": 3.5,
+  "pattern": "waves",
+  "flagPct": 2,
+  "heavyPct": 4,
+  "stations": [
+    {
+      "id": "in",
+      "name": "Inbound merge",
+      "type": "source",
+      "x": 2,
+      "y": 27,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": [
+        {
+          "to": "induct1",
+          "when": "any",
+          "weight": 1
+        },
+        {
+          "to": "induct2",
+          "when": "any",
+          "weight": 1
+        },
+        {
+          "to": "induct3",
+          "when": "any",
+          "weight": 1
+        },
+        {
+          "to": "induct4",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "induct1",
+      "name": "Induction 1",
+      "type": "process",
+      "x": 17,
+      "y": 47,
+      "servers": 1,
+      "capacity": 80,
+      "seconds": 0.95,
+      "variation": 10,
+      "machine": true,
+      "routes": [
+        {
+          "to": "manual",
+          "when": "flag",
+          "weight": 1
+        },
+        {
+          "to": "large",
+          "when": "heavy",
+          "weight": 1
+        },
+        {
+          "to": "north",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "induct2",
+      "name": "Induction 2",
+      "type": "process",
+      "x": 17,
+      "y": 34,
+      "servers": 1,
+      "capacity": 80,
+      "seconds": 0.95,
+      "variation": 10,
+      "machine": true,
+      "routes": [
+        {
+          "to": "manual",
+          "when": "flag",
+          "weight": 1
+        },
+        {
+          "to": "large",
+          "when": "heavy",
+          "weight": 1
+        },
+        {
+          "to": "north",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "induct3",
+      "name": "Induction 3",
+      "type": "process",
+      "x": 17,
+      "y": 20,
+      "servers": 1,
+      "capacity": 80,
+      "seconds": 0.95,
+      "variation": 10,
+      "machine": true,
+      "routes": [
+        {
+          "to": "manual",
+          "when": "flag",
+          "weight": 1
+        },
+        {
+          "to": "large",
+          "when": "heavy",
+          "weight": 1
+        },
+        {
+          "to": "south",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "induct4",
+      "name": "Induction 4",
+      "type": "process",
+      "x": 17,
+      "y": 7,
+      "servers": 1,
+      "capacity": 80,
+      "seconds": 0.95,
+      "variation": 10,
+      "machine": true,
+      "routes": [
+        {
+          "to": "manual",
+          "when": "flag",
+          "weight": 1
+        },
+        {
+          "to": "large",
+          "when": "heavy",
+          "weight": 1
+        },
+        {
+          "to": "south",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "manual",
+      "name": "Review team",
+      "type": "process",
+      "x": 38,
+      "y": 33,
+      "servers": 4,
+      "capacity": 70,
+      "seconds": 36,
+      "variation": 35,
+      "machine": false,
+      "routes": [
+        {
+          "to": "north",
+          "when": "any",
+          "weight": 1
+        },
+        {
+          "to": "south",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "large",
+      "name": "Large freight bypass",
+      "type": "process",
+      "x": 38,
+      "y": 21,
+      "servers": 2,
+      "capacity": 60,
+      "seconds": 10,
+      "variation": 15,
+      "machine": true,
+      "routes": [
+        {
+          "to": "oversize",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "north",
+      "name": "Upper sorter",
+      "type": "process",
+      "x": 63,
+      "y": 40,
+      "servers": 2,
+      "capacity": 150,
+      "seconds": 1.05,
+      "variation": 8,
+      "machine": true,
+      "routes": [
+        {
+          "to": "region1",
+          "when": "any",
+          "weight": 3
+        },
+        {
+          "to": "region2",
+          "when": "any",
+          "weight": 2
+        },
+        {
+          "to": "region3",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "south",
+      "name": "Lower sorter",
+      "type": "process",
+      "x": 63,
+      "y": 14,
+      "servers": 2,
+      "capacity": 150,
+      "seconds": 1.05,
+      "variation": 8,
+      "machine": true,
+      "routes": [
+        {
+          "to": "region4",
+          "when": "any",
+          "weight": 1
+        },
+        {
+          "to": "region5",
+          "when": "any",
+          "weight": 2
+        },
+        {
+          "to": "region6",
+          "when": "any",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "oversize",
+      "name": "Freight exit",
+      "type": "sink",
+      "x": 97,
+      "y": 27,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    },
+    {
+      "id": "region1",
+      "name": "Region 1",
+      "type": "sink",
+      "x": 97,
+      "y": 50,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    },
+    {
+      "id": "region2",
+      "name": "Region 2",
+      "type": "sink",
+      "x": 97,
+      "y": 42,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    },
+    {
+      "id": "region3",
+      "name": "Region 3",
+      "type": "sink",
+      "x": 97,
+      "y": 35,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    },
+    {
+      "id": "region4",
+      "name": "Region 4",
+      "type": "sink",
+      "x": 97,
+      "y": 19,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    },
+    {
+      "id": "region5",
+      "name": "Region 5",
+      "type": "sink",
+      "x": 97,
+      "y": 12,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    },
+    {
+      "id": "region6",
+      "name": "Region 6",
+      "type": "sink",
+      "x": 97,
+      "y": 4,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 9,
+      "y": 10,
+      "w": 2,
+      "h": 12
+    },
+    {
+      "x": 9,
+      "y": 33,
+      "w": 2,
+      "h": 12
+    },
+    {
+      "x": 26,
+      "y": 10,
+      "w": 6,
+      "h": 10
+    },
+    {
+      "x": 26,
+      "y": 35,
+      "w": 6,
+      "h": 10
+    },
+    {
+      "x": 49,
+      "y": 9,
+      "w": 5,
+      "h": 15
+    },
+    {
+      "x": 49,
+      "y": 31,
+      "w": 5,
+      "h": 15
+    },
+    {
+      "x": 77,
+      "y": 12,
+      "w": 4,
+      "h": 30
+    }
+  ]
+}

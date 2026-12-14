@@ -1,0 +1,14 @@
+# Contributing to Parcel Shift
+
+Start with the smallest synthetic case that demonstrates the change. A new flow can often be expressed as one JSON file without changing the engine.
+
+1. Start from [the minimal project](examples/minimal.json) or export a draft from the browser. Use stable IDs and anonymous sample data. Place local experiments under `local/`.
+2. Run `node kit/cli.js validate local/my-project.json`. Check the same project in the browser. Explain which behavior you expected and what happened.
+3. Put code changes in the source modules, then run `node build.js` to regenerate the standalone page. Update the shipped HTML in the same change. The browser and CLI must use the same model and schema.
+4. Add a test that fails without your change. Run `npm test` and `node tools/benchmark9.js --check`. If timing or routing changes intentionally, describe why the reference output should change and review the affected IDs before regenerating the benchmark.
+5. For visual changes, inspect the default floor, a small room and the 100,000-arrival example. Use `node tools/render-kit.js` to rebuild the example image. The UI test harness uses a simulated DOM and the CPU renderer. Check the target browser separately for styling, scrolling and pointer behavior.
+6. Describe tradeoffs. Compare the same arrival IDs, timing and classes. Report unfinished parcels and refusals as well as handoffs. Use fresh seeds when evaluating a change selected with earlier simulations.
+
+A useful bug report includes the version, browser or Node version, seed, anonymous reproducer, sequence of actions and expected count or event. Avoid real manifests, customer records, identifiers, account details, private floor plans and third-party assets without permission. Review newly generated files before sharing.
+
+Contributions are distributed under the project [MIT license](LICENSE).
