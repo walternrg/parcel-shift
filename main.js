@@ -10,6 +10,7 @@ module.exports=Object.freeze({
   slotting:require('./kit/slotting.js'),
   waves:require('./kit/waves.js'),
   custody:require('./kit/custody.js'),
+  receiptStudy:require('./kit/receipt-study.js'),
   dispatch:require('./kit/dispatch.js'),
   stress:require('./kit/stress.js'),
   trials:require('./kit/trials.js'),

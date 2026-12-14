@@ -28,6 +28,14 @@ In **Fulfillment**, select **First missed deadline · O085**. The order needs tw
 
 See the [receipt experiment](docs/RESCUE11.md), [departure model](docs/DISPATCH11.md) and [command-line reproduction](docs/CLI11.md).
 
+## Follow the change through 30 more shifts
+
+[Compare packing and arrival deadlines](https://walternrg.github.io/parcel-shift/#delivery). Freeze the training decision at minute 36 and run 30 independent synthetic shifts with the same departure plan. Among 8,100 orders, on-time packing rises from 7,919 to 8,034 and on-time arrivals rise from 5,220 to 5,622. **411 orders gain their deadline, while nine lose it.**
+
+Open shift 2. O120 and O126 both pack by their warehouse deadlines, yet miss the first departure under the revised plan. O266 loses space on the relief trip. One other order gains its deadline, leaving that shift two worse overall.
+
+Use **Use my shifts** to evaluate other fulfillment projects against the current training floor. Select the receipt, supply independent order histories and adjust the two-trip plan. See the [evaluation guide](docs/RECEIPT-STUDY11.md).
+
 ## Check the cost of an improvement
 
 [Run 30 new shifts](https://walternrg.github.io/parcel-shift/#series). The model searches 19 designs on one training shift and locks the selected bin assignments and cart policy before evaluation. On 8,100 other orders, walking falls from 211,722 m to 79,282 m. On-time packing rises from 7,919 to 7,961. That net gain of 42 hides **59 newly on-time orders and 17 newly late orders**. Seven days finish with fewer on-time orders. Inspect shift 6 for O117 and O139.

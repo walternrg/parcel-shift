@@ -123,3 +123,27 @@ test('overlapping reads cannot apply stale demand or silently ignore an unreadab
   const c=await saved(h);assert.equal(c.orders[0].id,'Recent');
   assert.equal(c.bins[1].stock,10);
 });
+test('a delivery study preserves destination losses and opens the selected shift with the receipt change',async()=>{
+  const h=ui('#delivery');
+  assert.match(text(h),/Newly on time411New misses9Net on time\+402/);
+  h.click('whDWatch');assert.match(text(h,'modalTitle'),/Shift 2/);
+  assert.match(text(h),/O266.*Relief full/);
+  h.click('whDSave');
+  const files=JSON.parse(await h.downloads.at(-1).text());
+  assert.equal(files.after.find(o=>o.id==='O266').status,'stranded');
+  h.click('whDNew');assert.deepEqual(await saved(h),R.move(F.demo(1704),0,2160000));
+  h.click('whUndo');assert.deepEqual(await saved(h),F.normalize(sample));
+});
+test('the multi-file delivery check takes the operator schedule and refuses recycled evaluation orders',async()=>{
+  const h=ui('#rescue');h.click('whCrossCheck');
+  const files=h.el('whDFiles');
+  files.files=[new Blob([JSON.stringify(sample)])];await h.click('whDRun');
+  assert.match(text(h,'error'),/distinct/);
+  h.click('close');h.click('whTry');h.click('whCrossCheck');
+  h.el('whDFiles').files=[1703,1704].map(seed=>new Blob([JSON.stringify(F.demo(seed))]));
+  h.el('whD-capacity').value='99';
+  await h.click('whDRun');
+  assert.match(text(h),/Imported shifts · 2 evaluation shifts/);
+  h.click('whD2');h.click('whDSave');
+  assert.equal(JSON.parse(await h.downloads.at(-1).text()).plan.capacity,99);
+});

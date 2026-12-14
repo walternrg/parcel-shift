@@ -250,8 +250,10 @@
           '<div class="tip">'+s.trials.length+' schedules tested · '+s.gained.length+' gained · '+s.lost.length+' lost. '+(nearby?'At '+time(nearby.at)+', '+num(nearby.onTime)+' orders would finish on time. ':'')+'Check whether the supplier or replenishment team can meet this time.</div>'+
           comparison(s.reference,s.proposal,s)+
           '<div class="line netActions"><button id="whRescueTrace">Order '+o.id+'</button><button id="whRescueCsv">Trials CSV</button><button id="whRescueApply" class="dark">Use proposed time</button></div>'+
+          btn('whCrossCheck','Test this receipt on other shifts')+
           '<details><summary>All tested times and selection rule</summary><p>Start at the planned time and test up to 30 minutes earlier in one-minute steps, ending at zero if needed. Keep the most on-time orders, breaking ties with the latest receipt. Exclude any plan losing an on-time order, packing fewer units, increasing unfinished orders or rejecting more units. This is a retrospective test on one shift.</p>'+
           table(['Receipt','On time','Lost','Rejected units',o.id],s.trials.map(t=>[time(t.at),num(t.onTime),num(t.lost),num(t.unitsRejected),states[t.targetStatus]]))+'</details>',true);
+        on('whCrossCheck',()=>deliveryFiles(o.id));
         on('whRescueTrace',()=>trace(o.id));on('whRescueCsv',()=>download('receipt-trials.csv',R.csv(s)));
         disable('whRescueApply',!mins);on('whRescueApply',()=>changeRun(s.project,'Replenishment trial',b.at));
       });
@@ -296,6 +298,81 @@
       on('whStudyDays',back||manyDays);
       on('whStudyCsv',()=>download('layout-orders.csv',S.csv(s)));
       on('whRef',()=>changeRun(s.holdout,'Evaluation shift',0));on('whAlt',()=>changeRun(s.project,'Evaluation proposal',0));
+    }
+    function deliveryDemo(){
+      const days=Array.from({length:30},(_,i)=>F.demo(1703+i));
+      runDelivery(F.demo(1702),days,{},true);
+    }
+    function runDelivery(training,days,params,demo){
+      const T=ShiftReceiptStudy,D=ShiftDispatch;
+      compute('Checking packing and arrival deadlines',T.steps(training,days,params),s=>{
+        const worst=s.shifts.slice().sort((a,b)=>(a.gained-a.lost)-(b.gained-b.lost)||b.lost-a.lost)[0];
+        const train=F.run(training),index=R.receipt(train,train.orders.find(o=>o.id===s.id));
+        const where=demo?'Synthetic example':'Imported shifts';
+        const dayCount=days.length;
+        function showStudy(){
+          dialog('Does earlier stock protect deliveries?',
+            '<p>'+where+' · '+dayCount+' evaluation '+(dayCount===1?'shift':'shifts')+'. One training shift selected the receipt time for '+esc(s.sku)+'. Each pair uses the same orders, vehicles and deadlines.</p>'+
+            grid([['Orders checked',num(s.orders)],['Newly on time',num(s.gained)],['New misses',num(s.lost)],['Net on time',sign(s.gained-s.lost)]])+
+            table(['Measure',time(s.previous),time(s.at)],[['Packed on time',num(s.before.packed),num(s.after.packed)],['Arrived on time',num(s.before.onTime),num(s.after.onTime)],['Packed without transport',num(s.before.stranded),num(s.after.stranded)]])+
+            '<div class="tip '+(s.lost?'warn':'')+'">'+s.shifts.filter(d=>d.lost).length+' of '+dayCount+' shifts lost at least one previously on-time arrival. '+s.worse+' of '+dayCount+' finished with fewer on-time arrivals overall.</div>'+
+            '<div class="line netActions"><button id="whDWatch" class="dark">Inspect shift '+worst.day+' · '+sign(worst.gained-worst.lost)+' arrivals</button><button id="whDDaily">Daily CSV</button><button id="whDInputs">Use my shifts</button></div>'+
+            '<h3>On-time arrivals</h3>'+table(['Shift','Orders','Before','After','Gained','Lost','Net'],s.shifts.map(t=>[link('whD'+t.day,'Shift '+t.day+' ↗'),num(t.orders),num(t.before.onTime),num(t.after.onTime),t.gained,'<span class="'+(t.lost?'bad':'')+'">'+t.lost+'</span>',sign(t.gained-t.lost)])),true);
+          on('whDDaily',()=>download('arrival-comparison.csv',T.csv(s)));on('whDInputs',()=>deliveryFiles());
+          on('whDWatch',()=>inspect(worst));
+          for(const t of s.shifts)on('whD'+t.day,()=>inspect(t));
+        }
+        function inspect(row){
+          const day=days[row.day-1],a=F.run(day),b=F.run(R.move(day,index,s.at));
+          const before=D.run(a,s.plan).orders,after=D.run(b,s.plan).orders;
+          const diffs=before.map((o,i)=>[o,after[i]]).filter(([x,y])=>(x.status==='onTime')!==(y.status==='onTime'))
+            .sort((a,b)=>Number(b[0].status==='onTime')-Number(a[0].status==='onTime'));
+          const arrival=o=>o.arrival===null?(o.ready===null?'Unfinished':'Stranded'):moment(o.arrival);
+          const cause=o=>o.leg==='primary'?'First trip':o.ready===null?'Unfinished':o.relief==='slots'?'Relief full':o.primary==='slots'?'First trip full':o.leg==='relief'?'Missed first cutoff':'No departure';
+          dialog('Shift '+row.day+' · delivery changes',
+            '<div class="line netActions">'+link('whDBack','← All shifts')+link('whDSave','Save paired records ↗')+'</div>'+
+            '<p>'+row.gained+' gained · '+row.lost+' lost. First loading closes at '+time((s.plan.depart-s.plan.cutoff)*60000)+'. The receipt moves from '+time(s.previous)+' to '+time(s.at)+'.</p>'+
+            (diffs.length?table(['Order','Packed before','Packed after','Arrival before','Arrival after','Due','After change'],diffs.slice(0,100).map(([x,y])=>[
+              '<b class="'+(x.status==='onTime'?'bad':'good')+'">'+esc(x.id)+'</b>',moment(x.ready),moment(y.ready),arrival(x),arrival(y),moment(x.promise),cause(y)])):'<div class="tip">No arrival changed its on-time status.</div>')+
+            '<p class="fine">Showing up to 100 changed outcomes, losses first. Download the full comparison to inspect all orders. Opening a floor loads its warehouse settings. This study’s transport plan is included in the download.</p>'+
+            '<div class="line netActions"><button id="whDBase">Open original floor</button><button id="whDNew" class="dark">Open proposed floor</button></div>',true);
+          on('whDSave',()=>save('paired-shift-'+row.day,{plan:s.plan,original:a.config,proposed:b.config,before,after}));
+          on('whDBack',showStudy);
+          on('whDBase',()=>changeRun(a.config,where+' · original '+row.day,s.previous));
+          on('whDNew',()=>changeRun(b.config,where+' · proposed '+row.day,s.at));
+        }
+        showStudy();
+      });
+    }
+    function deliveryFiles(id){
+      const target=id?result.orders.find(o=>o.id===id):first;
+      const p=ShiftDispatch.normalize(result);
+      const fields=[['depart','First departure · min'],['cutoff','Cutoff lead · min'],['capacity','First trip slots'],['minutes','Travel · min'],['reliefDepart','Relief departure · min'],['reliefCapacity','Relief slots · 0 to disable'],['promiseMinutes','Minutes after packing due']];
+      dialog('Test a receipt on other shifts','<p>The current floor is your training shift. Select a training order that was short at release and has a later receipt. The proposed time is chosen from this shift alone.</p>'+
+        '<label>Training order ID<input id="whDId" maxlength="24" value="'+esc(target?.id||'')+'"></label>'+
+        '<label class="gap">1–32 other fulfillment projects · JSON<input type="file" id="whDFiles" accept=".json" multiple></label>'+
+        '<p class="fine">Use different orders and matching layout, breaks, receipts and shift settings. Opening stock may vary. Each file starts fresh. The trip plan below stays fixed across all shifts.</p>'+
+        '<div class="fields">'+fields.map(([k,name])=>number('whD-'+k,name,p[k],0,100000)).join('')+number('whDFlex','Earlier by up to · min',30,1,120)+'</div>'+
+        btn('whDRun','Test packing and delivery','dark')+btn('whDExample','Run 30 synthetic shifts'),true);
+      on('whDExample',deliveryDemo);
+      const token=$('whDRun');
+      on('whDRun',async()=>{
+        token.disabled=true;
+        try{
+          const files=Array.from($('whDFiles').files);
+          if(!files.length||files.length>32||files.reduce((n,f)=>n+f.size,0)>32000000)
+            throw Error('Choose 1–32 projects totaling at most 32 MB.');
+          const options={id:$('whDId').value.trim(),minutes:numeric('whDFlex'),plan:Object.fromEntries(fields.map(([k])=>[k,numeric('whD-'+k)]))};
+          const days=[];
+          for(const f of files){
+            const raw=await f.text();
+            if(!$('modal').open||$('whDRun')!==token)return;
+            days.push(F.normalize(JSON.parse(raw)));
+          }
+          runDelivery(c,days,options,false);
+        }catch(e){if(token===$('whDRun'))txt('error',e.message);}
+        finally{token.disabled=false;}
+      });
     }
     function manyDays(){
       const training=F.demo(1702),days=Array.from({length:30},(_,i)=>F.demo(1703+i));
@@ -407,11 +484,12 @@
     });
     on('whDetail',detail);on('whOrders',()=>orders());on('whStock',stock);on('whFiles',files);
     on('whSeries',manyDays);
+    on('whDelivery',deliveryDemo);
     on('whSetup',settings);on('whStudy',study);on('whSample',sampleStudy);
     on('whMiss',()=>first?trace(first.id):orders());
     on('whTry',()=>R.receipt(result,first)>=0?rescue(first):settings());
     on('whDispatch',()=>attempt(()=>ShiftDispatchUI.open(api,result)));
-    for(const [id,other] of [['whCargo','cargoTab'],['whScan','custodyTab'],['whScale','scaleStudy']])on(id,()=>$(other).click());
+    for(const [id,other] of [['whCargo','cargoTab'],['whScale','scaleStudy']])on(id,()=>$(other).click());
     setup();requestAnimationFrame(frame);
     return {visible(value){seen=value;last=null;if(seen)draw();}};
   }

@@ -591,7 +591,7 @@
   on('networkStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,true)));
   run(m,running);camera('home');requestAnimationFrame(frame);
   const jumpTo=new Map([['#scale','scaleStudy'],['#network','networkStudy'],['#staffing','caseStudy'],['#validation','fieldStudy'],
-    ['#cargo','cargoTab'],['#custody','custodyTab'],['#actuals','whValidate'],['#series','whSeries'],['#slotting','whSample'],['#rescue','whTry'],['#dispatch','whDispatch'],['#orders','whOrders']]);
+    ['#cargo','cargoTab'],['#custody','custodyTab'],['#delivery','whDelivery'],['#actuals','whValidate'],['#series','whSeries'],['#slotting','whSample'],['#rescue','whTry'],['#dispatch','whDispatch'],['#orders','whOrders']]);
   function navigate(){
     const hash=window.location?.hash;
     close();
