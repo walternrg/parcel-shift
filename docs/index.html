@@ -27,7 +27,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Parcel Shift · Warehouse and courier simulator</title>
+<title>Parcel Shift · Courier recovery and warehouse planning</title>
 <meta name="description" content="Simulate warehouse queues, test staffing, and trace parcel connections across hubs. Open source and local to your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath fill='%23fa6c27' d='M1 8L15 1L29 8L15 15Z'/%3E%3Cpath fill='%23172f3c' d='M1 10L14 17V30L1 23ZM29 10L16 17V30L29 23Z'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#f4f6f5">
@@ -259,16 +259,215 @@ dialog.roomy input[type=range]{accent-color:#00786d}
  #warehouse .actions button{padding:0 10px}
  .whControls{padding:13px 12px}
 }
+/* Recovery desk */
+#rcDelay{color:#973f14;background:#ffeadb;display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:12px;padding:5px 10px;white-space:nowrap;border-radius:6px}
+#rcDelay:before{content:"";width:6px;height:6px;border-radius:50%;background:#e66620}
+#rcDelay.good{background:#dff5ec}#rcDelay.good:before{background:#078273}
+#recoveryDesk .heading{padding:clamp(15px,2.3vh,26px) 0}
+.rcLayout{display:grid;grid-template-columns:minmax(0,1fr) clamp(362px,30%,468px);gap:16px}
+.rcModel{display:flex;flex-direction:column;background:linear-gradient(170deg,#fbfdfd,#e2ebf0)}
+.rcToolbar{padding:14px 17px 3px}
+.rcToolbar .seg{background:#e7eeef}
+.rcToolbar .seg button{padding:0 13px}
+.rcToolbar .compact button{padding:0 12px}
+#rcStage{position:relative;isolation:isolate;height:clamp(345px,min(42vw,calc(100svh - 415px)),765px);flex:1 0 auto;overflow:hidden}
+#rcStage canvas{position:absolute;inset:0;touch-action:none;outline-offset:-4px;filter:drop-shadow(0 8px 7px #1e37421c)}
+#rcStage #rcGlobeCanvas{filter:none}
+#rcNoMap{position:absolute;inset:10px;z-index:1;background:white;padding:14px;border-radius:10px;overflow:auto}
+#rcLocation,.rcZoom{position:absolute;z-index:2;bottom:12px}
+#rcLocation{left:18px;font:600 11px ui-monospace,monospace;color:#4d6473;background:#f7fafbe6;padding:5px 7px;border-radius:5px;max-width:60%;overflow-wrap:anywhere;pointer-events:none}
+.rcZoom{right:15px;border-color:#cbd7db}
+.rcZoom button:not(:last-child){font-size:18px}
+#rcEvidence,#rcGeography{padding:13px 19px 10px;background:white;border-top:1px solid var(--line);min-height:168px}
+.rcCaption{margin-bottom:12px}
+.rcCaption>div:first-child{min-width:0}
+#rcParcel{justify-content:flex-start;max-width:100%;padding:0;height:22px;white-space:normal;text-align:left;overflow-wrap:anywhere}
+#rcFact{display:block;color:#0b6657;line-height:1.3;font-size:clamp(15px,1.3vw,19px);letter-spacing:-.35px}
+.rcMilestones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.rcMilestones button{height:auto;min-height:54px;white-space:normal;display:block;text-align:left;padding:7px 10px;background:#f6f9f9;border-color:#e4ebec}
+.rcMilestones button[aria-pressed=true]{background:#e4f3ef;border-color:#66ad9e}
+.rcMilestones span{display:block;color:var(--mid);font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.rcMilestones b{font-size:14px;letter-spacing:-.25px;font-weight:620;display:block;margin-top:3px}
+.rcFoot{margin-top:6px;font-size:11px}
+#rcGeoNote{padding:13px 0}
+.rcOptions{display:flex;flex-direction:column;padding:18px 20px}
+.rcOptions h2,#rcImpact h2{font-size:20px;letter-spacing:-.6px}
+.rcSummary{background:#112f43;color:white;border-radius:11px;padding:16px 17px;margin:13px 0;line-height:1.4}
+#rcCall{font-size:13px;font-weight:600;color:#a7e4d6}
+#rcOutcome{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:5px 0 9px;font-size:15px}
+#rcNet{line-height:1.12;font-size:clamp(35px,3vw,47px);letter-spacing:-1.8px;font-weight:650}
+#rcCounts,#rcRisk{color:#dbedfa;font-size:12px}
+#rcBars{height:7px;margin:8px 0 9px;background:#456072;display:flex;border-radius:4px;overflow:hidden}
+#rcBars i{display:block;height:100%;background:#8bbada}#rcBars i+i{background:#62e1bd}#rcBars i+i+i{background:#f79860}
+.rcGrid{display:grid;grid-template-columns:minmax(0,1fr) 20% 17%;gap:6px;text-align:right;width:100%;padding:0 10px;align-items:center}
+.rcGrid>span:first-child{display:flex;align-items:center;gap:7px;text-align:left;white-space:normal}
+.rcLegend{font-size:11px;color:var(--mid);margin:4px 0 6px}
+#rcPlans .rcGrid{border:1px solid transparent;height:auto;min-height:43px;border-radius:8px;font-size:13px;line-height:1.35;padding-block:5px}
+#rcPlans .rcGrid[aria-pressed=true]{border-color:#8bbcb3;color:#0f544b;background:#eef8f5}
+.rcGrid i{flex-shrink:0;display:inline-block;width:12px;height:12px;border:1px solid #a4b4b7;border-radius:50%}
+.rcGrid[aria-pressed=true] i{border:3.5px solid #057768;background:white}
+.rcGrid em{font-size:10px;background:#d0f1e5;color:#056252;font-weight:700;font-style:normal;padding:2px 5px;border-radius:4px}
+.rcGrid em.blocked{background:#fff1df;color:#904511}
+#rcPolicy{margin:9px 1px 14px;line-height:1.5;min-height:35px}
+.rcMoney{border-top:1px solid var(--line);padding-top:13px;font-size:13px;margin-top:auto}
+.rcMoney strong{font-size:20px;letter-spacing:-.5px}
+.rcTests{margin-top:14px}.rcTests button{flex:1;height:38px}
+#rcImpact{margin-top:16px;padding:18px 21px 12px}#rcServiceNote{margin-top:3px}
+#rcServices{padding:8px 0 3px}
+#rcServices .ledger td:nth-child(2),#rcServices .ledger th:nth-child(2){text-align:left}
+#rcServices .ledger td:nth-child(2){font:550 12px ui-monospace,monospace;color:#485e6b}
+#recoveryDesk .footer{flex-wrap:wrap}
+.rcPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.rcPair>div{min-width:0}.rcPair .ledger{font-size:11px}
+.rcPair .ledger td,.rcPair .ledger th{padding:6px 3px}
+.rcPair .ledger td:last-child{font-weight:480}
+.rcSweep{display:flex;gap:3px;align-items:end;overflow:auto;margin:12px 0 8px}
+.rcSweep button{padding:2px 2px 4px;display:flex;flex-direction:column;flex:1;justify-content:flex-end;align-items:center;min-width:24px;height:111px;border-color:transparent;font-size:11px;border-radius:6px}
+.rcSweep button[aria-pressed=true]{border-color:#5d988f}
+.rcSweep i{display:block;background:#128775;min-height:2px;width:82%;border-radius:3px 3px 0 0}
+.rcSweep .stop i{background:#f17837}.rcSweep .debit i{background:#9baeb8}
+@media(max-width:1150px){
+ header .seg button{padding:0 10px}
+ .rcLayout{grid-template-columns:minmax(0,1fr) 339px;gap:12px}
+ .rcOptions{padding:15px 14px}.rcSummary{padding:13px 14px}
+ .rcToolbar{padding:12px 13px 2px}.rcToolbar .seg button{padding:0 9px;font-size:12px}
+ .rcToolbar .compact button{padding:0 8px}
+ #rcEvidence,#rcGeography{padding:11px 13px 8px;min-height:160px}
+ #rcPlans .rcGrid{font-size:12px}
+ #rcPolicy{font-size:11px}
+ .rcGrid{padding-inline:6px}
+ .rcGrid>span:first-child{gap:5px}
+ .rcMilestones button{padding-inline:7px}
+}
+@media(max-width:1000px){
+ header .seg button{font-size:12px;padding:0 7px}
+ .rcLayout{grid-template-columns:minmax(0,1fr) 322px}
+ .rcToolbar .compact button{padding:0 6px;font-size:11px}
+ .rcTests button{font-size:12px;padding-inline:7px}
+ .rcOptions h2{font-size:18px}
+ .rcMilestones span{font-size:10px}
+ #rcCounts,#rcRisk{font-size:11px}
+}
+@media(min-width:861px) and (max-height:810px){
+ #recoveryDesk .heading{padding-block:12px}
+ .rcSummary{padding:12px 14px;margin:9px 0}
+ #rcPlans .rcGrid{min-height:37px}
+ #rcPolicy{margin:6px 0 9px;min-height:20px}
+ #rcEvidence,#rcGeography{padding-block:7px;min-height:145px}
+ .rcCaption{margin-bottom:8px}
+ #rcStage{height:clamp(290px,min(37vw,calc(100svh - 384px)),460px)}
+}
+@media(max-width:900px){
+ header>.wrap{height:auto;flex-wrap:wrap;gap:8px;padding:8px 0}
+ header .seg{width:100%;order:3;overflow:auto}header .seg button{flex:1}
+}
+@media(max-width:860px){
+ .rcLayout{grid-template-columns:1fr}
+ #rcStage{height:clamp(270px,54vw,435px)}
+ #rcPlans .rcGrid{font-size:13px}
+ #rcPolicy{min-height:0;font-size:12px}
+ #rcEvidence,#rcGeography{min-height:0}
+ .rcPair{grid-template-columns:1fr}
+ .rcOptions{padding:16px}
+ #rcCounts,#rcRisk{font-size:12px}
+}
+@media(max-width:570px){
+ #recoveryDesk .heading{padding:12px 0}
+ #recoveryDesk .actions button{width:auto}
+ .rcToolbar{flex-wrap:wrap;padding:9px 9px 0;gap:6px}
+ .rcToolbar .seg button{padding-inline:7px;font-size:11px}
+ .rcToolbar .compact button{font-size:11px;padding-inline:5px}
+ .rcToolbar .seg,.rcToolbar .compact{flex:1}
+ .rcToolbar button{flex:auto}
+ #rcHubSelect{max-width:49%}
+ #rcLocation{left:9px;font-size:10px;bottom:9px}
+ .rcZoom{bottom:6px;right:7px}
+ #rcStage{height:clamp(260px,75vw,365px)}
+ #rcEvidence .seg button{padding:0 8px;font-size:12px}
+ #rcFact{font-size:14px}
+ #rcParcel{font-size:11px}
+ .rcMilestones{gap:4px}
+ .rcMilestones button{padding:4px;min-height:55px;text-align:center}
+ .rcMilestones b{font-size:12px}
+ .rcMilestones span{font-size:10px}
+ .rcFoot{font-size:10px}
+ #rcImpact{padding:14px 13px}
+ #rcImpact .line,.rcBottom{flex-wrap:wrap}
+ #rcLinks button{font-size:12px}
+ dialog .fields.three{grid-template-columns:1fr 1fr}
+ .rcGrid em{font-size:9px}
+}
+#rcLane{font-size:12px;letter-spacing:.01em;margin-top:4px;color:var(--mid);font-weight:500}
+#rcStage:has(#rcNoMap:not([hidden])) .rcZoom{display:none}
+#rcStage:has(#rcGlobeCanvas:not([hidden])){background:#f4f9fb}
 </style>
 </head>
 <body>
 <header><div class="wrap line">
-  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.11</small></div>
-  <nav class="line seg" aria-label="Workspaces"><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.12</small></div>
+  <nav class="line seg" aria-label="Workspaces"><button id="rcTab">Recovery</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="line" id="rcLinks" hidden><button id="rcGuide" class="plain">Guide</button><button id="rcOpen">Open data</button></div>
   <div class="line" id="parcelLinks"><button id="guide" class="plain">Guide</button><button id="files">Open / save</button></div>
   <div class="line" id="whLinks" hidden><button id="whGuide" class="plain">Guide</button><button id="whFiles">Open / save</button></div>
 </div></header>
 <noscript>Open this page in a browser with JavaScript enabled.</noscript>
+<main id="recoveryDesk" class="wrap" hidden>
+  <div class="line heading">
+    <div class="title">
+      <div class="line"><h1 id="rcTitle">Connection recovery</h1><span id="rcDelay">Analyzing</span></div>
+      <div id="rcContext" class="sub">Checking arrival times and booking limits…</div>
+    </div>
+    <div class="line actions"><button id="rcSettings">Edit scenario</button><button id="rcExport" class="dark">Decision brief ↗</button></div>
+  </div>
+  <div class="rcLayout">
+    <section class="card rcModel">
+      <div class="line rcToolbar">
+        <div class="line seg"><button id="rcHubView" aria-pressed="true">3D hub</button><button id="rcGlobeView">Global routes</button></div>
+        <div id="rcCam" class="line compact"><button id="rcOverview" aria-pressed="true">Overview</button><button id="rcLow">Floor</button><button id="rcSort">Sorter</button><button id="rcGate">Gate</button></div>
+        <select id="rcHubSelect" aria-label="Focus a hub" hidden></select>
+      </div>
+      <div id="rcStage">
+        <canvas id="rcHubCanvas" tabindex="0" aria-label="Schematic 3D cross-dock. Drag to orbit. Scroll or pinch to zoom. Use the view controls to inspect the gate."></canvas>
+        <canvas id="rcGlobeCanvas" tabindex="0" hidden aria-label="Network globe. Drag or use arrow keys to turn, plus and minus to zoom, Home to reset and Enter to choose a hub."></canvas>
+        <div id="rcNoMap" hidden></div><div id="rcLocation"></div>
+        <div class="line compact rcZoom"><button id="rcOut" aria-label="Zoom out">−</button><button id="rcIn" aria-label="Zoom in">+</button><button id="rcReset">Fit</button></div>
+      </div>
+      <div id="rcEvidence">
+        <div class="line rcCaption"><div><button id="rcParcel" class="link">Shipment</button><strong id="rcFact"></strong></div>
+          <div class="line seg"><button id="rcBefore" aria-pressed="true">Before</button><button id="rcAfter">After</button></div>
+        </div>
+        <div class="rcMilestones"><button id="rcM0"></button><button id="rcM1"></button><button id="rcM2"></button><button id="rcM3"></button></div>
+        <div class="line fine rcFoot"><span id="rcNote"></span><button class="link" id="rcTrace">Full journey ↗</button></div>
+      </div>
+      <div id="rcGeography" hidden>
+        <div class="line rcCaption"><h2 id="rcPlace"></h2><button id="rcInspect" class="link">Inspect floor ↗</button></div>
+        <div class="metrics" id="rcHubStats"></div><div class="fine" id="rcGeoNote"></div>
+      </div>
+    </section>
+    <aside class="card rcOptions">
+      <div class="line"><h2>Recovery options</h2><button class="link" id="rcCost">Costs &amp; limits</button></div>
+      <div id="rcLane"></div>
+      <div class="rcSummary">
+        <div id="rcCall"></div>
+        <div id="rcOutcome"><b id="rcNet">—</b><span id="rcNetLabel"></span></div>
+        <div class="line" id="rcCounts"></div>
+        <div id="rcBars"><i></i><i></i></div>
+        <div id="rcRisk"></div>
+      </div>
+      <div class="rcGrid rcLegend"><span>Plan</span><span>On time</span><span>Cost</span></div>
+      <div id="rcPlans"></div>
+      <div id="rcPolicy" class="fine"></div>
+      <div class="line rcMoney"><span>Estimated net benefit</span><strong id="rcValue"></strong></div>
+      <div class="line rcTests"><button id="rcSearch">Find best hold</button><button id="rcTest" class="dark">Test delays ↗</button></div>
+    </aside>
+  </div>
+  <section id="rcImpact" class="card">
+    <div class="line"><div><h2>Service impact</h2><p class="sub" id="rcServiceNote"></p></div><button id="rcFind">Find a shipment</button></div>
+    <div id="rcServices" class="overflow"></div>
+    <div class="line rcBottom"><div class="fine" id="rcTotals"></div><button class="link" id="rcAll">All services ↗</button></div>
+  </section>
+  <div class="line footer"><span id="rcDisclosure">Synthetic scenario · No live dispatch</span><button class="link" id="rcBench">100,000-parcel network ↗</button><button class="plain" id="rcAbout">Model assumptions</button></div>
+</main>
 <main class="wrap" id="warehouse" hidden>
   <div class="line heading">
     <div class="title"><div class="line"><h1 id="whTitle"></h1><span id="whBadge"></span></div><div class="sub" id="whSub"></div></div>
@@ -8194,9 +8393,8 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   function create(api){
     const {dialog,close,on,change,$,txt,html,show,disable,press,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile}=api;
     const scene=Scene.create($('pickWorld'));
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const sample='Synthetic example',start=F.demo(),history=[];
-    let result=F.run(start),c=result.config,now=1525500,source=sample,seen=false,play=!reduced,last=null;
+    let result=F.run(start),c=result.config,now=1525500,source=sample,seen=false,play=false,last=null;
     let routes=true,labels=true,retro=false,worker=null,sku=null,snap,first;
     const grid=(rows)=>'<div class="scorecards">'+rows.map(([k,v])=>'<div>'+esc(k)+'<b>'+esc(v)+'</b></div>').join('')+'</div>';
     const table=(heads,rows)=>'<div class="overflow"><table class="ledger"><thead><tr>'+heads.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -8683,6 +8881,2248 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
 })(globalThis);
 
 ;
+/* A wholly synthetic multi-continent timetable. Times are elapsed minutes
+ * after a common UTC epoch. Coordinates are illustrative city markers. */
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make();
+  else root.ShiftInternational=make();
+})(globalThis,function(){
+  'use strict';
+  // ID, display name, latitude, longitude, local zone, sort opening,
+  // shift length, staffed scan positions, seed.
+  const locations=[
+    ['MIA','Miami',25.77,-80.19,'America/New_York',480,300,3,755],
+    ['BOG','Bogotá',4.71,-74.07,'America/Bogota',480,300,3,983],
+    ['HKG','Hong Kong',22.32,114.17,'Asia/Hong_Kong',0,180,3,328],
+    ['NBO','Nairobi',-1.29,36.82,'Africa/Nairobi',180,300,3,635],
+    ['DXB','Dubai',25.20,55.27,'Asia/Dubai',465,320,5,271],
+    ['GRU','São Paulo',-23.55,-46.63,'America/Sao_Paulo',240,450,3,876],
+    ['MAD','Madrid',40.42,-3.70,'Europe/Madrid',1090,540,8,405],
+    ['BCN','Barcelona',41.39,2.17,'Europe/Madrid',1375,360,6,709],
+    ['CDG','Paris',48.86,2.35,'Europe/Paris',1550,400,4,773],
+    ['MXP','Milan',45.46,9.19,'Europe/Rome',1510,380,6,462],
+    ['CPH','Copenhagen',55.68,12.57,'Europe/Copenhagen',1800,300,4,544]
+  ];
+  const hubs=()=>locations.map(([id,name,lat,lon])=>({id,name,lat,lon}));
+  const settings=()=>({upstream:'West',connection:'Early'});
+  function floor([id,name,,,zone,open,minutes,servers,seed]){
+    return {id,name,zone,open,project:{name:name+' sort',width:12,depth:8,minutes,speed:1.5,laneGap:(id==='MAD'||id==='BCN')?0:.75,seed,
+      stations:[
+        {id:'in',type:'source',name:'Receiving',x:1,y:4,routes:[{to:'scan'}]},
+        {id:'scan',name:'Scan and weigh',x:4,y:4,servers,seconds:9,capacity:320,variation:25,routes:[{to:'sort'}]},
+        {id:'sort',name:'Sort to dispatch',x:7,y:4,machine:true,servers:Math.ceil(servers/2),seconds:2.4,capacity:80,routes:[{to:'out'}]},
+        {id:'out',type:'sink',name:'Handoff',x:10,y:4}
+      ],obstacles:[{x:1,y:1,w:3},{x:7,y:6,w:2}]}};
+  }
+  function service(id,route,first,last,priority,due,volume,seed,flagPct=6,heavyPct=3){
+    return {id,route:route.split(' '),first,last,priority,due,volume,seed,flagPct,heavyPct};
+  }
+  function trip(id,from,to,depart,cutoff,minutes,capacity,unload,delay=0){
+    return {id,from,to,depart,cutoff,minutes,capacity,unload,delay};
+  }
+  function demo(){
+    return {version:1,name:'Madrid morning connections',start:'2026-02-16T10:00:00Z',
+      hubs:locations.map(floor),
+      services:[
+        service('Priority','MIA MAD BCN',480,635,0,1470,1100,709,8,5),
+        service('Standard','BOG MAD BCN',485,620,2,1575,800,443,7,2),
+        service('AsiaExpress','HKG DXB MAD BCN CDG',0,55,0,1640,270,297),
+        service('AfricaSelect','NBO DXB MAD MXP',180,265,1,1640,350,437),
+        service('GulfStandard','DXB MAD MXP CPH',470,630,2,1940,300,239),
+        service('AtlanticSelect','GRU MAD MXP CPH',250,440,1,1930,540,639),
+        service('IberiaStandard','MAD MXP',1160,1300,2,1660,400,539),
+        service('FranceLocal','BCN CDG',1380,1455,1,1680,280,774)
+      ],
+      legs:[
+        trip('West','MIA','MAD',690,25,520,1150,50,75),
+        trip('South','BOG','MAD',665,20,575,850,45),
+        trip('East','HKG','DXB',90,20,530,300,20),
+        trip('Africa','NBO','DXB',325,25,305,420,25),
+        trip('Gulf','DXB','MAD',725,30,465,1070,65),
+        trip('Atlantic','GRU','MAD',500,30,625,620,50),
+        trip('Early','MAD','BCN',1335,15,70,1570,60),
+        trip('Late','MAD','BCN',1435,15,70,900,50),
+        trip('North','BCN','CDG',1485,20,110,600,30),
+        trip('NorthLater','BCN','CDG',1630,20,110,450,30),
+        trip('Alpine','MAD','MXP',1400,25,130,1670,65),
+        trip('Baltic','MXP','CPH',1700,25,125,900,60)
+      ]};
+  }
+  return Object.freeze({demo,hubs,settings});
+});
+
+;
+// Paired courier decisions. The only edited inputs are the departure time
+// and, optionally, a new same-lane trip. All services keep their promises.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./network.js'));
+  else root.ShiftRecovery=make(root.ShiftNetwork);
+})(globalThis,function(N){
+  'use strict';
+  const own=(a,k)=>Object.hasOwn(a,k);
+  const assert=(ok,s)=>{if(!ok)throw RangeError(s);};
+  const defaults=()=>({
+    upstream:'West',connection:'Early',hold:15,extraAfter:20,extraSlots:400,
+    holdPerMinute:18,extraCost:1800,missCost:12,budget:2500,maxLost:0,protectPriority:0
+  });
+  const demo=()=>{
+    const network=N.demo();
+    network.legs.find(l=>l.id==='West').delay=75;
+    return network;
+  };
+  const ids=['keep','hold','extra','both'];
+  const cents=v=>Math.round(v*100);
+  function money(v,name,high){
+    assert(Number.isFinite(v)&&v>=0&&v<=high&&cents(v)/100===v,
+      name+' must be between 0 and '+high+' with at most two decimal places.');
+  }
+  function optionsFor(network,raw){
+    const source=defaults();
+    assert(raw&&typeof raw==='object'&&!Array.isArray(raw)&&Object.keys(raw).every(k=>own(source,k)),
+      'Check the recovery option names.');
+    const o={...source,...raw};
+    for(const [k,a,b] of [['hold',1,1440],['extraAfter',1,1440],['extraSlots',1,100000],
+                          ['maxLost',0,100000],['protectPriority',-1,99]]){
+      assert(Number.isInteger(o[k])&&o[k]>=a&&o[k]<=b,k+' must be a whole number from '+a+' to '+b+'.');
+    }
+    for(const k of ['holdPerMinute','extraCost','missCost','budget'])money(o[k],k,k==='budget'?1e9:1e6);
+    const up=network.legs.find(t=>t.id===o.upstream),con=network.legs.find(t=>t.id===o.connection);
+    assert(up&&con&&!up.cancelled&&!con.cancelled&&up.to===con.from&&up.depart<con.depart&&
+      network.services.some(s=>s.route.some((h,i,r)=>h===up.from&&r[i+1]===up.to&&r[i+2]===con.to)),
+      'Select two active, successive departures along one service with a later onward departure.');
+    assert(con.depart+Math.max(o.hold,o.extraAfter)<=43200,'Proposed departures must be within 30 days of the network start.');
+    assert(network.legs.length<512,'Leave one available departure for the extra trip.');
+    return o;
+  }
+  function extraId(network){
+    const taken=new Set(network.legs.map(t=>t.id));
+    let id='Relief',n=1;
+    while(taken.has(id))id='Relief'+(++n);
+    return id;
+  }
+  function modified(cfg,o,id){
+    const hold=id==='hold'||id==='both',extra=id==='extra'||id==='both';
+    const t=cfg.legs.find(t=>t.id===o.connection);
+    const legs=cfg.legs.map(l=>l===t&&hold?{...l,depart:l.depart+o.hold}:l);
+    const relief=extra?extraId(cfg):null;
+    // The second vehicle is booked against the ORIGINAL published clock.
+    // It has its own independent departure and inherits no existing delay.
+    if(extra)legs.push({...t,id:relief,depart:t.depart+o.extraAfter,capacity:o.extraSlots,delay:0});
+    const cost=(hold?o.hold*cents(o.holdPerMinute):0)+(extra?cents(o.extraCost):0);
+    const label={keep:'Keep schedule',hold:'Hold '+o.hold+' min',extra:'Extra trip +'+o.extraAfter+' min',both:'Hold + extra trip'}[id];
+    return {id,label,relief,cost:cost/100,network:N.normalize({...cfg,legs})};
+  }
+  function same(a,b){
+    assert(a&&b&&a.id===b.id&&a.start===b.start&&a.kind===b.kind&&a.service===b.service&&
+      a.due===b.due&&a.weightGrams===b.weightGrams&&a.volumeCm3===b.volumeCm3,
+      'A parcel, service, measurement or promise changed between alternatives.');
+  }
+  function counts(t){
+    const {offered,onTime,late,noConnection:stranded,unfinished,refused,closed}=t;
+    const missed=offered-onTime,undelivered=missed-late;
+    assert(undelivered===stranded+unfinished+refused+closed,'Incomplete destination ledger.');
+    return {offered,onTime,late,missed,undelivered,stranded,unfinished,refused,closed};
+  }
+  function evaluate(candidate,reference,o){
+    const {network,cost}=candidate,result=reference&&candidate.id==='keep'?reference:N.run(network);
+    if(!reference)reference=result;
+    const services=result.services.map((s,i)=>({
+      id:s.id,priority:network.services[i].priority,...counts(s),
+      before:reference.services[i].onTime,gained:0,lost:0
+    }));
+    const classes=new Map(services.map(s=>[s.id,s]));
+    const gainedIds=[],lostIds=[];
+    assert(reference.parcels.length===result.parcels.length,'Parcel manifest length changed.');
+    let delayed=0,accelerated=0,completedLosses=0,completedGains=0;
+    let worstDelayMs=0,worstId=null;
+    const complete=p=>p.status==='onTime'||p.status==='late';
+    for(let i=0;i<result.parcels.length;i++){
+      const a=reference.parcels[i],b=result.parcels[i];
+      same(a,b);
+      if(a.status!=='onTime'&&b.status==='onTime'){gainedIds.push(a.id);classes.get(a.service).gained++;}
+      if(a.status==='onTime'&&b.status!=='onTime'){lostIds.push(a.id);classes.get(a.service).lost++;}
+      if(complete(a)&&complete(b)){
+        const change=b.end-a.end;
+        if(change<0)accelerated++;
+        if(change>0)delayed++;
+        if(change>worstDelayMs){worstDelayMs=change;worstId=a.id;}
+      }else if(complete(a))completedLosses++;
+      else if(complete(b))completedGains++;
+    }
+    const gained=gainedIds.length,lost=lostIds.length,net=gained-lost;
+    const before=reference.totals.onTime;
+    assert(before+net===result.totals.onTime&&services.every(s=>s.before+s.gained-s.lost===s.onTime),
+      'Order changes do not reconcile with the service ledgers.');
+    const protectedLost=services.reduce((n,s)=>n+(s.priority<=o.protectPriority?s.lost:0),0);
+    const flags=[];
+    if(cost>o.budget)flags.push('Over budget');
+    if(lost>o.maxLost)flags.push('Too many newly missed promises');
+    if(protectedLost)flags.push('Protected service loses an on-time parcel');
+    const value=(net*cents(o.missCost)-cents(cost))/100;
+    return {...candidate,...counts(result.totals),before,net,gained,lost,gainedIds,lostIds,services,
+      protectedLost,eligible:!flags.length,flags,value,delayed,accelerated,completedLosses,completedGains,
+      worstDelayMs,worstId,result};
+  }
+  // A zero gain in net value never justifies an intervention. A positive
+  // estimate is still conditional on prices and operational availability.
+  function choose(candidates){
+    const acceptable=candidates.filter(p=>p.eligible&&(p.id==='keep'||p.hold===0||p.value>0));
+    acceptable.sort((a,b)=>b.value-a.value||a.lost-b.lost||a.undelivered-b.undelivered||
+      b.onTime-a.onTime||a.cost-b.cost||ids.indexOf(a.id)-ids.indexOf(b.id));
+    return acceptable[0];
+  }
+  function* steps(raw,input={}){
+    const network=N.normalize(raw),options=optionsFor(network,input),plans=[];
+    for(const id of ids){
+      const plan=evaluate(modified(network,options,id),plans[0]?.result,options);
+      plans.push(plan);
+      yield {done:plans.length,total:ids.length,label:plan.label};
+    }
+    return {network,options,plans,best:choose(plans)};
+  }
+  function* holdSteps(report,limit=20){
+    const cfg=N.normalize(report.network),options=optionsFor(cfg,report.options);
+    const start=cfg.legs.find(t=>t.id===options.connection).depart;
+    assert(Number.isInteger(limit)&&limit>=1&&limit<=45&&limit+start<=43200,
+      'Choose a hold limit of 1–45 whole minutes within the network horizon.');
+    // The current-case report can be held by the UI for a long time.
+    // Compute a fresh reference from its inputs and never change the
+    // requested hold or retain the extra trip from the four-plan study.
+    const rows=[];
+    let reference;
+    for(let hold=0;hold<=limit;hold++){
+      const o={...options,hold};
+      const p=evaluate(modified(cfg,o,hold?'hold':'keep'),reference,o);
+      if(!hold)reference=p.result;
+      const {net,onTime,before,gained,lost,cost,value,eligible,protectedLost,flags,undelivered}=p;
+      rows.push({hold,net,onTime,before,gained,lost,cost,value,eligible,protectedLost,flags,undelivered});
+      yield {done:hold+1,total:limit+1,label:p.label};
+    }
+    return {rows,best:choose(rows)};
+  }
+  function holds(...args){return finish(holdSteps(...args));}
+  function finish(job){
+    let step;
+    do{step=job.next();}while(!step.done);
+    return step.value;
+  }
+  function run(...args){return finish(steps(...args));}
+  function select(report,id){
+    const plan=report.plans.find(p=>p.id===id);
+    assert(plan&&ids.includes(id),'Select keep, hold, extra or both.');
+    return plan;
+  }
+  function trace(report,id,parcelId){
+    const plan=select(report,id);
+    assert(Number.isInteger(parcelId)&&parcelId>=1&&parcelId<=plan.offered,
+      'Select an original parcel number from the network.');
+    const path=network=>N.run(network,{traceId:parcelId}).parcels[parcelId-1];
+    const before=path(report.network),after=path(plan.network);
+    same(before,after);
+    return {before,after};
+  }
+  function* stressSteps(report,id,delays=[0,30,45,60,75,90,105]){
+    select(report,id);
+    assert(Array.isArray(delays)&&delays.length>=2&&delays.length<=12&&
+      new Set(delays).size===delays.length&&
+      Array.from(delays).every(t=>Number.isInteger(t)&&t>=0&&t<=43200),
+      'Choose 2–12 distinct delays in whole minutes from 0 to 43,200.');
+    const scenarios=Array.from(delays).sort((a,b)=>a-b);
+    const network=N.normalize(report.network),options=optionsFor(network,report.options);
+    const first=network.legs.find(t=>t.id===options.upstream);
+    const rows=[],total=scenarios.length*(id==='keep'?1:2);
+    let done=0;
+    for(const delay of scenarios){
+      // Absolute feeder delay. A different inbound sequence changes floor
+      // congestion, so recompute its own reference for every paired row.
+      first.delay=delay;
+      const ref=N.run(network);
+      yield {done:++done,total,label:delay+' min · Keep schedule'};
+      const p=evaluate(modified(network,options,id),ref,options);
+      const {before,onTime,net,gained,lost,cost,value,eligible,flags,protectedLost,undelivered,stranded}=p;
+      rows.push({delay,before,onTime,net,gained,lost,cost,value,eligible,flags,protectedLost,undelivered,stranded});
+      if(id!=='keep')yield {done:++done,total,label:delay+' min · '+p.label};
+    }
+    const worstNet=Math.min(...rows.map(r=>r.net)),worstValue=Math.min(...rows.map(r=>r.value));
+    const maxLost=Math.max(...rows.map(r=>r.lost)),robust=rows.every(r=>r.eligible&&r.value>=0);
+    return {id,rows,worstNet,worstValue,maxLost,robust};
+  }
+  function stress(...args){return finish(stressSteps(...args));}
+  function csv(report,id){
+    const after=select(report,id).result.parcels,before=select(report,'keep').result.parcels;
+    const rows=['id,service,kind,promise_ms,before_status,before_hub,before_event_ms,after_status,after_hub,after_event_ms,change_on_time'];
+    for(let i=0;i<before.length;i++){
+      const a=before[i],b=after[i];
+      same(a,b);
+      rows.push([a.id,a.service,a.kind,a.due,a.status,a.hub,a.end,b.status,b.hub,b.end,
+        Number(b.status==='onTime')-Number(a.status==='onTime')].join(','));
+    }
+    return rows.join('\n')+'\n';
+  }
+  return Object.freeze({defaults,demo,run,steps,trace,stressSteps,stress,holds,holdSteps,csv});
+});
+
+;
+/* Convert observed induction times to the existing network's fixed feeds.
+ * Keep the external reference map outside network, trace and model objects. */
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./network.js'),require('./recovery.js'));
+  else root.ShiftManifest=make(root.ShiftNetwork,root.ShiftRecovery);
+})(globalThis,function(N,R){
+  'use strict';
+  const min=60000,header='ref,service,arrival,kind',full=header+',weight_g,volume_cm3';
+  const permitted=new Set([header,header+',weight_g',header+',volume_cm3',full]);
+  const bindings=new WeakMap();
+  const datePattern=/^(\d{4}-\d\d-\d\dT\d\d:\d\d)(?::(\d\d)(?:\.(\d{1,3}))?)?(Z|([+-])(\d\d):(\d\d))$/;
+
+  function elapsed(value,epoch,where,terminal=false){
+    const m=datePattern.exec(value);
+    if(!m)throw Error(where+' needs an ISO timestamp with Z or an explicit offset, for example 2026-02-16T13:15:00-05:00.');
+    const local=m[1]+':'+(m[2]||'00')+'.'+(m[3]||'').padEnd(3,'0')+'Z';
+    const ms=Date.parse(local);
+    if(!Number.isFinite(ms)||new Date(ms).toISOString()!==local)
+      throw Error(where+' has an invalid calendar date or time.');
+    const h=Number(m[6]||0),minutes=Number(m[7]||0);
+    if(minutes>=60||h*60+minutes>14*60||m[4]==='-00:00')
+      throw Error(where+' needs a known UTC offset between -14:00 and +14:00.');
+    const offset=(m[5]==='-'?-1:1)*(h*60+minutes);
+    const at=ms-offset*min-epoch;
+    if(!terminal&&(at<0||at>43200*min))throw RangeError(where+' is outside the 30-day arrival window from network start.');
+    return at;
+  }
+  function measure(cell,field,where){
+    const n=Number(cell);
+    if(!/^\d+$/.test(cell)||n<1||n>1e9)
+      throw RangeError(where+' needs '+field+' between 1 and 1,000,000,000 in whole units, or an empty cell.');
+    return n;
+  }
+  const cell=v=>v.length>=2&&v[0]==='"'&&v.at(-1)==='"'?v.slice(1,-1):v;
+  // Lexicographic reference order breaks same-service timestamp ties. A
+  // file reordered by a spreadsheet gives exactly the same global IDs.
+  const order=(a,b)=>a.row.at-b.row.at||(a.ref<b.ref?-1:a.ref>b.ref?1:0);
+
+  function read(raw,text){
+    if(typeof text!=='string')throw TypeError('Supply an intake CSV.');
+    const input=text.replace(/^\uFEFF/,'');
+    if(input.length>16000000)throw RangeError('Limit the intake CSV to 16,000,000 characters.');
+    if(/[^\x20-\x7e\r\n]/.test(input))throw Error('Use plain ASCII in the intake CSV.');
+    const lines=input.split(/\r\n|\r|\n/,100003);
+    if(lines.at(-1)==='')lines.pop();
+    if(lines.length<2||lines.length>100001)throw RangeError('Supply 1–100,000 intake rows and a header.');
+    const columns=lines[0].split(',',7).map(cell);
+    if(!permitted.has(columns.join(',')))throw Error('Use the intake header '+full+'. The last two columns are optional.');
+    const cfg=N.normalize(raw),epoch=Date.parse(cfg.start);
+    const groups=new Map(cfg.services.map(s=>[s.id,[]])),seen=new Set();
+    for(let i=1;i<lines.length;i++){
+      const where='Intake line '+(i+1),cells=lines[i].split(',',columns.length+1).map(cell);
+      if(cells.length!==columns.length)throw Error(where+' must match the header width.');
+      const [ref,service,arrival,kind]=cells;
+      if(!/^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/.test(ref))
+        throw Error(where+' needs an anonymous 1–40 character reference starting with a letter or digit.');
+      if(seen.has(ref))throw Error(where+' repeats a shipment reference.');
+      seen.add(ref);
+      if(!groups.has(service))throw Error(where+' has an unknown service. Check capitalization and the selected network.');
+      if(!['regular','flag','heavy'].includes(kind))throw Error(where+' needs regular, flag or heavy.');
+      const row={at:elapsed(arrival,epoch,where),kind};
+      for(let k=4;k<columns.length;k++)if(cells[k]!==''){
+        const field=columns[k]==='weight_g'?'weightGrams':'volumeCm3';
+        row[field]=measure(cells[k],columns[k],where);
+      }
+      groups.get(service).push({ref,row});
+    }
+    const refs=[];
+    for(const [i,s] of cfg.services.entries()){
+      const data=groups.get(s.id);
+      if(!data.length)throw Error('Missing intake for service '+(i+1)+'. Supply at least one parcel for every service.');
+      data.sort(order);
+      s.volume=data.length;
+      s.feed=data.map(item=>{refs.push(item.ref);return item.row;});
+    }
+    // Validate cargo coverage on all eligible departures, including fallbacks.
+    // Store a separate canonical copy. Caller edits must not mutate the binding.
+    let network;
+    try{network=N.normalize(cfg);}
+    catch(e){
+      if(/^Supply (weightGrams|volumeCm3) on service /.test(e.message)){
+        const field=e.message.includes('weightGrams')?'weight_g':'volume_cm3';
+        throw Error('A departure limits cargo. Supply '+field+' for every applicable row without a service default.');
+      }
+      throw Error('The imported arrivals are incompatible with this network.');
+    }
+    bindings.set(Object.freeze(refs),cfg);
+    return {network,refs};
+  }
+
+  // Draw through the actual engine to preserve service order, classes,
+  // millisecond times, and all effective service-level cargo defaults.
+  function template(network){
+    const out=N.run(network),epoch=Date.parse(out.start),rows=[full];
+    for(const p of out.parcels){
+      const timestamp=new Date(epoch+p.start).toISOString();
+      if(timestamp.length!==24)throw RangeError('Use an intake year between 0000 and 9999.');
+      rows.push(['PS-'+String(p.id).padStart(6,'0'),p.service,timestamp,p.kind,p.weightGrams,p.volumeCm3].join(','));
+    }
+    return rows.join('\n')+'\n';
+  }
+
+  function stale(){throw Error('Use the original reference map from the matching intake CSV.');}
+  function match(report,refs){
+    const cfg=bindings.get(refs);
+    const original=report?.plans?.find(x=>x.id==='keep')?.result;
+    if(!cfg||original?.start!==cfg.start||original.parcels?.length!==refs.length||
+      report.network?.services?.length!==cfg.services.length)stale();
+    let i=0;
+    for(const [j,s] of cfg.services.entries()){
+      const a=report.network.services[j];
+      if(a.id!==s.id||a.route[0]!==s.route[0])stale();
+      for(const row of s.feed){
+        const p=original.parcels[i++];
+        if(!p||p.id!==i||p.service!==s.id||p.start!==row.at||p.kind!==row.kind||
+          p.weightGrams!==(row.weightGrams??s.weightGrams)||p.volumeCm3!==(row.volumeCm3??s.volumeCm3))stale();
+      }
+    }
+  }
+  function writePairs(report,planId,refs){
+    match(report,refs);
+    // Recovery owns the count, outcome and alignment rules. Prepend only the
+    // local external token. Never attach it to a project, parcel or trace.
+    const rows=R.csv(report,planId).trimEnd().split('\n');
+    if(rows.length!==refs.length+1||!rows[0].startsWith('id,'))stale();
+    rows[0]='ref,'+rows[0];
+    for(let k=1;k<rows.length;k++){
+      if(!rows[k].startsWith(k+','))stale();
+      rows[k]=refs[k-1]+','+rows[k];
+    }
+    return rows.join('\n')+'\n';
+  }
+  const observedHeader='ref,status,terminal';
+  const statuses=new Set(['onTime','late','closed','refused','unfinished','noConnection']);
+  const handoff=s=>s==='onTime'||s==='late';
+
+  // Only the original schedule can be compared with actual dispatch outcomes.
+  // Never substitute a simulated outcome from the selected alternative.
+  function baseline(report,refs){
+    const original=report?.plans?.find(x=>x.id==='keep')?.result;
+    if(!original?.parcels?.length)throw Error('Select a completed recovery report.');
+    if(refs==null)refs=original.parcels.map(p=>'PS-'+String(p.id).padStart(6,'0'));
+    else match(report,refs);
+    return {refs,original,epoch:Date.parse(original.start)};
+  }
+  function observedTemplate(report,refs){
+    const src=baseline(report,refs),rows=[observedHeader];
+    for(const p of src.original.parcels){
+      const terminal=new Date(src.epoch+p.end).toISOString();
+      if(terminal.length!==24)throw RangeError('Use a terminal year between 0000 and 9999.');
+      rows.push([src.refs[p.id-1],p.status,terminal].join(','));
+    }
+    return rows.join('\n')+'\n';
+  }
+  function ledger(){
+    return {offered:0,onTime:0,observedOnTime:0,falseOnTime:0,falseMiss:0,statusMismatches:0,
+      timed:0,errors:[]};
+  }
+  function add(s,row){
+    s.offered++;
+    const model=row.status==='onTime',actual=row.observedStatus==='onTime';
+    if(model)s.onTime++;
+    if(actual)s.observedOnTime++;
+    if(model&&!actual)s.falseOnTime++;
+    if(actual&&!model)s.falseMiss++;
+    if(row.disagree)s.statusMismatches++;
+    if(row.errorMs!==null){s.timed++;s.errors.push(Math.abs(row.errorMs));}
+  }
+  function finish(s){
+    const {errors,...counts}=s;
+    const confirmed=s.onTime-s.falseOnTime;
+    errors.sort((a,b)=>a-b);
+    return {...counts,precision:s.onTime?confirmed/s.onTime:null,recall:s.observedOnTime?confirmed/s.observedOnTime:null,
+      maeMs:s.timed?errors.reduce((a,b)=>a+b,0)/s.timed:null,
+      p95Ms:s.timed?errors[Math.ceil(.95*s.timed)-1]:null};
+  }
+  function observed(report,refs,text){
+    if(typeof text!=='string')throw TypeError('Supply an observed outcome CSV.');
+    const input=text.replace(/^\uFEFF/,'');
+    if(input.length>16000000||/[^\x20-\x7e\r\n]/.test(input))
+      throw RangeError('Use up to 16,000,000 ASCII characters in the observed CSV.');
+    const lines=input.split(/\r\n|\r|\n/,100003);
+    if(lines.at(-1)==='')lines.pop();
+    if(!lines.length||lines[0].split(',',4).map(cell).join(',')!==observedHeader)
+      throw Error('Use the outcome header '+observedHeader+'.');
+    const src=baseline(report,refs),parcels=src.original.parcels;
+    if(lines.length!==parcels.length+1)throw Error('Supply exactly one terminal outcome for every original parcel.');
+    const ids=new Map(src.refs.map((ref,i)=>[ref,i])),rows=new Array(parcels.length);
+    const summary=ledger(),services=new Map(src.original.services.map(s=>[s.id,ledger()]));
+    for(let i=1;i<lines.length;i++){
+      const values=lines[i].split(',',4).map(cell),where='Outcome line '+(i+1);
+      if(values.length!==3)throw Error(where+' must have three cells.');
+      const [ref,observedStatus,terminal]=values,j=ids.get(ref);
+      if(j===undefined)throw Error(where+' has an unknown reference.');
+      if(rows[j])throw Error(where+' repeats a reference.');
+      if(!statuses.has(observedStatus))throw Error(where+' needs a recognized terminal status.');
+      const p=parcels[j],observedEnd=elapsed(terminal,src.epoch,where,true);
+      if(observedEnd<p.start)throw Error(where+' precedes the origin offer.');
+      if(handoff(observedStatus)&&((observedEnd<=p.due)!==(observedStatus==='onTime')))
+        throw Error(where+' contradicts the service promise. Verify the final timestamp and status.');
+      rows[j]={id:p.id,ref,service:p.service,status:p.status,observedStatus,end:p.end,observedEnd,
+        disagree:p.status!==observedStatus,errorMs:handoff(p.status)&&handoff(observedStatus)?p.end-observedEnd:null};
+      add(summary,rows[j]);add(services.get(p.service),rows[j]);
+    }
+    return {summary:finish(summary),services:Array.from(services,([id,s])=>({id,...finish(s)})),rows};
+  }
+  function observedCsv(result){
+    const lines=['ref,id,service,modeled_status,observed_status,modeled_terminal_ms,observed_terminal_ms,status_mismatch,handoff_error_ms'];
+    for(const r of result.rows)lines.push([r.ref,r.id,r.service,r.status,r.observedStatus,r.end,r.observedEnd,
+      Number(r.disagree),r.errorMs].join(','));
+    return lines.join('\n')+'\n';
+  }
+  return Object.freeze({read,template,writePairs,observedTemplate,observed,observedCsv});
+});
+
+;
+/* Cross-dock cutaway. Model units are metres. The scene takes an elapsed
+ * stage fraction, not a wall clock. Switching plans never moves the camera.
+ * The composition illustrates a transfer, not a surveyed building. */
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(root);
+  else root.ShiftHubScene=make(root);
+})(globalThis,function(root){
+  'use strict';
+  const {cos,sin,sqrt,hypot,max,min,PI}=Math;
+  const TAU=PI*2,clamp=(a,l=0,h=1)=>min(h,max(l,a)),mix=(a,b,f)=>f>=1?b:a+(b-a)*f;
+  const plus=(a,b,s=1)=>[a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  function unit(a){const k=hypot(...a)||1;return a.map(x=>x/k);}
+  const light=unit([-.54,-.47,1]),rim=unit([.77,.33,.7]);
+  const white=0xf9fcfc,ivory=0xf3f5f1,blue=0x264658,dark=0x132c3c,sea=0x008a89,mint=0x39d3bd,
+    steel=0x98aab4,zinc=0xc6d2d8,silver=0xe0e9eb,lead=0x536a7a,orange=0xff611c,
+    rubber=0x263442,yellow=0xffb332,teal=0x087575,ink=0x1a2e37;
+  // Vertex buffer of independent triangles with one lit RGB triple per face.
+  function geometry(){
+    const a=[];
+    let ox=0,oy=0,oz=0,ux=1,uy=0;
+    function local(x,y,z,angle,fn){
+      const X=ox,Y=oy,Z=oz,U=ux,V=uy;
+      ox+=x*U-y*V;oy+=x*V+y*U;oz+=z;
+      ux=U*cos(angle)-V*sin(angle);uy=U*sin(angle)+V*cos(angle);
+      fn();ox=X;oy=Y;oz=Z;ux=U;uy=V;
+    }
+    const pt=(x,y,z)=>[ox+x*ux-y*uy,oy+x*uy+y*ux,oz+z];
+    function material(t,n){
+      const direct=max(dot(n,light),0),edge=max(dot(n,rim),0),up=n[2];
+      const k=.674+.087*up+.322*direct+.054*edge;
+      return [min(1,(t>>16)*k/255),min(1,((t>>8)&255)*(k+.024*(1-up))/255),min(1,(t&255)*(k+.065*(1-up))/255)];
+    }
+    const put=(A,B,C,m)=>a.push(...A,...m,...B,...m,...C,...m);
+    function face(A,B,C,D,t){
+      const n=unit(cross(plus(B,A,-1),plus(C,A,-1)));
+      const m=material(t,n);
+      put(A,B,C,m);if(D)put(A,C,D,m);
+    }
+    function box(x,y,z,w,d,h,t){
+      const l=x-w/2,r=x+w/2,f=y-d/2,b=y+d/2,lo=z-h/2,hi=z+h/2;
+      const A=pt(l,f,hi),B=pt(r,f,hi),C=pt(r,b,hi),D=pt(l,b,hi);
+      face(A,B,C,D,t);
+      if(!h)return;
+      const e=pt(l,f,lo),g=pt(r,f,lo),j=pt(r,b,lo),k=pt(l,b,lo);
+      face(e,g,B,A,t);face(g,j,C,B,t);face(j,k,D,C,t);face(k,e,A,D,t);
+      face(k,j,g,e,t);
+    }
+    const tile=(x,y,z,w,d,t)=>box(x,y,z,w,d,0,t);
+    // Prism in the X/Z plane. Outline vertices run counter-clockwise.
+    function extrude(points,y,d,t){
+      const f=points.map(([x,z])=>pt(x,y-d/2,z)),b=points.map(([x,z])=>pt(x,y+d/2,z));
+      for(let i=0;i<f.length;i++){
+        const j=(i+1)%f.length;
+        face(f[i],b[i],b[j],f[j],t);
+        if(i>0&&i+1<f.length){
+          face(f[0],f[i],f[i+1],null,t);
+          face(b[0],b[i+1],b[i],null,t);
+        }
+      }
+    }
+    function tube(p,q,r,t,n=10,R=r,cap=true){
+      const A=pt(...p),B=pt(...q),z=unit(plus(B,A,-1));
+      const x=unit(cross(z,Math.abs(z[2])<.9?[0,0,1]:[0,1,0])),y=cross(z,x);
+      let l=plus(A,x,r),h=plus(B,x,R);
+      for(let i=1;i<=n;i++){
+        const a=TAU*i/n,dir=plus(x.map(k=>k*cos(a)),y,sin(a));
+        const L=plus(A,dir,r),H=plus(B,dir,R);
+        face(l,L,H,h,t);
+        if(cap){face(A,L,l,null,t);face(B,h,H,null,t);}
+        l=L;h=H;
+      }
+    }
+    function disc(x,y,z,rx,ry,t,n=20){
+      const o=pt(x,y,z);
+      let l=pt(x+rx,y,z);
+      for(let i=1;i<=n;i++){
+        const b=pt(x+rx*cos(i*TAU/n),y+ry*sin(i*TAU/n),z);
+        face(o,l,b,null,t);l=b;
+      }
+    }
+    const upright=(x,y,z,h,r,t,n=12)=>tube([x,y,z],[x,y,z+h],r,t,n);
+    function pipe(path,r,t){
+      for(let i=1;i<path.length;i++)tube(path[i-1],path[i],r,t,8);
+    }
+    function stripes(x,y,z,w,d,n,t){
+      for(let i=0;i<n;i++)tile(x+w*((i+.5)/n-.5),y,z,.045,d,t);
+    }
+    return {a,local,box,tile,pt,face,tube,upright,disc,extrude,pipe,stripes};
+  }
+  const sides=[-1,1];
+  function parcel(g,x,y,z,w=.58,d=.45,h=.36,i=0){
+    const {box,tile}=g;
+    const color=i<0?orange:[0xbf8753,0xe5ae70,0xc69157,0xd69b58,0xd7b07e,0xae7648][i%6];
+    box(x,y,z+h/2,w,d,h,color);
+    const tape=i<0?0xffaf67:0xf7d596;
+    tile(x,y,z+h+.003,w*.13,d,tape);
+    box(x,y-d/2-.001,z+h*.85,w*.13,.004,h*.3,tape);
+    tile(x+w*.245,y+.05*d,z+h+.005,w*.29,d*.45,white);
+    if(i<0){
+      box(x,y-d/2-.002,z+h*.45,w*.56,.01,h*.45,white);
+      for(let k=0;k<9;k++)box(x+w*(k-4)*.05,y-d/2-.009,z+h*.45,.011*(1+k%2),.005,h*.25,dark);
+      for(let k=0;k<5;k++)tile(x+w*(.14+.05*k),y,z+h+.008,.015,d*.2,dark);
+    }
+  }
+  function pallet(g,x,y,rows=3){
+    const {local,box,tile}=g;
+    local(x,y,0,0,()=>{
+      for(const b of [-.41,0,.41])box(0,b,.058,1.22,.099,.11,0xb58150);
+      for(let i=0;i<6;i++)box(i*.21-.525,0,.132,.183,.96,.045,0xdfae72);
+      for(let j=0;j<rows;j++)for(const i of sides)for(const b of sides)
+        parcel(g,i*.298,b*.232,.157+j*.354,.578,.451,.352,j*3+(i===b?1:0));
+      for(const i of sides){
+        box(i*.398,-.462,.08+rows*.177,.034,.011,rows*.354+.119,blue);
+        tile(i*.398,0,.168+rows*.354,.034,.925,blue);
+        box(i*.398,.462,.08+rows*.177,.034,.011,rows*.354+.119,blue);
+      }
+    });
+  }
+  function worker(g,x,y,angle,skin,shirt=0xd4dc37){
+    const {local,box,tube,upright,disc}=g;
+    local(x,y,0,angle,()=>{
+      disc(0,0,.008,.28,.185,0x879ba8);
+      for(const s of sides){
+        const dx=s*.126,dy=s*.075;
+        box(dx,dy+.04,.067,.124,.276,.112,rubber);
+        tube([dx,dy,.122],[dx,dy+.035,.516],.071,blue,9,.095);
+        tube([dx,dy+.035,.516],[dx*.72,0,.91],.092,dark,9,.119);
+      }
+      tube([0,0,.867],[0,0,1.06],.194,blue,12,.175);
+      tube([0,0,.991],[0,.032,1.415],.192,shirt,12,.216);
+      for(const h of [1.092,1.185])tube([0,.011,h],[0,.014,h+.044],.207,ivory,12,.211);
+      for(const s of sides){
+        const shoulder=[s*.189,.038,1.359],elbow=[s*.285,.159,1.102],palm=[s*.142,.394,1.208];
+        tube(shoulder,elbow,.081,blue,9,.064);
+        tube(elbow,palm,.066,skin,9,.037);
+        tube(palm,[s*.1,.43,1.26],.054,rubber);
+        tube([s*.091,-.169,1.228],[s*.139,-.132,1.407],.032,white,6);
+      }
+      box(0,.447,1.263,.203,.049,.166,dark);
+      upright(0,.025,1.389,.163,.078,skin);
+      tube([0,.055,1.494],[0,.028,1.684],.092,skin,14,.126);
+      upright(0,.035,1.644,.04,.16,ivory,14);
+      tube([0,.026,1.677],[0,.026,1.783],.139,white,14,.094);
+    });
+  }
+
+  function truck(g,x,y,open,rear){
+    const {box,tile,tube,extrude,local,pt,face,disc}=g;
+    local(x,y,-1.055,0,()=>{
+      const paint=rear?0x126a75:0x00878c,trim=0x00445a;
+      tile(3.34,0,.006,6.55,2.09,0x788b97);
+      box(3.25,0,.71,6.5,1.6,.312,dark);
+      box(2.49,0,.943,5,2.42,.22,lead);
+      box(2.49,0,1.051,5,2.36,.032,steel);
+      for(const s of sides){
+        box(2.489,s*1.183,1.12,4.97,.06,.12,zinc);
+        box(2.48,s*1.2,1.077,4.97,.031,.055,yellow);
+        box(3.55,s*1.023,.648,1.244,.2,.36,steel);
+        for(const u of [.45,.72])box(3.48,s*1.065,u,1.96,.097,.061,zinc);
+        for(const u of [2.57,4.43])box(u,s*1.055,.614,.07,.11,.478,lead);
+        for(const a of [1.66,5.95]){
+          local(a,s*.997,.429,0,()=>{
+            tube([0,-.167,0],[0,.167,0],.431,0x172934,22);
+            tube([0,s*.161,0],[0,s*.181,0],.308,rubber,22);
+            tube([0,s*.181,0],[0,s*.196,0],.25,steel,20);
+            tube([0,s*.195,0],[0,s*.203,0],.188,lead,16);
+            tube([0,s*.204,0],[0,s*.215,0],.094,zinc,14);
+            for(let j=0;j<8;j++){
+              const x=.162*sin(j*PI/4),z=.145*cos(j*PI/4);
+              tube([x,s*.206,z],[x,s*.215,z],.022,silver,6);
+            }
+          });
+          disc(a,s*.975,.009,.493,.237,0x425362);
+          extrude([[a-.52,.64],[a-.364,.905],[a+.364,.905],[a+.52,.64],[a+.416,.92],[a-.417,.92]],s*1.122,.133,rubber);
+        }
+      }
+      box(4.911,0,2.29,.089,2.364,2.45,ivory);
+      if(open){
+        // Drop-in roller table aligns the box with the dock extension.
+        box(1.36,0,1.465,2.38,1.022,.796,steel);
+        box(1.36,0,1.894,2.417,1.102,.048,lead);
+        for(const s of sides)box(1.36,s*.512,1.955,2.417,.054,.073,silver);
+        for(let i=0;i<3;i++)box(.64+i*.706,-.516,1.486,.591,.033,.56,zinc);
+        box(2.51,1.16,2.28,4.87,.064,2.43,0xb7c7d0);
+        for(let j=0;j<9;j++)box(.211+.536*j,1.111,2.29,.044,.062,2.391,steel);
+        for(const h of [1.5,2.25,3.02])box(2.5,1.05,h,4.8,.046,.058,lead);
+        box(4.191,-1.165,2.29,1.45,.09,2.45,silver);
+        box(4.17,0,3.523,1.51,2.4,.092,ivory);
+        box(3.424,0,3.512,.08,2.4,.104,steel);
+        for(let i=0;i<2;i++)for(const s of sides)for(let j=0;j<3;j++)
+          parcel(g,4.36-i*.914,s*.536,1.07+j*.521,.89,1.01,.515,i+j*3);
+      }else{
+        box(2.49,0,2.299,4.94,2.36,2.432,0xe7eff2);
+        box(2.5,0,3.555,5,2.39,.093,0xe2e9eb);
+        for(let i=0;i<15;i++)box(.1+i*.332,0,3.607,.029,2.21,.017,silver);
+        box(2.49,-1.191,1.427,4.937,.033,.284,paint);
+        box(2.49,-1.194,1.672,4.937,.012,.111,mint);
+        for(let i=0;i<3;i++){
+          const x=2.78+i*.421;
+          extrude([[x,2.02],[x+.29,2.02],[x+.59,2.43],[x+.296,2.43]],-1.192,.031,i===0?orange:paint);
+          extrude([[x+.296,2.43],[x+.59,2.43],[x+.29,2.85],[x,2.85]],-1.192,.031,i===0?orange:paint);
+        }
+        for(const s of sides)for(const x of [.034,4.94])box(x,s*1.19,2.373,.076,.071,2.449,zinc);
+      }
+      box(.052,0,.876,.111,2.283,.127,dark);
+      for(const s of sides)box(-.026,s*.95,.879,.033,.353,.109,0xfa5247);
+      // Cab profile, wraparound windows, wheel wells and running boards.
+      const body=[[5.06,.97],[6.908,.97],[6.923,1.89],[6.687,2.726],[6.521,2.831],[5.06,2.831]];
+      extrude(body,0,2.187,paint);
+      extrude([[5.063,2.81],[6.67,2.81],[6.418,3.013],[5.198,3.471],[5.063,3.471]],0,2.013,paint);
+      box(6.936,0,.696,.19,2.253,.516,trim);
+      box(6.94,0,.438,.23,2.234,.123,steel);
+      box(7.034,0,.859,.046,1.434,.795,dark);
+      for(let i=0;i<5;i++)box(7.072,0,.568+i*.13,.031,1.389,.032,lead);
+      box(6.948,0,1.477,.058,1.601,.385,ink);
+      box(6.996,0,1.497,.057,1.624,.056,zinc);
+      face(pt(6.959,-1.032,1.814),pt(6.959,1.032,1.814),pt(6.712,1.019,2.709),pt(6.712,-1.019,2.709),0x193941);
+      box(6.723,0,2.723,.198,2.21,.105,trim);
+      for(const s of sides){
+        box(6.668,s*.997,.624,.435,.204,.627,trim);
+        box(5.245,s*1.018,.666,.313,.189,.581,trim);
+        const glass=[[5.401,1.763],[6.865,1.763],[6.635,2.651],[5.401,2.651]];
+        extrude(glass,s*1.096,.032,0x213c49);
+        extrude([[5.456,1.819],[6.794,1.819],[6.589,2.575],[5.456,2.575]],s*1.121,.013,0x4a7584);
+        extrude([[5.456,1.819],[6.203,1.819],[5.773,2.575],[5.456,2.575]],s*1.133,.014,0x375964);
+        box(5.485,s*1.133,1.551,.167,.039,.069,dark);
+        box(5.17,s*1.135,1.35,.029,.024,1.663,trim);
+        box(6.86,s*1.199,2.37,.062,.29,.059,dark);
+        box(6.858,s*1.32,2.175,.169,.129,.475,rubber);
+        box(7.042,s*.943,.859,.063,.311,.158,white);
+        box(7.043,s*.948,1,.064,.311,.055,orange);
+        box(6.883,s*1.071,1.449,.134,.128,.098,yellow);
+      }
+    });
+  }
+
+  // Floor markings, edge protection, concrete, apertures and clerestory.
+  function shell(g){
+    const {box,tile,local,pipe,tube,upright,pt,face}=g;
+    box(1.55,0,-1.209,20.03,10.373,.286,0x556775);
+    box(1.55,0,-1.113,20.15,10.464,.114,0x95a6af);
+    box(-2.4,0,-.531,12,10.428,1.039,0xa7b7c1);
+    box(-2.4,0,-.067,12.003,10.434,.121,0xdfe7ed);
+    box(-2.388,-5.195,-.323,11.928,.046,.293,steel);
+    for(let j=0;j<7;j++)box(-8.167+j*1.895,-5.203,-.576,.052,.033,.836,lead);
+    for(let i=0;i<6;i++)for(let j=0;j<5;j++)
+      tile(-7.4+2*i,2.074*(j-2),0,1.984,2.058,0xc8d2d5+(i*17+j*31)%4*0x010101);
+    for(const s of sides){
+      for(const y of [.69,3.997])tile(7.504,s*y,-1.051,7.682,.067,white);
+      for(let i=0;i<9;i++)tile(3.92+i*.902,s*4.59,-1.046,.534,.079,yellow);
+    }
+    for(let i=0;i<11;i++)local(4.048+i*.662,0,-1.049,-.46,()=>tile(0,0,0,.128,1.11,ivory));
+    for(const y of [-4.33,0,4.33]){
+      box(3.69,y,-.484,.198,.265,.969,rubber);
+      for(let i=0;i<3;i++)box(3.791,y,-.186-i*.294,.023,.274,.172,yellow);
+    }
+    // Bay walls frame the cutaway, including bolted I beams and glazing.
+    box(-2.44,5.018,2.209,11.822,.139,4.429,0xbed1dc);
+    for(let i=0;i<47;i++){
+      const x=-8.28+i*.25;
+      box(x,4.945,2.263,.04,.025,4.283,0xd5dfe4);
+    }
+    box(-2.453,4.875,.411,11.88,.117,.8,lead);
+    box(-2.453,4.819,.916,11.86,.031,.094,sea);
+    for(let i=0;i<4;i++){
+      const x=-8.326+i*3.933;
+      box(x,4.824,2.227,.156,.281,4.444,lead);
+      box(x,4.672,2.227,.231,.057,4.444,blue);
+      box(x,4.712,.399,.255,.169,.793,yellow);
+      if(i===3)break;
+      const u=x+1.96;
+      box(u,4.874,3.525,3.596,.105,.968,blue);
+      for(let j=0;j<4;j++){
+        const X=u-.431*3+.862*j;
+        box(X,4.812,3.519,.818,.047,.842,0xa9dcea);
+        box(X,4.781,3.31,.82,.012,.402,0x8bb8cf);
+      }
+      box(u,4.739,3.021,3.604,.214,.056,steel);
+    }
+    box(-2.463,4.907,4.41,12.084,.328,.194,lead);
+    box(-2.463,4.926,4.513,12.141,.368,.064,zinc);
+    for(const h of [2.736,2.869])tube([-8.27,4.613,h],[3.366,4.613,h],.047,h>2.8?orange:steel,8);
+    box(-6.31,4.771,1.318,3.087,.17,2.647,blue);
+    box(-6.31,4.656,1.22,2.721,.098,2.451,0xb5c4cc);
+    for(let j=0;j<13;j++)box(-6.31,4.587,.103+j*.19,2.668,.049,.029,steel);
+    box(-6.31,4.54,2.535,3.063,.201,.185,zinc);
+    for(let i=0;i<6;i++){
+      const y=-4.487+i*1.681;
+      box(-8.289,y,.692,.134,1.711,1.399,0xb5c5cf);
+      box(-8.289,y,1.4,.244,1.699,.062,lead);
+      box(-8.193,y-.818,.702,.143,.15,1.405,blue);
+      box(-8.19,y,.403,.128,1.669,.134,sea);
+    }
+    // Floor clearance lines and pedestrian lane.
+    for(const y of [-4.14,-4.881])tile(-2.248,y,.005,11.39,.061,0xf9b346);
+    for(let j=0;j<16;j++)tile(-7.667+.685*j,-4.521,.005,.346,.069,ivory);
+    for(const x of [-1.316,1.037,3.116]){
+      tile(x,2.143,.004,.053,4.301,white);
+      for(const y of [.199,4.293])tile(x-.234,y,.004,.452,.072,white);
+    }
+    for(const side of sides){
+      for(const y of [side*.801,side*3.881]){
+        const x=3.301;
+        box(x,y,.061,.29,.273,.123,lead);
+        upright(x,y,.117,.798,.089,yellow);
+        upright(x,y,.583,.141,.094,rubber);
+      }
+    }
+    pipe([[-7.922,-4.883,.02],[-7.922,-4.883,.894],[-5.607,-4.883,.894],[-5.607,-4.883,.02]],.039,yellow);
+    tube([-7.922,-4.883,.473],[-5.607,-4.883,.473],.033,yellow,8);
+    // Walkway crossings over the yard end beside the truck.
+    for(let i=0;i<6;i++)tile(2.88-i*.426,-.114,.008,.21,.908,white);
+    for(let i=0;i<4;i++)tile(-7.64+i*.39,1.34,.008,.195,.783,white);
+    for(let i=0;i<2;i++){
+      const x=.164+i*1.255;
+      box(x,4.598,1.137,.979,.167,2.269,i?sea:lead);
+      box(x,4.509,1.683,.67,.049,.679,0x375364);
+      box(x+.354,4.454,1.097,.075,.134,.044,steel);
+    }
+  }
+
+  function belt(g,X,Y,len,angle,roller=false,feed=0){
+    const {local,box,tile,tube}=g;
+    local(X,Y,0,angle,()=>{
+      box(0,0,.738,len,1.107,.12,dark);
+      if(roller){
+        const count=Math.floor(len/.135);
+        for(let i=0;i<count;i++){
+          const x=(i+.5)/count*len-len*.5;
+          tube([x,-.504,.803],[x,.504,.803],.059,i%5?zinc:steel,8,.059,false);
+        }
+      }else{
+        box(0,0,.825,len,1.012,.066,0x354e59);
+        for(let i=.12;i<len-.06;i+=.363)tile(i-len/2,0,.859,.012,1.003,lead);
+      }
+      for(const s of sides){
+        // Keep a clear slot in the upstream rail at a side-feed merge.
+        const gap=s>0?feed:0;
+        box(gap/2,s*.536,.796,len-gap,.086,.227,steel);
+        box(gap/2,s*.537,.717,len-gap,.09,.063,sea);
+        tube([gap-len/2,s*.554,.997],[len/2,s*.554,.997],.029,zinc,8);
+        const k=Math.ceil(len/1.687);
+        for(let j=0;j<=k;j++){
+          const x=.155-len/2+(len-.31)*j/k;
+          box(x,s*.539,.429,.103,.073,.765,blue);
+          box(x,s*.539,.049,.212,.152,.083,lead);
+          if(x>gap-len/2)box(x,s*.539,.904,.062,.123,.238,zinc);
+          if(s===1)box(x,0,.297,.069,1.039,.076,steel);
+        }
+      }
+    });
+  }
+  function sorter(g){
+    const {box,local,tile,tube,pipe,disc,extrude}=g;
+    belt(g,-6.4,1.566,5.972,-PI/2);
+    belt(g,-4.361,-2.1,5.166,0,true,1.146);
+    tube([-6.91,-1.479,.797],[-5.89,-1.479,.797],.065,steel,12);
+    belt(g,-.003,-2.1,3.542,0);
+    belt(g,2.712,-2.1,1.859,0,true);
+    belt(g,-2.179,1.748,4.281,-PI/2,true);
+    belt(g,1.462,2.094,4.151,0);
+    for(const s of sides){
+      const y=-2.1+s*.794;
+      box(-3.534,y,.084,.47,.397,.169,blue);
+      box(-3.534,y,1.108,.288,.212,2.178,blue);
+      box(-3.532,y,1.452,.379,.262,1.142,teal);
+      box(-3.528,y-s*.156,1.456,.329,.054,.979,0x74ffda);
+      box(-3.535,y+s*.137,1.241,.267,.034,.134,mint);
+    }
+    box(-3.537,-2.1,2.182,.537,1.978,.332,0x134859);
+    box(-3.537,-2.1,2.37,.578,2.012,.047,steel);
+    box(-3.537,-2.1,2.005,.218,1.34,.073,0x6bead5);
+    box(-3.537,-3.104,2.181,.372,.046,.102,mint);
+    for(let i=0;i<7;i++)box(-3.43,-1.817-i*.131,2.407,.21,.065,.022,lead);
+    // Guarded induction cabinet and display with keyed buttons.
+    box(-4.442,-2.884,.58,.618,.469,1.16,0xb7c9d0);
+    box(-4.443,-3.119,.55,.55,.034,.92,silver);
+    for(let i=0;i<5;i++)box(-4.44,-3.144,.278+i*.051,.391,.016,.019,lead);
+    box(-4.439,-2.882,1.189,.697,.52,.083,blue);
+    box(-4.439,-2.715,1.392,.058,.084,.376,lead);
+    box(-4.439,-2.769,1.592,.612,.079,.379,dark);
+    box(-4.439,-2.817,1.592,.548,.031,.312,0x184b56);
+    for(let i=0;i<3;i++)box(-4.554,-2.84,1.524+i*.079,.24,.021,.026,i===2?mint:silver);
+    disc(-4.22,-2.994,1.237,.064,.064,0xed422c);
+    for(let i=0;i<3;i++){
+      box(.95+i*.71,2.102,1.053,.576,.572,.389,i===1?ivory:steel);
+      box(.95+i*.71,2.102,1.27,.609,.629,.061,lead);
+      box(.95+i*.71,1.812,1.076,.193,.011,.104,white);
+    }
+    parcel(g,-2.183,3.073,.863,.54,.493,.325,2);
+    parcel(g,-2.183,.632,.863,.611,.673,.45,4);
+    pallet(g,-4.385,3.744,3);
+    pallet(g,-4.385,2.535,2);
+    pallet(g,-4.385,1.322,3);
+    pallet(g,-4.385,.146,2);
+    pallet(g,2.533,3.526,3);
+    pallet(g,1.681,-3.432,1);
+    // Wheel cages for outbound sorting.
+    for(const x of [-.766,-.016]){
+      for(const side of sides)for(const t of sides){
+        const u=x+side*.29,v=3.616+t*.414;
+        tube([u-.041,v,.102],[u+.041,v,.102],.087,rubber,8);
+        box(u,v,.988,.041,.04,1.652,steel);
+      }
+      box(x,3.616,.214,.621,.956,.086,teal);
+      for(let j=0;j<4;j++)parcel(g,x,3.551,.269+j*.339,.536,.595,.329,j);
+      for(let i=0;i<7;i++)box(x,3.201,.354+i*.227,.626,.024,.023,zinc);
+    }
+    worker(g,-5.193,-3.355,-.724,0xc28963);
+    worker(g,-.833,.562,.927,0x86533a,0xfbb544);
+    worker(g,2.967,-1.055,2.403,0xd2986c);
+    for(const x of [-1.48,.026]){
+      pipe([[x,-3.255,0],[x,-3.255,.414],[x+.1,-3.255,.517],[x+1.17,-3.255,.517],[x+1.271,-3.255,.414],[x+1.271,-3.255,0]],.04,yellow);
+    }
+    // Transfer aperture on the cutaway side.
+    for(const s of sides){
+      const y=s*2.11;
+      for(const b of sides){
+        box(3.424,y+1.339*b,1.386,.192,.179,2.758,blue);
+        box(3.424,y+1.339*b,.42,.23,.2,.853,yellow);
+      }
+      box(3.424,y,2.781,.291,2.919,.269,blue);
+      box(3.424,y,2.961,.312,2.988,.105,sea);
+      for(const b of sides)box(3.269,y+b*1.257,2.774,.036,.164,.124,mint);
+    }
+  }
+  function staticMesh(){
+    const g=geometry();
+    shell(g);sorter(g);truck(g,3.788,2.11,false,true);
+    return Float32Array.from(g.a);
+  }
+  function offsetOf({stage,progress}){
+    return stage==='arrival'?1.44*progress:0;
+  }
+  function cargoPoint({stage,progress:t,loaded}){
+    if(stage==='arrival')return loaded?[5.735+offsetOf({stage,progress:t}),-2.11,1.115]:[2.844,-2.11,1.115];
+    if(stage==='gate'){
+      if(loaded&&t>.54){
+        const f=(t-.54)/(1-.54);
+        return [mix(2.844,5.735,f),-2.11,1.115];
+      }
+      return [mix(.05,2.844,loaded?t/.54:t),-2.11,1.115];
+    }
+    if(stage==='sort')return [mix(-6.4,.05,t),-2.11,1.115];
+    return [-6.4,mix(4.07,-2.11,t),1.115];
+  }
+  function movingMesh(state,vehicle){
+    const g=geometry(),[x,y,z]=cargoPoint(state);
+    // Retractable transfer table fills the space to the trailer bed.
+    if(state.loaded&&state.stage==='gate'&&state.progress>.52){
+      g.box(3.847,-2.11,.792,.696,1.044,.111,zinc);
+    }
+    // An inbound queue trails the selected carton until the merge.
+    for(let i=0;i<4;i++){
+      const Y=(state.stage==='inbound'?y:-2.11)+1.15+i*1.203;
+      if(Y<4.105)parcel(g,-6.4,Y,.863,.61,.612,.324+i*.033,i);
+    }
+    parcel(g,x,y,z-.252,.749,.703,.504,-1);
+    // A locator attached to the carton stays in world space as the camera turns.
+    g.tube([x,y,z+.412],[x,y,z+.743],.012,orange,16,.224);
+    g.upright(x,y,z+.743,.053,.22,ivory,16);
+    g.tube([x,y,z+.796],[x,y,z+.872],.218,orange,16,.144);
+    g.upright(x,y,z+.872,.004,.144,orange,16);
+    const open=state.loaded&&(state.stage==='arrival'||state.stage==='gate');
+    const body=vehicle[open?1:0],dx=offsetOf(state);
+    const data=new Float32Array(body.length+g.a.length);
+    data.set(body);
+    if(dx)for(let i=0;i<body.length;i+=6)data[i]+=dx;
+    data.set(g.a,body.length);
+    return data;
+  }
+  function vehicle(open){
+    const g=geometry();
+    truck(g,3.817,-2.11,open,false);
+    return Float32Array.from(g.a);
+  }
+
+  // Bake a directional light-depth map in a fixed orthogonal basis. The
+  // stationary dock is rasterized once. Only the vehicle and selected box
+  // cast new shadows as an incident is inspected.
+  const SW=1024,SH=640,texels=38;
+  function cast(data,atlas){
+    for(let i=0;i<data.length;i+=18){
+      const z=data[i+2],dz=data[i+8]-z,ez=data[i+14]-z;
+      const x=(data[i]+.54*z+10)*texels,y=(data[i+1]+.47*z+7)*texels;
+      const u=(data[i+6]-data[i]+.54*dz)*texels,v=(data[i+7]-data[i+1]+.47*dz)*texels;
+      const p=(data[i+12]-data[i]+.54*ez)*texels,q=(data[i+13]-data[i+1]+.47*ez)*texels;
+      const area=u*q-v*p;
+      if(area<.0001)continue;
+      const left=max(0,Math.floor(x+min(0,u,p))),right=min(SW,Math.ceil(x+max(0,u,p)));
+      const top=max(0,Math.floor(y+min(0,v,q))),bottom=min(SH,Math.ceil(y+max(0,v,q)));
+      const a=q/area,b=-v/area,c=-p/area,d=u/area;
+      for(let j=top;j<bottom;j++){
+        let A=a*(left+.5-x)+c*(j+.5-y),B=b*(left+.5-x)+d*(j+.5-y);
+        let k=SW*j+left;
+        for(let X=left;X<right;X++,k++,A+=a,B+=b){
+          if(A<0||B<0||A+B>1)continue;
+          const height=Math.round((z+A*dz+B*ez)*38+60);
+          if(height>atlas[k])atlas[k]=height;
+        }
+      }
+    }
+  }
+  const cameras={
+    overview:{yaw:-.295,pitch:.578,distance:23.6,target:[1.515,-.613,-.02],scale:1.577},
+    sort:{yaw:-.718,pitch:.503,distance:7.32,target:[-3.514,-1.924,1.148],scale:1.167},
+    gate:{yaw:-.673,pitch:.414,distance:8.526,target:[3.121,-2.054,1.141],scale:1.122},
+    low:{yaw:-.715,pitch:.176,distance:10.638,target:[-.72,-2.668,1.399],scale:1.173},
+    top:{yaw:0,pitch:PI/2,distance:35.063,target:[1.43,.01,.51],scale:2.513}
+  };
+  function camera({yaw,pitch,distance,target,scale,mag},w,h){
+    const R=[cos(yaw),sin(yaw),0],N=[sin(yaw)*cos(pitch),-cos(yaw)*cos(pitch),sin(pitch)],U=cross(N,R);
+    const focal=scale*min(w*.578,h)*mag;
+    return {R,U,N,focal,target,distance,w,h};
+  }
+  function project({R,U,N,focal,target,distance,w,h},p){
+    const d=plus(p,target,-1),depth=distance-dot(N,d);
+    return {x:w*.5+focal*dot(R,d)/depth,y:h*.5-focal*dot(U,d)/depth,depth};
+  }
+  function gpu(gl,base){
+    const program=gl.createProgram();
+    function attach(type,source){
+      const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(program,s);gl.deleteShader(s);
+    }
+    attach(gl.VERTEX_SHADER,
+      'attribute vec3 point, pigment; uniform vec3 target,R,U,N; uniform vec2 scale; uniform float distanceTo;'+
+      'varying highp vec3 lightSpace; varying lowp vec3 tint;'+
+      'void main(){vec3 q=point-target;float d=distanceTo-dot(q,N);'+
+      'gl_Position=vec4(scale*vec2(dot(q,R),dot(q,U)),d*1.004008-.400802,d);'+
+      'lightSpace=vec3((point.xy+vec2(.54,.47)*point.z+vec2(10.,7.))*38.,point.z*38.+64.2); tint=pigment;}');
+    attach(gl.FRAGMENT_SHADER,
+      'precision highp float;varying highp vec3 lightSpace;varying lowp vec3 tint;uniform sampler2D atlas;'+
+      'float sun(vec2 q){return step(lightSpace.z,255.*texture2D(atlas,(lightSpace.xy+q)/vec2(1024.,640.)).r);}'+
+      'void main(){float s=.26*sun(vec2(.0))+.185*(sun(vec2(-1.,-1.))+sun(vec2(1.,-1.))+sun(vec2(-1.,1.))+sun(vec2(1.,1.)));'+
+      'gl_FragColor=vec4(tint*(vec3(1.)-s*vec3(.203,.183,.162)),1.);}');
+    gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    const attr=k=>gl.getAttribLocation(program,k),point=attr('point'),pigment=attr('pigment');
+    gl.enableVertexAttribArray(point);gl.enableVertexAttribArray(pigment);
+    const texture=gl.createTexture(),fixed=gl.createBuffer(),mobile=gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,fixed);gl.bufferData(gl.ARRAY_BUFFER,base,gl.STATIC_DRAW);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);
+    const param=(k,v)=>gl.texParameteri(gl.TEXTURE_2D,k,v);
+    param(gl.TEXTURE_MIN_FILTER,gl.NEAREST);param(gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    param(gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);param(gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+    const uniform=k=>gl.getUniformLocation(program,k);
+    const R=uniform('R'),U=uniform('U'),N=uniform('N'),target=uniform('target'),scale=uniform('scale'),distance=uniform('distanceTo');
+    let previous;
+    function draw(buf,length){
+      gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+      gl.vertexAttribPointer(point,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(pigment,3,gl.FLOAT,false,24,12);
+      gl.drawArrays(gl.TRIANGLES,0,length/6);
+    }
+    function render(c,part,map){
+      gl.viewport(0,0,c.w,c.h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      if(previous!==part){
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,SW,SH,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,map);
+        gl.bindBuffer(gl.ARRAY_BUFFER,mobile);gl.bufferData(gl.ARRAY_BUFFER,part,gl.STREAM_DRAW);previous=part;
+      }
+      gl.uniform3fv(R,c.R);gl.uniform3fv(U,c.U);gl.uniform3fv(N,c.N);gl.uniform3fv(target,c.target);
+      gl.uniform2f(scale,2*c.focal/c.w,2*c.focal/c.h);gl.uniform1f(distance,c.distance);
+      draw(fixed,base.length);draw(mobile,part.length);
+    }
+    function dispose(){
+      gl.deleteTexture(texture);gl.deleteBuffer(fixed);gl.deleteBuffer(mobile);gl.deleteProgram(program);
+    }
+    return {render,dispose};
+  }
+  // Software renderer. Depth and shadow coordinates use reciprocal depth
+  // interpolation, so oblique floor slabs agree with the WebGL projection.
+  function cpu(ctx,base){
+    let image,depth;
+    const X=new Float64Array(3),Y=X.slice(),Z=X.slice(),S=X.slice(),T=X.slice(),L=X.slice();
+    function raster({w,h,target:[tx,ty,tz],R,U,N,distance,focal},data,map){
+      const out=image.data;
+      for(let i=0;i<data.length;i+=18){
+        for(let k=0,j=i;k<3;k++,j+=6){
+          const x=data[j]-tx,y=data[j+1]-ty,z=data[j+2]-tz;
+          const d=distance-x*N[0]-y*N[1]-z*N[2];
+          Z[k]=1/d;X[k]=w/2+(x*R[0]+y*R[1])*focal/d;
+          Y[k]=h/2-(x*U[0]+y*U[1]+z*U[2])*focal/d;
+          S[k]=(data[j]+.54*data[j+2]+10)*texels/d;
+          T[k]=(data[j+1]+.47*data[j+2]+7)*texels/d;
+          L[k]=(data[j+2]*38+64.2)/d;
+        }
+        if(min(Z[0],Z[1],Z[2])<=0)continue;
+        const left=max(0,Math.floor(min(X[0],X[1],X[2]))),right=min(w,Math.ceil(max(X[0],X[1],X[2])));
+        if(left>=right)continue;
+        const top=max(0,Math.floor(min(Y[0],Y[1],Y[2]))),bottom=min(h,Math.ceil(max(Y[0],Y[1],Y[2])));
+        if(top>=bottom)continue;
+        const u=X[1]-X[0],v=Y[1]-Y[0],p=X[2]-X[0],q=Y[2]-Y[0],area=u*q-v*p;
+        if(Math.abs(area)<1e-7)continue;
+        const a=q/area,b=-v/area,c=-p/area,d=u/area;
+        const r=data[i+3]*255,g=data[i+4]*255,bl=data[i+5]*255;
+        for(let j=top;j<bottom;j++){
+          let A=a*(left+.5-X[0])+c*(j+.5-Y[0]),B=b*(left+.5-X[0])+d*(j+.5-Y[0]);
+          let k=w*j+left;
+          for(let x=left;x<right;x++,k++,A+=a,B+=b){
+            if(A<0||B<0||A+B>1)continue;
+            const C=1-A-B,inv=C*Z[0]+A*Z[1]+B*Z[2];
+            if(inv<depth[k])continue;
+            depth[k]=inv;
+            const t=Math.floor((C*S[0]+A*S[1]+B*S[2])/inv)+SW*Math.floor((C*T[0]+A*T[1]+B*T[2])/inv);
+            const z=(C*L[0]+A*L[1]+B*L[2])/inv;
+            const s=(map[t]>=z?.26:0)+.185*((map[t-SW-1]>=z)+(map[t-SW+1]>=z)+(map[t+SW-1]>=z)+(map[t+SW+1]>=z));
+            const pixel=4*k;
+            out[pixel]=r*(1-.203*s);out[pixel+1]=g*(1-.183*s);out[pixel+2]=bl*(1-.162*s);out[pixel+3]=255;
+          }
+        }
+      }
+    }
+    function render(c,part,map){
+      if(!image||image.width!==c.w||image.height!==c.h){
+        image=ctx.createImageData(c.w,c.h);depth=new Float64Array(c.w*c.h);
+      }
+      image.data.fill(0);depth.fill(0);
+      raster(c,base,map);raster(c,part,map);ctx.putImageData(image,0,0);
+    }
+    return {render,dispose(){image=depth=null;}};
+  }
+
+  let shared;
+  function resources(){
+    if(shared)return shared;
+    const base=staticMesh(),vehicles=[vehicle(false),vehicle(true)];
+    const baked=new Uint8Array(SW*SH);
+    cast(base,baked);return shared={base,vehicles,baked};
+  }
+  function create(canvas){
+    const {base,vehicles,baked}=resources(),atlas=baked.slice();
+    const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,powerPreference:'low-power'});
+    let renderer=gl?gpu(gl,base):cpu(canvas.getContext('2d'),base);
+    let settings={...cameras.overview,mag:1},state,part,destroyed=false;
+    const pointers=new Map(),events=[];
+    function listen(key,fn,options){
+      canvas.addEventListener(key,fn,options);events.push([key,fn,options]);
+    }
+    function paint(){
+      const w=canvas.clientWidth,h=canvas.clientHeight;
+      if(!w||!h||!part||destroyed||gl?.isContextLost())return;
+      const dpr=min(root.devicePixelRatio||1,gl?3:2,sqrt((gl?4800000:2350000)/(w*h)));
+      const W=max(1,Math.round(w*dpr)),H=max(1,Math.round(h*dpr));
+      if(canvas.width!==W)canvas.width=W;
+      if(canvas.height!==H)canvas.height=H;
+      renderer.render(camera(settings,W,H),part,atlas);
+    }
+    function draw({stage='gate',progress=1,loaded=false,variant=false}={}){
+      if(destroyed)return;
+      const t=Number.isFinite(progress)?clamp(progress):1;
+      if(!state||stage!==state.stage||t!==state.progress||loaded!==state.loaded){
+        state={stage,progress:t,loaded,variant};part=movingMesh(state,vehicles);
+        atlas.set(baked);cast(part,atlas);paint();
+      }else paint();
+      return cargoPoint(state);
+    }
+    function view(key='overview'){
+      if(!Object.hasOwn(cameras,key))throw RangeError('Unknown hub camera.');
+      settings={...cameras[key],mag:1};paint();
+    }
+    function zoom(k){
+      if(!(k>0&&Number.isFinite(k)))return;
+      settings.mag=clamp(settings.mag*k,.61,4.3);paint();
+    }
+    function turn(yaw,pitch){
+      settings.yaw+=yaw;settings.pitch=clamp(settings.pitch+pitch,.075,PI/2);paint();
+    }
+    listen('webglcontextlost',e=>e.preventDefault());
+    listen('webglcontextrestored',()=>{if(gl&&!destroyed){renderer=gpu(gl,base);paint();}});
+    listen('pointerdown',e=>{
+      if(e.button>0)return;
+      canvas.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);
+    });
+    listen('pointermove',e=>{
+      const p=pointers.get(e.pointerId);if(!p)return;
+      pointers.delete(e.pointerId);
+      const x=e.clientX,y=e.clientY;
+      if(!pointers.size)turn((p[0]-x)*.009,(y-p[1])*.008);
+      else{
+        const [a,b]=pointers.values().next().value;
+        zoom(hypot(x-a,y-b)/max(1,hypot(p[0]-a,p[1]-b)));
+      }
+      pointers.set(e.pointerId,[x,y]);
+    });
+    for(const key of ['pointerup','pointercancel','lostpointercapture'])listen(key,e=>pointers.delete(e.pointerId));
+    listen('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(-.0016*e.deltaY,-.32,.32)));},{passive:false});
+    listen('keydown',e=>{
+      if(e.ctrlKey||e.metaKey||e.altKey)return;
+      const map={ArrowLeft:()=>turn(-.12,0),ArrowRight:()=>turn(.12,0),ArrowUp:()=>turn(0,.093),
+        ArrowDown:()=>turn(0,-.093),Home:()=>view(),'+':()=>zoom(1.2),'=':()=>zoom(1.2),'-':()=>zoom(1/1.2)};
+      if(Object.hasOwn(map,e.key)){e.preventDefault();map[e.key]();}
+    });
+    const observer=root.ResizeObserver?new root.ResizeObserver(paint):null;
+    observer?.observe(canvas);
+    function destroy(){
+      if(destroyed)return;
+      destroyed=true;
+      observer?.disconnect?.();renderer.dispose();
+      for(const args of events)canvas.removeEventListener?.(...args);
+      pointers.clear();part=null;
+    }
+    return {draw,view,zoom,turn,destroy,project:p=>project(camera(settings,canvas.clientWidth,canvas.clientHeight),p)};
+  }
+  return Object.freeze({create});
+});
+
+;
+/* Camera-space courier routes. This scene has no event loop or simulated
+ * clock. It redraws only on input, data changes or viewport resize. */
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(root);
+  else root.ShiftGlobe=make(root);
+})(globalThis,function(root){
+  'use strict';
+  const {PI,sqrt,cos,sin,atan2,asin,acos,abs,min,max,floor,hypot}=Math,rad=PI/180;
+  const clamp=(v,a,b)=>max(a,min(b,v));
+  // Original schematic land silhouettes in degrees, longitude first. A
+  // negative ring removes inland water. These are display artwork only.
+  const shapes=[
+    // North and Central America, Canadian Arctic, Greenland.
+    '-168 65 -165 68 -157 71 -152 71 -145 70 -141 69 -136 69 -133 70 -130 69 -127 70 -125 69 -124 72 -119 69 -116 68 -110 68 -109 66 -106 67 -106 69 -101 68 -96 68 -96 71 -93 72 -93 68 -89 70 -87 68 -90 64 -93 62 -95 59 -94 57 -90 57 -86 55 -82 55 -82 52 -79 51 -78 53 -79 56 -77 57 -78 60 -77 62 -74 62 -71 61 -70 59 -67 58 -64 61 -62 58 -61 56 -57 54 -56 52 -59 51 -60 50 -66 50 -68 49 -71 47 -66 48 -64 49 -64 47 -61 46 -60 46 -62 45 -66 44 -64 45 -65 46 -67 45 -68 44 -70 44 -71 42 -70 42 -72 41 -74 41 -74 40 -75 39 -75 37 -76 37 -75 35 -78 34 -80 32 -81 31 -81 29 -80 26 -81 25 -82 27 -83 29 -85 30 -87 30 -89 29 -90 30 -91 29 -94 30 -96 29 -97 27 -98 23 -97 21 -96 19 -93 18 -91 19 -90 21 -87 21 -88 18 -88 16 -85 16 -83 15 -84 11 -82 9 -80 9 -79 10 -77 9 -77 7 -79 9 -81 7 -84 9 -86 11 -88 13 -91 14 -94 16 -96 16 -99 17 -102 18 -105 20 -106 23 -109 26 -111 28 -113 31 -115 32 -113 29 -111 26 -109 23 -111 23 -113 26 -115 28 -117 32 -120 34 -122 37 -124 40 -124 43 -124 46 -125 48 -123 49 -127 51 -128 53 -131 55 -134 57 -136 58 -139 60 -144 60 -149 61 -152 59 -151 61 -154 59 -157 57 -161 55 -166 54 -161 57 -158 59 -163 59 -165 61 -164 63 -161 64 -166 64',
+    '-165 54 -169 53 -175 52 -179 52 -177 51 -170 52',
+    '-128 51 -124 50 -123 48 -125 49', '-133 54 -131 54 -132 52',
+    '-59 48 -58 51 -56 49 -55 50 -52 47 -55 47 -56 48 -57 47',
+    '-82 72 -80 74 -74 73 -66 70 -62 68 -62 66 -65 66 -64 63 -67 64 -65 62 -70 63 -74 65 -77 64 -80 65 -75 68 -71 69 -77 70 -79 69 -86 71 -88 73',
+    '-120 73 -115 76 -109 75 -104 73 -102 70 -107 69 -111 71 -116 71 -117 69 -120 70',
+    '-125 74 -124 75 -118 76 -122 71 -125 72','-114 77 -107 78 -105 76 -111 75',
+    '-102 76 -95 76 -96 74 -99 74 -102 73','-96 68 -92 66 -88 67 -86 65 -83 65 -82 63 -86 64',
+    '-96 80 -86 82 -78 83 -63 83 -61 82 -73 80 -76 78 -79 76 -89 77 -93 79',
+    '-97 76 -93 77 -90 76 -80 76 -79 75 -89 75 -93 74',
+    '-73 78 -67 80 -58 82 -46 83 -25 84 -14 82 -18 79 -20 76 -20 74 -24 73 -22 71 -25 69 -30 68 -36 66 -40 65 -43 60 -46 60 -48 61 -51 64 -54 67 -51 69 -55 71 -56 74 -60 76 -68 76',
+    '!-92 47 -90 49 -86 49 -84 47 -88 46', '!-88 45 -86 46 -86 42 -87 42',
+    '!-84 46 -82 46 -80 44 -82 43 -84 45','!-83 42 -79 43 -82 42','!-79 44 -76 44 -77 43',
+    '-85 22 -82 23 -79 22 -75 20 -78 20 -81 22', '-74 19 -71 20 -68 19 -70 18 -73 18',
+    '-78 18.6 -76 18.2 -78 17.8', '-67.3 18.5 -65 18.4 -66.8 17.8',
+    // South America.
+    '-78 8 -76 9 -75 11 -72 12 -72 10 -70 11 -67 10 -62 10 -60 8 -58 7 -55 6 -52 5 -50 2 -49 0 -51 -1 -48 -1 -45 -2 -43 -3 -40 -3 -36 -5 -35 -8 -37 -11 -39 -13 -39 -17 -41 -21 -42 -23 -46 -24 -49 -27 -49 -29 -52 -32 -54 -35 -58 -35 -57 -36 -57 -38 -61 -39 -63 -39 -62 -41 -65 -41 -65 -43 -66 -45 -68 -46 -66 -48 -68 -50 -69 -52 -65 -55 -69 -55 -72 -54 -75 -51 -74 -48 -75 -46 -73 -42 -73 -38 -72 -34 -71 -31 -71 -27 -70 -23 -70 -19 -72 -17 -76 -14 -78 -10 -80 -6 -81 -5 -80 -2 -81 0 -79 2 -77 4',
+    // Europe and Asia. Split the Bering strait at the date line.
+    '-10 36 -9 39 -9 43 -2 43 -1 46 -5 48 -3 49 1 50 4 51 5 53 8 54 8 57 11 57 10 54 14 55 19 54 21 56 24 57 24 59 29 60 23 60 21 62 25 65 21 66 18 63 17 60 15 56 13 56 11 59 7 58 5 60 6 63 11 65 14 68 19 70 24 71 30 70 34 70 41 67 40 66 35 66 33 64 37 64 40 65 42 66 47 67 51 69 56 68 62 69 66 68 69 69 67 72 69 73 72 72 72 69 74 68 73 72 76 72 79 73 82 73 85 74 88 76 95 76 102 77 107 77 111 74 115 73 121 73 128 72 132 71 138 72 142 72 149 72 154 71 160 70 167 70 170 69 177 69 180 68 180 65 174 64 179 62 174 61 167 59 164 56 161 54 158 51 156 51 156 56 161 60 159 61 153 59 150 59 146 60 142 59 138 55 141 53 140 49 136 44 130 42 128 40 129 38 129 35 126 34 126 37 125 39 124 40 122 39 121 41 118 39 118 37 122 37 120 35 122 31 121 28 118 24 114 22 110 21 109 19 108 22 106 20 109 16 109 12 106 9 105 10 103 11 101 13 100 11 101 7 103 4 104 1 102 2 99 6 98 8 99 12 98 15 97 17 94 16 93 19 91 22 89 22 86 21 84 18 81 16 80 12 77 8 75 11 73 16 72 20 70 21 68 23 66 25 62 25 57 26 56 27 53 26 50 28 48 30 49 26 51 24 54 24 56 26 57 24 60 22 57 18 53 16 48 14 44 13 42 16 40 20 38 23 35 28 34 28 33 30 35 32 35 36 31 36 28 37 26 39 27 41 24 41 23 40 24 38 22 37 20 40 18 42 15 43 13 45 12 44 15 42 18 40 16 40 16 38 14 40 12 42 10 44 8 44 6 43 3 43 1 41 -1 39 -2 37 -6 36',
+    '-180 68 -175 67 -170 66 -172 65 -176 65 -180 65',
+    '!28 42 30 45 33 46 35 45 38 47 41 44 41 42 36 41 31 42',
+    '!48 47 52 47 53 44 52 42 54 40 53 37 50 37 49 40 47 43',
+    '!104 52 109 56 110 55 106 52',
+    '-6 50 -4 51 -5 52 -4 53 -3 54 -5 55 -6 57 -5 59 -3 58 -2 57 -2 55 0 53 2 52 1 51 -2 51',
+    '-10 52 -10 54 -8 55 -6 55 -6 53 -8 52','-25 65 -21 67 -15 66 -14 65 -17 63 -22 64',
+    '10 79 15 80 21 80 25 79 19 77 14 77','54 71 56 74 65 77 69 76 60 74 56 71',
+    '8 41 9 41 10 39 9 38 8 39','8 43 10 43 9 41','12 38 15.5 38 15 36','23 36 26 35 24 35',
+    // Africa.
+    '-17 21 -16 24 -13 28 -10 30 -9 33 -5 36 0 36 7 37 11 37 10 34 12 33 16 31 19 30 20 32 23 33 25 32 29 31 32 31 34 28 35 24 37 21 39 16 43 12 45 11 51 12 50 8 48 5 44 2 42 -1 40 -6 40 -10 41 -13 40 -16 36 -19 35 -22 35 -24 33 -26 32 -28 29 -31 26 -34 20 -35 18 -34 16 -29 14 -25 12 -19 12 -15 14 -12 13 -9 12 -6 9 -3 9 0 10 3 8 5 6 4 4 6 1 6 -5 5 -8 4 -11 6 -13 9 -16 12 -17 15 -16 18',
+    '43 -21 44 -17 47 -14 49 -12 50 -16 48 -22 46 -25 44 -24',
+    '!31 0 32 0 34 -1 33 -3 31 -2',
+    // Pacific rim, Australasia.
+    '142 46 143 49 142 52 143 54 144 51 143 46',
+    '140 42 142 45 145 44 145 43 143 42 141 43 140 41',
+    '130 33 133 35 136 36 139 38 140 41 142 40 141 36 139 35 136 35 134 34 132 34 131 31 130 32',
+    '121 25 122 25 121 22 120 23','109 20 111 20 110 18 109 18',
+    '80 10 82 7 81 6 80 6','120 18 122 18 123 14 122 13 120 14','123 12 125 12 125 9 123 9',
+    '122 8 124 9 126 8 125 6 122 7',
+    '95 6 99 4 101 2 104 -1 106 -5 104 -6 101 -3 98 1',
+    '105 -6 110 -7 114 -7 114 -9 109 -8 106 -7',
+    '109 2 113 3 117 7 119 5 117 2 116 -3 113 -3 110 -2',
+    '119 1 122 1 125 2 124 0 121 0 123 -2 122 -5 121 -4 119 -5',
+    '131 0 135 -1 136 -3 141 -2 145 -4 147 -6 151 -10 148 -10 145 -8 142 -9 138 -7 137 -5 134 -3',
+    '113 -23 115 -21 120 -19 123 -17 126 -14 129 -15 130 -12 133 -11 136 -12 137 -14 139 -17 141 -17 142 -11 145 -15 146 -18 149 -21 153 -26 153 -30 151 -34 148 -37 146 -39 143 -38 140 -37 138 -35 136 -35 133 -32 129 -31 124 -33 120 -34 116 -35 114 -33 115 -29',
+    '145 -41 148 -41 147 -44 145 -43',
+    '166 -46 169 -44 172 -41 174 -41 173 -43 170 -46 168 -47',
+    '173 -41 175 -38 173 -35 175 -36 178 -38 176 -40',
+    // Antarctic rim.
+    '-180 -78 -166 -76 -155 -77 -145 -75 -126 -74 -111 -75 -102 -73 -90 -74 -75 -71 -63 -63 -60 -65 -64 -70 -55 -77 -36 -78 -26 -75 -17 -72 -7 -71 15 -70 33 -69 51 -66 66 -67 81 -68 98 -66 117 -67 139 -66 155 -70 169 -73 180 -77 180 -90 -180 -90'
+  ];
+
+  function vector(lon,lat){
+    const l=lon*rad,t=lat*rad;
+    return [sin(l)*cos(t),sin(t),cos(l)*cos(t)];
+  }
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  function normalized(q){
+    const r=hypot(...q);
+    return r>1e-9?q.map(n=>n/r):[0,0,1];
+  }
+  // Constant angular distance, including deterministic antipodal routes.
+  function arc(a,b,steps=100){
+    const angle=acos(clamp(dot(a,b),-1,1));
+    if(angle<1e-7)return [a,b];
+    const tangent=angle<PI-1e-7?normalized(b.map((n,i)=>n-a[i]*cos(angle))):
+      normalized(abs(a[1])<.7?[-a[2],0,a[0]]:[0,a[2],-a[1]]);
+    return Array.from({length:steps+1},(_,i)=>{
+      if(i===0)return a;if(i===steps)return b;
+      const t=i/steps,h=1+min(.235,.20*angle)*sin(PI*t);
+      return a.map((n,k)=>h*(n*cos(angle*t)+tangent[k]*sin(angle*t)));
+    });
+  }
+  let map;
+  function continents(){
+    if(map)return map;
+    const polys=shapes.map(s=>{
+      const water=s[0]==='!',nums=(water?s.slice(1):s).split(' ').map(Number);
+      const pts=[];
+      for(let i=0;i<nums.length;i+=2)pts.push(nums.slice(i,i+2));
+      return {pts,water};
+    });
+    const dots=[],coasts=[];
+    for(const {pts} of polys){
+      const outline=[];
+      for(let i=0;i<pts.length;i++){
+        const [x,y]=pts[i],[u,v]=pts[(i+1)%pts.length];
+        if(abs(x-u)>180)continue;
+        const n=Math.ceil(hypot(u-x,v-y)*1.4);
+        for(let j=0;j<n;j++)outline.push(vector(x+(u-x)*j/n,y+(v-y)*j/n));
+      }
+      coasts.push(outline);
+    }
+    for(let row=-79;row<=79;row++){
+      const y=1.125*row,dx=360/Math.round(320*cos(y*rad));
+      const edges=[];
+      for(const {pts,water} of polys){
+        const crosses=[];
+        for(let j=0;j<pts.length;j++){
+          const [x,u]=pts[j],[z,v]=pts[(j+1)%pts.length];
+          if((u<=y)!==(v<=y))crosses.push(x+(z-x)*(y-u)/(v-u));
+        }
+        crosses.sort((a,b)=>a-b);
+        for(let i=0;i+1<crosses.length;i+=2)edges.push([crosses[i],crosses[i+1],water]);
+      }
+      for(let x=-180+(row%2===0?0:.5)*dx;x<180;x+=dx){
+        let land=false;
+        for(const [left,right,water] of edges)if(x>=left&&x<right)land=!water;
+        if(land)dots.push(vector(x,y));
+      }
+    }
+    const grid=[];
+    for(let lon=-180;lon<180;lon+=15)grid.push(Array.from({length:91},(_,i)=>vector(lon,i*2-90)));
+    for(let lat=-75;lat<=75;lat+=15)grid.push(Array.from({length:181},(_,i)=>vector(i*2-180,lat)));
+    map={dots,coasts,grid};
+    return map;
+  }
+  // Camera-independent raster, packed RGBA. Alpha is always opaque. Soft
+  // boundaries are coverage estimates in device pixels, even at 1x.
+  function background(image,cx,cy,r){
+    const {width:w,height:h,data}=image;
+    const radius=1/r;
+    for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){
+      const u=(x-cx)*radius,v=(cy-y)*radius,rsq=u*u+v*v;
+      const z=sqrt(max(0,1-rsq)),d=sqrt(rsq);
+      const edge=(d-1)*r;
+      const sky=clamp(.45+.24*v-.12*u,0,1);
+      const halo=max(0,1-max(0,d-1)*2.25)**3;
+      const shade=max(0,1-((u-.06)**2*.8+(v+1.00)**2*14))**2;
+      const outside=.19*halo+.16*shade;
+      let red=(232+14*sky)*(1-outside),green=(240+10*sky)*(1-outside*.73),blue=(244+8*sky)*(1-outside*.55);
+      if(edge<1){
+        const light=clamp(-.63*u+.58*v+.42*z,-1,1);
+        const sunset=clamp(.5+light*3.3,0,1);
+        const rim=(1-z)**3;
+        const lit=.39*sunset+.49*max(0,light)+.12*max(0,v);
+        const ocean=[5+lit*9+rim*62,18+lit*40+rim*105,35+lit*56+rim*130];
+        const mix=clamp(.5-edge,0,1);
+        red+=(ocean[0]-red)*mix;green+=(ocean[1]-green)*mix;blue+=(ocean[2]-blue)*mix;
+      }
+      data[k]=red;data[k+1]=green;data[k+2]=blue;data[k+3]=255;
+    }
+  }
+  const ink=[13,36,54],blue=[134,210,223],white=[248,255,255];
+  const good=[57,236,199],warn=[255,140,60],green=[0,98,89],orange=[166,64,16];
+  function pen(image){
+    const {width:w,height:h,data}=image;
+    function pixel(i,c,a){
+      data[i]+=a*(c[0]-data[i]);data[i+1]+=a*(c[1]-data[i+1]);data[i+2]+=a*(c[2]-data[i+2]);
+    }
+    function circle(x,y,r,c,a=1){
+      const left=max(0,Math.ceil(x-r-.5)),right=min(w-1,floor(x+r+.5));
+      const top=max(0,Math.ceil(y-r-.5)),bottom=min(h-1,floor(y+r+.5));
+      for(let j=top;j<=bottom;j++){
+        const q=(j-y)*(j-y);
+        for(let i=left;i<=right;i++){
+          const st=r+.5-sqrt((i-x)*(i-x)+q);
+          if(st>0)pixel((j*w+i)*4,c,a*min(1,st));
+        }
+      }
+    }
+    function line(x,y,X,Y,thick,c,a=1){
+      const dx=X-x,dy=Y-y,n=dx*dx+dy*dy;
+      if(!n)return;
+      // Traverse perpendicular to the shorter axis for long leader lines.
+      const r=thick*.5+.5;
+      const steep=abs(dy)>abs(dx);
+      const p=steep?y:x,q=steep?x:y,u=steep?dy:dx,v=steep?dx:dy;
+      const from=max(0,Math.ceil(min(p,p+u)-r)),to=min((steep?h:w)-1,floor(max(p,p+u)+r));
+      for(let i=from;i<=to;i++){
+        const t=i-p,b=q+v*t/u;
+        const start=max(0,Math.ceil(b-r*1.42)),end=min((steep?w:h)-1,floor(b+r*1.42));
+        for(let j=start;j<=end;j++){
+          const m=j-q,k=clamp((t*u+m*v)/n,0,1);
+          const dist=r-sqrt((t-k*u)**2+(m-k*v)**2);
+          if(dist>0)pixel((steep?i*w+j:j*w+i)*4,c,a*min(1,dist));
+        }
+      }
+    }
+    function rect(x,y,width,height,r,c,a=1){
+      const minX=x+r,maxX=x+width-r,minY=y+r,maxY=y+height-r;
+      for(let j=max(0,floor(y));j<min(h,y+height+1);j++){
+        const v=max(0,minY-j,j-maxY);
+        for(let i=max(0,floor(x));i<min(w,x+width+1);i++){
+          const u=max(0,minX-i,i-maxX),dist=r+.5-sqrt(u*u+v*v);
+          if(dist>0)pixel((j*w+i)*4,c,min(1,dist)*a);
+        }
+      }
+    }
+    return {line,circle,rect};
+  }
+  // Tiny vector alphabet for deterministic previews and browser labels.
+  const type={
+    A:'082048 1535',B:'08003041433404 3445473808',C:'4130100107183847',
+    D:'08002041472808',E:'40000848 0434',F:'400008 0434',G:'41301001071838474424',
+    H:'0008 4048 0444',I:'0040 2028 0848',J:'10404738180706',K:'0008 400448',
+    L:'000848',M:'0800244048',N:'08004840',O:'011030414738180701',P:'08003041433404',
+    Q:'011030414637180701 2648',R:'08003041433404 2448',S:'413010010314344547381807',
+    T:'0040 2028',U:'000718384740',V:'002840',W:'0018243840',X:'0048 4008',
+    Y:'002440 2428',Z:'00400848',0:'011030414738180701 0741',1:'022028 0848',
+    2:'0110304143050848',3:'004023344547381807',4:'4036043646 4048',5:'400003334447381807',
+    6:'4130100107183847453404',7:'004018',8:'011030414334140301 143445473818070514',
+    9:'07384841301001031444','-':'0444','_':'0848'
+  };
+  function code(pen,text,x,y,s){
+    x-=(text.length*7-3)*s/2;
+    for(const ch of text.toUpperCase()){
+      for(const line of (type[ch]||'-').split(' ')){
+        for(let i=2;i<line.length;i+=2)
+          pen.line(x+line[i-2]*s,y+(line[i-1]-4)*s,x+line[i]*s,y+(line[i+1]-4)*s,s*1.38,white);
+      }
+      x+=7*s;
+    }
+  }
+
+  function prepare(model){
+    const hubs=(model.hubs||[]).filter(h=>h&&typeof h.id==='string'&&
+      Number.isFinite(h.lat)&&Number.isFinite(h.lon)&&abs(h.lat)<=90&&abs(h.lon)<=180)
+      .map(h=>({...h,pos:vector(h.lon,h.lat)}));
+    const byId=new Map(hubs.map(h=>[h.id,h]));
+    const links=new Map();
+    for(const t of model.legs||[]){
+      const start=byId.get(t.from),end=byId.get(t.to);
+      if(!start||!end||start.id===end.id)continue;
+      const key=JSON.stringify([t.from,t.to]);
+      if(!links.has(key))links.set(key,{start,end,points:arc(start.pos,end.pos),volume:0,disrupted:false});
+      const link=links.get(key);
+      link.volume+=Number.isFinite(t.volume)?max(0,t.volume):0;
+      if(t.id===model.disrupted)link.disrupted=true;
+    }
+    const lanes=[...links.values()].sort((a,b)=>Number(a.disrupted)-Number(b.disrupted));
+    const delay=lanes.find(t=>t.disrupted);
+    const selected=byId.get(model.selected);
+    const center=normalized((delay?[delay.start,delay.end,delay.end,delay.end]:selected?[selected]:hubs).reduce((a,b)=>a.map((n,i)=>n+b.pos[i]),[0,0,0]));
+    return {hubs,byId,lanes,delay,selected,
+      lon:atan2(center[0],center[2])/rad,lat:clamp(asin(center[1])/rad*.59,-65,65)};
+  }
+  function camera(cx,cy,r,lon,lat){
+    const yaw=lon*rad,pitch=lat*rad;
+    const u=sin(yaw),v=cos(yaw),s=sin(pitch),t=cos(pitch);
+    return ([x,y,z])=>{
+      const q=x*u+z*v;
+      const a=x*v-z*u,b=y*t-q*s,depth=y*s+q*t;
+      return {x:cx+a*r,y:cy-b*r,depth,visible:depth>=-1e-8||a*a+b*b>1.000001};
+    };
+  }
+  function paintMap(pen,view,r,dpr){
+    const data=continents();
+    function curve(line,alpha,closed){
+      let a=closed?view(line[line.length-1]):null;
+      for(const p of line){
+        const b=view(p);
+        if(a&&a.visible&&b.visible)pen.line(a.x,a.y,b.x,b.y,.50*dpr,blue,alpha);
+        a=b;
+      }
+    }
+    for(const row of data.grid)curve(row,.205,false);
+    for(const row of data.coasts)curve(row,.43,true);
+    const radius=r*.0058;
+    for(const p of data.dots){
+      const pt=view(p);
+      if(pt.depth<0)continue;
+      const lum=clamp(.48+.27*pt.depth+.17*(1-pt.y/(2*r)),.42,.92);
+      pen.circle(pt.x,pt.y,max(.66*dpr,radius*sqrt(pt.depth)),blue,lum);
+    }
+  }
+  function paintLane(pen,points,c,t,dpr){
+    function stroke(w,c,a){
+      for(let i=1;i<points.length;i++){
+        const p=points[i-1],q=points[i];
+        if(p.visible&&q.visible)pen.line(p.x,p.y,q.x,q.y,w,c,a);
+      }
+    }
+    stroke(t+dpr*3.0,ink,.5);stroke(t,c,1);
+    const length=points.reduce((l,p,i)=>i?l+hypot(p.x-points[i-1].x,p.y-points[i-1].y):0,0);
+    if(length<35*dpr)return;
+    const index=floor(points.length*.54),p=points[index],q=points[index+1];
+    if(!p?.visible||!q?.visible)return;
+    const angle=atan2(q.y-p.y,q.x-p.x),v=sin(angle),u=cos(angle);
+    for(const sign of [-1,1]){
+      pen.line(p.x+u*3*dpr,p.y+v*3*dpr,p.x+(-u*3.8+sign*v*4.5)*dpr,p.y+(-v*3.8-sign*u*4.5)*dpr,2.7*dpr,c);
+    }
+  }
+  // Attach labels to their own hemisphere. Sorting by screen y keeps
+  // leader lines apart over clusters of nearby airports. Near labels get
+  // priority when a viewport cannot accommodate every stop.
+  function labels(nodes,w,h,dpr,r){
+    const slim=w/dpr<430;
+    const s=(slim?1.01:1.24)*dpr,high=20*s,pad=7*dpr,step=high+5*dpr,cx=w/2;
+    const out=[];
+    for(const side of [-1,1]){
+      const sorted=nodes.filter(n=>n.visible&&n.side===side)
+        .sort((a,b)=>b.priority-a.priority||b.depth-a.depth)
+        .slice(0,max(0,floor((h-2*pad)/step))).sort((a,b)=>a.y-b.y);
+      const low=pad+high/2,top=h-low;
+      // Where a short local route and a through route meet, two pins can
+      // occupy almost the same latitude. Keep the through pins' leaders
+      // away from their neighbours by testing a few nearby row placements.
+      const candidates=[];
+      const middle=sorted.reduce((a,b)=>a+b.y,0)/max(sorted.length,1);
+      const rows=sorted.map(n=>n.y);
+      const count=sorted.length;
+      function fit(order,offset){
+        let score=0,prev=low-step;
+        const result=[];
+        const mid=clamp(middle+offset,low+step*(count-1)/2,top-step*(count-1)/2);
+        for(let i=0;i<count;i++){
+          const n=order[i],width=(min(n.id.length,6)*7+14)*s;
+          const aim=mid+(i-(count-1)/2)*step;
+          const y=clamp(rows[i]<middle?min(aim,rows[i]):max(aim,rows[i]),prev+step,top-step*(count-i-1));
+          prev=y;
+          const x=clamp(cx+side*min(w*.5-width*.5-pad,1.26*r+width*.5),pad+width*.5,w-pad-width*.5);
+          const dx=x-side*(width/2+8*dpr)-n.x,dy=y-n.y;
+          const len=max(1,dx*dx+dy*dy);
+          score+=(dy/step)**2;
+          for(const other of sorted)if(other!==n){
+            const ax=other.x-n.x,ay=other.y-n.y;
+            const f=clamp((ax*dx+ay*dy)/len,0,1);
+            const separation=hypot(ax-f*dx,ay-f*dy)/dpr;
+            if(separation<12)score+=(12-separation)**2*.42;
+          }
+          result.push({x,y,high,width,side,s,node:n});
+        }
+        candidates.push({score,result});
+      }
+      for(let j=-5;j<=5;j++)fit(sorted,j*step/4);
+      for(let i=1;i<count;i++)if(rows[i]-rows[i-1]<step){
+        const swapped=sorted.slice();
+        [swapped[i-1],swapped[i]]=[swapped[i],swapped[i-1]];
+        for(let j=-4;j<=4;j+=2)fit(swapped,j*step/4);
+      }
+      candidates.sort((a,b)=>a.score-b.score);
+      out.push(...candidates[0].result);
+    }
+    return out;
+  }
+  function labelsAndPins(pen,boxes,nodes,dpr){
+    for(const {x,y,width,side,node:n} of boxes){
+      const X=x-side*width/2,Y=y;
+      const d=side*8*dpr;
+      pen.line(n.x,n.y,X-d,Y,1.45*dpr,ink,.72);
+      pen.line(n.x,n.y,X-d,Y,.85*dpr,n.disrupted?warn:white,.52);
+      pen.line(X-d,Y,X,Y,1*dpr,ink,.72);
+    }
+    for(const n of nodes.filter(n=>n.visible).sort((a,b)=>a.priority-b.priority)){
+      const c=n.disrupted?warn:good,r=dpr*(n.selected?5.45:n.disrupted?5.7:3.5);
+      if(n.selected||n.disrupted){
+        pen.circle(n.x,n.y,r*2.3,c,.16);
+        pen.circle(n.x,n.y,r*1.65,c,.25);
+      }
+      pen.circle(n.x,n.y,r+2*dpr,ink);
+      pen.circle(n.x,n.y,r+1*dpr,white);
+      pen.circle(n.x,n.y,r,n.disrupted?warn:n.selected?[0,171,146]:c);
+      pen.circle(n.x,n.y,r*.45,ink);
+    }
+    for(const {x,y,high,width,s,node:n} of boxes){
+      const c=n.disrupted?orange:n.selected?green:ink;
+      const q=x-width/2,r=y-high/2;
+      pen.rect(q,r+1.5*dpr,width,high,4*dpr,ink,.16);
+      pen.rect(q-1,r-1,width+2,high+2,4*dpr,white,.68);
+      pen.rect(q,r,width,high,4*dpr,c);
+      code(pen,n.id.slice(0,6),x,y,s);
+    }
+  }
+  function create(canvas){
+    const ctx=canvas.getContext('2d');
+    if(!ctx)throw Error('The network globe requires a 2D canvas.');
+    const bindings=[],fingers=new Map();
+    let lon=0,lat=0,mag=1,atlas,callback,frame,nodes=[],boxes=[],dpr=1;
+    let moved=false,dead=false,scheduled=false,started=null;
+    function paint(){
+      if(dead||!atlas||!canvas.clientWidth||!canvas.clientHeight)return;
+      const W=canvas.clientWidth,H=canvas.clientHeight;
+      dpr=min(2,max(1,root.devicePixelRatio||1),sqrt(2200000/(W*H)));
+      const w=Math.round(W*dpr),h=Math.round(H*dpr),cx=w/2,cy=h/2;
+      const r=min(w*.443,max(w*.31,w*.50-54*dpr),h*.464)*mag;
+      if(canvas.width!==w)canvas.width=w;
+      if(canvas.height!==h)canvas.height=h;
+      if(!frame||frame.width!==w||frame.height!==h||frame.r!==r){
+        const base=ctx.createImageData(w,h);
+        background(base,cx,cy,r);
+        frame={base,width:w,height:h,r,image:ctx.createImageData(w,h)};
+      }
+      const image=frame.image;
+      image.data.set(frame.base.data);
+      const brush=pen(image),view=camera(cx,cy,r,lon,lat);
+      paintMap(brush,view,r,dpr);
+      const maxWeight=max(1,...atlas.lanes.map(l=>l.volume));
+      for(const lane of atlas.lanes){
+        const width=lane.disrupted?3.4:(1.65+sqrt(lane.volume/maxWeight)*.8);
+        paintLane(brush,lane.points.map(view),lane.disrupted?warn:good,width*dpr,dpr);
+      }
+      nodes=atlas.hubs.map(hub=>{
+        const p=view(hub.pos);
+        const disrupted=hub===atlas.delay?.start,selected=hub===atlas.selected;
+        const visible=p.visible&&p.x>=0&&p.y>=0&&p.x<w&&p.y<h;
+        return {...p,id:hub.id,disrupted,selected,visible,priority:selected?3:disrupted?2:1,side:p.x<cx?-1:1};
+      });
+      boxes=labels(nodes,w,h,dpr,r);labelsAndPins(brush,boxes,nodes,dpr);
+      ctx.putImageData(image,0,0);
+    }
+    function queue(){
+      if(scheduled||dead)return;
+      if(!root.requestAnimationFrame)return paint();
+      scheduled=true;root.requestAnimationFrame(()=>{scheduled=false;paint();});
+    }
+    function project(id){
+      const n=nodes.find(n=>n.id===id);
+      return n?{x:n.x/dpr,y:n.y/dpr,visible:n.visible}:null;
+    }
+    function pick(x,y){
+      x*=dpr;y*=dpr;
+      for(const b of boxes)
+        if(abs(x-b.x)<=b.width/2&&abs(y-b.y)<=b.high/2)return b.node.id;
+      let best=null,d=13*dpr;
+      for(const n of nodes)if(n.visible){
+        const len=hypot(x-n.x,y-n.y);
+        if(len<d){d=len;best=n.id;}
+      }
+      return best;
+    }
+    function reset(){
+      if(!atlas)return;
+      mag=1;lon=atlas.lon;lat=atlas.lat;paint();
+    }
+    function draw(model){
+      const first=!atlas;
+      atlas=prepare(model);callback=model.onPick;
+      if(first)reset();else paint();
+    }
+    function focus(id){
+      const h=atlas?.byId.get(id);
+      if(!h)return false;
+      lon=h.lon;lat=h.lat;mag=max(1,mag);paint();return true;
+    }
+    function zoom(factor){
+      if(!(factor>0&&Number.isFinite(factor)))return;
+      mag=clamp(mag*factor,.66,4.5);paint();
+    }
+    function rotate(x,y){
+      lon=((lon+x+180)%360+360)%360-180;lat=clamp(lat+y,-90,90);
+    }
+    function handle(name,fn,opts){
+      canvas.addEventListener(name,fn,opts);
+      bindings.push([name,fn,opts]);
+    }
+    const local=e=>{
+      const b=canvas.getBoundingClientRect();
+      return {x:e.clientX-b.left,y:e.clientY-b.top};
+    };
+    const pinch=()=>{
+      const [a,b]=[...fingers.values()];return b?hypot(a.x-b.x,a.y-b.y):0;
+    };
+    handle('pointerdown',e=>{
+      if(e.button!==0||dead)return;
+      const p=local(e);
+      if(fingers.size)moved=true;else{started=p;moved=false;}
+      fingers.set(e.pointerId,p);canvas.setPointerCapture?.(e.pointerId);
+    });
+    handle('pointermove',e=>{
+      const p=local(e),last=fingers.get(e.pointerId);
+      if(!last){
+        if(canvas.style)canvas.style.cursor=pick(p.x,p.y)?'pointer':'grab';
+        return;
+      }
+      const prev=pinch();
+      fingers.set(e.pointerId,p);
+      if(fingers.size>1){
+        if(prev>0)mag=clamp(mag*pinch()/prev,.66,4.5);
+      }else{
+        moved=moved||hypot(p.x-started.x,p.y-started.y)>4;
+        if(!moved)return;
+        const k=115/max(1,min(canvas.clientWidth,canvas.clientHeight)*mag);
+        rotate((last.x-p.x)*k,(p.y-last.y)*k);
+      }
+      queue();
+    });
+    handle('pointerup',e=>{
+      if(!fingers.delete(e.pointerId)||moved)return;
+      const p=local(e),id=pick(p.x,p.y);
+      if(id)callback?.(id);
+    });
+    for(const ev of ['pointercancel','lostpointercapture'])handle(ev,e=>fingers.delete(e.pointerId));
+    handle('wheel',e=>{
+      e.preventDefault();
+      mag=clamp(mag*Math.exp(clamp(-e.deltaY*.0013,-.3,.3)),.66,4.5);
+      queue();
+    },{passive:false});
+    handle('keydown',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey)return;
+      const moves={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,9],ArrowDown:[0,-9]};
+      const delta=moves[e.key];
+      if(delta){rotate(delta[0]/mag,delta[1]/mag);paint();}
+      else if(e.key==='+'||e.key==='=')zoom(1.2);
+      else if(e.key==='-')zoom(1/1.2);
+      else if(e.key==='Home')reset();
+      else if(e.key==='Enter'){
+        const center=nodes.filter(n=>n.visible).sort((a,b)=>b.depth-a.depth)[0];
+        if(center)callback?.(center.id);
+      }else return;
+      e.preventDefault();
+    });
+    const resize=root.ResizeObserver?new root.ResizeObserver(queue):null;
+    resize?.observe(canvas);
+    function destroy(){
+      dead=true;resize?.disconnect?.();fingers.clear();
+      for(const args of bindings)canvas.removeEventListener?.(...args);
+      frame=atlas=callback=null;boxes=[];nodes=[];
+    }
+    return {draw,focus,reset,zoom,project,pick,destroy};
+  }
+  return Object.freeze({create,arc,vector});
+});
+
+
+;
+// Explain a courier decision using the original trace on each timetable.
+// No scene coordinates determine operational timing or outcomes.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./recovery.js'));
+  else root.ShiftIncident=make(root.ShiftRecovery);
+})(globalThis,function(R){
+  'use strict';
+  const fmt=n=>n.toLocaleString('en-US');
+  const cash=n=>(n<0?'−':'')+'$'+fmt(Math.abs(n));
+  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const name={onTime:'On time',late:'Late',noConnection:'No connection',refused:'Intake refused',closed:'Hub closed',unfinished:'Unfinished'};
+  const get=(a,id)=>a.find(x=>x.id===id);
+  const elapsed=ms=>Math.abs(ms)<60000?(Math.abs(ms)/1000).toFixed(3)+' s':(Math.abs(ms)/60000).toFixed(1)+' min';
+  function clock(network,at,hub,full=false){
+    if(at==null)return '—';
+    const d=new Date(Date.parse(network.start)+at);
+    const z=get(network.hubs,hub)?.zone||'UTC';
+    return new Intl.DateTimeFormat('en-GB',{timeZone:z,hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit',
+      ...(full?{day:'2-digit',month:'short',fractionalSecondDigits:3,timeZoneName:'shortOffset'}:{})}).format(d);
+  }
+  function witness(report,plan){
+    if(plan.lost)return plan.lostIds[0];
+    if(plan.gained)return plan.gainedIds[0];
+    const feeder=get(report.network.legs,report.options.upstream);
+    const traverses=new Set(report.network.services.filter(s=>s.route.some((v,i)=>v===feeder.from&&s.route[i+1]===feeder.to)).map(s=>s.id));
+    const a=plan.result.parcels;
+    return (a.find(p=>traverses.has(p.service)&&p.status!=='onTime')||a.find(p=>traverses.has(p.service))||a[0]).id;
+  }
+  function explain(report,id,parcelId){
+    const plan=get(report.plans,id),base=report.plans[0];
+    if(!plan)throw Error('Choose a plan.');
+    const {before,after}=R.trace(report,id,parcelId??witness(report,plan));
+    const connection=get(base.result.legs,report.options.connection);
+    const booked=(p,h)=>p.trace.find(x=>x.hub===h&&x.event==='booked')?.leg;
+    const route=get(report.network.services,before.service).route;
+    const changed=route.find(h=>booked(before,h)!==booked(after,h));
+    const hub=changed||[connection.from,...route].find(h=>before.trace.some(t=>t.hub===h&&t.event==='ready'))||before.hub;
+    const other=after.status==='onTime'&&before.status!=='onTime'?booked(after,hub):booked(before,hub);
+    function detail(p,source){
+      const legs=source.result.legs;
+      const event=t=>p.trace.find(x=>x.hub===hub&&x.event===t);
+      const intake=event('inbound')?.at,ready=event('ready')?.at;
+      const trip=get(legs,booked(p,hub));
+      const target=route[route.indexOf(hub)+1];
+      const requested=hub===connection.from&&target===connection.to?connection.id:other;
+      const planned=get(legs,requested)||legs.filter(x=>x.from===hub&&x.to===target&&!x.cancelled).sort((a,b)=>a.closeMs-b.closeMs)[0];
+      const intended=trip?.id===source.relief?trip:planned;
+      const cutoff=intended?.closeMs,loaded=!!trip&&trip===intended;
+      const denied=p.trace.find(x=>x.event==='full'&&x.leg===intended?.id);
+      const margin=cutoff!=null&&ready!=null?cutoff-ready:null;
+      const completed=['late','onTime'].includes(p.status);
+      let decision;
+      if(ready==null)decision=event('inbound')?'No onward handoff at '+hub:'Did not reach '+hub;
+      else if(!intended)decision='No departure scheduled';
+      else if(loaded)decision='Booked on '+trip.id+' · '+elapsed(margin)+' to spare';
+      else if(margin<0)decision='Missed '+intended.id+' cutoff by '+elapsed(margin);
+      else if(denied)decision=intended.id+' full · '+(denied.reason||'no slots');
+      else if(trip)decision='Booked on '+trip.id;
+      else decision='No onward booking';
+      const at=[intake,ready,cutoff,p.end];
+      const facts=[intake==null?'Did not reach '+hub:'Entered '+hub+' for processing',
+        ready==null?'No dispatch scan':('Ready after '+elapsed(ready-intake)+' at '+hub),decision,
+        completed?(p.hub+' · '+(p.end===p.due?'Exactly on deadline':elapsed(p.end-p.due)+(p.end<p.due?' before deadline':' late'))):name[p.status]+' at '+p.hub];
+      return {p,hub,trip:trip?.id,planned:intended?.id,loaded,margin,decision,at,facts,completed};
+    }
+    return {id:before.id,service:before.service,route,hub,before:detail(before,base),after:detail(after,plan)};
+  }
+
+  // Re-evaluate all four actions when the reported feeder delay changes.
+  // These are conditional decisions, with no probability or expected value assigned to scenarios.
+  function delays(report){
+    const delay=get(report.network.legs,report.options.upstream).delay;
+    return [...new Set([0,...[-20,-10,-5,0,5,10,20,30].map(x=>Math.max(0,Math.min(43200,delay+x)))])].sort((a,b)=>a-b);
+  }
+  function* scenarios(report,times=delays(report)){
+    if(!Array.isArray(times)||times.length<2||times.length>12||new Set(times).size!==times.length||
+      !times.every(v=>Number.isInteger(v)&&v>=0&&v<=43200))throw Error('Choose 2–12 distinct delays in minutes.');
+    const net=report.network,o=report.options,rows=[];
+    let done=0;
+    for(const delay of times.slice().sort((a,b)=>a-b)){
+      const gen=R.steps({...net,legs:net.legs.map(l=>l.id===o.upstream?{...l,delay}:l)},o);
+      let x=gen.next();
+      while(!x.done){
+        yield {done:++done,total:4*times.length,label:delay+' min · '+x.value.label};x=gen.next();
+      }
+      rows.push({delay,best:x.value.best.id,plans:x.value.plans.map(p=>({id:p.id,onTime:p.onTime,gained:p.gained,lost:p.lost,value:p.value,cost:p.cost,eligible:p.eligible}))});
+    }
+    return rows;
+  }
+  const stressCsv=rows=>['delay_min,best,plan,on_time,gained,lost,cost_usd,value_usd,within_limits',
+    ...rows.flatMap(t=>t.plans.map(p=>[t.delay,t.best,p.id,p.onTime,p.gained,p.lost,p.cost,p.value,Number(p.eligible)].join(',')))].join('\n')+'\n';
+  function brief(report,id,source,rows){
+    const p=get(report.plans,id),{options:o,network:n,best}=report,up=get(n.legs,o.upstream),c=get(n.legs,o.connection);
+    const out=p.result.legs.filter(t=>t.id===c.id||t.id===p.relief);
+    function table(labels,body){
+      return '<table><thead><tr>'+labels.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+
+        body.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+    }
+    const heading=(label,v)=>'<div>'+esc(label)+'<b>'+esc(v)+'</b></div>';
+    const issue=p.eligible?p.id===best.id?'Best estimated value among four configured plans':'Alternative for review':'Outside limits · '+p.flags.join(' · ');
+    return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+      '<title>Parcel Shift · '+esc(n.name)+'</title><style>body{color:#172f3c;font:14px/1.5 system-ui;margin:4% auto;width:92%;max-width:980px}h1,h2{line-height:1.15;letter-spacing:-.04em}h2{margin-top:28px;font-size:18px}p{color:#465b68}small{font-weight:bold;color:#067966}section{display:flex;flex-wrap:wrap;gap:14px;border-block:1px solid #ccd;padding:12px 0}div{flex:1}b{display:block;font-size:22px}table{width:100%;border-collapse:collapse;text-align:right;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid #dde3e4;overflow-wrap:anywhere}td:first-child,th:first-child{text-align:left}tr{break-inside:avoid}h2{break-after:avoid}@media print{body{font-size:11px;width:100%;margin:0}td,th{padding:3px}table{font-size:10px}}@media(max-width:640px){table{display:block;overflow:auto}}</style>'+
+      '<small>PARCEL SHIFT &nbsp; / &nbsp; SCENARIO REVIEW &nbsp; / &nbsp; '+esc(source)+'</small>'+
+      '<h1>'+esc(up.from+' → '+up.to+' · '+up.delay+' min delay')+'</h1><p>'+esc(n.name+' · '+n.start+' · '+fmt(p.offered)+' parcels')+'</p>'+
+      '<h2>'+esc(p.label+' · '+issue)+'</h2><section>'+heading('On time',fmt(p.onTime))+heading('Gained',fmt(p.gained))+heading('New misses',fmt(p.lost))+heading('Cost',cash(p.cost))+heading('Net estimate',cash(p.value))+'</section>'+
+      '<p>Selected timetable in origin local time. Confirm capacity, staffing and onward schedules before dispatch.</p>'+
+      table(['Departure','Lane','Loading cutoff','Departs','Slots'],out.map(t=>[t.id,t.from+' → '+t.to,clock(n,t.closeMs,t.from,true),clock(n,t.departMs,t.from,true),fmt(t.capacity)]))+
+      '<h2>Alternatives</h2>'+table(['Plan','On time','Gained','Lost','Cost','Net','Within limits'],report.plans.map(x=>[x.label,fmt(x.onTime),fmt(x.gained),fmt(x.lost),cash(x.cost),cash(x.value),x.eligible?'Yes':'No']))+
+      '<p>'+esc('Best configured plan · '+best.label+'. An avoided miss is valued at '+cash(o.missCost)+', holding costs '+cash(o.holdPerMinute)+' per minute and a relief trip costs '+cash(o.extraCost)+'. Budget '+cash(o.budget)+', at most '+fmt(o.maxLost)+' new misses. '+(o.protectPriority<0?'No priority protection.':'Priority numbers through '+o.protectPriority+' are protected.'))+'</p>'+
+      '<h2>Service commitments</h2>'+table(['Service','Route','Before','After','Gained','Lost','Open'],p.services.map((s,i)=>[s.id,n.services[i].route.join(' → '),s.before,s.onTime,s.gained,s.lost,s.undelivered]))+
+      '<p>'+esc(fmt(p.late)+' late · '+fmt(p.stranded)+' stranded · '+fmt(p.closed)+' closed · '+fmt(p.refused)+' refused · '+fmt(p.unfinished)+' unfinished. Among parcels handed off in both runs, '+fmt(p.delayed)+' finish later.')+'</p>'+
+      (rows?'<h2>Other possible feeder delays</h2>'+table(['Delay','Best of four','Current on time','Selected on time','New misses','Net estimate'],rows.map(r=>{
+        const k=get(r.plans,id);return [r.delay+' min',get(report.plans,r.best).label,r.plans[0].onTime,k.onTime,k.lost,cash(k.value)];
+      })):'<p>Other feeder delays have not been tested for this report.</p>')+
+      '<p>Planning simulation only. Amounts are assumptions in USD. Delivery means final modeled hub handoff. A service loss is a previously on-time parcel that now misses its promise. Revenue, customer compensation, available vehicles and regulatory feasibility require independent review. No dispatch was issued.</p></html>';
+  }
+  return Object.freeze({clock,witness,explain,scenarios,delays,stressCsv,brief,name,cash,elapsed});
+});
+
+;
+// A finite comparison of interventions. No clock advances while the report is open.
+(function(root){
+  'use strict';
+  const N=ShiftNetwork,R=ShiftRecovery,A=ShiftIncident,I=ShiftInternational,M=ShiftManifest;
+  const {name:state,cash,clock}=A;
+  const get=(a,id)=>a.find(x=>x.id===id);
+  const stages=['inbound','sort','gate','arrival'],stageNames=['Intake','Ready','Cutoff','Outcome'];
+  const cameras=['Overview','Low','Sort','Gate'];
+  function create(api){
+    const {$,txt,html,on,change,show,disable,press,dialog,close,esc,number,opt,btn,num,sign,numeric,download,readFile,attempt}=api;
+    const visual=ShiftHubScene.create($('rcHubCanvas'));
+    let geo=null,active=false,isGeo=false,picked,step=2,variant=false;
+    let report,plan,pair,net,o,up,line,coords,refs,source,scenarios=null,holds=null,observed=null;
+    const control=(id,label,css='link')=>'<button id="'+id+'" class="'+css+'">'+esc(label)+'</button>';
+    const chips=items=>'<div class="scorecards">'+items.map(([k,v])=>'<div>'+esc(k)+'<b>'+esc(v)+'</b></div>').join('')+'</div>';
+    const wrap=html=>'<div class="line netActions">'+html+'</div>';
+    const table=(labels,rows)=>'<div class="overflow"><table class="ledger"><thead><tr>'+labels.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    const ref=id=>refs?refs[id-1]:'#'+id;
+    const save=(name,data)=>download(name+'.json',JSON.stringify(data,null,2));
+    const hub=id=>get(net.hubs,id);
+    const sized=(n,unit)=>num(n)+' '+unit+(n===1?'':'s');
+    const stressName=id=>get(report.plans,id).label;
+    const scope=()=>({source,refs,coords});
+    const exportPairs=()=>download('shipment-impact.csv',refs?M.writePairs(report,plan.id,refs):R.csv(report,plan.id));
+    const labelTime=(at,id)=>clock(net,at,id,true);
+    function mount(r,dataset){
+      report=r;net=r.network;o=r.options;
+      ({source,coords,refs}=dataset);
+      up=get(net.legs,o.upstream);line=get(net.legs,o.connection);picked=line.from;
+      holds=scenarios=observed=null;
+      txt('rcTitle',hub(up.from).name+' → '+hub(up.to).name);
+      txt('rcDelay',up.delay?up.delay+' min late':'On schedule');
+      $('rcDelay').classList.toggle('good',up.delay===0);
+      txt('rcContext',source+' · '+sized(net.hubs.length,'hub')+' · '+sized(r.best.offered,'parcel')+' · '+net.start.slice(0,10)+' UTC');
+      txt('rcDisclosure',source+' · Modeled hub handoffs · No live dispatch');
+      html('rcHubSelect',net.hubs.map(h=>opt(h.id,h.id+' · '+h.name,picked)).join(''));
+      $('rcHubSelect').value=picked;
+      const mapped=coords.length===net.hubs.length;
+      txt('rcGlobeView',mapped?'Global routes':'Hub totals');
+      geo?.destroy();geo=null;
+      choose(r.best.id);
+      if(isGeo)mapView(true);
+    }
+    function draw(){
+      if(!active||!pair)return;
+      if(isGeo){drawGeo();return;}
+      const side=variant?pair.after:pair.before;
+      // A representative parcel changes position only at explicit milestones.
+      visual.draw({stage:stages[step],progress:step===0?.4:step===1?.7:1,loaded:side.loaded,variant});
+      txt('rcLocation',pair.hub+'  /  '+hub(pair.hub).name+' · Schematic');
+      txt('rcParcel','Parcel '+ref(pair.id)+' · '+pair.service+' ↗');
+      txt('rcFact',side.facts[step]);
+      $('rcFact').classList.toggle('bad',step===2?!side.loaded:step===3&&side.p.status!=='onTime');
+      press('rcBefore',!variant);press('rcAfter',variant);
+      for(let i=0;i<4;i++){
+        const node='rcM'+i;
+        const local=i===3?side.p.hub:pair.hub;
+        const t=side.at[i];
+        html(node,'<span>'+stageNames[i]+' · '+esc(local)+'</span><b>'+esc(clock(net,t,local))+'</b>');
+        $(node).setAttribute('title',labelTime(t,local));press(node,i===step);
+      }
+      txt('rcNote',step===3?'Destination promise · '+labelTime(side.p.due,pair.route.at(-1)):'Local times · Drag to orbit, scroll to zoom');
+    }
+    function camera(next){
+      for(const k of cameras)press('rc'+k,k===next);
+      visual.view(next.toLowerCase());draw();
+    }
+    function mapView(value){
+      isGeo=value;show('rcLocation',!value);
+      for(const k of ['rcGeography','rcHubSelect'])show(k,isGeo);
+      for(const k of ['rcCam','rcHubCanvas','rcEvidence'])show(k,!isGeo);
+      show('rcGlobeCanvas',isGeo&&coords.length>0);show('rcNoMap',isGeo&&!coords.length);
+      show('rcOut',!isGeo||coords.length>0);show('rcIn',!isGeo||coords.length>0);
+      press('rcHubView',!isGeo);press('rcGlobeView',isGeo);draw();
+    }
+    function drawGeo(){
+      const h=get(plan.result.hubs,picked);
+      if(!h)return;
+      if(coords.length){
+        geo??=ShiftGlobe.create($('rcGlobeCanvas'));
+        geo.draw({hubs:coords,legs:plan.result.legs.filter(t=>!t.cancelled).map(t=>({id:t.id,from:t.from,to:t.to,volume:t.loaded})),
+          selected:picked,disrupted:up.delay?up.id:null,onPick:id=>{picked=id;$('rcHubSelect').value=id;drawGeo();}});
+      }else{
+        html('rcNoMap','<p>Locations are unknown. Showing modeled hub counts. Add coordinates in Open data to plot routes.</p>'+
+          table(['Hub','Intake','Handed off','No connection'],plan.result.hubs.map(x=>[esc(x.id),num(x.arrivals),num(x.handed),num(x.noConnection)])));
+      }
+      const n=hub(picked);txt('rcLocation',net.hubs.length+' hubs · '+plan.result.legs.filter(t=>!t.cancelled).length+' departures');
+      txt('rcPlace',n.name+' · '+picked);
+      html('rcHubStats',[['Arrivals',h.arrivals],['Handled',h.handed],['Loaded',h.loaded],['Stranded',h.noConnection]].map(([k,v])=>'<div>'+k+'<b>'+num(v)+'</b></div>').join(''));
+      txt('rcGeoNote',plan.label+' · '+n.zone+' · '+num(h.closed+h.refused+h.unfinished)+' closed, refused or unfinished. Each transfer counts at its hub.');
+      disable('rcInspect',!h.arrivals||h.arrivals===h.closed);
+    }
+    function pickParcel(id){
+      pair=A.explain(report,plan.id,id);
+      step=2;variant=pair.before.p.status==='onTime'&&pair.after.p.status!=='onTime';
+      draw();
+    }
+    function choose(id){
+      plan=get(report.plans,id);
+      const best=plan.id===report.best.id;
+      const trip=get(plan.result.legs,plan.relief||line.id);
+      txt('rcLane',line.from+' → '+line.to+'  ·  '+clock(net,trip.departMs,line.from).slice(0,5)+' local  ·  '+num(trip.loaded)+' / '+num(trip.capacity)+' slots');
+      txt('rcCall',best?'Best of four · '+plan.label:plan.eligible?'Review · '+plan.label:'Outside limits · '+plan.label);
+      txt('rcNet',sign(plan.net));txt('rcNetLabel',plan.net===0?'change in on-time parcels':plan.net>0?'more on time':'fewer on time');
+      html('rcCounts','<span>'+num(plan.before)+' → '+num(plan.onTime)+' on time</span><span>'+num(plan.offered)+' total</span>');
+      const size=x=>100*x/plan.offered;
+      html('rcBars','<i style="width:'+size(plan.before-plan.lost)+'%"></i><i style="width:'+size(plan.gained)+'%"></i><i style="width:'+size(plan.lost)+'%"></i>');
+      txt('rcRisk',num(plan.gained)+' recovered · '+num(plan.lost)+' newly missed · '+num(plan.missed)+' total misses');
+      html('rcPlans',report.plans.map(p=>'<button class="rcGrid" id="rcPlan-'+p.id+'" aria-pressed="'+(id===p.id)+'"><span><i></i>'+esc(p.label)+(p.id===report.best.id?' <em>Best</em>':!p.eligible?' <em class="blocked">Limit</em>':'')+'</span><span>'+num(p.onTime)+'</span><span>'+cash(p.cost)+'</span></button>').join(''));
+      report.plans.forEach(p=>on('rcPlan-'+p.id,()=>attempt(()=>choose(p.id))));
+      txt('rcPolicy',!plan.eligible?plan.flags.join(' · '):'Budget '+cash(o.budget)+' · '+num(o.maxLost)+' new misses allowed · '+cash(o.missCost)+' per avoided miss');
+      $('rcPolicy').classList.toggle('bad',!plan.eligible);
+      txt('rcValue',cash(plan.value));$('rcValue').classList.toggle('bad',plan.value<0);
+      txt('rcServiceNote',plan.label+' compared with the original schedule. Each parcel counts once.');
+      const rows=plan.services.slice().sort((a,b)=>(b.lost+b.gained)-(a.lost+a.gained)||b.offered-a.offered).slice(0,5);
+      renderServices(rows,'rcServices');
+      txt('rcTotals',num(plan.late)+' late · '+num(plan.stranded)+' stranded · '+num(plan.refused)+' refused · '+num(plan.closed)+' closed · '+num(plan.unfinished)+' unfinished');
+      pickParcel();
+      if(!isGeo)camera('Overview');
+    }
+    function renderServices(rows,target){
+      html(target,table(['Service','Route','Parcels','On time before','On time after','Recovered','New misses',''],rows.map((s,i)=>{
+        const service=get(net.services,s.id);
+        return [esc(s.id),esc(service.route.join(' → ')),num(s.offered),num(s.before),num(s.onTime),'<span class="good">'+num(s.gained)+'</span>',
+          '<span class="'+(s.lost?'bad':'')+'">'+num(s.lost)+'</span>',control(target+'Row'+i,'Inspect ↗')];
+      })));
+      rows.forEach((s,i)=>on(target+'Row'+i,()=>lookup(s.id,s.lost?'loss':s.gained?'gain':'all')));
+    }
+    function journey(id){
+      const path=pair.id===id?pair:A.explain(report,plan.id,id);
+      const {before:b,after:a}=path;
+      const events={inbound:'At hub',intake:'Inducted',ready:'Ready',booked:'Loading closed',depart:'Departed',land:'Arrived',full:'No capacity',...state};
+      const render=x=>'<h3>'+esc(x===b?'Original timetable':plan.label)+'</h3><div class="tip '+(x.p.status==='onTime'?'':'warn')+'">'+esc(x.decision)+'<br>'+esc(x.facts[3])+'</div>'+
+        table(['Hub','Event','Local time'],x.p.trace.map(t=>[esc(t.hub),esc((events[t.event]||t.event)+(t.leg?' · '+t.leg:'')),esc(labelTime(t.at,t.hub))]));
+      dialog('Parcel '+ref(id)+' · '+path.service,
+        wrap(control('rcLookupBack','← Find another')+control('rcSee','Inspect in 3D','dark'))+
+        '<p>'+esc(path.route.join(' → '))+' · Promise '+esc(labelTime(b.p.due,path.route.at(-1)))+'</p>'+
+        '<div class="rcPair">'+renderWrap(b)+renderWrap(a)+'</div><p class="fine">Handoffs are simulated. Each time is shown in the event hub’s zone. A route can cross midnight.</p>',true);
+      function renderWrap(x){return '<div>'+render(x)+'</div>';}
+      on('rcLookupBack',()=>lookup(path.service));
+      on('rcSee',()=>{close();pickParcel(id);mapView(false);camera('Gate');window.scrollTo(0,0);});
+    }
+    function lookup(service='',filter='all'){
+      dialog('Shipment outcomes','<div class="netChoice"><label>Parcel or reference<input type="search" id="rcQuery" placeholder="Search shipments"></label><label>Service<select id="rcSvc">'+
+        opt('','All services',service)+net.services.map(s=>opt(s.id,s.id,service)).join('')+'</select></label>'+
+        '<label>Result<select id="rcFilter">'+[['all','All parcels'],['gain','Recovered'],['loss','New misses'],['miss','Still missed'],['slower','Slower handoff']].map(([k,v])=>opt(k,v,filter)).join('')+'</select></label></div>'+
+        '<div id="rcRows"></div>'+wrap(control('rcPairs','Export all outcomes ↗')),true);
+      on('rcPairs',exportPairs);
+      function render(page=0){
+        const key=$('rcQuery').value.trim().replace(/^#/,'').toUpperCase(),s=$('rcSvc').value,f=$('rcFilter').value;
+        const before=report.plans[0].result.parcels;
+        const rows=plan.result.parcels.filter(p=>{
+          const b=before[p.id-1],was=b.status==='onTime',is=p.status==='onTime';
+          return (!s||p.service===s)&&(!key||ref(p.id).toUpperCase().includes(key))&&
+            (f==='all'||f==='gain'&&!was&&is||f==='loss'&&was&&!is||f==='miss'&&!was&&!is||
+            f==='slower'&&(was||b.status==='late')&&(is||p.status==='late')&&p.end>b.end);
+        });
+        const offset=page*12,section=rows.slice(offset,offset+12);
+        html('rcRows',table(['Reference','Service','Before','After','Final hub'],section.map(p=>[control('rcFind'+p.id,ref(p.id)+' ↗'),esc(p.service),
+          state[before[p.id-1].status],state[p.status],esc(p.hub)]))+
+          '<div class="line"><button id="rcPrev">Previous</button><span>'+(section.length?(offset+1)+'–'+(offset+section.length)+' of '+num(rows.length):'No matches')+'</span><button id="rcNext">Next</button></div>');
+        disable('rcPrev',!page);disable('rcNext',offset+12>=rows.length);
+        on('rcNext',()=>render(page+1));on('rcPrev',()=>render(page-1));
+        for(const p of section)on('rcFind'+p.id,()=>attempt(()=>journey(p.id)));
+      }
+      $('rcQuery').oninput=()=>render();change('rcSvc',()=>render());change('rcFilter',()=>render());render();
+    }
+    function work(title,gen,callback,back){
+      dialog(title,'<p id="rcStatus" role="status">Computing the original schedule…</p><div class="bar"><i id="rcBar"></i></div><p class="fine">Close to cancel. The current analysis stays available.</p>'+control('rcReturn','← Back'));
+      const token=$('rcStatus');
+      on('rcReturn',back||close);
+      function tick(){
+        if(!$('modal').open||$('rcStatus')!==token)return;
+        attempt(()=>{
+          const x=gen.next();
+          if(x.done){callback(x.value);return;}
+          const {done,total,label}=x.value;
+          txt('rcStatus',done+' of '+total+' · '+label);$('rcBar').style.width=100*done/total+'%';setTimeout(tick,0);
+        });
+      }
+      setTimeout(tick,0);
+    }
+    function compare(project,options,dataset=scope(),back){
+      work('Comparing four schedules',R.steps(project,options),r=>{
+        close();mount(r,dataset);window.scrollTo(0,0);
+      },back);
+    }
+    function settings(cfg=net,current=o,data=scope()){
+      const pairs=ShiftStress.pairs(cfg);
+      if(!pairs.length)throw Error('Recovery needs two consecutive active departures on one service.');
+      const pos=Math.max(0,pairs.findIndex(x=>x.upstream===current.upstream&&x.connection===current.connection));
+      const leg=id=>get(cfg.legs,id);
+      const fields=[['hold','Hold · min',1,1440],['extraAfter','Extra trip after original · min',1,1440],['extraSlots','Extra trip · slots',1,100000],
+        ['holdPerMinute','Holding cost · USD/min',0,1e6,.01],['extraCost','Extra trip cost · USD',0,1e6,.01],['missCost','Avoided miss · USD',0,1e6,.01],
+        ['budget','Budget · USD',0,1e9,.01],['maxLost','Maximum new misses',0,100000],['protectPriority','Protect priority ≤ · −1 disables',-1,99]];
+      const selected=()=>pairs[Number($('rcPair').value)];
+      dialog('Edit the disruption','<p>'+esc(cfg.name)+' · Prices and capacity are assumptions. All alternatives use exactly the same shipment arrivals and promises.</p>'+
+        '<div class="netChoice"><label>Feeder and connection<select id="rcPair">'+pairs.map((p,i)=>{
+          const a=leg(p.upstream),b=leg(p.connection);
+          return opt(i,a.from+' → '+a.to+' → '+b.to+' · '+a.id+' / '+b.id,pos);
+        }).join('')+'</select></label>'+number('rcLag','Feeder delay · min',leg(pairs[pos].upstream).delay,0,43200)+'</div>'+
+        '<div class="fields three">'+fields.map(([k,n,a,b,s])=>number('rc-'+k,n,current[k],a,b,s)).join('')+'</div>'+
+        '<p class="fine">The hold moves the loading cutoff. A delay to a booked feeder does not reopen it. The extra trip copies the connection’s transit time, loading lead, unloading and any mass or volume limits. Net estimate equals the change in on-time handoffs times the value of one avoided miss, less operating cost.</p>'+
+        btn('rcRun','Compare four schedules','dark'),true);
+      change('rcPair',()=>{$('rcLag').value=leg(selected().upstream).delay;});
+      on('rcRun',()=>attempt(()=>{
+        const p=selected(),delay=numeric('rcLag');
+        const params={...p,...Object.fromEntries(fields.map(([k])=>[k,numeric('rc-'+k)]))};
+        compare({...cfg,legs:cfg.legs.map(t=>t.id===p.upstream?{...t,delay}:t)},params,data,()=>settings(cfg,current,data));
+      }));
+    }
+    function sensitivity(){
+      if(scenarios)return risk();
+      work('Recomputing every connection',A.scenarios(report),r=>{scenarios=r;risk();});
+    }
+    function risk(){
+      const values=scenarios.map(t=>get(t.plans,plan.id));
+      const failed=values.filter(p=>!p.eligible||p.value<0);
+      const worst=Math.min(...values.map(p=>p.value));
+      dialog('If the feeder delay changes',
+        '<p>Each row reruns all four schedules with a different delay on '+up.from+' → '+up.to+'. The last three columns track <b>'+esc(plan.label)+'</b> even when another option wins.</p>'+
+        '<div class="tip '+(failed.length?'warn':'')+'">'+(failed.length?failed.length+' of '+values.length+' cases exceed a limit or have negative estimated value.':'The selected plan stays within limits with nonnegative estimated value at every tested delay.')+' Lowest estimate · '+cash(worst)+'.</div>'+
+        table(['Delay','Best of four','Original','Selected','New misses','Net value'],scenarios.map((t,i)=>{
+          const p=values[i];
+          return [control('rcLag'+i,t.delay+' min ↗'),esc(stressName(t.best)),num(t.plans[0].onTime),num(p.onTime),num(p.lost),'<span class="'+(p.value<0||!p.eligible?'bad':'good')+'">'+cash(p.value)+(p.eligible?'':' · Limit')+'</span>'];
+        }))+
+        '<p class="fine">Choose a delay to make it the new scenario. Each case uses a fresh reference. These cases carry no probability weights. The best action depends on which delay is known at decision time.</p>'+
+        wrap(control('rcSaveStress','All cases CSV')+control('rcRiskBrief','Decision brief','dark')),true);
+      scenarios.forEach((t,i)=>on('rcLag'+i,()=>compare({...net,legs:net.legs.map(l=>l.id===up.id?{...l,delay:t.delay}:l)},o)));
+      on('rcSaveStress',()=>download('delay-scenarios.csv',A.stressCsv(scenarios)));on('rcRiskBrief',brief);
+    }
+    function sweep(){
+      if(holds)return boundary();
+      work('Checking each additional minute',R.holdSteps(report,Math.min(20,43200-line.depart)),r=>{holds=r;boundary();});
+    }
+    function boundary(){
+      const {rows,best}=holds,first=rows.find(t=>t.lost);
+      const limit=rows.length-1,max=Math.max(...rows.map(x=>Math.abs(x.value)),1);
+      dialog('How long should the connection wait?',
+        '<p>Hold '+esc(line.from+' → '+line.to)+' for 0–'+limit+' minutes without adding a trip. Each minute shifts loading and departure together.</p>'+
+        chips([['Best allowed hold',best.hold+' min'],['Newly on time',num(best.gained)],['New misses',num(best.lost)],['Net estimate',cash(best.value)]])+
+        '<div class="rcSweep">'+rows.map(x=>'<button id="rcWait'+x.hold+'" class="'+(!x.eligible?'stop':x.value<0?'debit':'')+'" aria-label="'+x.hold+' min, '+cash(x.value)+', '+x.lost+' new misses" aria-pressed="'+(x.hold===best.hold)+'"><i style="height:'+Math.max(2,Math.abs(x.value)/max*73)+'px"></i><span>'+x.hold+'</span></button>').join('')+'</div>'+
+        '<div class="fine">Bar height shows absolute net value · Green is nonnegative, gray is negative, orange exceeds a limit.</div><div id="rcWaitDetail" class="tip"></div>'+
+        (first?'<p>The first new miss occurs at <b>'+first.hold+' min</b>. '+control('rcFirstLoss','Trace the affected parcel ↗')+'</p>':'<p>No previously on-time parcel misses its promise in the tested range.</p>')+
+        wrap(control('rcHoldCsv','Export trials')+control('rcLoadHold','Compare this hold','dark'))+
+        '<p class="fine">Choosing a hold reruns the full four-way comparison. A plan outside your limits can be inspected but cannot be exported as a dispatch proposal.</p>',true);
+      function examine(t){
+        rows.forEach(x=>press('rcWait'+x.hold,x===t));
+        txt('rcWaitDetail',t.hold+' min · '+num(t.gained)+' gained · '+num(t.lost)+' lost · '+cash(t.cost)+' cost · '+cash(t.value)+' net'+(t.flags.length?' · '+t.flags.join(' · '):''));
+        txt('rcLoadHold',t.hold?'Compare '+t.hold+' min hold':'Inspect original');
+        on('rcLoadHold',()=>{if(!t.hold){choose('keep');close();}else compare(net,{...o,hold:t.hold});});
+      }
+      rows.forEach(t=>on('rcWait'+t.hold,()=>examine(t)));examine(best);
+      if(first)on('rcFirstLoss',()=>work('Tracing a missed connection',R.steps(net,{...o,hold:first.hold}),r=>{
+        const data=scope();close();mount(r,data);choose('hold');mapView(false);camera('Gate');journey(pair.id);
+      },boundary));
+      on('rcHoldCsv',()=>download('hold-times.csv',['hold_min,on_time,gained,lost,protected_lost,cost_usd,value_usd,within_limits',...rows.map(x=>[x.hold,x.onTime,x.gained,x.lost,x.protectedLost,x.cost,x.value,Number(x.eligible)].join(','))].join('\n')+'\n'));
+    }
+    function brief(){
+      const trips=plan.result.legs.filter(l=>l.id===line.id||l.id===plan.relief);
+      dialog('Decision brief',
+        '<p>'+esc(source)+' · '+esc(up.from+' → '+up.to)+' · '+up.delay+' min late · '+esc(plan.label)+'</p>'+
+        chips([['On time',num(plan.onTime)],['Recovered',num(plan.gained)],['New misses',num(plan.lost)],['Net estimate',cash(plan.value)]])+
+        '<div class="tip '+(!plan.eligible||plan.value<0?'warn':'')+'">'+esc(!plan.eligible?'Outside limits · '+plan.flags.join(' · '):plan===report.best?'Best estimated value of the four configured plans. Confirm the trip and staff are available.':'The highest eligible value comes from '+report.best.label+'.')+'</div>'+
+        table(['Trip','Loaded','Loading closes','Departs'],trips.map(t=>[esc(t.id),num(t.loaded)+' / '+num(t.capacity),esc(labelTime(t.closeMs,t.from)),esc(labelTime(t.departMs,t.from))]))+
+        '<p>'+num(plan.delayed)+' final handoffs are slower among parcels completed in both runs. '+num(plan.completedLosses)+' previously completed parcels no longer reach the final handoff.</p>'+
+        '<p class="fine">Assumed value · '+sign(plan.net)+' × '+cash(o.missCost)+' − '+cash(plan.cost)+' = '+cash(plan.value)+'. '+(scenarios?scenarios.length+' tested delays are included.':'Run the delay test to include sensitivity results.')+'</p>'+
+        wrap(control('rcWithRisk','Test other delays')+control('rcPrint','Save printable HTML','dark'))+
+        btn('rcOutcomes','Shipment outcomes · CSV')+btn('rcProject','Save selected network · JSON')+
+        '<p class="fine">This is an offline planning report. No trips are booked. Network JSON includes service demand. External references appear in the paired CSV only.</p>',true);
+      on('rcPrint',()=>download('connection-decision.html',A.brief(report,plan.id,source,scenarios)));
+      on('rcOutcomes',()=>attempt(exportPairs));on('rcWithRisk',sensitivity);
+      disable('rcProject',!plan.eligible);on('rcProject',()=>save('proposed-network',plan.network));
+    }
+    function fieldCheck(){
+      dialog('Check the original schedule','<p>Use independent operating records for the original schedule. Include every anonymous reference, final status and ISO event time with a UTC offset. The example file contains simulated results.</p>'+
+        '<pre>ref,status,terminal\nPS-000001,onTime,2026-02-17T09:35:00Z</pre>'+
+        '<p class="fine">Allowed outcomes · onTime, late, closed, refused, unfinished, noConnection. Do not infer a failure from a missing scan.</p>'+
+        btn('rcObservedTemplate','Download simulated outcomes')+
+        '<label class="gap">Independent outcomes CSV<input type="file" id="rcObservedFile" accept=".csv"></label>'+
+        (observed?btn('rcLastCheck','Previous comparison'):''));
+      on('rcObservedTemplate',()=>attempt(()=>download('simulated-outcomes.csv',M.observedTemplate(report,refs))));
+      readFile('rcObservedFile',16000000,s=>{observed=M.observed(report,refs,s);accuracy();});
+      if(observed)on('rcLastCheck',accuracy);
+    }
+    function accuracy(){
+      const s=observed.summary,err=v=>v==null?'—':A.elapsed(v);
+      dialog('Original schedule vs records',chips([['Forecast on time',num(s.onTime)],['Recorded on time',num(s.observedOnTime)],['False on time',num(s.falseOnTime)],['False miss',num(s.falseMiss)]])+
+        (!s.statusMismatches&&!s.maeMs?'<div class="tip warn">Exact agreement. Confirm these records were measured independently and did not come from the example download.</div>':'')+
+        '<p>'+num(s.statusMismatches)+' status mismatches across '+num(s.offered)+' shipments. For '+num(s.timed)+' completed on both sides, the mean absolute handoff error is '+err(s.maeMs)+' and the 95th percentile is '+err(s.p95Ms)+'.</p>'+
+        table(['Service','Forecast','Recorded','Wrong status','Mean error'],observed.services.map(x=>[esc(x.id),num(x.onTime),num(x.observedOnTime),num(x.statusMismatches),err(x.maeMs)]))+
+        '<p class="fine">This measures agreement with the original timetable only. A different schedule still needs independent evaluation.</p>'+
+        btn('rcExportObserved','Save matched results · CSV','dark'),true);
+      on('rcExportObserved',()=>download('matched-results.csv',M.observedCsv(observed)));
+    }
+    const demoData=()=>({source:'Synthetic case',coords:I.hubs(),refs:null});
+    function fileMenu(){
+      dialog('Network and shipment data','<p>Use the synthetic case or bring a network, its anonymous arrival manifest and independent final outcomes. Processing stays local. Reloading clears browser edits.</p>'+
+        '<h3>1 · Network</h3><label>Network JSON<input type="file" id="rcData" accept=".json"></label>'+
+        wrap(control('rcDownload','Current network JSON')+control('rcEdit','Edit network')+control('rcPoints','Map coordinates'))+
+        '<h3>2 · Replace shipment arrivals</h3><label>One row per shipment · CSV<input id="rcIntake" type="file" accept=".csv"></label>'+
+        control('rcExample','Download arrival template ↗')+
+        '<p class="fine">Use every service and anonymous references. Supply timestamps with Z or an explicit UTC offset. Keep real records and exported files private.</p>'+
+        '<h3>3 · Check against observed outcomes</h3>'+btn('rcCheck','Compare the original schedule with records')+
+        '<h3>Synthetic cases</h3>'+wrap(control('rcDemo','11-hub international','dark')+control('rcScale','100,000 parcels','')),true);
+      readFile('rcData',32000000,data=>loadProject(JSON.parse(data)));
+      on('rcDownload',()=>save('original-network',net));
+      on('rcEdit',()=>{
+        dialog('Edit carrier network','<p>Define hubs, operating windows, processing floors, services, promises and departures. Saving replaces the input and clears previous reference mappings.</p><textarea id="rcText" aria-label="Network JSON" spellcheck="false"></textarea>'+btn('rcValidate','Validate and set limits','dark'),true);
+        $('rcText').value=JSON.stringify(net,null,2);
+        on('rcValidate',()=>attempt(()=>loadProject(JSON.parse($('rcText').value))));
+      });
+      on('rcPoints',()=>{
+        dialog('Hub coordinates','<p>Use one latitude and longitude pair per hub. Coordinates affect the globe only. Actual transit times come from the schedule.</p>'+
+          '<textarea id="rcMapText" aria-label="Hub coordinates JSON" spellcheck="false"></textarea>'+btn('rcMapSave','Show on globe','dark'),true);
+        $('rcMapText').value=JSON.stringify(net.hubs.map(h=>({id:h.id,lat:get(coords,h.id)?.lat??null,lon:get(coords,h.id)?.lon??null})),null,2);
+        on('rcMapSave',()=>attempt(()=>{
+          const data=JSON.parse($('rcMapText').value);
+          if(!Array.isArray(data)||data.length!==net.hubs.length)throw Error('Supply every hub exactly once.');
+          coords=net.hubs.map(h=>{
+            const p=get(data,h.id);
+            if(!Number.isFinite(p?.lat)||Math.abs(p.lat)>90||!Number.isFinite(p.lon)||Math.abs(p.lon)>180)throw Error('Check the latitude and longitude for '+h.id+'.');
+            return {id:h.id,name:h.name,lat:p.lat,lon:p.lon};
+          });geo?.destroy();geo=null;close();txt('rcGlobeView','Global routes');mapView(true);
+        }));
+      });
+      on('rcExample',()=>attempt(()=>download('origin-intake.csv',M.template(net))));
+      readFile('rcIntake',16000000,data=>{
+        const batch=M.read(net,data);
+        settings(batch.network,o,{source:'Imported arrivals',coords,refs:batch.refs});
+      });
+      on('rcDemo',()=>compare(I.demo(),I.settings(),demoData()));on('rcScale',large);
+      on('rcCheck',fieldCheck);
+    }
+    function loadProject(raw){
+      const cfg=N.normalize(raw);
+      const matches=cfg.hubs.every(h=>I.hubs().some(l=>l.id===h.id&&l.name===h.name));
+      const points=matches?I.hubs().filter(l=>get(cfg.hubs,l.id)):[];
+      settings(cfg,R.defaults(),{source:'Imported network',refs:null,coords:points});
+    }
+    function large(){
+      compare(ShiftScale,{upstream:'West10',connection:'Run20',extraSlots:2500},{source:'Synthetic scale test',refs:null,coords:[]},fileMenu);
+    }
+    function guide(){
+      dialog('Recover a connection',
+        '<h3>1 · Find the decision</h3><p>Start with a delayed feeder. Compare leaving on time, holding the next departure, adding a trip, or doing both. All four plans process the same parcels at each hub. The suggested plan has the highest positive modeled value within the selected limits. A tie at zero keeps the original schedule.</p>'+
+        '<h3>2 · Inspect a parcel</h3><p>Select a row in Recovery options. Before and After follow the same shipment. Select Intake, Ready, Cutoff or Outcome to inspect a milestone. If a proposal causes a new miss, you see an affected parcel first. Full journey shows times for each local hub.</p>'+
+        '<h3>3 · Check other choices</h3><p>Search each minute of holding time, test different feeder delays, or change costs and priority protection. The recommended schedule depends on the assumptions you enter. Save a printable decision brief before leaving the tab.</p>'+
+        '<h3>4 · Verify at a real site</h3><p>Use Open data to load an anonymous arrival manifest and compare the original schedule with terminal events. Keep a separate day for evaluation. A better simulated plan does not establish a real-world saving.</p>'+
+        '<h3>Model boundaries</h3><p>The cross-dock is a schematic view of the selected milestone. The globe shows illustrative routes. Neither determines elapsed time. Each hub runs its own queueing model. Delivery means the final modeled hub handoff. Confirm vehicle and crew availability, physical handling, dispatch lead time, customs and last-mile performance separately.</p>'+
+        btn('rcCheckNow','Check observed outcomes','dark'));
+      on('rcCheckNow',fieldCheck);
+    }
+    on('rcHubView',()=>mapView(false));on('rcGlobeView',()=>mapView(true));
+    on('rcOut',()=>{(isGeo?geo:visual)?.zoom(.81);});on('rcIn',()=>{(isGeo?geo:visual)?.zoom(1.23);});
+    on('rcReset',()=>{if(isGeo)geo?.reset();else camera('Overview');});
+    for(const k of cameras)on('rc'+k,()=>camera(k));
+    for(let i=0;i<4;i++)on('rcM'+i,()=>{step=i;camera(['Overview','Sort','Gate','Low'][i]);});
+    on('rcBefore',()=>{variant=false;draw();});on('rcAfter',()=>{variant=true;draw();});
+    on('rcTrace',()=>journey(pair.id));on('rcParcel',()=>journey(pair.id));
+    change('rcHubSelect',()=>{picked=$('rcHubSelect').value;drawGeo();geo?.focus(picked);});
+    on('rcInspect',()=>attempt(()=>{
+      const project=N.run(plan.network,{keepHub:picked}).hubProject;
+      if(!project)throw Error('No active arrivals at this hub.');
+      api.load(project);
+    }));
+    on('rcSettings',()=>settings());on('rcCost',()=>settings());on('rcExport',brief);
+    on('rcFind',()=>lookup());on('rcTest',sensitivity);on('rcSearch',sweep);
+    on('rcAll',()=>{
+      dialog('Service impact','<p>'+esc(plan.label)+' compared with the original schedule. Select any service to see changed parcels.</p><div id="rcAllRows"></div>',true);
+      renderServices(plan.services,'rcAllRows');
+    });
+    on('rcGuide',guide);on('rcAbout',guide);on('rcOpen',fileMenu);on('rcBench',large);
+    window.addEventListener('resize',()=>{if(active)draw();});
+    return {visible(on){
+      active=on;
+      if(!active)return;
+      if(!report)mount(R.run(I.demo(),I.settings()),demoData());
+      else draw();
+    }};
+  }
+  root.ShiftDesk=Object.freeze({create});
+})(globalThis);
+
+;
 (function(){
   'use strict';
   const C=ShiftConfig,D=ShiftDesign,E=ShiftEngine,R=ShiftRoutes,What=ShiftCompare,Scene=ShiftScene;
@@ -8702,7 +11142,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   const defaultId=c=>(c.stations.find(s=>s.type==='process'&&!s.machine)||c.stations.find(s=>s.type==='process')||c.stations[0]).id;
   const world=$('world'),scene=Scene.create(world);
   let m=new E.Model(C.preset('parcel')).advance(331000),mode='run',selection=defaultId(m.config);
-  let picking=false,wh;
+  let picking=false,wh,recovering=false,desk;
   let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false,stamp=null,fraction=0;
   let draft,undo=[],redo=[],valid,pressed,viewMode='home',paths=true,tags=true,retro=false;
   let traffic=false,comp,refView=false,notice,epoch=0;
@@ -8732,7 +11172,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     }
   }
   function download(file,data){
-    const link=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:file.endsWith('.csv')?'text/csv':'application/json'}));
+    const link=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:file.endsWith('.csv')?'text/csv':file.endsWith('.html')?'text/html;charset=utf-8':'application/json'}));
     link.href=url;link.download=file;document.body.appendChild(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
@@ -8851,7 +11291,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   on('reset',()=>run(new E.Model(m.config),false));
   function frame(t){
     requestAnimationFrame(frame);
-    if(picking||!running||mode!=='run'||$('modal').open||document.hidden){stamp=null;return;}
+    if(recovering||picking||!running||mode!=='run'||$('modal').open||document.hidden){stamp=null;return;}
     if(stamp===null){stamp=t;return;}
     if(t-stamp<29)return;
     const dt=Math.min(250,t-stamp)*Number($('speed').value)+fraction;
@@ -9228,7 +11668,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   world.onpointercancel=()=>{if(pressed&&mode==='build'){draft=pressed.ref;renderEditor();}pressed=null;};
   world.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);scene.zoom(Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.002))),p.x,p.y);},{passive:false});
   document.addEventListener('keydown',e=>{
-    if(picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(recovering||picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
     const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
     if(mode==='build'&&d){e.preventDefault();const p=find();commit(D.move(draft,selection,p.x+d[0],p.y+d[1]));}
     else if(mode==='run'&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
@@ -9248,12 +11688,21 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     txt('legal',$('notice').textContent.trim());on('code',jsonEditor);
   });
   const api={dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,press,toast,
-    load(c){if(picking)workspace(false);load(c);}};
-  function workspace(warehouse){
-    picking=warehouse;stamp=null;
+    load(c){if(picking||recovering)workspace(false);load(c);}};
+  function workspace(warehouse,board=false){
+    picking=warehouse;recovering=board;stamp=null;
+    for(const id of ['recoveryDesk','rcLinks'])show(id,recovering);
+    press('rcTab',recovering);
     for(const id of ['warehouse','whLinks'])show(id,picking);
-    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!picking);
-    press('warehouseTab',picking);press('floorTab',!picking);
+    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!picking&&!recovering);
+    press('warehouseTab',picking);press('floorTab',!picking&&!recovering);
+    if(recovering){
+      wh?.visible(false);
+      desk??=ShiftDesk.create(api);
+      desk.visible(true);
+      return;
+    }
+    desk?.visible(false);
     if(picking){
       wh??=ShiftWarehouse.create(api);
       wh.visible(true);
@@ -9262,6 +11711,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       paint(null,true);
     }
   }
+  on('rcTab',()=>workspace(false,true));
   on('warehouseTab',()=>workspace(true));
   on('floorTab',()=>workspace(false));
   on('custodyTab',()=>attempt(()=>ShiftCustodyUI.open(api)));
@@ -9271,7 +11721,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   on('validateTab',()=>attempt(()=>ShiftFieldUI.open(api,project())));
   on('caseStudy',()=>attempt(()=>ShiftTrialsUI.open(api,C.preset('ecommerce'),null,true)));
   on('fieldStudy',()=>attempt(()=>ShiftFieldUI.open(api,mode==='run'?m.config:valid?.ok?valid.config:m.config,true)));
-  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,picking?m.config:project())));
+  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,picking||recovering?m.config:project())));
   on('scaleStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'scale')));
   on('networkStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,true)));
   run(m,running);camera('home');requestAnimationFrame(frame);
@@ -9280,6 +11730,12 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   function navigate(){
     const hash=window.location?.hash;
     close();
+    if(!hash||['#recovery','#globe','#decision'].includes(hash)){
+      workspace(false,true);
+      if(hash==='#globe')$('rcGlobeView').click();
+      if(hash==='#decision')$('rcExport').click();
+      return;
+    }
     workspace(!['#floor','#network','#staffing','#scale','#validation','#cargo'].includes(hash));
     if(jumpTo.has(hash))$(jumpTo.get(hash)).click();
   }

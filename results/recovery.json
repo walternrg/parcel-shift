@@ -1,0 +1,260 @@
+{
+  "synthetic": true,
+  "orders": 4040,
+  "hubs": 11,
+  "visits": 13170,
+  "demandSha256": "daffbaaee75ad01217935584dfc5ab6df16c718f4d784b65acdba062aecdfdaa",
+  "fixedPlans": [
+    {
+      "id": "keep",
+      "onTime": 3703,
+      "late": 337,
+      "gained": 0,
+      "lost": 0,
+      "cost": 0,
+      "value": 0,
+      "eligible": true,
+      "terminalSha256": "5ae31acd7451ee67b7b7328735251b6f3c10b1b786801a2a0fbea8ed750f0fc7",
+      "changesSha256": "1b09b3b0d7ffceddceefb6d519a0325758f0e83fba8abd99e4aa7d3d20912f16",
+      "witnesses": [
+        {
+          "id": 764,
+          "route": [
+            "West",
+            "Late"
+          ],
+          "status": "late",
+          "firstCutoffGapMs": 2660,
+          "endMinusPromiseMs": 2122414,
+          "traceSha256": "d7eee59587220d602d307fab098b5d0e26d1d3bbda22547b84e5dde22589481a"
+        },
+        {
+          "id": 1978,
+          "route": [
+            "East",
+            "Gulf",
+            "Early",
+            "North"
+          ],
+          "status": "onTime",
+          "firstCutoffGapMs": -1653144,
+          "endMinusPromiseMs": -2429107,
+          "traceSha256": "c35cc840efdfcf5933b302cc5700a5a54bd97309780e259f73b0996896e2cabf"
+        }
+      ]
+    },
+    {
+      "id": "hold",
+      "onTime": 3840,
+      "late": 200,
+      "gained": 330,
+      "lost": 193,
+      "cost": 270,
+      "value": 1374,
+      "eligible": false,
+      "terminalSha256": "34cea5fd6026c12b8b4ed5cf2aa6d2e6f76238c0bcc421142c5bb6353ed3db4a",
+      "changesSha256": "f7baaa970dbfa3184dadcc80a639b94ab4ff96ecf3c1babc3f82458634ffe78a",
+      "witnesses": [
+        {
+          "id": 764,
+          "route": [
+            "West",
+            "Early"
+          ],
+          "status": "onTime",
+          "firstCutoffGapMs": -897340,
+          "endMinusPromiseMs": -1230738,
+          "traceSha256": "53f326d21619e15ce65b427b6e8c3379376329e2d97a126d8943f456b898dc61"
+        },
+        {
+          "id": 1978,
+          "route": [
+            "East",
+            "Gulf",
+            "Early",
+            "NorthLater"
+          ],
+          "status": "late",
+          "firstCutoffGapMs": 3544,
+          "endMinusPromiseMs": 6024947,
+          "traceSha256": "a67c65698d1785930ae506b60f8be32198c7557503cf35c240b9bf08cd6c3fdc"
+        }
+      ]
+    },
+    {
+      "id": "extra",
+      "onTime": 4001,
+      "late": 39,
+      "gained": 298,
+      "lost": 0,
+      "cost": 1800,
+      "value": 1776,
+      "eligible": true,
+      "terminalSha256": "4b44ee50ab082d00d0a1f07edbcaaea5a5297362557fd871fc9ce99d6bb97659",
+      "changesSha256": "b7f1f0b17f2c88db3dd8605afc98d689d8879e1fc5c0f79da43703c243ebb2e2",
+      "witnesses": [
+        {
+          "id": 764,
+          "route": [
+            "West",
+            "Relief"
+          ],
+          "status": "onTime",
+          "firstCutoffGapMs": 2660,
+          "endMinusPromiseMs": -2673586,
+          "traceSha256": "3412b64e65843209651ecce7be59b80213703322517fa6cd8e4419064afa69b2"
+        },
+        {
+          "id": 1978,
+          "route": [
+            "East",
+            "Gulf",
+            "Early",
+            "North"
+          ],
+          "status": "onTime",
+          "firstCutoffGapMs": -1653144,
+          "endMinusPromiseMs": -2429107,
+          "traceSha256": "27282bd8d6f0416af5327a9b9155d492d1b4674cb2a849e8347c5b345d904756"
+        }
+      ]
+    },
+    {
+      "id": "both",
+      "onTime": 3847,
+      "late": 193,
+      "gained": 337,
+      "lost": 193,
+      "cost": 2070,
+      "value": -342,
+      "eligible": false,
+      "terminalSha256": "edf7f70451dfad20da6f94b6ed6c84514e1bd62be77669a01f51f067adc5e015",
+      "changesSha256": "00935f7779a50fca7b9a1592425b26afd1f9e84a972078f59944d7120fa9c626",
+      "witnesses": [
+        {
+          "id": 764,
+          "route": [
+            "West",
+            "Early"
+          ],
+          "status": "onTime",
+          "firstCutoffGapMs": -897340,
+          "endMinusPromiseMs": -1230738,
+          "traceSha256": "5e5d0f34d8b2f9db65bf56ff93ea552fa6d29ff201eebaa91be2a990d419b7a0"
+        },
+        {
+          "id": 1978,
+          "route": [
+            "East",
+            "Gulf",
+            "Early",
+            "NorthLater"
+          ],
+          "status": "late",
+          "firstCutoffGapMs": 3544,
+          "endMinusPromiseMs": 6024947,
+          "traceSha256": "2f7175546662baa514a7df97b02b5df19738e710ea2808fec170fca1ba8afcf5"
+        }
+      ]
+    }
+  ],
+  "fixedChoice": "extra",
+  "holdColumns": [
+    "minutes",
+    "gained",
+    "lost",
+    "value"
+  ],
+  "holds": [
+    [
+      1,
+      22,
+      0,
+      246
+    ],
+    [
+      2,
+      44,
+      0,
+      492
+    ],
+    [
+      3,
+      67,
+      0,
+      750
+    ],
+    [
+      4,
+      88,
+      0,
+      984
+    ],
+    [
+      5,
+      111,
+      0,
+      1242
+    ],
+    [
+      6,
+      133,
+      0,
+      1488
+    ],
+    [
+      7,
+      154,
+      0,
+      1722
+    ],
+    [
+      8,
+      176,
+      0,
+      1968
+    ],
+    [
+      9,
+      198,
+      0,
+      2214
+    ],
+    [
+      10,
+      220,
+      0,
+      2460
+    ],
+    [
+      11,
+      242,
+      1,
+      2694
+    ],
+    [
+      12,
+      265,
+      49,
+      2376
+    ],
+    [
+      13,
+      286,
+      96,
+      2046
+    ],
+    [
+      14,
+      308,
+      146,
+      1692
+    ],
+    [
+      15,
+      330,
+      193,
+      1374
+    ]
+  ]
+}

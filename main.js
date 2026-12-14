@@ -4,6 +4,10 @@ const {preset,presets,normalize,station}=require('./kit/config.js');
 const {check}=require('./kit/check.js');
 module.exports=Object.freeze({
   Model,reproduce,check,preset,presets,normalize,station,
+  recovery:require('./kit/recovery.js'),
+  manifest:require('./kit/manifest.js'),
+  international:require('./kit/international.js'),
+  incident:require('./kit/incident.js'),
   fulfillment:require('./kit/fulfillment.js'),
   actuals:require('./kit/actuals.js'),
   rescue:require('./kit/rescue.js'),

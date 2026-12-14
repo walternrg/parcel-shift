@@ -29,6 +29,7 @@ const help = [
   '  optimize PLAN            Search staffing and routes, then test on new seeds',
   '  field PLAN               Compare predictions with observed shift outcomes',
   '  network SCENARIO         Simulate linked hubs and departures',
+  '  recovery SCENARIO        Compare holding a connection and adding a relief trip',
   '  fulfillment SHIFT        Reserve stock, walk pick routes, pack and ship',
   '  rescue SHIFT             Test earlier replenishment for a short order',
   '  dispatch SHIFT           Test departures against simulated handoffs',
@@ -65,7 +66,7 @@ const help = [
   '  --project                Export plan with observed arrivals and any fitted time',
   '',
   'Network options (choose at most one)',
-  '  SCENARIO                 Network JSON, @demo, @cargo or - for standard input',
+  '  SCENARIO                 Network JSON, @demo, @cargo, @international or - for stdin',
   '  --project                Export the scenario as JSON',
   '  --csv                    Write one outcome per original',
   '  --trace ID               Show the journey of one original by its 1-based ID',
@@ -74,6 +75,36 @@ const help = [
   '  --stress LEG,NEXT        Compare one connection across multiple feeder delays',
   '  --hub ID                 Export one floor project with its modeled arrivals',
   '  --manifest LEG           Export a departure manifest in CSV format',
+  '',
+  'Recovery inputs (network JSON, @international, delayed @demo or - for stdin)',
+  '  --upstream LEG           Delayed feeder ID, default West',
+  '  --connection LEG         Onward departure ID, default Early',
+  '  --delay N                Set the feeder delay in minutes',
+  '  --hold N                 Hold the onward trip by this many minutes',
+  '  --extra-after N          Minutes to relief from the original onward departure',
+  '  --extra-slots N          Number of parcel places on the relief trip',
+  '  --hold-per-minute N      Cost per minute of holding the onward trip',
+  '  --extra-cost N           Flat cost of the relief trip',
+  '  --miss-cost N            Value of one additional on-time delivery',
+  '  --budget N               Maximum cost allowed in the same currency',
+  '  --max-lost N             Maximum count of newly missed commitments',
+  '  --protect-priority N     Protect priority 0 through N, or -1 to disable',
+  '  --intake FILE.csv        Replace demand with anonymous manifest rows',
+  '  --plan ID                Inspect keep, hold, extra or both. Default is best eligible.',
+  '',
+  'Recovery outputs (choose one, default is an anonymous comparison)',
+  '  --service-ids            Include service and departure IDs in the summary',
+  '  --holds N                Test each whole-minute hold from 0 to N (1–45)',
+  '  --stress                 Recheck the same plan across multiple delays',
+  '  --delays M,N,...         Set the feeder delays for --stress in minutes',
+  '  --trace ID               Compare both journeys for one 1-based original',
+  '  --ref REF                Find a case-sensitive reference from --intake',
+  '  --csv                    Write paired outcomes including any imported references',
+  '  --project                Export the selected eligible network for network runs',
+  '  --intake-template        Export a manifest populated from the input network',
+  '  --observed-template      Export simulated terminal outcomes for a format check',
+  '  --observed FILE.csv      Check the original schedule against observed outcomes.',
+  '                           Add --csv for matched rows or --service-ids for labels.',
   '',
   'Fulfillment, rescue, dispatch, slotting and custody accept @demo, JSON or - for stdin.',
   '  --project                Export the current input or selected holdout plan',
@@ -131,13 +162,16 @@ const help = [
   '  node kit/cli.js field @parcel --observed examples/observed-demo.csv',
   '  node kit/cli.js network @demo --trace 1',
   '  node kit/cli.js network @cargo --manifest Van',
+  '  node kit/cli.js recovery @international',
+  '  node kit/cli.js recovery @international --holds 20',
+  '  node kit/cli.js recovery @international --stress --delays 0,45,75,105',
   '  node kit/cli.js fulfillment @demo --set batch=4 --trace O001',
   '  node kit/cli.js rescue @demo --trace O085 --minutes 15',
   '  node kit/cli.js dispatch @demo --project',
   '  node kit/cli.js slotting @demo --max-batch 4',
   '  node kit/cli.js custody @demo --trace PK-102',
   '',
-  'See docs/CLI11.md for examples, units and reproducibility limits.'
+  'See docs/CLI12.md for recovery and docs/CLI11.md for warehouse workflows.'
 ].join('\n');
 
 const shiftInputs = ['set','seed','orders','inventory'];
@@ -150,6 +184,9 @@ const options = {
   optimize:['feed','seed','set','runs','csv','train','extra-workers','limit','project'],
   field:['seed','set','observed','interval','station','calibrate','project'],
   network:['project','csv','trace','compare','sweep','stress','hub','manifest'],
+  recovery:['upstream','connection','delay','hold','extra-after','extra-slots','hold-per-minute',
+    'extra-cost','miss-cost','budget','max-lost','protect-priority','intake','plan','service-ids',
+    'stress','delays','holds','trace','ref','csv','project','intake-template','observed','observed-template'],
   fulfillment:[...shiftInputs,'order-lines','opening-stock','project','csv','trace','stock','routes','at-ms',
     'actuals-template','actuals'],
   rescue:[...shiftInputs,'minutes','trace','csv','project'],
@@ -158,9 +195,10 @@ const options = {
   custody:['project','csv','trace','through','strict']
 };
 const switches = new Set(['report','project','csv','training','holdout','stock','routes','strict',
-  'order-lines','opening-stock','departures','actuals-template']);
+  'order-lines','opening-stock','departures','actuals-template','service-ids','intake-template','observed-template']);
 const selectors = {
   network:options.network,
+  recovery:['service-ids','stress','holds','trace','ref','csv','project','intake-template','observed-template'],
   fulfillment:['project','csv','trace','stock','routes','at-ms','order-lines','opening-stock','actuals-template'],
   dispatch:['project','csv','trace','compare','departures'],
   slotting:['project','training','holdout','csv'],
@@ -185,7 +223,7 @@ function args(argv) {
     const key = input.slice(2);
     if (!input.startsWith('--') || !options[command].includes(key))
       throw new Error('Unsupported option for ' + command + '. See --help.');
-    const v = switches.has(key) ? true : argv[++i];
+    const v = switches.has(key) || (command==='recovery' && key==='stress') ? true : argv[++i];
     if (v !== true && (!v || v.startsWith('--'))) throw new Error('--' + key + ' needs a value.');
     if (Array.isArray(flags[key])) flags[key].push(v);
     else if (Object.hasOwn(flags,key)) throw new Error('Use --' + key + ' only once.');
@@ -202,6 +240,22 @@ function args(argv) {
     throw new Error('Choose one ' + command + ' output from --' + outputs.join(', --') + '.');
   if (flags.actuals && outputs.some(key=>key!=='csv' && flags[key]))
     throw new Error('Use --actuals with a summary or --csv for paired handoffs.');
+  if (command==='recovery') {
+    if (flags.observed && outputs.some(k=>!['service-ids','csv'].includes(k) && flags[k]))
+      throw new Error('Use --observed with a summary, --service-ids or --csv.');
+    if ((flags.observed || flags['observed-template']) &&
+        ['plan','hold','extra-after','extra-slots','hold-per-minute','extra-cost','miss-cost','budget',
+         'max-lost','protect-priority'].some(k=>flags[k]))
+      throw new Error('Observed comparisons use only the original network. Omit recovery plan and price settings.');
+    if (flags.holds && ['plan','hold','extra-after','extra-cost','extra-slots'].some(k=>flags[k]))
+      throw new Error('Use --holds N without a fixed --plan, --hold or relief trip settings.');
+    if (flags.delays && !flags.stress) throw new Error('Use --delays only with --stress.');
+    if (flags.ref && !flags.intake) throw new Error('Use --ref with --intake FILE.csv.');
+    if (flags.plan && !['keep','hold','extra','both'].includes(flags.plan))
+      throw new Error('Choose --plan keep, hold, extra or both.');
+    if (flags['intake-template'] && options.recovery.some(k=>k!=='intake-template' && flags[k]))
+      throw new Error('Use --intake-template by itself to export an example manifest.');
+  }
   if (['fulfillment','rescue','dispatch'].includes(command) && flags.seed!==undefined) {
     if (positional[0]!=='@demo') throw new Error('Use --seed only with @demo. A supplied shift already specifies the orders.');
     if (flags.orders) throw new Error('Choose --seed to generate orders or --orders to supply them.');
@@ -223,7 +277,7 @@ function args(argv) {
       throw new Error('Observed rows fix the volume, pattern and parcel classes.');
   }
   const inputs = [positional[0],flags.compare,flags.feed,flags.observed,flags.calibrate,flags.evaluate,
-    flags.orders,flags.inventory,flags.plan,flags.actuals];
+    flags.orders,flags.inventory,flags.plan,flags.actuals,flags.intake];
   if (inputs.filter(v=>v==='-').length>1)
     throw new Error('Only one input can use standard input.');
   return {command, positional, flags};
@@ -440,7 +494,8 @@ function observe(config, opts) {
 
 function network(path, opts) {
   const model = require('./network.js');
-  const scenario = file=>file==='@demo' ? model.demo() : file==='@cargo' ? model.cargo() : json(file);
+  const scenario = file=>file==='@demo' ? model.demo() : file==='@cargo' ? model.cargo() :
+    file==='@international' ? require('./international.js').demo() : json(file);
   const summary = ({parcels,...report})=>report;
   const input = scenario(path);
   if (opts.project) return pretty(model.normalize(input));
@@ -468,6 +523,98 @@ function network(path, opts) {
     return pretty(parcel);
   }
   return pretty(summary(result));
+}
+
+// Recovery runs may include real service IDs, floor names and manifest references.
+// Keep model identifiers out of the default comparison and stress report.
+function recovery(path, opts) {
+  const model = require('./recovery.js');
+  const network = require('./network.js');
+  const international = path==='@international' ? require('./international.js') : null;
+  const manifest = opts.intake || opts['intake-template'] || opts.observed || opts['observed-template']
+    ? require('./manifest.js') : null;
+  const raw = international ? international.demo() : path==='@demo' ? model.demo() : json(path);
+  let input;
+  // Some network errors include hub or service names. A batch job should
+  // never echo them to stderr on a malformed private project.
+  try { input = network.normalize(raw); }
+  catch { throw new Error('Invalid recovery network. Check the hubs, routes, services and departure schedule.'); }
+  if (opts['intake-template']) return manifest.template(input).trimEnd();
+  const settings = {...model.defaults(),...international?.settings()};
+  if (opts.upstream) settings.upstream = opts.upstream;
+  if (opts.connection) settings.connection = opts.connection;
+  const feeder = input.legs.find(t=>t.id===settings.upstream);
+  if (!feeder) throw new Error('Select an existing feeder with --upstream LEG.');
+  if (opts.delay!==undefined) feeder.delay = integer(opts.delay,'Feeder delay',0,43200);
+  for (const [key,field,lo,hi] of [['hold','hold',1,1440],['extra-after','extraAfter',1,1440],
+    ['extra-slots','extraSlots',1,100000],['max-lost','maxLost',0,100000],['protect-priority','protectPriority',0,99]]) {
+    if (opts[key]===undefined) continue;
+    settings[field] = key==='protect-priority' && opts[key]==='-1' ? -1 : integer(opts[key],'--'+key,lo,hi);
+  }
+  for (const [key,field] of [['hold-per-minute','holdPerMinute'],['extra-cost','extraCost'],
+    ['miss-cost','missCost'],['budget','budget']]) {
+    if (opts[key]===undefined) continue;
+    if (!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(opts[key]))
+      throw new Error('--'+key+' needs a nonnegative amount with at most two decimal places.');
+    settings[field] = Number(opts[key]);
+  }
+  let delays;
+  if (opts.delays) {
+    delays = opts.delays.split(',').map(s=>integer(s.trim(),'Stress delay',0,43200));
+    if (delays.length<2 || delays.length>12 || new Set(delays).size!==delays.length)
+      throw new Error('Use 2–12 distinct delay values with --delays.');
+  }
+  let refs;
+  if (opts.intake) {
+    const imported = manifest.read(input,read(opts.intake,16000003));
+    input = imported.network;
+    refs = imported.refs;
+  }
+  if (opts.holds) {
+    const limit = integer(opts.holds,'Hold limit',1,45);
+    const {holdPerMinute,missCost,budget,maxLost,protectPriority} = settings;
+    const options = {holdPerMinute,missCost,budget,maxLost,protectPriority};
+    const sweep = model.holds({network:input,options:{...settings,hold:limit,extraAfter:limit}},limit);
+    return pretty({delay:feeder.delay,options,...sweep});
+  }
+  let traceId;
+  if (opts.ref) {
+    traceId = refs.indexOf(opts.ref)+1;
+    if (!traceId) throw new Error('Unknown reference. Use an exact value from the intake manifest.');
+  }
+  if (opts.trace) traceId = integer(opts.trace,'Original ID',1,100000);
+  const report = model.run(input,settings);
+  if (opts['observed-template']) return manifest.observedTemplate(report,refs).trimEnd();
+  if (opts.observed) {
+    const checked = manifest.observed(report,refs,read(opts.observed,16000003));
+    if (opts.csv) return manifest.observedCsv(checked).trimEnd();
+    return pretty({summary:checked.summary,services:checked.services.map(({id,...s},i)=>
+      ({number:i+1,...(opts['service-ids'] ? {id} : {}),...s}))});
+  }
+  const plan = opts.plan ? report.plans.find(p=>p.id===opts.plan) : report.best;
+  if (opts.project) {
+    if (!plan.eligible) throw new Error('Cannot export this plan. '+plan.flags.join('. ')+'.');
+    return pretty(plan.network);
+  }
+  if (opts.csv) return (refs ? manifest.writePairs(report,plan.id,refs) : model.csv(report,plan.id)).trimEnd();
+  const choice = {best:report.best.id,selected:plan.id,delay:feeder.delay};
+  if (traceId) {
+    const pair = model.trace(report,plan.id,traceId);
+    return pretty({...choice,...pair});
+  }
+  const {upstream,connection,...numeric} = report.options;
+  const options = opts['service-ids'] ? report.options : numeric;
+  if (opts.stress) return pretty({...choice,options,...model.stress(report,plan.id,delays)});
+  const plans = report.plans.map(p=>({
+    id:p.id,label:p.label,eligible:p.eligible,flags:p.flags,cost:p.cost,value:p.value,
+    offered:p.offered,before:p.before,onTime:p.onTime,late:p.late,missed:p.missed,
+    undelivered:p.undelivered,stranded:p.stranded,unfinished:p.unfinished,closed:p.closed,refused:p.refused,
+    net:p.net,gained:p.gained,lost:p.lost,protectedLost:p.protectedLost,
+    accelerated:p.accelerated,delayed:p.delayed,worstDelayMs:p.worstDelayMs,
+    completedGains:p.completedGains,completedLosses:p.completedLosses,
+    services:p.services.map(({id,...row},i)=>({number:i+1,...(opts['service-ids'] ? {id} : {}),...row}))
+  }));
+  return pretty({...choice,options,plans});
 }
 
 function shift(path, opts) {
@@ -608,6 +755,7 @@ function execute(argv) {
   if (command==='list') return pretty(Config.presets());
   if (command==='template') return pretty(checked(Config.preset(path)).config);
   if (command==='network') return network(path,flags);
+  if (command==='recovery') return recovery(path,flags);
   if (command==='fulfillment') return fulfillment(path,flags);
   if (command==='rescue') return rescue(path,flags);
   if (command==='dispatch') return dispatch(path,flags);

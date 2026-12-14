@@ -1,0 +1,141 @@
+/* Recovery desk */
+#rcDelay{color:#973f14;background:#ffeadb;display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:12px;padding:5px 10px;white-space:nowrap;border-radius:6px}
+#rcDelay:before{content:"";width:6px;height:6px;border-radius:50%;background:#e66620}
+#rcDelay.good{background:#dff5ec}#rcDelay.good:before{background:#078273}
+#recoveryDesk .heading{padding:clamp(15px,2.3vh,26px) 0}
+.rcLayout{display:grid;grid-template-columns:minmax(0,1fr) clamp(362px,30%,468px);gap:16px}
+.rcModel{display:flex;flex-direction:column;background:linear-gradient(170deg,#fbfdfd,#e2ebf0)}
+.rcToolbar{padding:14px 17px 3px}
+.rcToolbar .seg{background:#e7eeef}
+.rcToolbar .seg button{padding:0 13px}
+.rcToolbar .compact button{padding:0 12px}
+#rcStage{position:relative;isolation:isolate;height:clamp(345px,min(42vw,calc(100svh - 415px)),765px);flex:1 0 auto;overflow:hidden}
+#rcStage canvas{position:absolute;inset:0;touch-action:none;outline-offset:-4px;filter:drop-shadow(0 8px 7px #1e37421c)}
+#rcStage #rcGlobeCanvas{filter:none}
+#rcNoMap{position:absolute;inset:10px;z-index:1;background:white;padding:14px;border-radius:10px;overflow:auto}
+#rcLocation,.rcZoom{position:absolute;z-index:2;bottom:12px}
+#rcLocation{left:18px;font:600 11px ui-monospace,monospace;color:#4d6473;background:#f7fafbe6;padding:5px 7px;border-radius:5px;max-width:60%;overflow-wrap:anywhere;pointer-events:none}
+.rcZoom{right:15px;border-color:#cbd7db}
+.rcZoom button:not(:last-child){font-size:18px}
+#rcEvidence,#rcGeography{padding:13px 19px 10px;background:white;border-top:1px solid var(--line);min-height:168px}
+.rcCaption{margin-bottom:12px}
+.rcCaption>div:first-child{min-width:0}
+#rcParcel{justify-content:flex-start;max-width:100%;padding:0;height:22px;white-space:normal;text-align:left;overflow-wrap:anywhere}
+#rcFact{display:block;color:#0b6657;line-height:1.3;font-size:clamp(15px,1.3vw,19px);letter-spacing:-.35px}
+.rcMilestones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.rcMilestones button{height:auto;min-height:54px;white-space:normal;display:block;text-align:left;padding:7px 10px;background:#f6f9f9;border-color:#e4ebec}
+.rcMilestones button[aria-pressed=true]{background:#e4f3ef;border-color:#66ad9e}
+.rcMilestones span{display:block;color:var(--mid);font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.rcMilestones b{font-size:14px;letter-spacing:-.25px;font-weight:620;display:block;margin-top:3px}
+.rcFoot{margin-top:6px;font-size:11px}
+#rcGeoNote{padding:13px 0}
+.rcOptions{display:flex;flex-direction:column;padding:18px 20px}
+.rcOptions h2,#rcImpact h2{font-size:20px;letter-spacing:-.6px}
+.rcSummary{background:#112f43;color:white;border-radius:11px;padding:16px 17px;margin:13px 0;line-height:1.4}
+#rcCall{font-size:13px;font-weight:600;color:#a7e4d6}
+#rcOutcome{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:5px 0 9px;font-size:15px}
+#rcNet{line-height:1.12;font-size:clamp(35px,3vw,47px);letter-spacing:-1.8px;font-weight:650}
+#rcCounts,#rcRisk{color:#dbedfa;font-size:12px}
+#rcBars{height:7px;margin:8px 0 9px;background:#456072;display:flex;border-radius:4px;overflow:hidden}
+#rcBars i{display:block;height:100%;background:#8bbada}#rcBars i+i{background:#62e1bd}#rcBars i+i+i{background:#f79860}
+.rcGrid{display:grid;grid-template-columns:minmax(0,1fr) 20% 17%;gap:6px;text-align:right;width:100%;padding:0 10px;align-items:center}
+.rcGrid>span:first-child{display:flex;align-items:center;gap:7px;text-align:left;white-space:normal}
+.rcLegend{font-size:11px;color:var(--mid);margin:4px 0 6px}
+#rcPlans .rcGrid{border:1px solid transparent;height:auto;min-height:43px;border-radius:8px;font-size:13px;line-height:1.35;padding-block:5px}
+#rcPlans .rcGrid[aria-pressed=true]{border-color:#8bbcb3;color:#0f544b;background:#eef8f5}
+.rcGrid i{flex-shrink:0;display:inline-block;width:12px;height:12px;border:1px solid #a4b4b7;border-radius:50%}
+.rcGrid[aria-pressed=true] i{border:3.5px solid #057768;background:white}
+.rcGrid em{font-size:10px;background:#d0f1e5;color:#056252;font-weight:700;font-style:normal;padding:2px 5px;border-radius:4px}
+.rcGrid em.blocked{background:#fff1df;color:#904511}
+#rcPolicy{margin:9px 1px 14px;line-height:1.5;min-height:35px}
+.rcMoney{border-top:1px solid var(--line);padding-top:13px;font-size:13px;margin-top:auto}
+.rcMoney strong{font-size:20px;letter-spacing:-.5px}
+.rcTests{margin-top:14px}.rcTests button{flex:1;height:38px}
+#rcImpact{margin-top:16px;padding:18px 21px 12px}#rcServiceNote{margin-top:3px}
+#rcServices{padding:8px 0 3px}
+#rcServices .ledger td:nth-child(2),#rcServices .ledger th:nth-child(2){text-align:left}
+#rcServices .ledger td:nth-child(2){font:550 12px ui-monospace,monospace;color:#485e6b}
+#recoveryDesk .footer{flex-wrap:wrap}
+.rcPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.rcPair>div{min-width:0}.rcPair .ledger{font-size:11px}
+.rcPair .ledger td,.rcPair .ledger th{padding:6px 3px}
+.rcPair .ledger td:last-child{font-weight:480}
+.rcSweep{display:flex;gap:3px;align-items:end;overflow:auto;margin:12px 0 8px}
+.rcSweep button{padding:2px 2px 4px;display:flex;flex-direction:column;flex:1;justify-content:flex-end;align-items:center;min-width:24px;height:111px;border-color:transparent;font-size:11px;border-radius:6px}
+.rcSweep button[aria-pressed=true]{border-color:#5d988f}
+.rcSweep i{display:block;background:#128775;min-height:2px;width:82%;border-radius:3px 3px 0 0}
+.rcSweep .stop i{background:#f17837}.rcSweep .debit i{background:#9baeb8}
+@media(max-width:1150px){
+ header .seg button{padding:0 10px}
+ .rcLayout{grid-template-columns:minmax(0,1fr) 339px;gap:12px}
+ .rcOptions{padding:15px 14px}.rcSummary{padding:13px 14px}
+ .rcToolbar{padding:12px 13px 2px}.rcToolbar .seg button{padding:0 9px;font-size:12px}
+ .rcToolbar .compact button{padding:0 8px}
+ #rcEvidence,#rcGeography{padding:11px 13px 8px;min-height:160px}
+ #rcPlans .rcGrid{font-size:12px}
+ #rcPolicy{font-size:11px}
+ .rcGrid{padding-inline:6px}
+ .rcGrid>span:first-child{gap:5px}
+ .rcMilestones button{padding-inline:7px}
+}
+@media(max-width:1000px){
+ header .seg button{font-size:12px;padding:0 7px}
+ .rcLayout{grid-template-columns:minmax(0,1fr) 322px}
+ .rcToolbar .compact button{padding:0 6px;font-size:11px}
+ .rcTests button{font-size:12px;padding-inline:7px}
+ .rcOptions h2{font-size:18px}
+ .rcMilestones span{font-size:10px}
+ #rcCounts,#rcRisk{font-size:11px}
+}
+@media(min-width:861px) and (max-height:810px){
+ #recoveryDesk .heading{padding-block:12px}
+ .rcSummary{padding:12px 14px;margin:9px 0}
+ #rcPlans .rcGrid{min-height:37px}
+ #rcPolicy{margin:6px 0 9px;min-height:20px}
+ #rcEvidence,#rcGeography{padding-block:7px;min-height:145px}
+ .rcCaption{margin-bottom:8px}
+ #rcStage{height:clamp(290px,min(37vw,calc(100svh - 384px)),460px)}
+}
+@media(max-width:900px){
+ header>.wrap{height:auto;flex-wrap:wrap;gap:8px;padding:8px 0}
+ header .seg{width:100%;order:3;overflow:auto}header .seg button{flex:1}
+}
+@media(max-width:860px){
+ .rcLayout{grid-template-columns:1fr}
+ #rcStage{height:clamp(270px,54vw,435px)}
+ #rcPlans .rcGrid{font-size:13px}
+ #rcPolicy{min-height:0;font-size:12px}
+ #rcEvidence,#rcGeography{min-height:0}
+ .rcPair{grid-template-columns:1fr}
+ .rcOptions{padding:16px}
+ #rcCounts,#rcRisk{font-size:12px}
+}
+@media(max-width:570px){
+ #recoveryDesk .heading{padding:12px 0}
+ #recoveryDesk .actions button{width:auto}
+ .rcToolbar{flex-wrap:wrap;padding:9px 9px 0;gap:6px}
+ .rcToolbar .seg button{padding-inline:7px;font-size:11px}
+ .rcToolbar .compact button{font-size:11px;padding-inline:5px}
+ .rcToolbar .seg,.rcToolbar .compact{flex:1}
+ .rcToolbar button{flex:auto}
+ #rcHubSelect{max-width:49%}
+ #rcLocation{left:9px;font-size:10px;bottom:9px}
+ .rcZoom{bottom:6px;right:7px}
+ #rcStage{height:clamp(260px,75vw,365px)}
+ #rcEvidence .seg button{padding:0 8px;font-size:12px}
+ #rcFact{font-size:14px}
+ #rcParcel{font-size:11px}
+ .rcMilestones{gap:4px}
+ .rcMilestones button{padding:4px;min-height:55px;text-align:center}
+ .rcMilestones b{font-size:12px}
+ .rcMilestones span{font-size:10px}
+ .rcFoot{font-size:10px}
+ #rcImpact{padding:14px 13px}
+ #rcImpact .line,.rcBottom{flex-wrap:wrap}
+ #rcLinks button{font-size:12px}
+ dialog .fields.three{grid-template-columns:1fr 1fr}
+ .rcGrid em{font-size:9px}
+}
+#rcLane{font-size:12px;letter-spacing:.01em;margin-top:4px;color:var(--mid);font-weight:500}
+#rcStage:has(#rcNoMap:not([hidden])) .rcZoom{display:none}
+#rcStage:has(#rcGlobeCanvas:not([hidden])){background:#f4f9fb}

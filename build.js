@@ -5,9 +5,10 @@ const modules=['floor/src/render','kit/config','kit/routes','kit/arrivals','kit/
   'kit/design','kit/compare','kit/field','kit/field-ui','kit/trials','kit/trials-ui',
   'kit/network','kit/stress','kit/stress-ui','kit/network-ui','kit/scene','kit/flow',
   'kit/fulfillment','kit/rescue','kit/actuals','kit/slotting','kit/waves','kit/dispatch','kit/receipt-study','kit/dispatch-ui','kit/custody',
-  'kit/custody-ui','kit/pick-scene','kit/warehouse','kit/ui'];
+  'kit/custody-ui','kit/pick-scene','kit/warehouse',
+  'kit/international','kit/recovery','kit/manifest','kit/hub-scene','kit/globe','kit/incident','kit/desk','kit/ui'];
 const scale=JSON.stringify(JSON.parse(read('examples/network-scale.json')));
-const js='globalThis.ShiftScale='+scale+';\n'+modules.map(m=>read(m+'.js')).join('\n;\n'),css=read('kit/style.css')+read('kit/warehouse.css'),license=read('LICENSE').trim();
+const js='globalThis.ShiftScale='+scale+';\n'+modules.map(m=>read(m+'.js')).join('\n;\n'),css=read('kit/style.css')+read('kit/warehouse.css')+read('kit/desk.css'),license=read('LICENSE').trim();
 if(/<\/script/i.test(js+license)||/<\/style/i.test(css))throw Error('Unexpected closing tag in source.');
 const html=read('kit/page.html').replaceAll('/*LICENSE*/',()=>license)
   .replace('/*CSS*/',()=>css).replace('/*APP*/',()=>js);

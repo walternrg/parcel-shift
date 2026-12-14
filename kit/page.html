@@ -6,7 +6,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Parcel Shift · Warehouse and courier simulator</title>
+<title>Parcel Shift · Courier recovery and warehouse planning</title>
 <meta name="description" content="Simulate warehouse queues, test staffing, and trace parcel connections across hubs. Open source and local to your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath fill='%23fa6c27' d='M1 8L15 1L29 8L15 15Z'/%3E%3Cpath fill='%23172f3c' d='M1 10L14 17V30L1 23ZM29 10L16 17V30L29 23Z'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#f4f6f5">
@@ -14,12 +14,70 @@
 </head>
 <body>
 <header><div class="wrap line">
-  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.11</small></div>
-  <nav class="line seg" aria-label="Workspaces"><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.12</small></div>
+  <nav class="line seg" aria-label="Workspaces"><button id="rcTab">Recovery</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="line" id="rcLinks" hidden><button id="rcGuide" class="plain">Guide</button><button id="rcOpen">Open data</button></div>
   <div class="line" id="parcelLinks"><button id="guide" class="plain">Guide</button><button id="files">Open / save</button></div>
   <div class="line" id="whLinks" hidden><button id="whGuide" class="plain">Guide</button><button id="whFiles">Open / save</button></div>
 </div></header>
 <noscript>Open this page in a browser with JavaScript enabled.</noscript>
+<main id="recoveryDesk" class="wrap" hidden>
+  <div class="line heading">
+    <div class="title">
+      <div class="line"><h1 id="rcTitle">Connection recovery</h1><span id="rcDelay">Analyzing</span></div>
+      <div id="rcContext" class="sub">Checking arrival times and booking limits…</div>
+    </div>
+    <div class="line actions"><button id="rcSettings">Edit scenario</button><button id="rcExport" class="dark">Decision brief ↗</button></div>
+  </div>
+  <div class="rcLayout">
+    <section class="card rcModel">
+      <div class="line rcToolbar">
+        <div class="line seg"><button id="rcHubView" aria-pressed="true">3D hub</button><button id="rcGlobeView">Global routes</button></div>
+        <div id="rcCam" class="line compact"><button id="rcOverview" aria-pressed="true">Overview</button><button id="rcLow">Floor</button><button id="rcSort">Sorter</button><button id="rcGate">Gate</button></div>
+        <select id="rcHubSelect" aria-label="Focus a hub" hidden></select>
+      </div>
+      <div id="rcStage">
+        <canvas id="rcHubCanvas" tabindex="0" aria-label="Schematic 3D cross-dock. Drag to orbit. Scroll or pinch to zoom. Use the view controls to inspect the gate."></canvas>
+        <canvas id="rcGlobeCanvas" tabindex="0" hidden aria-label="Network globe. Drag or use arrow keys to turn, plus and minus to zoom, Home to reset and Enter to choose a hub."></canvas>
+        <div id="rcNoMap" hidden></div><div id="rcLocation"></div>
+        <div class="line compact rcZoom"><button id="rcOut" aria-label="Zoom out">−</button><button id="rcIn" aria-label="Zoom in">+</button><button id="rcReset">Fit</button></div>
+      </div>
+      <div id="rcEvidence">
+        <div class="line rcCaption"><div><button id="rcParcel" class="link">Shipment</button><strong id="rcFact"></strong></div>
+          <div class="line seg"><button id="rcBefore" aria-pressed="true">Before</button><button id="rcAfter">After</button></div>
+        </div>
+        <div class="rcMilestones"><button id="rcM0"></button><button id="rcM1"></button><button id="rcM2"></button><button id="rcM3"></button></div>
+        <div class="line fine rcFoot"><span id="rcNote"></span><button class="link" id="rcTrace">Full journey ↗</button></div>
+      </div>
+      <div id="rcGeography" hidden>
+        <div class="line rcCaption"><h2 id="rcPlace"></h2><button id="rcInspect" class="link">Inspect floor ↗</button></div>
+        <div class="metrics" id="rcHubStats"></div><div class="fine" id="rcGeoNote"></div>
+      </div>
+    </section>
+    <aside class="card rcOptions">
+      <div class="line"><h2>Recovery options</h2><button class="link" id="rcCost">Costs &amp; limits</button></div>
+      <div id="rcLane"></div>
+      <div class="rcSummary">
+        <div id="rcCall"></div>
+        <div id="rcOutcome"><b id="rcNet">—</b><span id="rcNetLabel"></span></div>
+        <div class="line" id="rcCounts"></div>
+        <div id="rcBars"><i></i><i></i></div>
+        <div id="rcRisk"></div>
+      </div>
+      <div class="rcGrid rcLegend"><span>Plan</span><span>On time</span><span>Cost</span></div>
+      <div id="rcPlans"></div>
+      <div id="rcPolicy" class="fine"></div>
+      <div class="line rcMoney"><span>Estimated net benefit</span><strong id="rcValue"></strong></div>
+      <div class="line rcTests"><button id="rcSearch">Find best hold</button><button id="rcTest" class="dark">Test delays ↗</button></div>
+    </aside>
+  </div>
+  <section id="rcImpact" class="card">
+    <div class="line"><div><h2>Service impact</h2><p class="sub" id="rcServiceNote"></p></div><button id="rcFind">Find a shipment</button></div>
+    <div id="rcServices" class="overflow"></div>
+    <div class="line rcBottom"><div class="fine" id="rcTotals"></div><button class="link" id="rcAll">All services ↗</button></div>
+  </section>
+  <div class="line footer"><span id="rcDisclosure">Synthetic scenario · No live dispatch</span><button class="link" id="rcBench">100,000-parcel network ↗</button><button class="plain" id="rcAbout">Model assumptions</button></div>
+</main>
 <main class="wrap" id="warehouse" hidden>
   <div class="line heading">
     <div class="title"><div class="line"><h1 id="whTitle"></h1><span id="whBadge"></span></div><div class="sub" id="whSub"></div></div>

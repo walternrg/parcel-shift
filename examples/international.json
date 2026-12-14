@@ -1,0 +1,1132 @@
+{
+  "version": 1,
+  "name": "Madrid morning connections",
+  "start": "2026-02-16T10:00:00Z",
+  "hubs": [
+    {
+      "id": "MIA",
+      "name": "Miami",
+      "zone": "America/New_York",
+      "open": 480,
+      "project": {
+        "name": "Miami sort",
+        "width": 12,
+        "depth": 8,
+        "minutes": 300,
+        "speed": 1.5,
+        "laneGap": 0.75,
+        "seed": 755,
+        "stations": [
+          {
+            "id": "in",
+            "type": "source",
+            "name": "Receiving",
+            "x": 1,
+            "y": 4,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "name": "Scan and weigh",
+            "x": 4,
+            "y": 4,
+            "servers": 3,
+            "seconds": 9,
+            "capacity": 320,
+            "variation": 25,
+            "routes": [
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "name": "Sort to dispatch",
+            "x": 7,
+            "y": 4,
+            "machine": true,
+            "servers": 2,
+            "seconds": 2.4,
+            "capacity": 80,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "name": "Handoff",
+            "x": 10,
+            "y": 4
+          }
+        ],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 1,
+            "w": 3
+          },
+          {
+            "x": 7,
+            "y": 6,
+            "w": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "BOG",
+      "name": "Bogotá",
+      "zone": "America/Bogota",
+      "open": 480,
+      "project": {
+        "name": "Bogotá sort",
+        "width": 12,
+        "depth": 8,
+        "minutes": 300,
+        "speed": 1.5,
+        "laneGap": 0.75,
+        "seed": 983,
+        "stations": [
+          {
+            "id": "in",
+            "type": "source",
+            "name": "Receiving",
+            "x": 1,
+            "y": 4,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "name": "Scan and weigh",
+            "x": 4,
+            "y": 4,
+            "servers": 3,
+            "seconds": 9,
+            "capacity": 320,
+            "variation": 25,
+            "routes": [
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "name": "Sort to dispatch",
+            "x": 7,
+            "y": 4,
+            "machine": true,
+            "servers": 2,
+            "seconds": 2.4,
+            "capacity": 80,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "name": "Handoff",
+            "x": 10,
+            "y": 4
+          }
+        ],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 1,
+            "w": 3
+          },
+          {
+            "x": 7,
+            "y": 6,
+            "w": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "HKG",
+      "name": "Hong Kong",
+      "zone": "Asia/Hong_Kong",
+      "open": 0,
+      "project": {
+        "name": "Hong Kong sort",
+        "width": 12,
+        "depth": 8,
+        "minutes": 180,
+        "speed": 1.5,
+        "laneGap": 0.75,
+        "seed": 328,
+        "stations": [
+          {
+            "id": "in",
+            "type": "source",
+            "name": "Receiving",
+            "x": 1,
+            "y": 4,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "name": "Scan and weigh",
+            "x": 4,
+            "y": 4,
+            "servers": 3,
+            "seconds": 9,
+            "capacity": 320,
+            "variation": 25,
+            "routes": [
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "name": "Sort to dispatch",
+            "x": 7,
+            "y": 4,
+            "machine": true,
+            "servers": 2,
+            "seconds": 2.4,
+            "capacity": 80,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "name": "Handoff",
+            "x": 10,
+            "y": 4
+          }
+        ],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 1,
+            "w": 3
+          },
+          {
+            "x": 7,
+            "y": 6,
+            "w": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "NBO",
+      "name": "Nairobi",
+      "zone": "Africa/Nairobi",
+      "open": 180,
+      "project": {
+        "name": "Nairobi sort",
+        "width": 12,
+        "depth": 8,
+        "minutes": 300,
+        "speed": 1.5,
+        "laneGap": 0.75,
+        "seed": 635,
+        "stations": [
+          {
+            "id": "in",
+            "type": "source",
+            "name": "Receiving",
+            "x": 1,
+            "y": 4,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "name": "Scan and weigh",
+            "x": 4,
+            "y": 4,
+            "servers": 3,
+            "seconds": 9,
+            "capacity": 320,
+            "variation": 25,
+            "routes": [
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "name": "Sort to dispatch",
+            "x": 7,
+            "y": 4,
+            "machine": true,
+            "servers": 2,
+            "seconds": 2.4,
+            "capacity": 80,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "name": "Handoff",
+            "x": 10,
+            "y": 4
+          }
+        ],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 1,
+            "w": 3
+          },
+          {
+            "x": 7,
+            "y": 6,
+            "w": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "DXB",
+      "name": "Dubai",
+      "zone": "Asia/Dubai",
+      "open": 465,
+      "project": {
+        "name": "Dubai sort",
+        "width": 12,
+        "depth": 8,
+        "minutes": 320,
+        "speed": 1.5,
+        "laneGap": 0.75,
+        "seed": 271,
+        "stations": [
+          {
+            "id": "in",
+            "type": "source",
+            "name": "Receiving",
+            "x": 1,
+            "y": 4,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "name": "Scan and weigh",
+            "x": 4,
+            "y": 4,
+            "servers": 5,
+            "seconds": 9,
+            "capacity": 320,
+            "variation": 25,
+            "routes": [
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "name": "Sort to dispatch",
+            "x": 7,
+            "y": 4,
+            "machine": true,
+            "servers": 3,
+            "seconds": 2.4,
+            "capacity": 80,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "name": "Handoff",
+            "x": 10,
+            "y": 4
+          }
+        ],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 1,
+            "w": 3
+          },
+          {
+            "x": 7,
+            "y": 6,
+            "w": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "GRU",
+      "name": "São Paulo",
+      "zone": "America/Sao_Paulo",
+      "open": 240,
+      "project": {
+        "name": "São Paulo sort",
+        "width": 12,
+        "depth": 8,
+        "minutes": 450,
+        "speed": 1.5,
+        "laneGap": 0.75,
+        "seed": 876,
+        "stations": [
+          {
+            "id": "in",
+            "type": "source",
+            "name": "Receiving",
+            "x": 1,
+            "y": 4,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "name": "Scan and weigh",
+            "x": 4,
+            "y": 4,
+            "servers": 3,
+            "seconds": 9,
+            "capacity": 320,
+            "variation": 25,
+            "routes": [
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "name": "Sort to dispatch",
+            "x": 7,
+            "y": 4,
+            "machine": true,
+            "servers": 2,
+            "seconds": 2.4,
+            "capacity": 80,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "name": "Handoff",
+            "x": 10,
+            "y": 4
+          }
+        ],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 1,
+            "w": 3
+          },
+          {
+            "x": 7,
+            "y": 6,
+            "w": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "MAD",
+      "name": "Madrid",
+      "zone": "Europe/Madrid",
+      "open": 1090,
+      "project": {
+        "name": "Madrid sort",
+        "width": 12,
+        "depth": 8,
+        "minutes": 540,
+        "speed": 1.5,
+        "laneGap": 0,
+        "seed": 405,
+        "stations": [
+          {
+            "id": "in",
+            "type": "source",
+            "name": "Receiving",
+            "x": 1,
+            "y": 4,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "name": "Scan and weigh",
+            "x": 4,
+            "y": 4,
+            "servers": 8,
+            "seconds": 9,
+            "capacity": 320,
+            "variation": 25,
+            "routes": [
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "name": "Sort to dispatch",
+            "x": 7,
+            "y": 4,
+            "machine": true,
+            "servers": 4,
+            "seconds": 2.4,
+            "capacity": 80,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "name": "Handoff",
+            "x": 10,
+            "y": 4
+          }
+        ],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 1,
+            "w": 3
+          },
+          {
+            "x": 7,
+            "y": 6,
+            "w": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "BCN",
+      "name": "Barcelona",
+      "zone": "Europe/Madrid",
+      "open": 1375,
+      "project": {
+        "name": "Barcelona sort",
+        "width": 12,
+        "depth": 8,
+        "minutes": 360,
+        "speed": 1.5,
+        "laneGap": 0,
+        "seed": 709,
+        "stations": [
+          {
+            "id": "in",
+            "type": "source",
+            "name": "Receiving",
+            "x": 1,
+            "y": 4,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "name": "Scan and weigh",
+            "x": 4,
+            "y": 4,
+            "servers": 6,
+            "seconds": 9,
+            "capacity": 320,
+            "variation": 25,
+            "routes": [
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "name": "Sort to dispatch",
+            "x": 7,
+            "y": 4,
+            "machine": true,
+            "servers": 3,
+            "seconds": 2.4,
+            "capacity": 80,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "name": "Handoff",
+            "x": 10,
+            "y": 4
+          }
+        ],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 1,
+            "w": 3
+          },
+          {
+            "x": 7,
+            "y": 6,
+            "w": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "CDG",
+      "name": "Paris",
+      "zone": "Europe/Paris",
+      "open": 1550,
+      "project": {
+        "name": "Paris sort",
+        "width": 12,
+        "depth": 8,
+        "minutes": 400,
+        "speed": 1.5,
+        "laneGap": 0.75,
+        "seed": 773,
+        "stations": [
+          {
+            "id": "in",
+            "type": "source",
+            "name": "Receiving",
+            "x": 1,
+            "y": 4,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "name": "Scan and weigh",
+            "x": 4,
+            "y": 4,
+            "servers": 4,
+            "seconds": 9,
+            "capacity": 320,
+            "variation": 25,
+            "routes": [
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "name": "Sort to dispatch",
+            "x": 7,
+            "y": 4,
+            "machine": true,
+            "servers": 2,
+            "seconds": 2.4,
+            "capacity": 80,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "name": "Handoff",
+            "x": 10,
+            "y": 4
+          }
+        ],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 1,
+            "w": 3
+          },
+          {
+            "x": 7,
+            "y": 6,
+            "w": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "MXP",
+      "name": "Milan",
+      "zone": "Europe/Rome",
+      "open": 1510,
+      "project": {
+        "name": "Milan sort",
+        "width": 12,
+        "depth": 8,
+        "minutes": 380,
+        "speed": 1.5,
+        "laneGap": 0.75,
+        "seed": 462,
+        "stations": [
+          {
+            "id": "in",
+            "type": "source",
+            "name": "Receiving",
+            "x": 1,
+            "y": 4,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "name": "Scan and weigh",
+            "x": 4,
+            "y": 4,
+            "servers": 6,
+            "seconds": 9,
+            "capacity": 320,
+            "variation": 25,
+            "routes": [
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "name": "Sort to dispatch",
+            "x": 7,
+            "y": 4,
+            "machine": true,
+            "servers": 3,
+            "seconds": 2.4,
+            "capacity": 80,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "name": "Handoff",
+            "x": 10,
+            "y": 4
+          }
+        ],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 1,
+            "w": 3
+          },
+          {
+            "x": 7,
+            "y": 6,
+            "w": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "CPH",
+      "name": "Copenhagen",
+      "zone": "Europe/Copenhagen",
+      "open": 1800,
+      "project": {
+        "name": "Copenhagen sort",
+        "width": 12,
+        "depth": 8,
+        "minutes": 300,
+        "speed": 1.5,
+        "laneGap": 0.75,
+        "seed": 544,
+        "stations": [
+          {
+            "id": "in",
+            "type": "source",
+            "name": "Receiving",
+            "x": 1,
+            "y": 4,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "name": "Scan and weigh",
+            "x": 4,
+            "y": 4,
+            "servers": 4,
+            "seconds": 9,
+            "capacity": 320,
+            "variation": 25,
+            "routes": [
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "name": "Sort to dispatch",
+            "x": 7,
+            "y": 4,
+            "machine": true,
+            "servers": 2,
+            "seconds": 2.4,
+            "capacity": 80,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "name": "Handoff",
+            "x": 10,
+            "y": 4
+          }
+        ],
+        "obstacles": [
+          {
+            "x": 1,
+            "y": 1,
+            "w": 3
+          },
+          {
+            "x": 7,
+            "y": 6,
+            "w": 2
+          }
+        ]
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "Priority",
+      "route": [
+        "MIA",
+        "MAD",
+        "BCN"
+      ],
+      "first": 480,
+      "last": 635,
+      "priority": 0,
+      "due": 1470,
+      "volume": 1100,
+      "seed": 709,
+      "flagPct": 8,
+      "heavyPct": 5
+    },
+    {
+      "id": "Standard",
+      "route": [
+        "BOG",
+        "MAD",
+        "BCN"
+      ],
+      "first": 485,
+      "last": 620,
+      "priority": 2,
+      "due": 1575,
+      "volume": 800,
+      "seed": 443,
+      "flagPct": 7,
+      "heavyPct": 2
+    },
+    {
+      "id": "AsiaExpress",
+      "route": [
+        "HKG",
+        "DXB",
+        "MAD",
+        "BCN",
+        "CDG"
+      ],
+      "first": 0,
+      "last": 55,
+      "priority": 0,
+      "due": 1640,
+      "volume": 270,
+      "seed": 297,
+      "flagPct": 6,
+      "heavyPct": 3
+    },
+    {
+      "id": "AfricaSelect",
+      "route": [
+        "NBO",
+        "DXB",
+        "MAD",
+        "MXP"
+      ],
+      "first": 180,
+      "last": 265,
+      "priority": 1,
+      "due": 1640,
+      "volume": 350,
+      "seed": 437,
+      "flagPct": 6,
+      "heavyPct": 3
+    },
+    {
+      "id": "GulfStandard",
+      "route": [
+        "DXB",
+        "MAD",
+        "MXP",
+        "CPH"
+      ],
+      "first": 470,
+      "last": 630,
+      "priority": 2,
+      "due": 1940,
+      "volume": 300,
+      "seed": 239,
+      "flagPct": 6,
+      "heavyPct": 3
+    },
+    {
+      "id": "AtlanticSelect",
+      "route": [
+        "GRU",
+        "MAD",
+        "MXP",
+        "CPH"
+      ],
+      "first": 250,
+      "last": 440,
+      "priority": 1,
+      "due": 1930,
+      "volume": 540,
+      "seed": 639,
+      "flagPct": 6,
+      "heavyPct": 3
+    },
+    {
+      "id": "IberiaStandard",
+      "route": [
+        "MAD",
+        "MXP"
+      ],
+      "first": 1160,
+      "last": 1300,
+      "priority": 2,
+      "due": 1660,
+      "volume": 400,
+      "seed": 539,
+      "flagPct": 6,
+      "heavyPct": 3
+    },
+    {
+      "id": "FranceLocal",
+      "route": [
+        "BCN",
+        "CDG"
+      ],
+      "first": 1380,
+      "last": 1455,
+      "priority": 1,
+      "due": 1680,
+      "volume": 280,
+      "seed": 774,
+      "flagPct": 6,
+      "heavyPct": 3
+    }
+  ],
+  "legs": [
+    {
+      "id": "West",
+      "from": "MIA",
+      "to": "MAD",
+      "depart": 690,
+      "cutoff": 25,
+      "minutes": 520,
+      "capacity": 1150,
+      "unload": 50,
+      "delay": 75
+    },
+    {
+      "id": "South",
+      "from": "BOG",
+      "to": "MAD",
+      "depart": 665,
+      "cutoff": 20,
+      "minutes": 575,
+      "capacity": 850,
+      "unload": 45,
+      "delay": 0
+    },
+    {
+      "id": "East",
+      "from": "HKG",
+      "to": "DXB",
+      "depart": 90,
+      "cutoff": 20,
+      "minutes": 530,
+      "capacity": 300,
+      "unload": 20,
+      "delay": 0
+    },
+    {
+      "id": "Africa",
+      "from": "NBO",
+      "to": "DXB",
+      "depart": 325,
+      "cutoff": 25,
+      "minutes": 305,
+      "capacity": 420,
+      "unload": 25,
+      "delay": 0
+    },
+    {
+      "id": "Gulf",
+      "from": "DXB",
+      "to": "MAD",
+      "depart": 725,
+      "cutoff": 30,
+      "minutes": 465,
+      "capacity": 1070,
+      "unload": 65,
+      "delay": 0
+    },
+    {
+      "id": "Atlantic",
+      "from": "GRU",
+      "to": "MAD",
+      "depart": 500,
+      "cutoff": 30,
+      "minutes": 625,
+      "capacity": 620,
+      "unload": 50,
+      "delay": 0
+    },
+    {
+      "id": "Early",
+      "from": "MAD",
+      "to": "BCN",
+      "depart": 1335,
+      "cutoff": 15,
+      "minutes": 70,
+      "capacity": 1570,
+      "unload": 60,
+      "delay": 0
+    },
+    {
+      "id": "Late",
+      "from": "MAD",
+      "to": "BCN",
+      "depart": 1435,
+      "cutoff": 15,
+      "minutes": 70,
+      "capacity": 900,
+      "unload": 50,
+      "delay": 0
+    },
+    {
+      "id": "North",
+      "from": "BCN",
+      "to": "CDG",
+      "depart": 1485,
+      "cutoff": 20,
+      "minutes": 110,
+      "capacity": 600,
+      "unload": 30,
+      "delay": 0
+    },
+    {
+      "id": "NorthLater",
+      "from": "BCN",
+      "to": "CDG",
+      "depart": 1630,
+      "cutoff": 20,
+      "minutes": 110,
+      "capacity": 450,
+      "unload": 30,
+      "delay": 0
+    },
+    {
+      "id": "Alpine",
+      "from": "MAD",
+      "to": "MXP",
+      "depart": 1400,
+      "cutoff": 25,
+      "minutes": 130,
+      "capacity": 1670,
+      "unload": 65,
+      "delay": 0
+    },
+    {
+      "id": "Baltic",
+      "from": "MXP",
+      "to": "CPH",
+      "depart": 1700,
+      "cutoff": 25,
+      "minutes": 125,
+      "capacity": 900,
+      "unload": 60,
+      "delay": 0
+    }
+  ]
+}

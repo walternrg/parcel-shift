@@ -8,9 +8,8 @@
   function create(api){
     const {dialog,close,on,change,$,txt,html,show,disable,press,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile}=api;
     const scene=Scene.create($('pickWorld'));
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const sample='Synthetic example',start=F.demo(),history=[];
-    let result=F.run(start),c=result.config,now=1525500,source=sample,seen=false,play=!reduced,last=null;
+    let result=F.run(start),c=result.config,now=1525500,source=sample,seen=false,play=false,last=null;
     let routes=true,labels=true,retro=false,worker=null,sku=null,snap,first;
     const grid=(rows)=>'<div class="scorecards">'+rows.map(([k,v])=>'<div>'+esc(k)+'<b>'+esc(v)+'</b></div>').join('')+'</div>';
     const table=(heads,rows)=>'<div class="overflow"><table class="ledger"><thead><tr>'+heads.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';

@@ -17,7 +17,7 @@
   const defaultId=c=>(c.stations.find(s=>s.type==='process'&&!s.machine)||c.stations.find(s=>s.type==='process')||c.stations[0]).id;
   const world=$('world'),scene=Scene.create(world);
   let m=new E.Model(C.preset('parcel')).advance(331000),mode='run',selection=defaultId(m.config);
-  let picking=false,wh;
+  let picking=false,wh,recovering=false,desk;
   let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false,stamp=null,fraction=0;
   let draft,undo=[],redo=[],valid,pressed,viewMode='home',paths=true,tags=true,retro=false;
   let traffic=false,comp,refView=false,notice,epoch=0;
@@ -47,7 +47,7 @@
     }
   }
   function download(file,data){
-    const link=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:file.endsWith('.csv')?'text/csv':'application/json'}));
+    const link=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:file.endsWith('.csv')?'text/csv':file.endsWith('.html')?'text/html;charset=utf-8':'application/json'}));
     link.href=url;link.download=file;document.body.appendChild(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
@@ -166,7 +166,7 @@
   on('reset',()=>run(new E.Model(m.config),false));
   function frame(t){
     requestAnimationFrame(frame);
-    if(picking||!running||mode!=='run'||$('modal').open||document.hidden){stamp=null;return;}
+    if(recovering||picking||!running||mode!=='run'||$('modal').open||document.hidden){stamp=null;return;}
     if(stamp===null){stamp=t;return;}
     if(t-stamp<29)return;
     const dt=Math.min(250,t-stamp)*Number($('speed').value)+fraction;
@@ -543,7 +543,7 @@
   world.onpointercancel=()=>{if(pressed&&mode==='build'){draft=pressed.ref;renderEditor();}pressed=null;};
   world.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);scene.zoom(Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.002))),p.x,p.y);},{passive:false});
   document.addEventListener('keydown',e=>{
-    if(picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(recovering||picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
     const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
     if(mode==='build'&&d){e.preventDefault();const p=find();commit(D.move(draft,selection,p.x+d[0],p.y+d[1]));}
     else if(mode==='run'&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
@@ -563,12 +563,21 @@
     txt('legal',$('notice').textContent.trim());on('code',jsonEditor);
   });
   const api={dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,press,toast,
-    load(c){if(picking)workspace(false);load(c);}};
-  function workspace(warehouse){
-    picking=warehouse;stamp=null;
+    load(c){if(picking||recovering)workspace(false);load(c);}};
+  function workspace(warehouse,board=false){
+    picking=warehouse;recovering=board;stamp=null;
+    for(const id of ['recoveryDesk','rcLinks'])show(id,recovering);
+    press('rcTab',recovering);
     for(const id of ['warehouse','whLinks'])show(id,picking);
-    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!picking);
-    press('warehouseTab',picking);press('floorTab',!picking);
+    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!picking&&!recovering);
+    press('warehouseTab',picking);press('floorTab',!picking&&!recovering);
+    if(recovering){
+      wh?.visible(false);
+      desk??=ShiftDesk.create(api);
+      desk.visible(true);
+      return;
+    }
+    desk?.visible(false);
     if(picking){
       wh??=ShiftWarehouse.create(api);
       wh.visible(true);
@@ -577,6 +586,7 @@
       paint(null,true);
     }
   }
+  on('rcTab',()=>workspace(false,true));
   on('warehouseTab',()=>workspace(true));
   on('floorTab',()=>workspace(false));
   on('custodyTab',()=>attempt(()=>ShiftCustodyUI.open(api)));
@@ -586,7 +596,7 @@
   on('validateTab',()=>attempt(()=>ShiftFieldUI.open(api,project())));
   on('caseStudy',()=>attempt(()=>ShiftTrialsUI.open(api,C.preset('ecommerce'),null,true)));
   on('fieldStudy',()=>attempt(()=>ShiftFieldUI.open(api,mode==='run'?m.config:valid?.ok?valid.config:m.config,true)));
-  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,picking?m.config:project())));
+  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,picking||recovering?m.config:project())));
   on('scaleStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'scale')));
   on('networkStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,true)));
   run(m,running);camera('home');requestAnimationFrame(frame);
@@ -595,6 +605,12 @@
   function navigate(){
     const hash=window.location?.hash;
     close();
+    if(!hash||['#recovery','#globe','#decision'].includes(hash)){
+      workspace(false,true);
+      if(hash==='#globe')$('rcGlobeView').click();
+      if(hash==='#decision')$('rcExport').click();
+      return;
+    }
     workspace(!['#floor','#network','#staffing','#scale','#validation','#cargo'].includes(hash));
     if(jumpTo.has(hash))$(jumpTo.get(hash)).click();
   }

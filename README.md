@@ -1,18 +1,54 @@
 # Parcel Shift
 
-**Can every order leave the packing bench on time and still miss the customer’s deadline?** Parcel Shift is an open-source warehouse and courier simulator. Change one operational decision, rerun the same orders and inspect who gained or lost time.
+**When a feeder is late, how long can the next trip wait before another service misses its connection?**
 
-**[Open the 3D warehouse](https://walternrg.github.io/parcel-shift/)**　·　[Fix a shortage](https://walternrg.github.io/parcel-shift/#rescue)　·　[Test 30 shifts](https://walternrg.github.io/parcel-shift/#series)　·　[Audit scans](https://walternrg.github.io/parcel-shift/#custody)　·　[Trace a late connection](https://walternrg.github.io/parcel-shift/#network)
+Parcel Shift is an MIT-licensed warehouse and courier simulator. It compares the same shipments under different timetables, identifies the ones that gain or lose a deadline, and shows where the change happened. Run it offline in a browser or use the same model from Node.js.
 
-[![Three pickers following computed routes in the four-aisle sample, 25 minutes into a shift](docs/fulfillment.png)](https://walternrg.github.io/parcel-shift/)
+**[Open the 3D hub](https://walternrg.github.io/parcel-shift/)** · [Explore global routes](https://walternrg.github.io/parcel-shift/#globe) · [Read a decision brief](https://walternrg.github.io/parcel-shift/#decision) · [Try a warehouse shift](https://walternrg.github.io/parcel-shift/#warehouse)
+
+[![Cutaway of a cross-dock with an orange marker on the selected shipment](docs/hub.png)](https://walternrg.github.io/parcel-shift/)
+
+## One late feeder, two competing promises
+
+A Miami departure is 75 minutes late. Madrid can wait for that freight, but some parcels from Hong Kong still have to connect in Barcelona for Paris. The [synthetic case](docs/INTERNATIONAL12.md) follows 4,040 original parcels across 11 hubs on five continents. The comparison ends at the final modeled hub handoff.
+
+| Madrid → Barcelona | On time | Recovered | Newly missed | Added cost | Estimated net benefit |
+|---|---:|---:|---:|---:|---:|
+| Original timetable | 3,703 | 0 | 0 | $0 | $0 |
+| Hold 15 min | 3,840 | 330 | 193 | $270 | $1,374 |
+| Additional 400 slots at +20 min | 4,001 | 298 | 0 | $1,800 | $1,776 |
+| Hold 15 min and add the trip | 3,847 | 337 | 193 | $2,070 | −$342 |
+| Hold 10 min, found by search | 3,923 | 220 | 0 | $180 | $2,460 |
+
+The example assigns $12 to each net gain in on-time handoffs. It protects existing on-time commitments and assumes a $2,500 budget. With these assumptions, **the extra trip saves 78 more deadlines than the 10-minute hold at an additional $1,620**. Change the costs, limits and priority rules before drawing conclusions for your operation.
+
+1. Choose **Gate**. Parcel 764 misses Madrid’s cutoff by 2.660 seconds. Compare **Before** and **After**, then select **Outcome** to check its deadline.
+2. Select **Hold 15 min → Full journey**. Parcel 1978 misses its onward connection by 3.544 seconds. All event times use the local hub’s time zone.
+3. Choose **Find best hold**. A 10-minute hold saves 220 deadlines without losing any. At minute 11, **Trace the affected parcel** shows why parcel 2170 misses the cutoff by 1.043 seconds.
+4. Select **Find best hold → Compare 10 min hold → Test delays**. At a 65-minute feeder delay, the same hold causes 70 new misses. Export the results or open a row to recompute the scenario.
+5. Save a **Decision brief** with schedule times, alternatives and service impacts. Confirm trip availability and staffing before acting on any model output.
+
+[![Interactive globe with scheduled transport links across the Atlantic and into Europe](docs/globe.png)](https://walternrg.github.io/parcel-shift/#globe)
+
+**Global routes** lets you select a hub and open its processing floor. The [globe](docs/GLOBE12.md) shows aggregate traffic. The 3D dock shows the selected shipment at fixed milestones. Clock times come from simulated queues, capacity and scheduled trips. Neither view is a live vehicle tracker or a survey of a real facility.
+
+## Check the model on your own network
+
+Use **Open data** to edit a [network](examples/international.json), import [anonymous arrivals](docs/MANIFEST12.md) and compare the original schedule with independent terminal records. Check false on-time predictions, false misses and handoff timing errors by service. Keep at least one operating day apart from tuning. Agreement with the original timetable alone cannot establish the effect of a proposed change.
+
+Use the [recovery API](docs/RECOVERY12.md) or [command line](docs/CLI12.md) for repeatable studies. A separate 100,000-parcel example is available from the bottom of Recovery. Keep manifests and results private. All published examples are synthetic.
 
 ## Start in a browser
 
-Open the [live simulator](https://walternrg.github.io/parcel-shift/) without installing anything. For offline use, download the [source ZIP](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip), extract it and open **docs/index.html**. Everything runs locally. Use **Open / save** before leaving. The browser keeps edits in memory.
+Open the [live simulator](https://walternrg.github.io/parcel-shift/) without installing anything. For offline use, download the [source ZIP](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip), extract it and open **docs/index.html**. Everything runs locally. In Recovery, use **Open data** for inputs and **Decision brief** for results. In the floor editors use **Open / save**. The browser keeps edits in memory.
 
 The examples are synthetic. This is a planning and verification tool. It does not control equipment or commit live inventory transactions.
 
 ## Follow one missing unit
+
+[Open the warehouse](https://walternrg.github.io/parcel-shift/#warehouse) · [Fix a shortage](https://walternrg.github.io/parcel-shift/#rescue) · [Test 30 shifts](https://walternrg.github.io/parcel-shift/#series) · [Audit scans](https://walternrg.github.io/parcel-shift/#custody)
+
+[![Three pickers following computed routes in the four-aisle sample](docs/fulfillment.png)](https://walternrg.github.io/parcel-shift/#warehouse)
 
 In **Fulfillment**, select **First missed deadline · O085**. The order needs two units of S05, but only one is free. The stock arrives almost ten minutes after the packing deadline. Select a timestamp to inspect the floor, or **Test earlier stock** to move just that receipt. Staffing, stock quantity and the other orders stay fixed.
 
@@ -58,9 +94,9 @@ The pick-and-pack study feeds its own two-departure plan. The separate network s
 ![Parcel processing floor with two workbenches, a verification station and dispatch lanes](docs/kit.png)
 
 
-## Investigate a missed connection
+## Investigate a smaller four-hub network
 
-In the [synthetic network](docs/NETWORK10.md), Miami and Bogotá feed Madrid. Madrid sorts the combined freight for Barcelona. Every parcel has a service promise at the final hub. The Miami departure is 75 minutes late.
+In the separate [1,900-parcel example](docs/NETWORK10.md), Miami and Bogotá feed Madrid. Madrid sorts the combined freight for Barcelona. Every parcel has a service promise at the final hub. The Miami departure is 75 minutes late.
 
 1. In **Network**, select **Trace #764**. It misses the Madrid loading cutoff by 2.663 seconds. The next connection leaves it 35 minutes late.
 2. Return to the network. Select **+15** in the chart, then apply that departure time. The original demand stays fixed. Trace the same parcel again. It finishes 14 minutes early.
@@ -108,6 +144,8 @@ Node.js 22.2 or later. No third-party packages or installation step.
 
 ```sh
 npm run verify
+node kit/cli.js recovery @international --holds 20
+node kit/cli.js recovery @international --plan hold --trace 1978
 node kit/cli.js fulfillment @demo --trace O085
 node kit/cli.js rescue @demo --project | node kit/cli.js dispatch -
 node kit/cli.js network @demo --stress West,Early

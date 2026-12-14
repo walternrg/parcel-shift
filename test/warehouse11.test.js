@@ -3,20 +3,22 @@ const assert=require('node:assert/strict');
 const test=require('node:test');
 const {page,upload}=require('./browser9.js');
 const {fulfillment:F,rescue:R,waves:W,slotting:S,actuals:A}=require('../main.js');
-const ui=(hash='',paint=false)=>page(paint,{location:{hash},setTimeout(fn,ms){if(ms<1000)fn();return 1;}});
+const ui=(hash='#warehouse',paint=false)=>page(paint,{location:{hash},setTimeout(fn,ms){if(ms<1000)fn();return 1;}});
 const sample=F.demo();
 const saved=async h=>{
   h.click('whFiles');h.click('whSave');h.click('close');
   return JSON.parse(await h.downloads.at(-1).text());
 };
 const text=(h,id='body')=>h.el(id).textContent;
-test('the default entry renders the timed picking floor and leaves both clocks independent',()=>{
-  const h=ui('',true);
+test('the fulfillment entry renders the timed picking floor and leaves both clocks independent',()=>{
+  const h=ui('#warehouse',true);
   assert.equal(h.el('warehouse').hidden,false);assert(h.el('parcelWorkspace').hidden);
   assert.equal(text(h,'whClock'),'00:25:25');
   assert.equal(text(h,'whTotal'),'257 of 270 orders');
   const pixels=h.pixels().data.slice();
   h.frame(0);h.frame(210);
+  assert.equal(text(h,'whClock'),'00:25:25');
+  h.click('whPlay');h.frame(0);h.frame(210);
   assert.equal(text(h,'whClock'),'00:25:26');
   assert.notDeepEqual(pixels,h.pixels().data);
   h.click('whTop');assert.match(text(h,'whHint'),/pan/);
