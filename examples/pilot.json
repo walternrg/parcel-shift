@@ -1,0 +1,16 @@
+{
+  "name": "Illustrative two-hub check",
+  "start": "2026-02-16T18:00:00Z",
+  "hubs": [
+    {"id":"Origin","project":"minimal"},
+    {"id":"Depot","project":"minimal"}
+  ],
+  "services": [
+    {"id":"Next","route":["Origin","Depot"],"due":65,
+     "feed":[{"at":1000,"kind":"regular"},{"at":4000,"kind":"flag"},{"at":11000,"kind":"regular"},{"at":12000,"kind":"heavy"}]}
+  ],
+  "legs": [
+    {"id":"First","from":"Origin","to":"Depot","depart":30,"minutes":30,"capacity":2,"unload":1},
+    {"id":"Last","from":"Origin","to":"Depot","depart":45,"minutes":30,"capacity":2,"unload":1}
+  ]
+}

@@ -2,13 +2,13 @@
 
 **When a feeder is late, should the next departure wait?** Model the queues at each hub, change the timetable and follow the same parcels all the way to their final handoff. Reuse the engine to test staffing, floor layouts, shared aisles and service promises.
 
-[Open the offline app](docs/index.html) · [Network guide](docs/NETWORK10.md) · [Run the benchmarks](docs/SCALE10.md) · [Validate with your data](docs/FIELD10.md) · [Developer CLI](docs/CLI10.md) · [MIT](LICENSE)
+**[Launch Parcel Shift](https://walternrg.github.io/parcel-shift/)**　·　[Trace a late connection](https://walternrg.github.io/parcel-shift/#network)　·　[Run 100,000 parcels](https://walternrg.github.io/parcel-shift/#scale)　·　[Compare staffing](https://walternrg.github.io/parcel-shift/#staffing)　·　[Check a forecast](https://walternrg.github.io/parcel-shift/#validation)
 
 ![A running Parcel Shift warehouse with two staffed workbenches, a verification station and dispatch lanes](docs/kit.png)
 
 ## Start in a browser
 
-Download the [source ZIP](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip), extract it and open **docs/index.html**. This one file works offline. It contains all code, graphics and interactive examples. Version 0.10 also opens earlier floor projects. The old 0.9 file remains for compatibility.
+Open the [live simulator](https://walternrg.github.io/parcel-shift/) without an account or installation. For offline use, download the [source ZIP](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip), extract it and open **docs/index.html**. This one file works offline. It contains all code, graphics and interactive examples. Version 0.10 also opens earlier floor projects. The old 0.9 file remains for compatibility.
 
 Choose **Network** for a four-hub example. Open **Plan** for staffing tests, **Validate** to compare against recorded work or **Build** to customize a warehouse. The floor starts 331 seconds into a sample shift. Reset returns to zero. The browser keeps changes in memory. Save your network and floor projects separately before closing.
 
@@ -46,11 +46,15 @@ All published cases use synthetic data. These tests establish repeatability unde
 
 ## Use your own operation
 
+**[Run a private carrier pilot](docs/PILOT.md)** with a fixed intake manifest and independent final outcomes. The included four-parcel exercise shows how two incorrect predictions disappear in an apparently perfect total.
+
 - **Warehouse** — Start with a [floor template](docs/CONFIG9.md) or a blank workflow. Move stations, set service times and resource pools, and route regular, flagged and heavy freight. Import anonymous arrivals with the two-column header `arrival_s,kind`.
 - **Courier** — In **Network → Open / edit JSON**, use the [example](examples/network-demo.json) as a starting point. Enter the UTC start, hub time zones and operating windows, floor projects, arrival streams, scheduled legs, capacity, loading cutoffs, unloading times and promises. Select an individual departure for a change or cancellation.
 - **Field check** — Gather one anonymous row per attempted intake, including failures. Use the [CSV format and separate training and check days](docs/FIELD10.md). For a real pilot, compare the model against measured outcomes before using recommendations. Review late, refused and stranded parcels by service as well as totals.
 
 There is no sign-in, telemetry or upload service in the simulator. Projects and exports can contain private arrival rows and layouts. Use the offline copy for sensitive work, store exports privately and contribute only invented examples.
+
+For data formats and limits, read the [network guide](docs/NETWORK10.md), [field validation guide](docs/FIELD10.md) and [command reference](docs/CLI10.md).
 
 ## Run from source
 

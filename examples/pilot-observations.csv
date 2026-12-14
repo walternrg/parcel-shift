@@ -1,0 +1,5 @@
+id,service,kind,start_ms,promise_ms,status,hub,event_ms
+1,Next,regular,1000,3900000,onTime,Depot,3659000
+2,Next,flag,4000,3900000,late,Depot,4525000
+3,Next,regular,11000,3900000,onTime,Depot,3689000
+4,Next,heavy,12000,3900000,late,Depot,4600000
