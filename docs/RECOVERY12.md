@@ -112,3 +112,31 @@ The pressure on routes comes from the full network. All alternatives rerun every
 - `steps`, `holdSteps` and `stressSteps` are synchronous generators for progress and cancellation. Each yields a completed count, total and label. The final return value is the corresponding report.
 
 These are planning estimates. Use independent carrier records for validation, and include actual exceptions, capacity and cutoff authority before making an operational choice. The [tests](../test/recovery12.test.js) reproduce the one-minute boundary, priority displacement, cargo rules, budget thresholds, delayed feeder stress and browser parity.
+
+## Service targets across hold and capacity choices
+
+The [interactive search](https://walternrg.github.io/parcel-shift/#target) can rank by minimum spend for an on-time requirement. To reproduce a target and verify the schedule independently, start from the repository root.
+
+```js
+const {recovery, international, target} = require('./main.js')
+const input = international.demo()
+const report = recovery.run(input, international.settings())
+const trials = recovery.targetTrials(report, 20)
+const result = target.solve(report, trials, 100)
+console.table(result.frontier)
+if (result.best) {
+  const choice = result.best
+  const paired = recovery.run(input, {...report.options, hold: choice.hold || report.options.hold})
+  const plan = paired.plans.find(p => p.id === choice.id)
+  console.log(plan.onTime, plan.cost, plan.delayed)
+  console.table(recovery.stress(paired, plan.id, [65, 70, 75, 80, 85]).rows)
+} else {
+  console.log(result.required - result.closest.onTime, 'short of target')
+}
+```
+
+Reuse trials only for changes to the target percentage on the same report. Keep the input, costs, service protections, budgets and configured departures fixed. Rebuild the report and trials for any other change. Use `targetSteps` for incremental progress. Trial summaries omit individual traces. Applying a selected row in the browser reruns the schedule and checks counts, cost and eligibility against the trial.
+
+The search keeps the original timetable and the three configured changes, plus every whole-minute hold in range with and without the extra trip. Repeated timetables are counted once. Each option faces the same demand, priority protection, budget and newly missed limit. A qualifying plan needs enough on-time handoffs to meet the whole-network percentage. This goal can select a plan with negative estimated net benefit. Ties on cost favor more on-time handoffs, then fewer newly missed promises, then original order. The frontier lists the improving on-time counts as cost increases. A missing winner means no eligible tested plan reached the target.
+
+The example's 100% plan qualifies at only five of the nine default delay cases. The cases have no probability weights. This count is not an estimated success probability. Look at a changed feeder delay before committing to any plan.

@@ -457,12 +457,14 @@
       const Y=(state.stage==='inbound'?y:-2.11)+1.15+i*1.203;
       if(Y<4.105)parcel(g,-6.4,Y,.863,.61,.612,.324+i*.033,i);
     }
-    parcel(g,x,y,z-.252,.749,.703,.504,-1);
-    // A locator attached to the carton stays in world space as the camera turns.
-    g.tube([x,y,z+.412],[x,y,z+.743],.012,orange,16,.224);
-    g.upright(x,y,z+.743,.053,.22,ivory,16);
-    g.tube([x,y,z+.796],[x,y,z+.872],.218,orange,16,.144);
-    g.upright(x,y,z+.872,.004,.144,orange,16);
+    if(state.present){
+      parcel(g,x,y,z-.252,.749,.703,.504,-1);
+      // A locator attached to the carton stays in world space as the camera turns.
+      g.tube([x,y,z+.412],[x,y,z+.743],.012,orange,16,.224);
+      g.upright(x,y,z+.743,.053,.22,ivory,16);
+      g.tube([x,y,z+.796],[x,y,z+.872],.218,orange,16,.144);
+      g.upright(x,y,z+.872,.004,.144,orange,16);
+    }
     const open=state.loaded&&(state.stage==='arrival'||state.stage==='gate');
     const body=vehicle[open?1:0],dx=offsetOf(state);
     const data=new Float32Array(body.length+g.a.length);
@@ -649,14 +651,15 @@
       if(canvas.height!==H)canvas.height=H;
       renderer.render(camera(settings,W,H),part,atlas);
     }
-    function draw({stage='gate',progress=1,loaded=false,variant=false}={}){
+    // A missing event has no known parcel location. Keep the dock visible.
+    function draw({stage='gate',progress=1,loaded=false,variant=false,present=true}={}){
       if(destroyed)return;
       const t=Number.isFinite(progress)?clamp(progress):1;
-      if(!state||stage!==state.stage||t!==state.progress||loaded!==state.loaded){
-        state={stage,progress:t,loaded,variant};part=movingMesh(state,vehicles);
+      if(!state||stage!==state.stage||t!==state.progress||loaded!==state.loaded||present!==state.present){
+        state={stage,progress:t,loaded,variant,present};part=movingMesh(state,vehicles);
         atlas.set(baked);cast(part,atlas);paint();
       }else paint();
-      return cargoPoint(state);
+      return state.present?cargoPoint(state):null;
     }
     function view(key='overview'){
       if(!Object.hasOwn(cameras,key))throw RangeError('Unknown hub camera.');

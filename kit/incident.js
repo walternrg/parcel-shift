@@ -89,7 +89,14 @@
   }
   const stressCsv=rows=>['delay_min,best,plan,on_time,gained,lost,cost_usd,value_usd,within_limits',
     ...rows.flatMap(t=>t.plans.map(p=>[t.delay,t.best,p.id,p.onTime,p.gained,p.lost,p.cost,p.value,Number(p.eligible)].join(',')))].join('\n')+'\n';
-  function brief(report,id,source,rows){
+  function goalNote(goal,plan,rows){
+    if(!goal)return '';
+    const reaches=plan.eligible&&plan.onTime>=goal.required;
+    const detail=goal.met?'Lowest tested cost to qualify':'Closest plan within limits';
+    const result=rows?rows.filter(t=>{const p=get(t.plans,plan.id);return p.eligible&&p.onTime>=goal.required;}).length+' of '+rows.length+' feeder delays meet the target within limits.':'';
+    return '<p><strong>'+goal.percent+'% target · '+(reaches?'Met':'Unmet')+'</strong> · '+fmt(goal.required)+' on time required. '+detail+' among '+goal.count+' schedules · '+esc(goal.selected.label)+' ('+cash(goal.selected.cost)+'). Tested waits of 0–'+goal.limit+' min with and without the extra trip, plus configured plans. '+result+'</p>';
+  }
+  function brief(report,id,source,rows,goal){
     const p=get(report.plans,id),{options:o,network:n,best}=report,up=get(n.legs,o.upstream),c=get(n.legs,o.connection);
     const out=p.result.legs.filter(t=>t.id===c.id||t.id===p.relief);
     function table(labels,body){
@@ -103,6 +110,7 @@
       '<small>PARCEL SHIFT &nbsp; / &nbsp; SCENARIO REVIEW &nbsp; / &nbsp; '+esc(source)+'</small>'+
       '<h1>'+esc(up.from+' → '+up.to+' · '+up.delay+' min delay')+'</h1><p>'+esc(n.name+' · '+n.start+' · '+fmt(p.offered)+' parcels')+'</p>'+
       '<h2>'+esc(p.label+' · '+issue)+'</h2><section>'+heading('On time',fmt(p.onTime))+heading('Gained',fmt(p.gained))+heading('New misses',fmt(p.lost))+heading('Cost',cash(p.cost))+heading('Net estimate',cash(p.value))+'</section>'+
+      goalNote(goal,p,rows)+
       '<p>Selected timetable in origin local time. Confirm capacity, staffing and onward schedules before dispatch.</p>'+
       table(['Departure','Lane','Loading cutoff','Departs','Slots'],out.map(t=>[t.id,t.from+' → '+t.to,clock(n,t.closeMs,t.from,true),clock(n,t.departMs,t.from,true),fmt(t.capacity)]))+
       '<h2>Alternatives</h2>'+table(['Plan','On time','Gained','Lost','Cost','Net','Within limits'],report.plans.map(x=>[x.label,fmt(x.onTime),fmt(x.gained),fmt(x.lost),cash(x.cost),cash(x.value),x.eligible?'Yes':'No']))+
@@ -114,5 +122,5 @@
       })):'<p>Other feeder delays have not been tested for this report.</p>')+
       '<p>Planning simulation only. Amounts are assumptions in USD. Delivery means final modeled hub handoff. A service loss is a previously on-time parcel that now misses its promise. Revenue, customer compensation, available vehicles and regulatory feasibility require independent review. No dispatch was issued.</p></html>';
   }
-  return Object.freeze({clock,witness,explain,scenarios,delays,stressCsv,brief,name,cash,elapsed});
+  return Object.freeze({clock,witness,explain,scenarios,delays,stressCsv,brief,goalNote,name,cash,elapsed});
 });

@@ -4,7 +4,7 @@
 
 Parcel Shift is an MIT-licensed warehouse and courier simulator. It compares the same shipments under different timetables, identifies the ones that gain or lose a deadline, and shows where the change happened. Run it offline in a browser or use the same model from Node.js.
 
-**[Open the 3D hub](https://walternrg.github.io/parcel-shift/)** · [Explore global routes](https://walternrg.github.io/parcel-shift/#globe) · [Read a decision brief](https://walternrg.github.io/parcel-shift/#decision) · [Try a warehouse shift](https://walternrg.github.io/parcel-shift/#warehouse)
+**[Open the 3D hub](https://walternrg.github.io/parcel-shift/)** · [Set a service target](https://walternrg.github.io/parcel-shift/#target) · [Explore global routes](https://walternrg.github.io/parcel-shift/#globe) · [Read a decision brief](https://walternrg.github.io/parcel-shift/#decision) · [Try a warehouse shift](https://walternrg.github.io/parcel-shift/#warehouse)
 
 [![Cutaway of a cross-dock with an orange marker on the selected shipment](docs/hub.png)](https://walternrg.github.io/parcel-shift/)
 
@@ -31,6 +31,23 @@ The example assigns $12 to each net gain in on-time handoffs. It protects existi
 [![Interactive globe with scheduled transport links across the Atlantic and into Europe](docs/globe.png)](https://walternrg.github.io/parcel-shift/#globe)
 
 **Global routes** lets you select a hub and open its processing floor. The [globe](docs/GLOBE12.md) shows aggregate traffic. The 3D dock shows the selected shipment at fixed milestones. Clock times come from simulated queues, capacity and scheduled trips. Neither view is a live vehicle tracker or a survey of a real facility.
+
+## Plan to a service target
+
+[Choose a target](https://walternrg.github.io/parcel-shift/#target) and compare the least expensive schedules that qualify. In this example the search tests 42 timetables. It tries each whole-minute hold from zero through 20, first alone and then with the same extra departure. Budget and priority rules apply to every trial.
+
+| Required on time | Minimum parcels | Least expensive qualifying plan | Actual on time | Added cost |
+|---|---:|---|---:|---:|
+| 97% | 3,919 | Hold 10 min | 3,923 | $180 |
+| 99% | 4,000 | Extra trip | 4,001 | $1,800 |
+| 99.05% | 4,002 | Hold 1 min and add the trip | 4,023 | $1,818 |
+| 100% | 4,040 | Hold 2 min and add the trip | 4,040 | $1,836 |
+
+The 100% plan costs $36 more than adding the trip alone. It gets the remaining 39 parcels through on time. **1,324 final handoffs still finish later** than under the original timetable. Check those parcels and the physical availability of both trips.
+
+Select **100% → Inspect qualifying plan → Test delays**. When the reported delay rises from 75 minutes to 80, the same plan leaves 105 late. Select **80 min** to rerun the search. A seven-minute hold plus the extra trip reduces that to seven. The tool reports the shortfall and the closest eligible timetable. A different route, departure or vehicle might do better.
+
+Targets apply to all original parcels, including any that never finish. Counts round up to the next whole parcel. Service penalties, prices and operating assumptions are invented. Results concern a single modeled incident. The [command-line guide](docs/CLI12.md) includes reproducible target runs.
 
 ## Check the model on your own network
 
@@ -144,6 +161,7 @@ Node.js 22.2 or later. No third-party packages or installation step.
 
 ```sh
 npm run verify
+node kit/cli.js recovery @international --target 100
 node kit/cli.js recovery @international --holds 20
 node kit/cli.js recovery @international --plan hold --trace 1978
 node kit/cli.js fulfillment @demo --trace O085

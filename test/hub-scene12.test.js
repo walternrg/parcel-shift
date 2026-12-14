@@ -64,6 +64,36 @@ test('overview keeps the full facility and selected parcel visible at desktop an
   }
 });
 
+test('a missing milestone clears the carton, locator and their shadows without moving the camera',()=>{
+  const {frame,scene,signature}=surface();
+  scene.view('gate');
+  function orange({x,y}){
+    const {width,data}=frame();
+    for(let v=Math.floor(y)-3;v<=Math.floor(y)+3;v++){
+      for(let u=Math.floor(x)-3;u<=Math.floor(x)+3;u++){
+        const i=4*(u+width*v);
+        if(data[i]>149&&data[i]>2*data[i+1])return true;
+      }
+    }
+    return false;
+  }
+  for(const loaded of [false,true]){
+    const args={stage:'gate',loaded};
+    const point=scene.draw(args), visible=signature();
+    const [x,y,z]=point, carton=scene.project(point), locator=scene.project([x,y,z+.836]);
+    assert.ok(orange(carton)&&orange(locator));
+    assert.equal(scene.draw({...args,present:false}),null);
+    assert.deepEqual(scene.project(point),carton);
+    assert.ok(!orange(carton)&&!orange(locator));
+    const empty=signature();
+    scene.draw({...args,present:false});
+    assert.equal(signature(),empty);
+    assert.deepEqual(scene.draw(args),point);
+    assert.equal(signature(),visible);
+  }
+  scene.destroy();
+});
+
 test('perspective foreshortens distant edges and all viewpoints are independently accessible',()=>{
   const {scene,signature}=surface(265,160);
   const span=y=>scene.project([2,y,1]).x-scene.project([0,y,1]).x;

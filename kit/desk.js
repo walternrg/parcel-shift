@@ -11,6 +11,7 @@
     const visual=ShiftHubScene.create($('rcHubCanvas'));
     let geo=null,active=false,isGeo=false,picked,step=2,variant=false;
     let report,plan,pair,net,o,up,line,coords,refs,source,scenarios=null,holds=null,observed=null;
+    let goal=null,trials=null,percent=100;
     const control=(id,label,css='link')=>'<button id="'+id+'" class="'+css+'">'+esc(label)+'</button>';
     const chips=items=>'<div class="scorecards">'+items.map(([k,v])=>'<div>'+esc(k)+'<b>'+esc(v)+'</b></div>').join('')+'</div>';
     const wrap=html=>'<div class="line netActions">'+html+'</div>';
@@ -23,7 +24,8 @@
     const scope=()=>({source,refs,coords});
     const exportPairs=()=>download('shipment-impact.csv',refs?M.writePairs(report,plan.id,refs):R.csv(report,plan.id));
     const labelTime=(at,id)=>clock(net,at,id,true);
-    function mount(r,dataset){
+    function mount(r,dataset,objective=null){
+      goal=objective;trials=null;
       report=r;net=r.network;o=r.options;
       ({source,coords,refs}=dataset);
       up=get(net.legs,o.upstream);line=get(net.legs,o.connection);picked=line.from;
@@ -38,7 +40,7 @@
       const mapped=coords.length===net.hubs.length;
       txt('rcGlobeView',mapped?'Global routes':'Hub totals');
       geo?.destroy();geo=null;
-      choose(r.best.id);
+      choose(goal?.selected.id||r.best.id);
       if(isGeo)mapView(true);
     }
     function draw(){
@@ -46,8 +48,9 @@
       if(isGeo){drawGeo();return;}
       const side=variant?pair.after:pair.before;
       // A representative parcel changes position only at explicit milestones.
-      visual.draw({stage:stages[step],progress:step===0?.4:step===1?.7:1,loaded:side.loaded,variant});
-      txt('rcLocation',pair.hub+'  /  '+hub(pair.hub).name+' · Schematic');
+      const present=side.at[0]!=null&&(step===0||side.at[1]!=null)&&(step!==2||side.at[2]!=null);
+      visual.draw({present,stage:stages[step],progress:step===0?.4:step===1?.7:1,loaded:side.loaded,variant});
+      txt('rcLocation',pair.hub+'  /  '+hub(pair.hub).name+(present?' · Schematic':' · No parcel at this stage'));
       txt('rcParcel','Parcel '+ref(pair.id)+' · '+pair.service+' ↗');
       txt('rcFact',side.facts[step]);
       $('rcFact').classList.toggle('bad',step===2?!side.loaded:step===3&&side.p.status!=='onTime');
@@ -100,7 +103,13 @@
       const best=plan.id===report.best.id;
       const trip=get(plan.result.legs,plan.relief||line.id);
       txt('rcLane',line.from+' → '+line.to+'  ·  '+clock(net,trip.departMs,line.from).slice(0,5)+' local  ·  '+num(trip.loaded)+' / '+num(trip.capacity)+' slots');
-      txt('rcCall',best?'Best of four · '+plan.label:plan.eligible?'Review · '+plan.label:'Outside limits · '+plan.label);
+      const pickedForGoal=goal&&plan.id===goal.selected.id;
+      txt('rcCall',pickedForGoal?(goal.met?'Target met · ':'Closest plan · ')+goal.selected.label:best?'Best of four · '+plan.label:plan.eligible?'Review · '+plan.label:'Outside limits · '+plan.label);
+      show('rcGoalBand',!!goal);
+      if(goal){
+        txt('rcGoalText',goal.percent+'% target · '+num(goal.required)+' required · '+(plan.onTime>=goal.required?num(plan.onTime)+' on time':num(goal.required-plan.onTime)+' short')+(plan.eligible?'':' · Outside limits'));
+        $('rcGoalText').classList.toggle('bad',!plan.eligible||plan.onTime<goal.required);
+      }
       txt('rcNet',sign(plan.net));txt('rcNetLabel',plan.net===0?'change in on-time parcels':plan.net>0?'more on time':'fewer on time');
       html('rcCounts','<span>'+num(plan.before)+' → '+num(plan.onTime)+' on time</span><span>'+num(plan.offered)+' total</span>');
       const size=x=>100*x/plan.offered;
@@ -209,6 +218,67 @@
         compare({...cfg,legs:cfg.legs.map(t=>t.id===p.upstream?{...t,delay}:t)},params,data,()=>settings(cfg,current,data));
       }));
     }
+    // A service commitment can call for a different action than maximizing
+    // net benefit. Keep the target study separate from the four-way ranking.
+    function target(){
+      if(trials)return targetDialog();
+      work('Testing waits with and without an extra trip',R.targetSteps(report,Math.min(20,43200-line.depart)),r=>{
+        trials=r;targetDialog();
+      });
+    }
+    function targetDialog(){
+      const limit=trials.rows.length-1;
+      dialog('Meet an on-time target',
+        '<p><b>'+esc(up.from+' → '+up.to)+' · '+up.delay+' min delay.</b> Find the lowest additional cost that meets your target at the final hub. Compare waits of 0–'+limit+' minutes with and without '+num(o.extraSlots)+' extra slots, plus the current schedules. Your budget and service protections still apply.</p>'+
+        '<div class="rcGoalEdits">'+number('rcPercent','Network target · %',percent,0,100,.01)+
+        control('rcSolve','Calculate','dark')+[97,99,100].map(v=>control('rcSet'+v,v+'%','')).join('')+'</div>'+
+        '<div id="rcGoalResult" aria-live="polite"></div>',true);
+      function render(){
+        const goal=ShiftTarget.solve(report,trials,numeric('rcPercent'));
+        percent=goal.percent;
+        const selected=goal.best||goal.closest,met=!!goal.best;
+        const difference=selected.onTime-goal.required;
+        const rate=t=>(t.onTime*100/goal.offered).toFixed(3)+'%';
+        const prev=goal.frontier[goal.frontier.indexOf(selected)-1];
+        const comparison=prev?' Compared with '+esc(prev.label)+', this buys '+num(selected.onTime-prev.onTime)+' additional on-time handoffs for '+cash(Math.round((selected.cost-prev.cost)*100)/100)+' more.':'';
+        const alternatives=goal.frontier.filter(row=>row!==selected);
+        const nearby=[selected,...alternatives.sort((a,b)=>Math.abs(a.onTime-goal.required)-Math.abs(b.onTime-goal.required)).slice(0,3)].sort((a,b)=>a.cost-b.cost);
+        const valid=goal.rows.filter(t=>t.eligible).length;
+        txt('error','');
+        html('rcGoalResult',chips([['Required of '+num(goal.offered),num(goal.required)],['On time',num(selected.onTime)],['New misses',num(selected.lost)],['Additional cost',cash(selected.cost)]])+
+          '<div class="tip '+(met?'':'warn')+'"><strong>'+(met?'Lowest qualifying cost':'Target missed by '+num(-difference))+' · '+esc(selected.label)+'</strong><br>'+
+          (met?(difference===0?'Meets the target exactly.':num(difference)+' above the required count.')+comparison:'No tested plan within your limits meets the target. This option has the highest eligible on-time count.')+
+          ' Net estimate '+cash(selected.value)+'.</div>'+
+          table(['Nearby alternatives','On time','Rate','New misses','Cost','Target'],nearby.map(t=>[
+            (selected===t?'<b>':'')+esc(t.label)+(selected===t?'</b>':''),num(t.onTime),rate(t),num(t.lost),cash(t.cost),
+            t.qualifies?'<span class="good">Met</span>':num(goal.required-t.onTime)+' short']))+
+          '<p class="fine">'+num(valid)+' of '+num(goal.rows.length)+' schedules within limits. Each row shown improves on the lower-cost choices. The target uses whole parcels. Rates are rounded for display. Test the selected plan against other feeder delays before using this result.</p>'+
+          wrap(control('rcTrialCsv','All '+num(goal.rows.length)+' trials · CSV')+control('rcUseGoal',met?'Inspect qualifying plan →':'Inspect closest plan →','dark')));
+        on('rcTrialCsv',()=>download('service-target.csv',['target_percent,required,offered,plan,hold_min,on_time,gained,lost,cost_usd,net_usd,within_limits,meets_target,selected',
+          ...goal.rows.map(t=>[percent,goal.required,goal.offered,t.id,t.hold,t.onTime,t.gained,t.lost,t.cost,t.value,+t.eligible,+t.qualifies,+(t===selected)].join(','))].join('\n')+'\n'));
+        on('rcUseGoal',()=>{
+          const context={percent,required:goal.required,selected,met,count:goal.rows.length,limit};
+          const settings={...o,hold:selected.hold||o.hold},data=scope();
+          const apply=r=>{
+            const p=get(r.plans,selected.id);
+            if(!p.eligible||p.onTime!==selected.onTime||p.cost!==selected.cost||p.lost!==selected.lost||p.gained!==selected.gained)
+              throw Error('The selected timetable did not reproduce. Run the comparison again.');
+            const cache=trials,measurements=observed;
+            close();mount(r,data,context);trials=cache;observed=measurements;
+            window.scrollTo(0,0);
+          };
+          if(settings.hold===o.hold)apply(report);
+          else work('Verifying the chosen timetable',R.steps(net,settings),apply,targetDialog);
+        });
+      }
+      // Never offer an export for a target that has been edited but not evaluated.
+      $('rcPercent').oninput=()=>{html('rcGoalResult','<p>Calculate to update the comparison.</p>');txt('error','');};
+      $('rcPercent').onkeydown=e=>{if(e.key==='Enter')attempt(render);};
+      on('rcSolve',()=>attempt(render));
+      for(const v of [97,99,100])on('rcSet'+v,()=>{$('rcPercent').value=v;attempt(render);});
+      render();
+    }
+
     function sensitivity(){
       if(scenarios)return risk();
       work('Recomputing every connection',A.scenarios(report),r=>{scenarios=r;risk();});
@@ -220,13 +290,23 @@
       dialog('If the feeder delay changes',
         '<p>Each row reruns all four schedules with a different delay on '+up.from+' → '+up.to+'. The last three columns track <b>'+esc(plan.label)+'</b> even when another option wins.</p>'+
         '<div class="tip '+(failed.length?'warn':'')+'">'+(failed.length?failed.length+' of '+values.length+' cases exceed a limit or have negative estimated value.':'The selected plan stays within limits with nonnegative estimated value at every tested delay.')+' Lowest estimate · '+cash(worst)+'.</div>'+
+        (goal?'<p><b>'+values.filter(v=>v.onTime>=goal.required&&v.eligible).length+' of '+values.length+'</b> cases meet the '+goal.percent+'% target and stay within limits. Each needs '+num(goal.required)+' on-time handoffs.</p>':'')+
         table(['Delay','Best of four','Original','Selected','New misses','Net value'],scenarios.map((t,i)=>{
           const p=values[i];
-          return [control('rcLag'+i,t.delay+' min ↗'),esc(stressName(t.best)),num(t.plans[0].onTime),num(p.onTime),num(p.lost),'<span class="'+(p.value<0||!p.eligible?'bad':'good')+'">'+cash(p.value)+(p.eligible?'':' · Limit')+'</span>'];
+          return [control('rcLag'+i,t.delay+' min ↗'),esc(stressName(t.best)),num(t.plans[0].onTime),num(p.onTime)+(goal&&p.onTime<goal.required?' <span class="bad">(−'+num(goal.required-p.onTime)+')</span>':''),num(p.lost),'<span class="'+(p.value<0||!p.eligible?'bad':'good')+'">'+cash(p.value)+(p.eligible?'':' · Limit')+'</span>'];
         }))+
-        '<p class="fine">Choose a delay to make it the new scenario. Each case uses a fresh reference. These cases carry no probability weights. The best action depends on which delay is known at decision time.</p>'+
+        '<p class="fine">'+(goal?'Choose a delay to search for a new plan at that delay. Parentheses show the shortfall against your target.':'Choose a delay to make it the new scenario.')+' Each case uses a fresh reference. These cases carry no probability weights. The best action depends on which delay is known at decision time.</p>'+
         wrap(control('rcSaveStress','All cases CSV')+control('rcRiskBrief','Decision brief','dark')),true);
-      scenarios.forEach((t,i)=>on('rcLag'+i,()=>compare({...net,legs:net.legs.map(l=>l.id===up.id?{...l,delay:t.delay}:l)},o)));
+      scenarios.forEach((t,i)=>on('rcLag'+i,()=>{
+        const project={...net,legs:net.legs.map(l=>l.id===up.id?{...l,delay:t.delay}:l)};
+        if(!goal)return compare(project,o);
+        const data=scope(),requested=goal.percent;
+        work('Replanning at '+t.delay+' minutes',R.steps(project,o),r=>{
+          work('Testing all waits at the revised delay',R.targetSteps(r,Math.min(20,43200-line.depart)),s=>{
+            close();mount(r,data);trials=s;percent=requested;window.scrollTo(0,0);targetDialog();
+          },risk);
+        },risk);
+      }));
       on('rcSaveStress',()=>download('delay-scenarios.csv',A.stressCsv(scenarios)));on('rcRiskBrief',brief);
     }
     function sweep(){
@@ -262,13 +342,14 @@
         '<p>'+esc(source)+' · '+esc(up.from+' → '+up.to)+' · '+up.delay+' min late · '+esc(plan.label)+'</p>'+
         chips([['On time',num(plan.onTime)],['Recovered',num(plan.gained)],['New misses',num(plan.lost)],['Net estimate',cash(plan.value)]])+
         '<div class="tip '+(!plan.eligible||plan.value<0?'warn':'')+'">'+esc(!plan.eligible?'Outside limits · '+plan.flags.join(' · '):plan===report.best?'Best estimated value of the four configured plans. Confirm the trip and staff are available.':'The highest eligible value comes from '+report.best.label+'.')+'</div>'+
+        A.goalNote(goal,plan,scenarios)+
         table(['Trip','Loaded','Loading closes','Departs'],trips.map(t=>[esc(t.id),num(t.loaded)+' / '+num(t.capacity),esc(labelTime(t.closeMs,t.from)),esc(labelTime(t.departMs,t.from))]))+
         '<p>'+num(plan.delayed)+' final handoffs are slower among parcels completed in both runs. '+num(plan.completedLosses)+' previously completed parcels no longer reach the final handoff.</p>'+
         '<p class="fine">Assumed value · '+sign(plan.net)+' × '+cash(o.missCost)+' − '+cash(plan.cost)+' = '+cash(plan.value)+'. '+(scenarios?scenarios.length+' tested delays are included.':'Run the delay test to include sensitivity results.')+'</p>'+
         wrap(control('rcWithRisk','Test other delays')+control('rcPrint','Save printable HTML','dark'))+
         btn('rcOutcomes','Shipment outcomes · CSV')+btn('rcProject','Save selected network · JSON')+
         '<p class="fine">This is an offline planning report. No trips are booked. Network JSON includes service demand. External references appear in the paired CSV only.</p>',true);
-      on('rcPrint',()=>download('connection-decision.html',A.brief(report,plan.id,source,scenarios)));
+      on('rcPrint',()=>download('connection-decision.html',A.brief(report,plan.id,source,scenarios,goal)));
       on('rcOutcomes',()=>attempt(exportPairs));on('rcWithRisk',sensitivity);
       disable('rcProject',!plan.eligible);on('rcProject',()=>save('proposed-network',plan.network));
     }
@@ -345,7 +426,7 @@
       dialog('Recover a connection',
         '<h3>1 · Find the decision</h3><p>Start with a delayed feeder. Compare leaving on time, holding the next departure, adding a trip, or doing both. All four plans process the same parcels at each hub. The suggested plan has the highest positive modeled value within the selected limits. A tie at zero keeps the original schedule.</p>'+
         '<h3>2 · Inspect a parcel</h3><p>Select a row in Recovery options. Before and After follow the same shipment. Select Intake, Ready, Cutoff or Outcome to inspect a milestone. If a proposal causes a new miss, you see an affected parcel first. Full journey shows times for each local hub.</p>'+
-        '<h3>3 · Check other choices</h3><p>Search each minute of holding time, test different feeder delays, or change costs and priority protection. The recommended schedule depends on the assumptions you enter. Save a printable decision brief before leaving the tab.</p>'+
+        '<h3>3 · Check other choices</h3><p>Search each minute of holding time, test different feeder delays, or change costs and priority protection. Service target checks waits with and without an extra trip and finds the least expensive tested plan that meets your required percentage. The Best badge ranks the four configured plans by net benefit. The recommended schedule depends on the assumptions you enter. Save a printable decision brief before leaving the tab.</p>'+
         '<h3>4 · Verify at a real site</h3><p>Use Open data to load an anonymous arrival manifest and compare the original schedule with terminal events. Keep a separate day for evaluation. A better simulated plan does not establish a real-world saving.</p>'+
         '<h3>Model boundaries</h3><p>The cross-dock is a schematic view of the selected milestone. The globe shows illustrative routes. Neither determines elapsed time. Each hub runs its own queueing model. Delivery means the final modeled hub handoff. Confirm vehicle and crew availability, physical handling, dispatch lead time, customs and last-mile performance separately.</p>'+
         btn('rcCheckNow','Check observed outcomes','dark'));
@@ -365,6 +446,8 @@
       api.load(project);
     }));
     on('rcSettings',()=>settings());on('rcCost',()=>settings());on('rcExport',brief);
+    on('rcTarget',target);on('rcGoalReview',target);
+    on('rcClearGoal',()=>{goal=null;show('rcGoalBand',false);choose(plan.id);});
     on('rcFind',()=>lookup());on('rcTest',sensitivity);on('rcSearch',sweep);
     on('rcAll',()=>{
       dialog('Service impact','<p>'+esc(plan.label)+' compared with the original schedule. Select any service to see changed parcels.</p><div id="rcAllRows"></div>',true);

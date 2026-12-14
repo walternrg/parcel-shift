@@ -6,7 +6,7 @@ const modules=['floor/src/render','kit/config','kit/routes','kit/arrivals','kit/
   'kit/network','kit/stress','kit/stress-ui','kit/network-ui','kit/scene','kit/flow',
   'kit/fulfillment','kit/rescue','kit/actuals','kit/slotting','kit/waves','kit/dispatch','kit/receipt-study','kit/dispatch-ui','kit/custody',
   'kit/custody-ui','kit/pick-scene','kit/warehouse',
-  'kit/international','kit/recovery','kit/manifest','kit/hub-scene','kit/globe','kit/incident','kit/desk','kit/ui'];
+  'kit/international','kit/recovery','kit/target','kit/manifest','kit/hub-scene','kit/globe','kit/incident','kit/desk','kit/ui'];
 const scale=JSON.stringify(JSON.parse(read('examples/network-scale.json')));
 const js='globalThis.ShiftScale='+scale+';\n'+modules.map(m=>read(m+'.js')).join('\n;\n'),css=read('kit/style.css')+read('kit/warehouse.css')+read('kit/desk.css'),license=read('LICENSE').trim();
 if(/<\/script/i.test(js+license)||/<\/style/i.test(css))throw Error('Unexpected closing tag in source.');

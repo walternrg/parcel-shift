@@ -103,3 +103,36 @@ test('Globe and brief deep links connect to the same scenario and the chosen hub
   assert.match(b.el('modalTitle').textContent,/Decision brief/);
   assert.match(b.el('body').textContent,/4,001/);
 });
+
+test('Service goal reruns the qualifying plan and recomputes the best response to a changed ETA',async()=>{
+  const h=desk('#target'),t=id=>h.el(id).textContent;
+  assert.match(t('rcGoalResult'),/Hold 2 min \+ extra trip/);
+  h.click('rcSet97');
+  assert.match(t('rcGoalResult'),/Lowest qualifying cost · Hold 10 min/);
+  h.click('rcSet99');
+  assert.match(t('rcGoalResult'),/Lowest qualifying cost · Extra trip/);
+  h.change('rcPercent','100.1');h.el('rcPercent').oninput();h.click('rcSolve');
+  assert.match(t('error'),/target/);assert.equal(h.find('rcUseGoal'),null);
+  h.click('rcSet100');h.click('rcTrialCsv');
+  const rows=(await h.downloads.at(-1).text()).trim().split('\n').slice(1);
+  assert.equal(rows.length,42);
+  assert.deepEqual(rows.filter(s=>s.endsWith(',1')),['100,4040,4040,both,2,4040,337,0,1836,2208,1,1,1']);
+  h.click('rcUseGoal');
+  assert.match(t('rcGoalText'),/100% target · 4,040 required · 4,040 on time/);
+  assert.match(t('rcRisk'),/337 recovered · 0 newly missed · 0 total misses/);
+  h.click('rcTest');
+  assert.match(t('body'),/5 of 9 cases meet the 100% target/);
+  h.click('rcRiskBrief');h.click('rcPrint');
+  const note=await h.downloads.at(-1).text();
+  assert.match(note,/100% target · Met/);
+  assert.match(note,/5 of 9 feeder delays meet the target/);
+  assert.match(note,/1,324 finish later/);
+  h.click('rcWithRisk');h.click('rcLag5');
+  assert.match(t('body'),/80 min delay/);
+  assert.match(t('rcGoalResult'),/Target missed by 7 · Hold 7 min \+ extra trip/);
+  h.click('rcUseGoal');
+  assert.match(t('rcGoalText'),/7 short/);
+  assert.match(t('rcRisk'),/440 recovered · 0 newly missed · 7 total misses/);
+  assert.equal(t('error'),'');
+});
+

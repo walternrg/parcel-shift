@@ -95,6 +95,8 @@ const help = [
   'Recovery outputs (choose one, default is an anonymous comparison)',
   '  --service-ids            Include service and departure IDs in the summary',
   '  --holds N                Test each whole-minute hold from 0 to N (1–45)',
+  '  --target PCT             Find the cheapest eligible plan meeting 0–100% on time',
+  '                           Test 0–20 minutes with and without the relief trip.',
   '  --stress                 Recheck the same plan across multiple delays',
   '  --delays M,N,...         Set the feeder delays for --stress in minutes',
   '  --trace ID               Compare both journeys for one 1-based original',
@@ -164,6 +166,7 @@ const help = [
   '  node kit/cli.js network @cargo --manifest Van',
   '  node kit/cli.js recovery @international',
   '  node kit/cli.js recovery @international --holds 20',
+  '  node kit/cli.js recovery @international --target 99',
   '  node kit/cli.js recovery @international --stress --delays 0,45,75,105',
   '  node kit/cli.js fulfillment @demo --set batch=4 --trace O001',
   '  node kit/cli.js rescue @demo --trace O085 --minutes 15',
@@ -186,7 +189,7 @@ const options = {
   network:['project','csv','trace','compare','sweep','stress','hub','manifest'],
   recovery:['upstream','connection','delay','hold','extra-after','extra-slots','hold-per-minute',
     'extra-cost','miss-cost','budget','max-lost','protect-priority','intake','plan','service-ids',
-    'stress','delays','holds','trace','ref','csv','project','intake-template','observed','observed-template'],
+    'stress','delays','holds','target','trace','ref','csv','project','intake-template','observed','observed-template'],
   fulfillment:[...shiftInputs,'order-lines','opening-stock','project','csv','trace','stock','routes','at-ms',
     'actuals-template','actuals'],
   rescue:[...shiftInputs,'minutes','trace','csv','project'],
@@ -198,7 +201,7 @@ const switches = new Set(['report','project','csv','training','holdout','stock',
   'order-lines','opening-stock','departures','actuals-template','service-ids','intake-template','observed-template']);
 const selectors = {
   network:options.network,
-  recovery:['service-ids','stress','holds','trace','ref','csv','project','intake-template','observed-template'],
+  recovery:['service-ids','stress','holds','target','trace','ref','csv','project','intake-template','observed-template'],
   fulfillment:['project','csv','trace','stock','routes','at-ms','order-lines','opening-stock','actuals-template'],
   dispatch:['project','csv','trace','compare','departures'],
   slotting:['project','training','holdout','csv'],
@@ -249,6 +252,11 @@ function args(argv) {
       throw new Error('Observed comparisons use only the original network. Omit recovery plan and price settings.');
     if (flags.holds && ['plan','hold','extra-after','extra-cost','extra-slots'].some(k=>flags[k]))
       throw new Error('Use --holds N without a fixed --plan, --hold or relief trip settings.');
+    if (flags.target!==undefined) {
+      if (flags.plan) throw new Error('Use --target without a fixed --plan.');
+      if (!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(flags.target) || Number(flags.target)>100)
+        throw new Error('--target needs a percentage from 0 to 100 with at most two decimal places.');
+    }
     if (flags.delays && !flags.stress) throw new Error('Use --delays only with --stress.');
     if (flags.ref && !flags.intake) throw new Error('Use --ref with --intake FILE.csv.');
     if (flags.plan && !['keep','hold','extra','both'].includes(flags.plan))
@@ -584,6 +592,17 @@ function recovery(path, opts) {
   }
   if (opts.trace) traceId = integer(opts.trace,'Original ID',1,100000);
   const report = model.run(input,settings);
+  if (opts.target!==undefined) {
+    const {upstream,connection,...options} = report.options;
+    const departure = report.network.legs.find(t=>t.id===connection).depart;
+    const holdLimit = Math.min(20,43200-departure);
+    const trials = model.targetTrials(report,holdLimit);
+    const result = require('./target.js').solve(report,trials,Number(opts.target));
+    const shortfall = result.best ? 0 : result.required-result.closest.onTime;
+    const status = result.best ? 'Target met by an eligible tested plan.'
+      : 'No eligible tested plan meets this target. Other schedules were not evaluated.';
+    return pretty({delay:feeder.delay,options,holdLimit,status,shortfall,...result});
+  }
   if (opts['observed-template']) return manifest.observedTemplate(report,refs).trimEnd();
   if (opts.observed) {
     const checked = manifest.observed(report,refs,read(opts.observed,16000003));

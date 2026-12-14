@@ -605,8 +605,9 @@
   function navigate(){
     const hash=window.location?.hash;
     close();
-    if(!hash||['#recovery','#globe','#decision'].includes(hash)){
+    if(!hash||['#recovery','#globe','#decision','#target'].includes(hash)){
       workspace(false,true);
+      if(hash==='#target')$('rcTarget').click();
       if(hash==='#globe')$('rcGlobeView').click();
       if(hash==='#decision')$('rcExport').click();
       return;

@@ -55,7 +55,7 @@
     // It has its own independent departure and inherits no existing delay.
     if(extra)legs.push({...t,id:relief,depart:t.depart+o.extraAfter,capacity:o.extraSlots,delay:0});
     const cost=(hold?o.hold*cents(o.holdPerMinute):0)+(extra?cents(o.extraCost):0);
-    const label={keep:'Keep schedule',hold:'Hold '+o.hold+' min',extra:'Extra trip +'+o.extraAfter+' min',both:'Hold + extra trip'}[id];
+    const label={keep:'Keep schedule',hold:'Hold '+o.hold+' min',extra:'Extra trip +'+o.extraAfter+' min',both:'Hold '+o.hold+' min + extra trip'}[id];
     return {id,label,relief,cost:cost/100,network:N.normalize({...cfg,legs})};
   }
   function same(a,b){
@@ -126,7 +126,7 @@
     }
     return {network,options,plans,best:choose(plans)};
   }
-  function* holdSteps(report,limit=20){
+  function* timeSteps(report,limit,withExtra){
     const cfg=N.normalize(report.network),options=optionsFor(cfg,report.options);
     const start=cfg.legs.find(t=>t.id===options.connection).depart;
     assert(Number.isInteger(limit)&&limit>=1&&limit<=45&&limit+start<=43200,
@@ -134,18 +134,24 @@
     // The current-case report can be held by the UI for a long time.
     // Compute a fresh reference from its inputs and never change the
     // requested hold or retain the extra trip from the four-plan study.
-    const rows=[];
-    let reference;
-    for(let hold=0;hold<=limit;hold++){
+    // The target search also tests each hold with a relief trip. Drop detailed
+    // ledgers as we go so memory use does not grow with the trial count.
+    const rows=[],combined=[],total=(limit+1)*(withExtra?2:1);
+    let reference,done=0;
+    for(const extra of (withExtra?[false,true]:[false]))for(let hold=0;hold<=limit;hold++){
       const o={...options,hold};
-      const p=evaluate(modified(cfg,o,hold?'hold':'keep'),reference,o);
-      if(!hold)reference=p.result;
+      const id=extra?(hold?'both':'extra'):(hold?'hold':'keep');
+      const p=evaluate(modified(cfg,o,id),reference,o);
+      if(!hold&&!extra)reference=p.result;
       const {net,onTime,before,gained,lost,cost,value,eligible,protectedLost,flags,undelivered}=p;
-      rows.push({hold,net,onTime,before,gained,lost,cost,value,eligible,protectedLost,flags,undelivered});
-      yield {done:hold+1,total:limit+1,label:p.label};
+      (extra?combined:rows).push({hold,net,onTime,before,gained,lost,cost,value,eligible,protectedLost,flags,undelivered});
+      yield {done:++done,total,label:extra&&hold?'Hold '+hold+' min + extra trip':p.label};
     }
-    return {rows,best:choose(rows)};
+    return withExtra?{rows,combined}:{rows,best:choose(rows)};
   }
+  function holdSteps(report,limit=20){return timeSteps(report,limit,false);}
+  function targetSteps(report,limit=20){return timeSteps(report,limit,true);}
+  function targetTrials(...args){return finish(targetSteps(...args));}
   function holds(...args){return finish(holdSteps(...args));}
   function finish(job){
     let step;
@@ -205,5 +211,5 @@
     }
     return rows.join('\n')+'\n';
   }
-  return Object.freeze({defaults,demo,run,steps,trace,stressSteps,stress,holds,holdSteps,csv});
+  return Object.freeze({defaults,demo,run,steps,trace,stressSteps,stress,holds,holdSteps,targetSteps,targetTrials,csv});
 });
