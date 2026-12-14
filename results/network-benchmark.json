@@ -1,0 +1,61 @@
+{
+  "synthetic": true,
+  "originals": 100000,
+  "hubs": 4,
+  "services": 4,
+  "departures": 40,
+  "demandSha256": "3c3bc7820f43582ed395c631f75bc73d25097dd5856d23f4f43c93db8f54ab7f",
+  "scheduled": {
+    "totals": {
+      "offered": 100000,
+      "onTime": 99866,
+      "late": 134,
+      "noConnection": 0,
+      "refused": 0,
+      "unfinished": 0,
+      "closed": 0
+    },
+    "visits": 300000,
+    "fullDepartures": 40,
+    "lastLoad": 5000,
+    "terminalSha256": "0f2c5bf1b06ee4582d2bce829d886682c3a0af29e22beeb42970c9d6cfe43f1e"
+  },
+  "delayed": {
+    "totals": {
+      "offered": 100000,
+      "onTime": 96658,
+      "late": 1002,
+      "noConnection": 2340,
+      "refused": 0,
+      "unfinished": 0,
+      "closed": 0
+    },
+    "visits": 297660,
+    "fullDepartures": 39,
+    "lastLoad": 2660,
+    "terminalSha256": "d1ad74d7201245aad336803ad5bb65b9cafd83a9a11d2093c16c81b38dea7ed5",
+    "versusScheduled": {
+      "gained": 0,
+      "lost": 3208
+    }
+  },
+  "rescheduled": {
+    "totals": {
+      "offered": 100000,
+      "onTime": 97546,
+      "late": 2454,
+      "noConnection": 0,
+      "refused": 0,
+      "unfinished": 0,
+      "closed": 0
+    },
+    "visits": 300000,
+    "fullDepartures": 40,
+    "lastLoad": 5000,
+    "terminalSha256": "7748db75996fd34e550cda0699f841f84dd9ba2d807b5c5e7691ee230bef1b8d",
+    "versusDelayed": {
+      "gained": 888,
+      "lost": 0
+    }
+  }
+}

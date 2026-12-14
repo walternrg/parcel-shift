@@ -502,6 +502,55 @@
     if(mesh.length>start)spans.push({start,end:mesh.length,id});
   };
   const key=(x,y)=>x+256*y;
+  // Count full trips, not sampled vehicles. The same aisle can be shared
+  // by several routes, including routes using it in opposite directions.
+  const levels=['#91ded5!','#32a9ae!','#fbac39!','#eb4a31!'];
+  const emptyPeak=Object.freeze({peak:0,x:null,y:null});
+  function tileTraffic(view,r,previous){
+    const paths=view.plan?.paths||[],flows=view.transfers||[];
+    if(!paths.length||!flows.length)return null;
+    // Stable room geometry and unchanged completion counters are common
+    // between frames, especially at 1x playback. Ignore open reservations.
+    if(previous && previous.w===r.w && previous.d===r.d &&
+      previous.paths===paths && previous.rows.length===flows.length &&
+      flows.every((t,i)=>{
+        const e=previous.rows[i];
+        return e.from===t.from && e.to===t.to && e.count===t.departed-t.incoming;
+      }))return previous;
+    const rows=flows.map(t=>({from:t.from,to:t.to,count:t.departed-t.incoming}));
+    const trips=new Map(rows.map(e=>[e.from+':'+e.to,e.count]));
+    const visits=new Map();
+    for(const p of paths){
+      const count=trips.get(p.from+':'+p.to);
+      if(!(count>0))continue;
+      // The first and last coordinates are station footprints, not aisles.
+      for(let i=1;i<p.points.length-1;i++){
+        const {x,y}=p.points[i],k=key(x,y);
+        visits.set(k,(visits.get(k)||0)+count);
+      }
+    }
+    let peak=0,hotspot=Infinity;
+    for(const [k,n] of visits){
+      if(n>peak||n===peak&&k<hotspot){peak=n;hotspot=k;}
+    }
+    const summary=peak?Object.freeze({peak,x:hotspot%256,y:hotspot>>8}):emptyPeak;
+    const previousMesh=mesh;
+    mesh=[];
+    for(const [k,n] of visits){
+      const x=k%256-r.x,y=(k>>8)-r.y;
+      tile(x,y,.006,.942,.942,levels[Math.ceil(4*n/peak)-1]);
+      // Brackets key the legend to one precise tile, even in pixel mode.
+      if(k===hotspot)for(const s of signs)for(const f of signs){
+        tile(x+s*.348,y+f*.422,.009,.225,.063,'#142e3e!');
+        tile(x+s*.422,y+f*.348,.009,.063,.225,'#142e3e!');
+      }
+    }
+    const scale=divisorFor(r);
+    if(scale>1)transform(0,p=>{p[0]/=scale;p[1]/=scale;p[2]/=scale;});
+    const tiles=mesh;
+    mesh=previousMesh;
+    return {summary,visits,paths,rows,tiles,w:r.w,d:r.d};
+  }
   function arrange(view,r,detail) {
     const {config,plan}=view;
     const obstacles=(config.obstacles||[]).map((o,i)=>({
@@ -514,24 +563,36 @@
     for(const p of plan?.paths||[])for(const q of p.points)used.add(key(q.x,q.y));
     for(const o of config.obstacles||[])for(let y=o.y;y<o.y+o.h;y++)
       for(let x=o.x;x<o.x+o.w;x++)occupied.add(key(x,y));
+    const dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+    function free(it,order){
+      for(const i of order){
+        const [dx,dy]=dirs[i],x=it.x+dx,y=it.y+dy,k=key(x,y);
+        if(x>=0&&y>=0&&x<r.w&&y<r.d&&!occupied.has(k)&&!used.has(k)){
+          occupied.add(k);
+          return {x,y,i,dx,dy};
+        }
+      }
+    }
     const stations=config.stations.map((it,index)=>{
       const site={...it,index,x:it.x-r.x,y:it.y-r.y,angle:0,worker:false,accent:color(it)+'!'};
       if(it.type!=='process'||it.machine||detail<1)return site;
-      const dirs=[[0,-1],[1,0],[-1,0],[0,1]];
-      const options=dirs.map(([dx,dy],i)=>({x:it.x+dx,y:it.y+dy,i})).filter(q=>
-        q.x>=0 && q.y>=0 && q.x<r.w && q.y<r.d && !occupied.has(key(q.x,q.y))
-      );
-      const chosen=options.find(q=>!used.has(key(q.x,q.y)))||options[0];
+      const chosen=free(it,[0,1,3,2]);
       if(chosen){
-        occupied.add(key(chosen.x,chosen.y));
         site.angle=chosen.i*pi/2;
-        site.worker={x:chosen.x-r.x,y:chosen.y-r.y,heading:site.angle+pi/2};
+        site.worker={x:site.x+.816*chosen.dx,y:site.y+.816*chosen.dy,heading:site.angle+pi/2};
       }
       return site;
     });
+    // Assign representative queue carts only after all staff positions.
+    // They must never spill into a live aisle, wall, workstation or worker.
+    if(detail)for(const site of stations){
+      if(site.type!=='process')continue;
+      const spot=free(config.stations[site.index],[3,1,2,0]);
+      if(spot)site.cart={x:spot.x-r.x,y:spot.y-r.y,angle:spot.i*pi/2};
+    }
     return {obstacles,stations};
   }
-  function routes(view,r,detail,selected){
+  function routes(view,r,detail,selected,traffic){
     const list=view.plan?.paths||[],byId=new Map(view.config.stations.map(q=>[q.id,q]));
     const segments=new Map();
     // Shared segments are drawn once. Connections to the selected station
@@ -540,13 +601,13 @@
     for(const p of list){
       const highlight=related(p),station=byId.get(p.from);
       if(!station)continue;
-      const accent=highlight?'#f27427!':color(station)+'!';
+      const accent=traffic?(highlight?'#142e3e!':'#456271!'):highlight?'#f27427!':color(station)+'!';
       for(let i=1;i<p.points.length;i++){
         const a=p.points[i-1],b=p.points[i],k=a.x+b.x+512*(a.y+b.y);
         if(!segments.has(k)||highlight)segments.set(k,{a,b,accent,highlight});
       }
     }
-    const stripe=detail===0?.31:detail===1?.194:.093,step=detail>=2?2:detail===1?4:8;
+    const stripe=(detail===0?.31:detail===1?.194:.093)*(traffic?.72:1),step=detail>=2?2:detail===1?4:8;
     let serial=0;
     for(const {a,b,accent,highlight} of segments.values()){
       const x=(a.x+b.x)*.5-r.x,y=(a.y+b.y)*.5-r.y,horizontal=a.x!==b.x;
@@ -578,7 +639,7 @@
     mesh=[];
     floor(r,edit,detail);
     walls(r,back,side,detail);
-    if(paths!==false)routes(view,r,detail,selected);
+    if(paths!==false)routes(view,r,detail,selected,options.traffic);
     const status=invalid?red:dragging?green:amber;
     const lots=items.obstacles.reduce((n,o)=>n+o.h*o.w,0);
     for(const o of items.obstacles)span(spans,o.id,()=>at(o.x,o.y,0,()=>{
@@ -644,14 +705,13 @@
 
   // The articulated operator represents the visible service position.
   // Work progress freezes with the station clock, including on an outage.
-  function operator(site,job){
+  function operator(site,job,kind,drawIn){
     const w=site.worker;
     const yaw=w.heading+pi/2;
     const accent=site.accent,vest='#d6ee44',boots='#1b2c3a';
     const clothes='#294052',skin=site.index%2?'#a66846':'#d8996d';
-    const active=job.working||job.blocked;
     const fraction=job.working?clamp(job.progress||0):0;
-    const reach=active?.45+.5*smooth(fraction/.15)*smooth((1-fraction)/.15):0;
+    const reach=job.working?.62+.38*smooth(fraction/.095)*smooth((1-fraction)/.095):0;
     const feet=[{y:.056,z:0},{y:-.056,z:0}];
     const hip=.935-.48*Math.max(...feet.map(p=>p.y*p.y))-.102*reach;
     const sway=(feet[0].y-feet[1].y)*.023;
@@ -700,8 +760,8 @@
         const upper=[sway+.197*s,lean,shoulder-.029];
 
         const resting=[s*.252,lean-.095,shoulder-.569];
-        const sweep=sin(fraction*6*pi);
-        const task=[s*(.221+.046*sweep),-.51-.074*s*sweep,.998+.032*s*sweep];
+        const sweep=sin(fraction*4*pi),heavy=kind==='heavy';
+        const task=[s*(heavy?.357:.26),-.598+drawIn-.044*s*sweep,(heavy?1.179:1.119)+.032*s*sweep];
         const hand=between(resting,task,reach);
         const elbow=joint(upper,hand,.331,[s*.62,.85,-.93]);
         rod(upper,elbow,.086,clothes,.063);
@@ -721,13 +781,44 @@
       tile(0,0,z+body.height+.01,.105,body.width,kind==='flag'?amber:paint);
     }
   }
-  function jobState(it,state,detail){
+  // A waiting count is distinct from units that are still travelling or
+  // already in service. Show up to six queued items in a wheeled roll cage.
+  function bufferCart(it,count,detail){
+    const {x,y,angle}=it.cart;
+    at(x,y,0,()=>{
+      shade(.894,.66);
+      at(0,0,angle,()=>tile(0,.438,.018,.17,.282,it.accent));
+      for(const s of signs){
+        for(const f of signs){
+          box(s*.36,f*.218,.091,.077,.116,.16,dark);
+          box(s*.429,f*.266,.751,.041,.043,1.216,steel);
+        }
+        box(s*.43,0,1.345,.038,.562,.043,it.accent);
+        if(detail>1)for(let i=0;i<3;i++)box(s*.43,(i-1)*.134,.763,.017,.018,1.113,metal);
+        box(0,s*.274,.176,.898,.055,.093,it.accent);
+      }
+      box(0,0,.178,.887,.533,.076,coal);
+      box(0,.266,1.345,.844,.044,.045,steel);
+      for(let i=0;i<Math.min(count,6);i++){
+        const left=(i%2?1:-1)*.202,z=.376+.322*(i>>1);
+        box(left,0,z,.389,.466,.317,kraft[(i+it.index)%5]);
+        tile(left,0,z+.161,.05,.458,'#f9ca88');
+        box(left,-.234,z+.115,.05,.012,.082,'#efb575');
+        box(left-.112,-.235,z+.044,.083,.013,.098,paint);
+        if(detail>1)box(left-.112,-.244,z+.038,.056,.009,.025,coal);
+      }
+      if(count>6)box(0,-.316,.179,.28,.035,.061,amber);
+    });
+  }
+  function jobState(it,state,detail,item,staged){
     const status=state.stopped?red:state.blocked?amber:state.working?green:metal;
-    const id=(state.done||0)+it.index,load=state.working||state.blocked;
+    const id=item?.id??((state.done||0)+it.index),kind=item?.kind||'regular',load=state.working||state.blocked;
+    const phase=clamp(state.progress||0);
+    const drawIn=it.worker&&state.working?.125*smooth(phase/.24)*smooth((1-phase)/.18):0;
+    if(it.cart&&state.waiting>0)bufferCart(it,state.waiting,detail);
     at(it.x,it.y,it.angle,()=>{
       if(it.type==='source') {
-        const qty=(state.waiting||0)+(state.blocked||0)+(state.working||0);
-        for(let i=0;i<Math.min(qty,4);i++)carton(id+i,'regular',.202+.58*i,detail);
+        for(let i=0;i<Math.min(staged?.length||0,4);i++)carton(staged[i].id,staged[i].kind,.202+.58*i,detail);
         box(0,.367,2.476,.557,.015,.057,status);
       }else if(it.type==='sink'){
         if(load)carton(id,'regular',.941,detail);
@@ -737,11 +828,17 @@
           box(.35,.225,1.897,.076,.077,.083,status);
           box(0,-.079,1.667,.654,.035,.042,status);
           if(state.working){
-            const y=.186*cos((state.progress||0)*8*pi);
-            tile(0,y,1.263,.46,.034,green);
+            const heavy=kind==='heavy',y=(heavy?.255:.186)*cos(phase*8*pi);
+            tile(0,y,heavy?1.383:1.263,heavy?.661:.46,.034,green);
           }
         }else box(.419,-.346,1.514,.114,.12,.084,status);
-        if(load)carton(id,'regular',.905,detail);
+        if(load)at(0,-drawIn,0,()=>carton(id,kind,.905,detail));
+        // One representative staged parcel can sit on the shelf under
+        // the work surface without overlapping another parcel at service.
+        if(staged?.length){
+          box(0,0,.132,.746,.697,.054,amber);
+          carton(staged[0].id,staged[0].kind,.161,detail);
+        }
       }
       const total=it.capacity||1,fill=clamp((state.waiting||0)/total);
       if(fill>0){
@@ -751,7 +848,7 @@
       if(state.stopped||state.blocked)surround(it,status);
     });
     if(it.worker){
-      if(detail>=2)operator(it,state);
+      if(detail>=2)operator(it,state,kind,drawIn);
       else at(it.worker.x,it.worker.y,it.angle,()=>{
         box(0,0,.488,.328,.275,.915,navy);
         box(0,0,1.196,.429,.33,.541,'#d6ee44');
@@ -764,10 +861,30 @@
 
   function foreground(view,shell,r,detail,spans){
     const state=new Map((view.stations||[]).map(job=>[job.id,job]));
-    for(const it of shell.items.stations)span(spans,it.id,()=>jobState(it,state.get(it.id)||{},detail));
+    const active=new Map((view.active||[]).map(p=>[p.station,p]));
     const samples=view.parcels||[];
+    const staging=new Map(),held=new Set();
+    for(const p of samples)if(p.laneWaiting){
+      const k=key(p.x,p.y);
+      if(!staging.has(k))staging.set(k,[]);
+      staging.get(k).push(p);
+    }
+    for(const t of view.transfers||[])if(t.laneWaiting>0)held.add(t.from);
+    for(const it of shell.items.stations)span(spans,it.id,()=>{
+      jobState(it,state.get(it.id)||{},detail,active.get(it.id),staging.get(key(it.x+r.x,it.y+r.y)));
+      if(held.has(it.id)){
+        state.set(it.id,{...state.get(it.id),laneHeld:true});
+        at(it.x,it.y,it.angle,()=>{
+          const h=assetHeight(it)+.039;
+          box(0,0,h,.489,.404,.061,dark);
+          for(const s of signs)tile(.093*s,0,h+.036,.096,.259,amber);
+          for(const s of signs)box(.092*s,-.21,h,.092,.026,.057,amber);
+        });
+      }
+    });
     const d=samples.length>36?0:samples.length>18?1:detail;
     for(const p of samples){
+      if(p.laneWaiting)continue;
       at(p.x-r.x,p.y-r.y,0,()=>{
         const atPort=shell.items.stations.some(it=>Math.max(Math.abs(it.x+r.x-p.x),Math.abs(it.y+r.y-p.y))<.76);
         if(d>=1&&!atPort){
@@ -812,7 +929,8 @@
       const focus=it.id===options.selected;
       const job=state.get(it.id);
       const id=(it.type==='obstacle'?'O':'')+String(it.index+1).padStart(2,'0');
-      const w=(id.length*4+4)*u/2;
+      const hold=job?.laneHeld?2.5*u:0;
+      const w=(id.length*4+4)*u/2+hold;
       const x=it.x,y=it.y,h=assetHeight(it);
       const a=x*c+y*s,b=(y*c-x*s)*t+h*p;
       const px=canvas.clientWidth/2+camera.offsetX+a*scale;
@@ -847,6 +965,10 @@
         patch(0,-u*.5,w*2+u*.76,10*u,paint,.003);
         patch(0,-u*.5,w*2,9.37*u,accent,.006);
         patch(0,0,w*2,7.92*u,focus?'#152a36!':job?.stopped?'#c7271e!':job?.blocked?'#994408!':it.accent,.008);
+        if(hold){
+          patch(w-hold,0,2*hold,7.92*u,'#142e3e!',.01);
+          for(const side of signs)patch(w-hold+side*u,0,u,4*u,amber,.011);
+        }
         if(it.type==='process'&&job&&job.waiting){
           const ratio=clamp(job.waiting/Math.max(1,it.capacity));
           patch(0,-4.54*u,w*2,1.48*u,dark,.01);
@@ -855,7 +977,7 @@
         for(let i=0;i<id.length;i++)glyphs[id[i]].forEach((bits,j)=>{
           for(let k=0;k<3;k++)if(bits&(4>>k)){
             const col=i*4+k-(id.length*4-2)/2;
-            patch(col*u,(2-j)*u,1.016*u,1.016*u,paint,.011);
+            patch(col*u-hold,(2-j)*u,1.016*u,1.016*u,paint,.011);
           }
         });
       });
@@ -872,9 +994,10 @@
     return {yaw,pitch,scale,center:[0,0,0],offsetX:panX,offsetY:panY+scale*cos(pitch)*1.36};
   }
 
+  const divisorFor=r=>Math.max(1,(r.span/2+6)/58);
   function create(canvas){
     const renderer=root.createRenderer(canvas);
-    let last,frame,current,shell;
+    let last,frame,current,shell,heat;
     const startYaw=.225,startPitch=.565;
     let yaw=startYaw,pitch=startPitch,magnify=1,panX=0,panY=0,overview=true;
     function draw(view,options={}){
@@ -892,12 +1015,12 @@
       const back=cos(yaw)>.08&&pitch<1.45,side=sin(yaw)>.09&&pitch<1.45;
       const real=cameraFor(canvas,r,yaw,pitch,magnify,panX,panY);
       const detail=real.scale>19&&config.stations.length<=16?2:real.scale>=6?1:0;
-      const {edit,paths,selected,invalid,dragging}=options;
-      const signature=JSON.stringify([r,back,side,detail,edit,paths,selected,invalid,dragging,
+      const {edit,paths,selected,invalid,dragging,traffic}=options;
+      const signature=JSON.stringify([r,back,side,detail,edit,paths,selected,invalid,dragging,traffic,
         config.stations,config.obstacles,view.plan?.ok]);
       // The fixed-function renderer clips at ±64 depth units. Fit structures
       // and label planes inside this range, preserving all metric ratios.
-      const divisor=Math.max(1,(r.span/2+6)/58);
+      const divisor=divisorFor(r);
       const shrink=p=>{p[0]/=divisor;p[1]/=divisor;p[2]/=divisor;};
       if(signature!==current){
         shell=architecture(view,r,detail,back,side,options);
@@ -905,10 +1028,12 @@
         current=signature;
       }
       const spans=shell.spans.slice();
-      mesh=shell.base.slice();
+      heat=traffic?tileTraffic(view,r,heat):null;
+      mesh=heat?shell.base.concat(heat.tiles):shell.base.slice();
+      const dynamic=mesh.length;
       const states=foreground(view,shell,r,detail,spans);
       labels(shell.items,states,real,options,spans,r,canvas);
-      if(divisor>1)transform(shell.base.length,shrink);
+      if(divisor>1)transform(dynamic,shrink);
       const camera={...real,scale:real.scale*divisor};
       frame={camera,faces:mesh,spans,divisor,real,r};
       renderer.draw(mesh,camera);
@@ -951,6 +1076,24 @@
     }
     return {
       draw,project,unproject,zoom,focus,
+      traffic:()=>heat?.summary||emptyPeak,
+      trafficAt(x,y){
+        if(!heat||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||
+          x>=frame.r.w||y>=frame.r.d)return 0;
+        return heat.visits.get(key(x,y))||0;
+      },
+      focusTile(x,y){
+        if(!frame||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||
+          x>=frame.r.w||y>=frame.r.d)return;
+        overview=false;
+        const {r,real}=frame;
+        const scale=Math.min(canvas.clientWidth/7,canvas.clientHeight/5);
+        magnify=Math.min(maxZoom(),Math.max(1,scale*magnify/real.scale));
+        const size=cameraFor(canvas,r,yaw,pitch,magnify,0,0).scale;
+        panX=-((x-r.x)*cos(yaw)+(y-r.y)*sin(yaw))*size;
+        panY=(((y-r.y)*cos(yaw)-(x-r.x)*sin(yaw))*sin(pitch)-1.36*cos(pitch))*size;
+        repaint();
+      },
       pick(px,py){
         if(!frame)return null;
         if(pitch===pi/2){

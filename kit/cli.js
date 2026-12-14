@@ -8,9 +8,11 @@ const Config = require('./config.js');
 const Routes = require('./routes.js');
 const Engine = require('./engine.js');
 const Arrivals = require('./arrivals.js');
+const Design = require('./design.js');
+const {version} = require('../package.json');
 
 const help = [
-  'Parcel Shift | open facility simulator',
+  'Parcel Shift ' + version + ' | open facility simulator',
   '',
   'Usage    node kit/cli.js COMMAND [arguments]',
   '',
@@ -21,36 +23,74 @@ const help = [
   '  run PLAN [--report]      Print a summary or a full shift report as JSON',
   '  trace PLAN ID            Follow one original parcel by its 1-based ID',
   '  arrivals PLAN            Export the demand as arrival_s,kind CSV',
+  '  outcomes PLAN            Export simulated outcomes in the field CSV format',
   '  batch PLAN               Run consecutive seeds and emit CSV',
+  '  trials PLAN              Compare two designs on matched shifts',
+  '  optimize PLAN            Search staffing and routes, then test on new seeds',
+  '  field PLAN               Compare predictions with observed shift outcomes',
+  '  network SCENARIO         Simulate linked hubs and departures',
   '  verify REPORT            Reproduce an exported full report and compare',
   '',
   'PLAN accepts a JSON file, @template or - for standard input.',
-  'Use --feed PATH.csv to replace arrivals in any plan command.',
-  'Use --seed N for one seed or the first seed of a batch.',
+  'Use --feed PATH.csv to replace arrivals except in field, which uses --observed.',
+  'Use --seed N for one seed or the first of a series.',
   'Use --set FIELD=VALUE for a project setting or ID.FIELD=VALUE for',
   'a station setting. For a branch weight use ID.to.DEST.CLASS=WEIGHT.',
-  'Repeat to change multiple settings.',
+  'Repeat to change multiple settings. Use --set laneGap=1.5 for shared aisles.',
   'Use --stop ID,FROM_S,TO_S to stop a process over an interval in seconds.',
-  'Repeat for additional stops. Applies to run, trace and batch.',
+  'Repeat for additional stops. Applies to run, trace, outcomes and batch.',
   '',
-  'Batch options',
-  '  --runs N                 1 to 1,000 shifts per design, default 10',
+  'Batch and trials options (trials requires a comparison)',
   '  --change KEY=VALUE       Compare with a modified copy. Repeat as needed.',
   '  --compare OTHER          Compare a separate plan with matching demand',
+  '  --runs N                 Batch accepts 1 to 1,000 shifts, default 10',
+  '',
+  'Trials and optimize options',
+  '  --runs N                 2 to 128 paired evaluation shifts, default 12',
+  '  --csv                    Write evaluation rows instead of summary JSON',
+  '  --train N                Optimize over 1 to 16 training seeds, default 3',
+  '  --extra-workers N        Allow 0 to 8 extra workers in optimize, default 0',
+  '  --limit N                Cap alternatives in optimize at 1 to 64, default 12',
+  '  --project                Export the selected plan from optimize, including feed',
+  '',
+  'Field options',
+  '  --observed PATH.csv      Required arrival_s,kind,status,end_s observations',
+  '  --interval N             Handoff bins in minutes, 1 to 1,440, default 15',
+  '  --calibrate TRAIN.csv    Fit on a separate day. Requires --station ID.',
+  '  --project                Export plan with observed arrivals and any fitted time',
+  '',
+  'Network options (choose at most one)',
+  '  SCENARIO                 Network JSON file, @demo or - for standard input',
+  '  --project                Export the scenario as JSON',
+  '  --csv                    Write one outcome per original',
+  '  --trace ID               Show the journey of one original by its 1-based ID',
+  '  --compare OTHER          Compare two scenarios on matched demand',
+  '  --sweep LEG              Test later scheduled departures for one leg',
+  '  --stress LEG,NEXT        Compare one connection across multiple feeder delays',
+  '  --hub ID                 Export one floor project with its modeled arrivals',
   '',
   'Examples',
   '  node kit/cli.js list',
   '  node kit/cli.js template parcel > hub.json',
   '  node kit/cli.js run hub.json --seed 42',
   '  node kit/cli.js batch @parcel --runs 20 --change speed=1.8 > runs.csv',
+  '  node kit/cli.js trials @ecommerce --change pick.to.packA.any=1',
+  '  node kit/cli.js optimize @ecommerce --extra-workers 1 --runs 16',
+  '  node kit/cli.js field @parcel --observed examples/observed-demo.csv',
+  '  node kit/cli.js network @demo --trace 1',
   '',
-  'See docs/CLI9.md for units, output fields and reproducibility limits.'
+  'See docs/CLI10.md for examples, units and reproducibility limits.'
 ].join('\n');
 
 const options = {
   list:[], template:[], verify:[], validate:['feed','seed','set'], configure:['feed','seed','set'],
   arrivals:['feed','seed','set'], run:['feed','seed','set','stop','report'],
-  trace:['feed','seed','set','stop'], batch:['feed','seed','set','stop','runs','change','compare']
+  outcomes:['feed','seed','set','stop'],
+  trace:['feed','seed','set','stop'], batch:['feed','seed','set','stop','runs','change','compare'],
+  trials:['feed','seed','set','runs','change','compare','csv'],
+  optimize:['feed','seed','set','runs','csv','train','extra-workers','limit','project'],
+  field:['seed','set','observed','interval','station','calibrate','project'],
+  network:['project','csv','trace','compare','sweep','stress','hub']
 };
 const maxSeed = 0xffffffff;
 const seconds = /^(?:\d+(?:\.\d{1,3})?|\.\d{1,3})$/;
@@ -71,7 +111,7 @@ function args(argv) {
     const key = input.slice(2);
     if (!input.startsWith('--') || !options[command].includes(key))
       throw new Error('Unsupported option for ' + command + '. See --help.');
-    const v = key === 'report' ? true : argv[++i];
+    const v = ['report','project','csv'].includes(key) ? true : argv[++i];
     if (v !== true && (!v || v.startsWith('--'))) throw new Error('--' + key + ' needs a value.');
     if (Array.isArray(flags[key])) flags[key].push(v);
     else if (Object.hasOwn(flags,key)) throw new Error('Use --' + key + ' only once.');
@@ -80,7 +120,19 @@ function args(argv) {
   const n = command === 'list' ? 0 : command === 'trace' ? 2 : 1;
   if (positional.length !== n) throw new Error('Wrong number of arguments for ' + command + '. See --help.');
   if (flags.change.length && flags.compare) throw new Error('Choose either --change or --compare.');
-  if ([positional[0],flags.compare,flags.feed].filter(v=>v === '-').length > 1)
+  if (command==='trials' && !flags.change.length && !flags.compare)
+    throw new Error('Use --change or --compare to specify the alternative design.');
+  if (flags.project && flags.csv) throw new Error('Choose either --project or --csv.');
+  if (command==='network' && options.network.filter(key=>flags[key]).length>1)
+    throw new Error('Choose one network output from --project, --csv, --trace, --compare, --sweep, --stress or --hub.');
+  if (command==='field') {
+    if (!flags.observed) throw new Error('Use --observed with an anonymous outcome CSV.');
+    if (!!flags.calibrate !== !!flags.station)
+      throw new Error('Use --calibrate TRAIN.csv and --station ID together.');
+    if (flags.set.some(s=>/^(volume|pattern|flagPct|heavyPct)=/.test(s)))
+      throw new Error('Observed rows fix the volume, pattern and parcel classes.');
+  }
+  if ([positional[0],flags.compare,flags.feed,flags.observed,flags.calibrate].filter(v=>v === '-').length > 1)
     throw new Error('Only one input can use standard input.');
   return {command, positional, flags};
 }
@@ -114,7 +166,7 @@ function checked(project) {
 
 // Only explicit scalar keys can be changed. Arbitrary JSON paths, formulas,
 // scripts and implicit conversions of strings or booleans are not supported.
-const globalFields = ['width','depth','minutes','volume','speed','flagPct','heavyPct','pattern'];
+const globalFields = ['width','depth','minutes','volume','speed','laneGap','flagPct','heavyPct','pattern'];
 const stationFields = ['x','y','servers','capacity','seconds','variation','machine'];
 function override(project, changes) {
   for (const arg of changes) {
@@ -190,10 +242,18 @@ function finish(config, commands, onEvent) {
   return m;
 }
 
-function sameDemand(a,b) {
-  if (a.minutes !== b.minutes || a.volume !== b.volume) return false;
-  if (a.feed || b.feed) return isDeepStrictEqual(a.feed,b.feed);
-  return a.pattern === b.pattern && a.flagPct === b.flagPct && a.heavyPct === b.heavyPct;
+function outcomes(config, commands) {
+  const rows = [];
+  finish(config,commands,e=>{
+    if (e.type==='offer')
+      rows.push({id:e.id,at:e.at,kind:e.kind,status:'unfinished',end:null});
+    if (e.type==='handoff' || e.type==='refuse') {
+      const row = rows[e.id-1];
+      row.status = e.type;
+      row.end = e.at;
+    }
+  });
+  return require('./field.js').stringify(rows,config.minutes).trimEnd();
 }
 
 function sample(config, commands, seed, pair) {
@@ -211,15 +271,21 @@ function sample(config, commands, seed, pair) {
   };
 }
 
+function alternative(config, opts, feed) {
+  let other;
+  if (opts.compare) other = prepare(plan(opts.compare),opts,feed).config;
+  if (opts.change.length) other = checked(override(structuredClone(config),opts.change)).config;
+  if (other) other.seed = config.seed;
+  if (other && !Design.sameInput(config,other))
+    throw new Error('Use matching shift lengths, volumes, arrival settings and draw keys or supply one shared --feed CSV.');
+  return other;
+}
+
 function batch(config, commands, opts, feed) {
   const runs = integer(opts.runs ?? '10','Runs',1,1000);
   if (config.seed + runs - 1 > maxSeed)
     throw new RangeError('Batch would exceed the last seed. Use a smaller --seed or --runs.');
-  let other;
-  if (opts.compare) other = prepare(plan(opts.compare),opts,feed).config;
-  if (opts.change.length) other = checked(override(structuredClone(config),opts.change)).config;
-  if (other && !sameDemand(config,other))
-    throw new Error('Use matching shift lengths, volumes and arrival settings or supply one shared --feed CSV.');
+  const other = alternative(config,opts,feed);
   const alternate = other ? schedule(other,opts.stop) : null;
   const metrics = ['offered','handed','refused','pending','mean_flow_s','transport_m'];
   const header = ['seed',...metrics];
@@ -244,11 +310,80 @@ function batch(config, commands, opts, feed) {
 }
 
 const pretty = value=>JSON.stringify(value,null,2);
+
+// These modes use the same paired trials and field measurements as the web
+// app. Leave raw arrival rows out of the results unless --project is explicit.
+function evaluate(command, config, opts, feed) {
+  const trials = require('./trials.js');
+  const settings = {runs:integer(opts.runs ?? '12','Runs',2,128)};
+  let steps;
+  if (command==='optimize') {
+    settings.train = integer(opts.train ?? '3','Training seeds',1,16);
+    settings.extra = integer(opts['extra-workers'] ?? '0','Extra workers',0,8);
+    settings.limit = integer(opts.limit ?? '12','Candidate limit',1,64);
+    steps = trials.search(config,settings);
+  } else {
+    steps = trials.compare(config,alternative(config,opts,feed),settings);
+  }
+  const result = trials.finish(steps);
+  if (opts.csv) return trials.csv(result).trimEnd();
+  const {project,...report} = result;
+  if (opts.project) return pretty(checked(project).config);
+  return pretty({settings:{seed:config.seed,...settings},...report});
+}
+
+function observe(config, opts) {
+  const field = require('./field.js');
+  const settings = {intervalMinutes:integer(opts.interval ?? '15','Interval in minutes',1,1440)};
+  const observed = read(opts.observed,8000000);
+  if (opts.calibrate) {
+    const training = read(opts.calibrate,8000000);
+    const {project,...report} = field.calibrate(config,training,observed,opts.station,settings);
+    if (opts.project) return pretty(field.project(project,observed));
+    return pretty({seed:config.seed,...report});
+  }
+  if (opts.project) return pretty(field.project(config,observed));
+  return pretty({seed:config.seed,...field.validate(config,observed,settings)});
+}
+
+function network(path, opts) {
+  const model = require('./network.js');
+  const scenario = file=>file==='@demo' ? model.demo() : json(file);
+  const summary = ({parcels,...report})=>report;
+  const input = scenario(path);
+  if (opts.project) return pretty(model.normalize(input));
+  if (opts.sweep) return pretty(model.sweep(input,opts.sweep));
+  if (opts.stress) {
+    const ids = opts.stress.split(',').map(id=>id.trim());
+    if (ids.length!==2 || !ids.every(Boolean)) throw new Error('Use --stress FEEDER,CONNECTION.');
+    return pretty(require('./stress.js').run(input,ids[0],ids[1]));
+  }
+  if (opts.compare) {
+    const {reference,proposal,...impact} = model.compare(input,scenario(opts.compare));
+    return pretty({reference:summary(reference),proposal:summary(proposal),...impact});
+  }
+  const traceId = opts.trace ? integer(opts.trace,'Parcel ID',1,100000) : undefined;
+  const result = model.run(input,{traceId,keepHub:opts.hub});
+  if (opts.hub) {
+    if (!result.hubProject) throw new Error('No in-shift arrivals at this hub. Select a hub with active demand.');
+    return pretty(checked(result.hubProject).config);
+  }
+  if (opts.csv) return model.csv(result).trimEnd();
+  if (traceId) {
+    const parcel = result.parcels.find(p=>p.id===traceId);
+    if (!parcel) throw new Error('No such parcel in this network.');
+    return pretty(parcel);
+  }
+  return pretty(summary(result));
+}
+
 function execute(argv) {
   if (!argv.length || ['-h','--help','help'].includes(argv[0])) return help;
+  if (argv.length===1 && ['--version','-v'].includes(argv[0])) return version;
   const {command,positional:[path,id],flags} = args(argv);
   if (command==='list') return pretty(Config.presets());
   if (command==='template') return pretty(checked(Config.preset(path)).config);
+  if (command==='network') return network(path,flags);
   if (command==='verify') {
     const saved = json(path);
     const audit = require('./check.js').check(saved);
@@ -257,12 +392,17 @@ function execute(argv) {
     return pretty({...audit,reproduced:true});
   }
   const project = plan(path);
+  // Replacing an embedded feed must also allow a different shift length.
+  if (command==='field') delete project.feed;
   const feed = flags.feed ? Arrivals.parse(read(flags.feed,8000000)) : undefined;
   const {config,geometry} = prepare(project,flags,feed);
+  if (command==='trials' || command==='optimize') return evaluate(command,config,flags,feed);
+  if (command==='field') return observe(config,flags);
   if (command==='configure') return pretty(config);
   if (command==='validate') return pretty({
     ok:true,name:config.name,width:config.width,depth:config.depth,volume:config.volume,
     minutes:config.minutes,seed:config.seed,pattern:config.feed ? 'fixed' : config.pattern,
+    ...(config.laneGap ? {laneGap:config.laneGap} : {}),
     stations:config.stations.map(({id,type,name})=>({id,type,name})),
     paths:geometry.paths.map(({from,to,distance})=>({from,to,distance}))
   });
@@ -273,6 +413,7 @@ function execute(argv) {
   }
   const commands = schedule(config,flags.stop);
   if (command==='batch') return batch(config,commands,flags,feed);
+  if (command==='outcomes') return outcomes(config,commands);
   if (command==='trace') {
     const parcel = integer(id,'Parcel ID',1,config.volume);
     return pretty(finish(config,commands).trace(parcel));

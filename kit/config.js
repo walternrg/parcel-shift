@@ -44,10 +44,10 @@
   }
   const kinds = ['regular','heavy','flag'];
   const conditions = [...kinds,'any'];
-  const projectKeys = ['$schema','version','name','width','depth','minutes','volume','seed','speed','pattern','flagPct','heavyPct','stations','obstacles','feed'];
+  const projectKeys = ['$schema','version','name','width','depth','minutes','volume','seed','speed','laneGap','pattern','flagPct','heavyPct','stations','obstacles','feed'];
   const stationKeys = ['id','name','type','x','y','servers','capacity','seconds','variation','machine','routes'];
   const edgeKeys = ['to','when','weight'];
-  const rowKeys = ['at','kind'];
+  const rowKeys = ['at','kind','key'];
   const obstacleKeys = ['x','y','w','h'];
   function edge(raw,path) {
     record(raw,path,edgeKeys);
@@ -141,6 +141,11 @@
       flagPct:number(flagPct,'flagPct',0,100),
       heavyPct:number(heavyPct,'heavyPct',0,100)
     };
+    if (raw.laneGap!==undefined) {
+      const gap=number(raw.laneGap,'laneGap',0,60);
+      if (Math.round(1000*gap)/1000!==gap) fail('laneGap','requires seconds with up to three decimals.');
+      if (gap>0) out.laneGap=gap;
+    }
     if (flagPct+heavyPct>100) fail('flagPct + heavyPct','cannot exceed 100%.');
     out.stations=list(stations,'stations',2,64,(s,p)=>readStation(s,p,width,depth));
     validateGraph(out.stations);
@@ -154,11 +159,17 @@
       if (!Array.isArray(feed)||feed.length!==volume)
         fail('feed','must contain exactly one arrival per parcel in volume.');
       let previous=0;
+      const seen=new Set();
       out.feed=list(feed,'feed',1,100000,(r,p)=>{
         record(r,p,rowKeys);
         const at=int(r.at,p+'.at',previous,minutes*60000);
         previous=at;
-        return {at,kind:choice(r.kind,p+'.kind',kinds)};
+        const key = r.key===undefined ? seen.size+1 : int(r.key,p+'.key',1,100000);
+        if (seen.has(key)) fail(p+'.key','duplicates an earlier draw key. Omitted keys use the one-based row number.');
+        seen.add(key);
+        const row = {at,kind:choice(r.kind,p+'.kind',kinds)};
+        if(r.key!==undefined) row.key=key;
+        return row;
       });
     }
     return out;

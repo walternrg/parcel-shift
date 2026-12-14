@@ -6,14 +6,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Parcel Shift · Warehouse simulator</title>
+<title>Parcel Shift · Warehouse and courier simulator</title>
+<meta name="description" content="Simulate warehouse queues, test staffing, and trace parcel connections across hubs. Open source and local to your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath fill='%23fa6c27' d='M1 8L15 1L29 8L15 15Z'/%3E%3Cpath fill='%23172f3c' d='M1 10L14 17V30L1 23ZM29 10L16 17V30L29 23Z'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#f4f6f5">
 <style>/*CSS*/</style>
 </head>
 <body>
 <header><div class="wrap line">
-  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.9</small></div>
-  <div class="line seg"><button id="runTab">Simulate</button><button id="buildTab">Build</button><button id="compareTab">Compare</button></div>
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.10</small></div>
+  <div class="line seg"><button id="runTab">Simulate</button><button id="buildTab">Build</button><button id="compareTab">Compare</button><button id="trialsTab">Plan</button><button id="validateTab">Validate</button><button id="networkTab">Network</button></div>
   <div class="line"><button id="guide" class="plain">Guide</button><button id="files">Open / save</button></div>
 </div></header>
 <noscript>Open this page in a browser with JavaScript enabled.</noscript>
@@ -26,12 +28,13 @@
 <section class="stage card">
   <div class="line view">
     <div class="line seg"><button id="home">3D floor</button><button id="top">Top</button><button id="map">Workflow</button></div>
-    <div class="line compact" id="viewTools"><button id="routes" aria-pressed="true">Routes</button><button id="tags" aria-pressed="true">Tags</button><button id="pixel" aria-pressed="false">Pixel</button></div>
+    <div class="line compact" id="viewTools"><button id="routes" aria-pressed="true">Routes</button><button id="traffic" aria-pressed="false">Traffic</button><button id="tags" aria-pressed="true">Tags</button><button id="pixel" aria-pressed="false">Pixel</button></div>
     <div id="key" class="sub" hidden>Choose any station</div>
   </div>
   <div class="viewport" id="viewport">
     <canvas width="960" height="590" tabindex="0" id="world" aria-label="Interactive warehouse. Drag to orbit, scroll to zoom, click any station to inspect. Use Build to move it."></canvas>
     <div id="diagram" hidden></div>
+    <div class="heat" id="heat" hidden><i></i><span id="heatNote"></span><button class="link" id="hotTile">Focus peak</button></div>
   </div>
   <div class="line hint"><span id="hint"></span><div class="line compact"><button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button><button id="focus">Focus</button></div></div>
   <div id="liveStrip">
@@ -54,7 +57,7 @@
     <div class="bar stack"><i id="okBar"></i><i id="openBar"></i><i id="lossBar"></i></div>
     <div id="flow" class="sub"></div>
     <div class="line section"><h3>Stations</h3><span class="fine">Queue · Utilization</span></div>
-    <div id="list"></div>
+    <div id="list"></div><div id="laneNote" hidden></div>
     <div id="selected"></div>
     <div class="line foot"><button id="forecast">Forecast</button><button id="improve" class="orange">Test a change</button></div>
   </div>
@@ -71,7 +74,12 @@
   </div>
 </aside>
 </div>
-<div class="line footer"><div id="footnote">Simulation estimates · Station footprints are schematic</div><button class="plain" id="license">MIT license · Developer tools</button></div>
+<section class="studies" aria-label="Interactive case studies">
+  <button id="networkStudy"><span class="eyebrow">01 &nbsp; / &nbsp; Courier network</span><strong>Can a late flight still connect?</strong><span>Reschedule a departure across four hubs <b>↗</b></span></button>
+  <button id="caseStudy"><span class="eyebrow">02 &nbsp; / &nbsp; Staffing</span><strong>Can 10 people finish 4,500 orders?</strong><span>Compare the same team across 12 shifts <b>↗</b></span></button>
+  <button id="fieldStudy"><span class="eyebrow">03 &nbsp; / &nbsp; Field validation</span><strong>How far off is the forecast?</strong><span>Fit on one day and check another <b>↗</b></span></button>
+</section>
+<div class="line footer"><div id="footnote">Simulation estimates · Station footprints are schematic</div><button class="link" id="scaleStudy">100,000-parcel benchmark ↗</button><button class="plain" id="license">MIT license · Developer tools</button></div>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="line"><h2 id="modalTitle"></h2><button class="plain" id="close" aria-label="Close">✕</button></div><div id="body"></div><div id="error" role="alert"></div></dialog>
 <div role="status" id="toast" hidden></div>

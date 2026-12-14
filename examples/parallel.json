@@ -1,0 +1,441 @@
+{
+  "$schema": "../project.schema.json",
+  "version": 1,
+  "name": "Parallel aisles",
+  "width": 6,
+  "depth": 7,
+  "minutes": 1,
+  "volume": 80,
+  "seed": 1,
+  "speed": 1,
+  "pattern": "even",
+  "flagPct": 0,
+  "heavyPct": 50,
+  "laneGap": 1,
+  "stations": [
+    {
+      "id": "in",
+      "name": "Intake",
+      "type": "source",
+      "x": 2,
+      "y": 0,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": [
+        {
+          "to": "a",
+          "when": "any",
+          "weight": 1
+        },
+        {
+          "to": "b",
+          "when": "heavy",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "name": "Standard",
+      "type": "process",
+      "x": 1,
+      "y": 1,
+      "servers": 2,
+      "capacity": 8,
+      "seconds": 2,
+      "variation": 0,
+      "machine": false,
+      "routes": [
+        {
+          "to": "outA",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Heavy",
+      "type": "process",
+      "x": 4,
+      "y": 1,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 1,
+      "variation": 0,
+      "machine": false,
+      "routes": [
+        {
+          "to": "outB",
+          "when": "any",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "outA",
+      "name": "Exit A",
+      "type": "sink",
+      "x": 1,
+      "y": 6,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    },
+    {
+      "id": "outB",
+      "name": "Exit B",
+      "type": "sink",
+      "x": 4,
+      "y": 6,
+      "servers": 1,
+      "capacity": 8,
+      "seconds": 12,
+      "variation": 20,
+      "machine": false,
+      "routes": []
+    }
+  ],
+  "obstacles": [
+    {
+      "x": 2,
+      "y": 1,
+      "w": 2,
+      "h": 1
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "w": 2,
+      "h": 1
+    }
+  ],
+  "feed": [
+    {
+      "at": 0,
+      "kind": "regular"
+    },
+    {
+      "at": 0,
+      "kind": "heavy"
+    },
+    {
+      "at": 1000,
+      "kind": "regular"
+    },
+    {
+      "at": 1000,
+      "kind": "heavy"
+    },
+    {
+      "at": 2000,
+      "kind": "regular"
+    },
+    {
+      "at": 2000,
+      "kind": "heavy"
+    },
+    {
+      "at": 3000,
+      "kind": "regular"
+    },
+    {
+      "at": 3000,
+      "kind": "heavy"
+    },
+    {
+      "at": 4000,
+      "kind": "regular"
+    },
+    {
+      "at": 4000,
+      "kind": "heavy"
+    },
+    {
+      "at": 5000,
+      "kind": "regular"
+    },
+    {
+      "at": 5000,
+      "kind": "heavy"
+    },
+    {
+      "at": 6000,
+      "kind": "regular"
+    },
+    {
+      "at": 6000,
+      "kind": "heavy"
+    },
+    {
+      "at": 7000,
+      "kind": "regular"
+    },
+    {
+      "at": 7000,
+      "kind": "heavy"
+    },
+    {
+      "at": 8000,
+      "kind": "regular"
+    },
+    {
+      "at": 8000,
+      "kind": "heavy"
+    },
+    {
+      "at": 9000,
+      "kind": "regular"
+    },
+    {
+      "at": 9000,
+      "kind": "heavy"
+    },
+    {
+      "at": 10000,
+      "kind": "regular"
+    },
+    {
+      "at": 10000,
+      "kind": "heavy"
+    },
+    {
+      "at": 11000,
+      "kind": "regular"
+    },
+    {
+      "at": 11000,
+      "kind": "heavy"
+    },
+    {
+      "at": 12000,
+      "kind": "regular"
+    },
+    {
+      "at": 12000,
+      "kind": "heavy"
+    },
+    {
+      "at": 13000,
+      "kind": "regular"
+    },
+    {
+      "at": 13000,
+      "kind": "heavy"
+    },
+    {
+      "at": 14000,
+      "kind": "regular"
+    },
+    {
+      "at": 14000,
+      "kind": "heavy"
+    },
+    {
+      "at": 15000,
+      "kind": "regular"
+    },
+    {
+      "at": 15000,
+      "kind": "heavy"
+    },
+    {
+      "at": 16000,
+      "kind": "regular"
+    },
+    {
+      "at": 16000,
+      "kind": "heavy"
+    },
+    {
+      "at": 17000,
+      "kind": "regular"
+    },
+    {
+      "at": 17000,
+      "kind": "heavy"
+    },
+    {
+      "at": 18000,
+      "kind": "regular"
+    },
+    {
+      "at": 18000,
+      "kind": "heavy"
+    },
+    {
+      "at": 19000,
+      "kind": "regular"
+    },
+    {
+      "at": 19000,
+      "kind": "heavy"
+    },
+    {
+      "at": 20000,
+      "kind": "regular"
+    },
+    {
+      "at": 20000,
+      "kind": "heavy"
+    },
+    {
+      "at": 21000,
+      "kind": "regular"
+    },
+    {
+      "at": 21000,
+      "kind": "heavy"
+    },
+    {
+      "at": 22000,
+      "kind": "regular"
+    },
+    {
+      "at": 22000,
+      "kind": "heavy"
+    },
+    {
+      "at": 23000,
+      "kind": "regular"
+    },
+    {
+      "at": 23000,
+      "kind": "heavy"
+    },
+    {
+      "at": 24000,
+      "kind": "regular"
+    },
+    {
+      "at": 24000,
+      "kind": "heavy"
+    },
+    {
+      "at": 25000,
+      "kind": "regular"
+    },
+    {
+      "at": 25000,
+      "kind": "heavy"
+    },
+    {
+      "at": 26000,
+      "kind": "regular"
+    },
+    {
+      "at": 26000,
+      "kind": "heavy"
+    },
+    {
+      "at": 27000,
+      "kind": "regular"
+    },
+    {
+      "at": 27000,
+      "kind": "heavy"
+    },
+    {
+      "at": 28000,
+      "kind": "regular"
+    },
+    {
+      "at": 28000,
+      "kind": "heavy"
+    },
+    {
+      "at": 29000,
+      "kind": "regular"
+    },
+    {
+      "at": 29000,
+      "kind": "heavy"
+    },
+    {
+      "at": 30000,
+      "kind": "regular"
+    },
+    {
+      "at": 30000,
+      "kind": "heavy"
+    },
+    {
+      "at": 31000,
+      "kind": "regular"
+    },
+    {
+      "at": 31000,
+      "kind": "heavy"
+    },
+    {
+      "at": 32000,
+      "kind": "regular"
+    },
+    {
+      "at": 32000,
+      "kind": "heavy"
+    },
+    {
+      "at": 33000,
+      "kind": "regular"
+    },
+    {
+      "at": 33000,
+      "kind": "heavy"
+    },
+    {
+      "at": 34000,
+      "kind": "regular"
+    },
+    {
+      "at": 34000,
+      "kind": "heavy"
+    },
+    {
+      "at": 35000,
+      "kind": "regular"
+    },
+    {
+      "at": 35000,
+      "kind": "heavy"
+    },
+    {
+      "at": 36000,
+      "kind": "regular"
+    },
+    {
+      "at": 36000,
+      "kind": "heavy"
+    },
+    {
+      "at": 37000,
+      "kind": "regular"
+    },
+    {
+      "at": 37000,
+      "kind": "heavy"
+    },
+    {
+      "at": 38000,
+      "kind": "regular"
+    },
+    {
+      "at": 38000,
+      "kind": "heavy"
+    },
+    {
+      "at": 39000,
+      "kind": "regular"
+    },
+    {
+      "at": 39000,
+      "kind": "heavy"
+    }
+  ]
+}

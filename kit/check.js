@@ -10,6 +10,7 @@
   const kinds = ['regular','flag','heavy'];
   const range = (x,a,b) => Number.isFinite(x) && x >= a && x <= b;
   const whole = (x,a=0,b=Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(x) && x >= a && x <= b;
+  const laneKeys = ['laneWaiting','laneWaitMs','laneBlocks','laneRefused'];
   const close = (x,y) => Math.abs(x-y) <= 1e-9*Math.max(1,Math.abs(y));
   const label = (from,to) => from+' → '+to;
   function requireThat(pass,reason) {
@@ -29,13 +30,18 @@
     requireThat(whole(volume,1,100000) && whole(seed,0,0xffffffff) && range(flagPct,0,100) &&
       range(heavyPct,0,100-flagPct+1e-12) && ['even','front','waves'].includes(pattern),'Invalid arrival settings.');
     if (feed!==undefined) requireThat(Array.isArray(feed) && feed.length===volume,'Invalid arrival list.');
+    const keys=feed?new Uint8Array(100001):null;
     const windows=Math.ceil(minutes/30), times=[], totals={regular:0,flag:0,heavy:0};
+    const first={regular:Infinity,flag:Infinity,heavy:Infinity};
     let prev=0;
     for (let i=1;i<=volume;i++) {
       let at,kind;
       if (feed) {
         const r=feed[i-1];
         requireThat(whole(r?.at,prev,end) && kinds.includes(r.kind),'Invalid arrival '+i+'.');
+        const key=r.key===undefined?i:r.key;
+        requireThat(whole(key,1,100000)&&!keys[key],'Invalid or duplicate arrival key at row '+i+'.');
+        keys[key]=1;
         at=r.at;kind=r.kind;prev=at;
       } else {
         const rank=(i-1+draw(seed,i,1))/volume;
@@ -46,9 +52,9 @@
         const u=100*draw(seed,i,2);
         kind=u<flagPct?'flag':u<flagPct+heavyPct?'heavy':'regular';
       }
-      if(at<=now){times.push(at);totals[kind]++;}
+      if(at<=now){times.push(at);totals[kind]++;first[kind]=Math.min(first[kind],at);}
     }
-    return {times,totals};
+    return {times,totals,first};
   }
 
   // Use an unpadded grid and walk a complete flood from each origin. Obstacles
@@ -78,7 +84,7 @@
       requireThat(['source','process','sink'].includes(s.type)&&Array.isArray(s.routes)&&s.routes.length<=256&&
         whole(s.servers,1,64)&&whole(s.capacity,s.servers,100000)&&range(s.seconds,.1,3600)&&
         range(s.variation,0,90),s.id+' has invalid station settings.');
-      const node={s,inbound:[],outbound:[],stops:[],stopped:false,first:Infinity,mask:0};
+      const node={s,inbound:[],outbound:[],stops:[],stopped:false,earliest:kinds.map(()=>Infinity),mask:0};
       nodes.set(s.id,node);
       if(s.type==='source'){
         requireThat(!source,'Multiple sources.');
@@ -153,12 +159,85 @@
             (i===distance?cell(p)===goal:i===0||!board[cell(p)]),edge.key+' has a bad path step at '+i+'.');
           last=p;
         }
-        edge.ms=Math.ceil(1000*distance/c.speed);
+        edge.ms=c.laneGap?distance*Math.ceil(1000/c.speed):Math.ceil(1000*distance/c.speed);
       }
     }
     return {nodes,paths,order,source};
   }
 
+  // No booking log is needed for a necessary capacity bound. Every launched
+  // transfer has a booked visit to each resource on its path. The completed
+  // subset must also fit inside a shorter window ending before the cutoff.
+  function aisleAudit(c,now) {
+    const step=Math.ceil(1000/c.speed);
+    const gap=Math.max(step,Math.round(c.laneGap*1000));
+    const area=c.width*c.depth, slots=area*3;
+    const tile=p=>p.x+p.y*c.width;
+    const demand=new Uint32Array(slots), active=[];
+    // A cell has one key. Horizontal and vertical segments get disjoint keys,
+    // with the two directions of each segment intentionally sharing a key.
+    function visit({points},fn) {
+      let prior=tile(points[0]);
+      for(let i=1;i<points.length;i++){
+        const next=tile(points[i]);
+        const group=points[i].x===points[i-1].x?2:1;
+        fn(group*area+Math.min(prior,next),(i-1)*step);
+        if(i<points.length-1)fn(next,i*step);
+        prior=next;
+      }
+    }
+    function windows() {
+      const uses=new Uint32Array(slots), first=new Int32Array(slots), last=new Int32Array(slots);
+      return {
+        add(k,count,lo,hi){
+          if(!count)return;
+          if(!uses[k]||lo<first[k])first[k]=lo;
+          if(!uses[k]||hi>last[k])last[k]=hi;
+          uses[k]+=count;
+        },
+        verify(k){
+          requireThat(!uses[k]||(uses[k]-1)*gap<=last[k]-first[k],
+            'Shared aisle traffic exceeds the available time between reservations.');
+        }
+      };
+    }
+    const launched=windows(), completed=windows(), delayed=[];
+    function inspect(e,ready) {
+      const t=e.m;
+      if(!t.departed)return;
+      const started=t.departed-t.laneWaiting, done=t.departed-t.incoming, moving=started-done;
+      const latest=moving?now:now-e.ms;
+      // Moving ages are integer ms in [0, duration-1] spaced at least gap
+      // apart. Prior completed journeys use the first possible launch slots.
+      const spread=gap*moving*(moving-1)/2;
+      const upper=moving*Math.min(e.ms-1,now-ready-done*gap)-spread;
+      requireThat(range(e.elapsed,spread,upper),e.key+' moving trips violate aisle spacing.');
+      requireThat(t.laneWaitMs<=(t.laneWaiting?now:latest)-ready,
+        e.key+' staging time exceeds the available single-slot clock.');
+      visit(e.route,(k,offset)=>{
+        if(!demand[k])active.push(k);
+        demand[k]+=t.departed;
+        launched.add(k,started,ready+offset,latest+offset);
+        completed.add(k,done,ready+offset,now-e.ms+offset);
+      });
+      if(t.laneWaiting||t.laneWaitMs)delayed.push(e);
+    }
+    function finish() {
+      for(const k of active){
+        launched.verify(k);
+        completed.verify(k);
+      }
+      for(const e of delayed){
+        let shared=false;
+        visit(e.route,k=>{if(demand[k]>e.m.departed)shared=true;});
+        // On an isolated path the first transfer always launches immediately.
+        // Each later booking waits at most one gap after the previous launch.
+        requireThat(shared||e.m.departed>1&&e.m.laneWaitMs<=(e.m.departed-1)*gap,
+          e.key+' staging delay cannot be explained by other traffic.');
+      }
+    }
+    return {inspect,finish};
+  }
 
   function shutdowns(graph,summary) {
     const {commands,now,end}=summary;
@@ -186,9 +265,12 @@
     const {config:c,summary:s,plan}=report;
     const {now,end,counts}=s;
     requireThat(whole(c.minutes,1,1440)&&end===c.minutes*60000&&whole(now,0,end),'Invalid clock.');
+    requireThat(c.laneGap===undefined||range(c.laneGap,0,60)&&c.laneGap===Math.round(c.laneGap*1000)/1000,
+      'Invalid aisle spacing.');
     const graph=floor(c,plan);
+    const lanes=c.laneGap?aisleAudit(c,now):null;
     const {order,nodes,paths,source}=graph;
-    const {times,totals}=arrivals(c,now,end);
+    const {times,totals,first:firstOffer}=arrivals(c,now,end);
     const offered=times.length;
     const states=['working','blocked','waiting','traveling'];
     requireThat(counts?.offered===offered && [...states,'handed','refused'].every(k=>whole(counts[k],0,offered)) &&
@@ -202,30 +284,43 @@
       n.m=entry;
     }
     requireThat(Array.isArray(s.transfers)&&s.transfers.length===paths.size,'Link ledger size differs.');
-    let transportMs=0,uncertainty=0;
+    let transportMs=0,refusedAtLane=0;
     for(const t of s.transfers){
       const e=paths.get(label(t?.from,t?.to));
       requireThat(e&&!e.m&&e.from.s.id===t.from&&e.to.s.id===t.to,'Duplicate or unknown link ledger.');
       e.m=t;
-      requireThat(whole(t.departed,0,accepted)&&whole(t.incoming,0,t.departed)&&Number.isFinite(t.metres),
+      requireThat(whole(t.departed,0,accepted)&&whole(t.incoming,0,t.departed)&&Number.isFinite(t.metres)&&t.metres>=0,
         e.key+' invalid transfer count.');
+      if(lanes){
+        const entry=e.from===source;
+        requireThat(whole(t.laneWaiting,0,Math.min(1,t.incoming))&&whole(t.laneWaitMs,0,t.departed?now:0)&&
+          whole(t.laneRefused,0,entry?counts.refused:0)&&whole(t.laneBlocks,0,entry?0:accepted),
+          e.key+' invalid aisle ledger.');
+        requireThat(!t.laneBlocks&&!t.laneRefused||t.laneWaiting||t.laneWaitMs,
+          e.key+' staging slot was never occupied.');
+        refusedAtLane+=t.laneRefused;
+        transportMs+=t.laneWaitMs;
+      }else requireThat(laneKeys.every(k=>!Object.hasOwn(t,k)),e.key+' unexpected aisle ledger.');
       const d=e.route.distance,complete=t.departed-t.incoming;
       const elapsed=(t.metres-complete*d)*e.ms/d;
-      // The simulator accumulates in-flight distances in floating point.
-      const eps=Math.max(.0001,Number.EPSILON*e.ms*t.departed*t.incoming*2);
-      requireThat(range(elapsed,-eps,t.incoming*(e.ms-1)+eps)&&Math.abs(elapsed-Math.round(elapsed))<=eps,
+      // Recover the exact clock from the fractional distance. Even at the
+      // largest supported path and volume, roundoff stays below half a ms.
+      const eps=Math.max(.0001,Number.EPSILON*e.ms*t.departed*8);
+      e.elapsed=Math.round(elapsed);
+      const moving=t.incoming-(lanes?t.laneWaiting:0);
+      requireThat(range(e.elapsed,0,moving*(e.ms-1))&&Math.abs(elapsed-e.elapsed)<=eps,
         e.key+' distance inconsistent with transit time.');
-      transportMs+=complete*e.ms+Math.round(elapsed);
-      uncertainty+=eps;
+      transportMs+=complete*e.ms+e.elapsed;
     }
     requireThat(Number.isFinite(s.totalMetres)&&close(s.totalMetres,sum(s.transfers,t=>t.metres)),
       'Total distance differs from the sum of the links.');
     let handed=0,knownMs=transportMs,possibleExtraMs=0;
     source.mask=7;
-    source.first=times[0]??Infinity;
+    source.earliest=kinds.map(k=>firstOffer[k]);
     const maxFor=mask=>sum(kinds.filter((_,i)=>mask&(1<<i)),k=>totals[k]);
     for(const node of order){
-      const {s:spec,m,stops,first,inbound,outbound}=node,{id,servers,capacity}=spec;
+      const {s:spec,m,stops,earliest,inbound,outbound}=node,{id,servers,capacity}=spec;
+      const first=Math.min(...earliest);
       const assert=(ok,msg)=>requireThat(ok,id+' '+msg);
       const process=spec.type==='process',sink=spec.type==='sink';
       const entering=sum(inbound,e=>e.m.departed),leaving=sum(outbound,e=>e.m.departed);
@@ -243,16 +338,18 @@
       assert(m.busyMs+m.pausedMs+m.blockedMs+m.idleMs===slots&&
         close(m.utilization,slots?m.busyMs/slots:0),'worker or machine time does not balance.');
       const waitingMs=amount(m.meanWaitMs,m.started,now,id+' waiting time');
-      let ready=first;
+      // A late heavy parcel cannot use an earlier regular arrival as proof
+      // that its own branch had time to reach a shared aisle.
+      const release=earliest.slice();
       if(process){
         const completed=m.done+m.blocked;
         const lo=Math.round(spec.seconds*1000*(1-spec.variation/100));
         const hi=Math.round(spec.seconds*1000*(1+spec.variation/100));
         let running=Math.max(0,now-first);
-        ready=first+lo;
+        for(let i=0;i<kinds.length;i++)release[i]+=lo;
         for(const [a,b] of stops){
           running-=Math.max(0,b-Math.max(first,a));
-          if(a<ready)ready+=Math.max(0,b-Math.max(first,a));
+          for(let i=0;i<kinds.length;i++)if(a<release[i])release[i]+=Math.max(0,b-Math.max(earliest[i],a));
         }
         assert(m.started===completed+m.working&&m.blocked+m.working<=servers&&
           (!m.waiting||m.stopped||m.blocked+m.working===servers),'job counts cannot fit available servers.');
@@ -260,14 +357,17 @@
         assert(m.busyMs>=completed*lo && m.busyMs<=m.started*hi-m.working&&
           m.busyMs+m.blockedMs<=running*servers && completed<=servers*Math.floor(running/lo),
           'service clock outside duration or staffing bounds.');
+        const laneBlocks=lanes?sum(outbound,e=>e.m.laneBlocks):0;
+        assert(laneBlocks<=completed,'more jobs held by an aisle than completed service.');
         if(m.blocked||m.blockedMs){
-          assert(outbound.some(({to})=>to.s.type==='process'&&to.m.peak===to.s.capacity),
-            'reported blocking without a full downstream station.');
-          if(m.blocked&&!m.stopped)assert(outbound.some(({to})=>to.s.type==='process'&&occupied(to.m)===to.s.capacity),
+          assert(laneBlocks||outbound.some(({to})=>to.s.type==='process'&&to.m.peak===to.s.capacity),
+            'reported blocking without a full station or occupied staging slot.');
+          if(m.blocked&&!m.stopped)assert(outbound.some(({to,m:t})=>t.laneWaiting||
+            to.s.type==='process'&&occupied(to.m)===to.s.capacity),
             'has a blocked server with no current downstream constraint.');
         }
         knownMs+=m.busyMs+m.blockedMs+waitingMs;
-        possibleExtraMs+=m.pausedMs+m.waiting*now;
+        possibleExtraMs+=(m.started?m.pausedMs:0)+m.waiting*Math.max(0,now-first);
       }else{
         assert(m.started===0&&m.waiting===0&&m.working===0&&m.blocked===0&&m.progress===0,
           'source or sink cannot process jobs.');
@@ -276,14 +376,22 @@
       for(const e of outbound){
         const mask=e.mask&node.mask;
         const edge=e.m;
-        assert(edge.departed<=maxFor(mask),'traffic exceeds the number eligible for '+e.to.s.id+'.');
+        let ready=Infinity;
+        for(let i=0;i<kinds.length;i++)if(mask&(1<<i)){
+          ready=Math.min(ready,release[i]);
+          if(edge.departed>edge.incoming)e.to.earliest[i]=Math.min(e.to.earliest[i],release[i]+e.ms);
+        }
+        assert(edge.departed+(lanes?edge.laneRefused:0)<=maxFor(mask),
+          'traffic exceeds the number eligible for '+e.to.s.id+'.');
         assert((!edge.departed||ready<=now)&&
           (edge.departed===edge.incoming||ready+e.ms<=now),'link delivered earlier than physically possible.');
+        if(lanes)lanes.inspect(e,ready);
         e.to.mask|=mask;
-        e.to.first=Math.min(e.to.first,ready+e.ms);
       }
     }
-    if(counts.refused)requireThat(source.outbound.some(e=>e.to.s.type==='process'&&e.to.m.peak===e.to.s.capacity),
+    if(lanes)lanes.finish();
+    requireThat(refusedAtLane<=counts.refused,'Aisle refusal count exceeds all refusals.');
+    if(counts.refused>refusedAtLane)requireThat(source.outbound.some(e=>e.to.s.type==='process'&&e.to.m.peak===e.to.s.capacity),
       'Refusal without any full first station.');
     requireThat(handed===counts.handed&&states.every(k=>
       sum(order,n=>n.m[k==='traveling'?'incoming':k])===counts[k]),'Floor and station counts differ.');
@@ -292,15 +400,18 @@
     // to transport, service, blocking, a pre-start wait or an occupied pause.
     // Only waits still in queue and the occupied part of pauses are unreported.
     const deliveredMs=amount(s.meanFlowMs,handed,now,'Handoff time');
-    let oldest=0,wipMax=0,deliveredMax=0;
+    let oldest=0,wipMax=0,wipMin=0,deliveredMax=0;
     for(let i=0;i<accepted;i++){
       const age=now-times[i];
       oldest+=age;
-      if(i<accepted-handed)wipMax+=age;
+      if(i<accepted-handed){
+        wipMax+=age;
+        wipMin+=now-times[offered-1-i];
+      }
       if(i<handed)deliveredMax+=age;
     }
-    requireThat(deliveredMs<=deliveredMax && knownMs<=oldest+uncertainty &&
-      knownMs<=deliveredMs+wipMax+uncertainty && deliveredMs<=knownMs+possibleExtraMs+uncertainty,
+    requireThat(deliveredMs<=deliveredMax && knownMs<=oldest &&
+      knownMs<=deliveredMs+wipMax && deliveredMs+wipMin<=knownMs+possibleExtraMs,
       'Handoff, travel and station times cannot be reconciled.');
     return {ok:true,now,counts:{...counts},stations:nodes.size,transfers:paths.size};
   }

@@ -12,3 +12,5 @@ Start with the smallest synthetic case that demonstrates the change. A new flow 
 A useful bug report includes the version, browser or Node version, seed, anonymous reproducer, sequence of actions and expected count or event. Avoid real manifests, customer records, identifiers, account details, private floor plans and third-party assets without permission. Review newly generated files before sharing.
 
 Contributions are distributed under the project [MIT license](LICENSE).
+
+For a courier change, run `npm run benchmark` and check the original IDs that change status. A capacity or timing change can gain one on-time handoff and lose another without moving the total. Include a minimal two-hub witness or a synthetic schedule with precise UTC times. Explain the expected behavior at the exact cutoff. Rebuild `docs/index.html` with `node build.js` after changing any application source. The archived 0.9 page stays unchanged.

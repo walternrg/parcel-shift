@@ -84,6 +84,10 @@ A sink counts a handoff. In this example, reaching the hold exit means the inspe
 | `obstacles` | Up to 100 rectangles | Empty list |
 | `feed` | Optional list of arrivals | Replaces generated arrivals |
 
+The optional `laneGap` value is 0–60 seconds to millisecond precision. Zero or absent allows free flow. A positive value enables [shared aisle reservations](LANES10.md).
+
+Feed rows can carry a unique `key` from 1 to 100,000 that replaces the row number for random draws. Each omitted key defaults to its one-based row number. Network exports use this to preserve randomness when arrivals change order. Save the project JSON to preserve keys. The two-column CSV carries only timing and class.
+
 With generated demand, `even` spreads offers across the shift. `front` compresses them into the first 60%. `waves` divides the shift into equal periods of at most 30 minutes and uses the first 60% of each. The classes `flag` and `heavy` are mutually exclusive. Every remaining offer is `regular`. These class labels drive routing only. For example, use a separate large-item desk to assign longer service to heavy parcels.
 
 For anonymous arrival data, replace generated demand with `"feed": [{"at": 0, "kind": "regular"}, {"at": 8250, "kind": "heavy"}]` and set `volume` to 2 or omit it. Use elapsed **milliseconds** between zero and the exact cutoff, sorted earliest first. Ties retain input order. A separate CSV arrival import uses seconds. The seed still controls route choices and service variation when a feed is supplied.

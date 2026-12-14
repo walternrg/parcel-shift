@@ -82,6 +82,52 @@
     }
   }
 
+  // A reservation is an uninterrupted run at the configured speed. The
+  // first available times below are shared across every origin and direction.
+  // Waiting happens before launch, so there are no cycles of partial holds.
+  class Lanes {
+    constructor(c) {
+      this.step = Math.ceil(1000 / c.speed);
+      this.gap = Math.max(this.step, Math.round(c.laneGap * 1000));
+      this.width = c.width;
+      this.area = c.width * c.depth;
+      this.free = new Float64Array(3 * this.area);
+    }
+
+    attach(edge) {
+      // Three disjoint key spaces: tile centers, horizontal and vertical
+      // unit links. Both directions key off the smaller endpoint index.
+      // The end tiles are stations and obey their own capacity constraints.
+      const {distance,points} = edge.path;
+      const keys = new Int32Array(2 * distance - 1);
+      let a = points[0].y * this.width + points[0].x;
+      for (let i = 0; i < distance; i++) {
+        const next = points[i+1], b = next.y * this.width + next.x;
+        const horizontal = Math.abs(b-a) === 1;
+        if (i) keys[2*i-1] = a;
+        keys[2*i] = Math.min(a,b) + (horizontal ? this.area : 2*this.area);
+        a = b;
+      }
+      Object.assign(edge, {keys, duration:this.step*distance, staged:null,
+        laneWaitMs:0, laneRefused:0, laneBlocks:0});
+    }
+
+    book(edge, now) {
+      // Keys are link 0, cell 1, link 1, cell 2, ... . A single pass takes
+      // the tightest launch constraint. A second commits the whole path.
+      const {keys} = edge, {free,step,gap} = this;
+      let start = now;
+      for (let i=0; i<keys.length; i++) {
+        const offset = ((i+1) >>> 1) * step;
+        start = Math.max(start, free[keys[i]] - offset);
+      }
+      for (let i=0; i<keys.length; i++) {
+        free[keys[i]] = start + ((i+1) >>> 1) * step + gap;
+      }
+      return start;
+    }
+  }
+
   function offer(config, id) {
     if (config.feed) return config.feed[id-1];
     const {seed, volume, pattern, minutes, flagPct, heavyPct} = config;
@@ -124,7 +170,7 @@
   function choose(seed, s, p) {
     const {choices,total} = s.rules[p.kind];
     if (choices.length === 1) return choices[0].edge;
-    const u = fraction(seed, p.id, s.routeKey) * total;
+    const u = fraction(seed, p.key ?? p.id, s.routeKey) * total;
     for (const c of choices) if (u < c.upper) return c.edge;
     throw Error('No matching route from ' + s.id);
   }
@@ -162,6 +208,8 @@
   }
   function position(t, now) {
     const {points, distance} = t.edge.path;
+    if (t.start > now) return {id:t.p.id, kind:t.p.kind,
+      x:points[0].x, y:points[0].y, laneWaiting:true};
     const d = metres(t,now), i = Math.min(Math.floor(d),distance-1);
     const a = points[i], b = points[i+1];
     return {id:t.p.id,kind:t.p.kind,x:a.x+(b.x-a.x)*(d-i),y:a.y+(b.y-a.y)*(d-i)};
@@ -184,6 +232,7 @@
       this._links = [];
       this._calendar = new Calendar();
       this._inFlight = new Map();
+      this._lanes = this.config.laneGap ? new Lanes(this.config) : null;
       this._offered = this._refused = this._handed = this._flow = 0;
       for (const c of this.config.stations) {
         const s = station(c);
@@ -196,6 +245,7 @@
           duration:Math.ceil(path.distance*1000/this.config.speed),
           departed:0, incoming:0
         };
+        if (this._lanes) this._lanes.attach(edge);
         this._links.push(edge);
         this._stations.get(path.from).edges.set(path.to,edge);
       }
@@ -217,14 +267,18 @@
     }
 
     _offer() {
-      const p = {id:++this._offered,kind:this._next.kind,at:this.now,arrived:this.now};
+      const p = {id:++this._offered,key:this._next.key,kind:this._next.kind,at:this.now,arrived:this.now};
       this._next = p.id < this.config.volume ? offer(this.config,p.id+1) : null;
       const source = this._source;
       this._event('offer',source,p,{kind:p.kind});
       const edge = choose(this.config.seed,source,p);
-      if (!space(edge.to)) {
+      const capacity = space(edge.to);
+      if (!capacity || edge.staged) {
         this._refused++;
-        this._event('refuse',source,p,{to:edge.to.id});
+        if (capacity) edge.laneRefused++;
+        const fields = {to:edge.to.id};
+        if (this._lanes) fields.reason = capacity ? 'lane' : 'capacity';
+        this._event('refuse',source,p,fields);
       } else this._ship(source,p,edge);
     }
 
@@ -233,15 +287,41 @@
     _ship(s,p,edge) {
       s.done++;
       const target = edge.to;
+      const start = this._lanes ? this._lanes.book(edge,this.now) : this.now;
       edge.departed++;
       edge.incoming++;
-      edge.starts += this.now;
+      edge.starts += start;
       target.incoming++;
       target.peak = Math.max(target.peak,occupied(target));
-      const trip = {at:this.now+edge.duration,priority:1,start:this.now,edge,p};
+      const trip = {at:start+edge.duration,priority:1,start,edge,p};
+      const fields = {to:target.id,duration:edge.duration};
+      if (this._lanes) {
+        fields.launchAt = start;
+        fields.laneWaitMs = start-this.now;
+        if (start > this.now) {
+          edge.staged = trip;
+          trip.booked = this.now;
+          trip.at = start;
+          trip.priority = -1;
+        }
+      }
       this._calendar.add(trip);
       this._inFlight.set(p.id,trip);
-      this._event('depart',s,p,{to:target.id,duration:edge.duration});
+      this._event('depart',s,p,fields);
+      if (this._lanes && start === this.now) this._event('launch',s,p,{to:target.id});
+    }
+
+    _launch(trip) {
+      const {p,edge} = trip;
+      edge.staged = null;
+      edge.laneWaitMs += this.now-trip.booked;
+      trip.at = this.now+edge.duration;
+      trip.priority = 1;
+      this._calendar.add(trip);
+      this._event('launch',this._stations.get(edge.path.from),p,{to:edge.to.id});
+      // The downstream reservation stays in force. Only the launch slot
+      // has opened. A previously blocked server can now book that route.
+      this._drain(edge.to);
     }
 
     _arrive(trip) {
@@ -274,7 +354,7 @@
       while (s.queue.length && s.jobs.size+s.ready.size < s.c.servers) {
         accrue(s,this.now);
         const p = s.queue.shift();
-        const u = fraction(this.config.seed,p.id,s.serviceKey);
+        const u = fraction(this.config.seed,p.key ?? p.id,s.serviceKey);
         const duration = Math.round(s.c.seconds*1000*(1+(2*u-1)*s.c.variation/100));
         const job = {p,s,duration,left:duration,ticket:null,edge:null};
         s.jobs.add(job);
@@ -292,10 +372,17 @@
       this._event('finish',s,p);
       job.edge = choose(this.config.seed,s,p);
       const dest = job.edge.to;
-      if (!space(dest)) {
+      const capacity = space(dest);
+      if (!capacity || job.edge.staged) {
         s.ready.add(job);
         dest.waitingForSpace.add(job);
-        this._event('block',s,p,{to:dest.id});
+        const fields = {to:dest.id};
+        if (this._lanes) fields.reason = capacity ? 'lane' : 'capacity';
+        if (capacity) {
+          job.heldByLane = true;
+          job.edge.laneBlocks++;
+        }
+        this._event('block',s,p,fields);
         return;
       }
       this._release(job);
@@ -316,6 +403,14 @@
       // place in the set until they reopen.
       for (const job of s.waitingForSpace) {
         if (job.s.stopped) continue;
+        if (job.edge.staged) {
+          if (!job.heldByLane) {
+            job.heldByLane = true;
+            job.edge.laneBlocks++;
+            this._event('wait-lane',job.s,job.p,{to:s.id});
+          }
+          continue;
+        }
         s.waitingForSpace.delete(job);
         accrue(job.s,this.now);
         job.s.ready.delete(job);
@@ -334,7 +429,8 @@
           this._calendar.remove();
           this.now = event.at;
           if (event.priority === 0) this._finish(event);
-          else this._arrive(event);
+          else if (event.priority === 1) this._arrive(event);
+          else this._launch(event);
         } else if (arrival <= to) {
           this.now = arrival;
           this._offer();
@@ -380,12 +476,22 @@
         counts.waiting += sample.waiting;
         counts.blocked += sample.blocked;
       }
-      // Every trip on one edge has the same duration. Summing start
-      // timestamps gives the exact total elapsed travel in O(edges).
-      const transfers = this._links.map(e => ({
-        from:e.path.from,to:e.path.to,departed:e.departed,incoming:e.incoming,
-        metres:(e.departed-e.incoming+(this.now*e.incoming-e.starts)/e.duration)*e.path.distance
-      }));
+      // A single staged trip may have a future launch time. Remove that
+      // contribution entirely, without crediting any reserved distance.
+      const transfers = this._links.map(e => {
+        const elapsed = this.now*e.incoming-e.starts + (e.staged ? e.staged.start-this.now : 0);
+        const transfer = {
+          from:e.path.from,to:e.path.to,departed:e.departed,incoming:e.incoming,
+          metres:(e.departed-e.incoming+elapsed/e.duration)*e.path.distance
+        };
+        if (this._lanes) {
+          transfer.laneWaiting = e.staged ? 1 : 0;
+          transfer.laneWaitMs = e.laneWaitMs + (e.staged ? this.now-e.staged.booked : 0);
+          transfer.laneRefused = e.laneRefused;
+          transfer.laneBlocks = e.laneBlocks;
+        }
+        return transfer;
+      });
       const totalMetres = transfers.reduce((sum,t) => sum+t.metres,0);
       return {
         now:this.now,end:this.end,commands:this.commands.map(c=>({...c})),
@@ -400,7 +506,12 @@
         parcels.push(position(trip,this.now));
         if (parcels.length === 250) break;
       }
-      return {config:this.config,plan:this.plan,...this.summary(),parcels};
+      const active = [];
+      for (const s of this._stations.values()) {
+        const job = s.jobs.values().next().value || s.ready.values().next().value;
+        if (job) active.push({station:s.id, id:job.p.id, kind:job.p.kind});
+      }
+      return {config:this.config,plan:this.plan,...this.summary(),parcels,active};
     }
 
     trace(id) {

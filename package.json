@@ -1,7 +1,7 @@
 {
   "name": "parcel-shift",
-  "version": "0.9.0",
-  "description": "Design warehouse workflows and compare matched parcel shifts offline.",
+  "version": "0.10.0",
+  "description": "Simulate warehouses and courier networks, validate handoffs and compare capacity plans offline.",
   "license": "MIT",
   "type": "commonjs",
   "main": "main.js",
@@ -14,7 +14,7 @@
   "scripts": {
     "build": "node build.js",
     "test": "node build.js && node --test test/*.test.js",
-    "benchmark": "node tools/benchmark9.js --check",
+    "benchmark": "node tools/benchmark9.js --check && node tools/network-benchmark.js --check",
     "preview": "node tools/render-kit.js"
   },
   "keywords": [
@@ -32,10 +32,9 @@
     "project.schema.json",
     "floor/src/render.js",
     "build.js",
-    "Parcel-Shift-0.9.html",
     "docs",
     "tools",
-    "results/benchmark9.json",
+    "results",
     "test",
     "CONTRIBUTING.md"
   ]

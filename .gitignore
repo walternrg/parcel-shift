@@ -11,3 +11,5 @@ private/
 /dist/
 /coverage/
 
+!/examples/observed-training.csv
+!/examples/observed-demo.csv

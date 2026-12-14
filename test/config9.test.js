@@ -63,11 +63,11 @@ test('each example is portable, routable and a fresh copy in Node and a browser 
 test('schema exposes all canonical public keys and default values',()=>{
   const raw=C.normalize(fixture());
   const same=(shape,value)=>assert.deepEqual(Object.keys(shape.properties).sort(),Object.keys(value).sort());
-  same(schema,{...raw,$schema:'project.schema.json',feed:[]});
+  same(schema,{...raw,laneGap:0,$schema:'project.schema.json',feed:[]});
   same(schema.$defs.station,raw.stations[1]);
   same(schema.$defs.route,raw.stations[0].routes[0]);
   same(schema.$defs.obstacle,C.preset('parcel').obstacles[0]);
-  same(schema.$defs.offer,{at:0,kind:'regular'});
+  same(schema.$defs.offer,{key:1,at:0,kind:'regular'});
   for (const [shape,actual] of [[schema,raw],[schema.$defs.station,raw.stations[1]],
       [schema.$defs.route,raw.stations[0].routes[0]]]) {
     for (const [k,v] of Object.entries(shape.properties)) if ('default' in v) assert.deepEqual(actual[k],v.default);

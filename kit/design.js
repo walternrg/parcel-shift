@@ -85,7 +85,7 @@
   }
   function sameInput(a,b){
     if(a.seed!==b.seed||a.volume!==b.volume||a.minutes!==b.minutes)return false;
-    if(a.feed||b.feed)return !!a.feed&&!!b.feed&&a.feed.every((row,i)=>row.at===b.feed[i].at&&row.kind===b.feed[i].kind);
+    if(a.feed||b.feed)return !!a.feed&&!!b.feed&&a.feed.every((row,i)=>row.at===b.feed[i].at&&row.kind===b.feed[i].kind&&(row.key??i+1)===(b.feed[i].key??i+1));
     return ['pattern','heavyPct','flagPct'].every(k=>a[k]===b[k]);
   }
   return Object.freeze({clone,locate,evaluate,add,remove,move,totals,sameInput});

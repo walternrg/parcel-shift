@@ -19,7 +19,7 @@
   let m=new E.Model(C.preset('parcel')).advance(331000),mode='run',selection=defaultId(m.config);
   let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false,stamp=null,fraction=0;
   let draft,undo=[],redo=[],valid,pressed,viewMode='home',paths=true,tags=true,retro=false;
-  let comp,refView=false,notice,epoch=0;
+  let traffic=false,comp,refView=false,notice,epoch=0;
   const active=()=>mode==='run'||mode==='compare'&&refView?m.config:draft;
   const find=(c=active())=>D.locate(c,selection);
   const stationLabel=(s,i)=>pad(i+1)+' · '+s.name;
@@ -32,7 +32,8 @@
   function toast(s){
     txt('toast',s);show('toast',true);clearTimeout(notice);notice=setTimeout(()=>show('toast',false),3800);
   }
-  function dialog(title,contents){
+  function dialog(title,contents,wide=false){
+    $('modal').classList.toggle('roomy',wide);
     txt('modalTitle',title);html('body',contents);txt('error','');
     if(!$('modal').open)$('modal').showModal();
     $('modal').scrollTop=0;stamp=null;
@@ -78,13 +79,20 @@
     txt('focus',map?'Show in 3D':'Focus');
   }
   function paint(v,graph=false){
+    show('traffic',mode==='run');
+    show('heat',false);
     if(viewMode==='map'){
       if(graph)ShiftFlow.render($('diagram'),active(),selection,select);
       return;
     }
     if(world.clientWidth<20)return;
     if(!v)v=mode==='run'?m.view():{config:active(),plan:mode==='compare'&&refView?m.plan:valid.plan,stations:[],parcels:[],now:0};
-    scene.draw(v,{selected:selection,paths,labels:tags,invalid:!v.plan.ok,edit:mode==='build',dragging:!!pressed?.drag});
+    scene.draw(v,{selected:selection,paths,labels:tags,invalid:!v.plan.ok,edit:mode==='build',dragging:!!pressed?.drag,traffic:traffic&&mode==='run'});
+    if(traffic&&mode==='run'){
+      const {peak,x,y}=scene.traffic();
+      show('heat',true);show('hotTile',peak>0);
+      txt('heatNote',peak?'Peak '+num(peak)+' completed trips at ('+x+', '+y+')':'No completed aisle trips yet');
+    }
   }
   function camera(mode){
     viewMode=mode;hint();
@@ -93,6 +101,8 @@
   for(const id of ['home','top','map'])on(id,()=>camera(id));
   on('focus',()=>{if(viewMode==='map')camera('home');scene.focus(selection);});
   on('routes',()=>{press('routes',paths=!paths);paint();});
+  on('traffic',()=>{press('traffic',traffic=!traffic);paint();});
+  on('hotTile',()=>{const {peak,x,y}=scene.traffic();if(peak>0)scene.focusTile(x,y);});
   on('tags',()=>{press('tags',tags=!tags);paint();});
   on('pixel',()=>{press('pixel',retro=!retro);scene.retro(retro);});
   on('less',()=>scene.zoom(.84));on('more',()=>scene.zoom(1.18));
@@ -123,6 +133,12 @@
     $('refused').classList.toggle('bad',n.refused>0);
     for(const [k,q] of [['okBar',n.handed],['openBar',kpi(n)],['lossBar',n.refused]])$(k).style.width=100*q/Math.max(1,n.offered)+'%';
     txt('flow',num(n.waiting)+' queued · '+num(n.working)+' active · '+num(n.blocked)+' blocked · '+num(n.traveling)+' in transit');
+    show('laneNote',!!m.config.laneGap);
+    if(m.config.laneGap){
+      const wait=v.transfers.reduce((s,t)=>s+t.laneWaitMs,0);
+      const waiting=v.transfers.reduce((s,t)=>s+t.laneWaiting,0);
+      txt('laneNote','Shared aisles · '+waiting+' staged · '+span(wait)+' total delay');
+    }
     v.stations.forEach((s,i)=>{
       const def=m.config.stations[i],p=def.type==='process';
       txt('q'+i,p?s.stopped?'Stopped':s.blocked?s.blocked+' held':num(s.waiting):flowLabel(def));
@@ -299,6 +315,8 @@
         [['even','Even'],['waves','Repeated waves'],['front','Early rush']].map(([k,v])=>opt(k,v,c.feed?'feed':c.pattern)).join('')+
         '</select></label>'+number('seed','Random seed',c.seed,0,4294967295)+'</div>'+
       '<div class="fields three">'+number('flagPct','Flagged %',c.flagPct,0,100,'any')+number('heavyPct','Heavy %',c.heavyPct,0,100,'any')+number('travel','Transfer m/s',c.speed,.2,5,'any')+'</div>'+
+      number('laneGap','Shared aisle spacing · seconds',c.laneGap||0,0,60,.001)+
+      '<p class="fine">Use 0 for free flow. A positive gap reserves each shared tile and link for at least one metre of travel. Each route has one staging slot.</p>'+
       '<p id="patternNote"></p><label>Placement<select id="place"><option value="keep">Keep station coordinates</option><option value="fit">Rearrange stations to fit</option></select></label>'+
       btn('update','Update draft','dark')+btn('arrivalFile','Import CSV arrivals'));
     function explain(){
@@ -308,7 +326,7 @@
     }
     explain();change('pattern',explain);
     on('update',()=>attempt(()=>{
-      const a=D.clone(c);a.name=$('facility').value.trim();a.speed=numeric('travel');
+      const a=D.clone(c);a.name=$('facility').value.trim();a.speed=numeric('travel');a.laneGap=numeric('laneGap');
       for(const field of ['width','depth','minutes','seed'])a[field]=numeric(field);
       if($('pattern').value!=='feed'){
         delete a.feed;a.pattern=$('pattern').value;
@@ -325,19 +343,21 @@
     const cont=E.reproduce(m.report());cont.advance(cont.end);
     const r=cont.summary(),n=r.counts;
     const row=(s,i)=>'<tr><td>'+esc(m.config.stations[i].name)+'</td><td>'+num(s.done)+'</td><td>'+pct(s.utilization)+'</td><td>'+span(s.blockedMs)+'</td></tr>';
+    const aisles=m.config.laneGap?'<h3>Shared aisles</h3><p>Delay sums elapsed staging time. The final column counts intake refusals due to a full staging slot.</p><table><tr><th>Route</th><th>Delay</th><th>Blocks</th><th>Refused</th></tr>'+
+      r.transfers.slice().sort((a,b)=>b.laneWaitMs-a.laneWaitMs).slice(0,12).map(t=>'<tr><td>'+esc(t.from)+' → '+esc(t.to)+'</td><td>'+span(t.laneWaitMs)+'</td><td>'+num(t.laneBlocks)+'</td><td>'+num(t.laneRefused)+'</td></tr>').join('')+'</table><p class="fine">Up to twelve routes, ordered by staging delay.</p>':'';
     dialog('Full-shift forecast','<p>Continue from '+time(m.now)+' with stopped stations left offline and no new interventions.</p>'+
       '<div class="tip"><b>'+num(n.handed)+' / '+num(n.offered)+' handed off</b><br>'+num(n.refused)+' refused · '+num(kpi(n))+' unfinished · '+(n.handed?span(r.meanFlowMs)+' mean time to handoff':'No completions')+'</div>'+
       '<table><tr><th>Process</th><th>Sent</th><th>Busy</th><th>Blocked</th></tr>'+r.stations.map((s,i)=>m.config.stations[i].type==='process'?row(s,i):'').join('')+'</table>'+
-      '<p>Blocked time sums occupied resource slots waiting for space downstream. Averages cover completed parcels.</p>'+btn('toCompare','Compare changes','dark'));
+      '<p>Blocked time sums occupied resource slots waiting for space downstream. Averages cover completed parcels.</p>'+aisles+btn('toCompare','Compare changes','dark'));
     on('toCompare',()=>{close();compare();});
   }
   on('forecast',forecast);
   function trace(id){
     const log=m.trace(id);
-    const captions={offer:'Arrival',refuse:'Intake refused',arrive:'Reached',depart:'Sent to',start:'Started',finish:'Finished',block:'Held for space',stop:'Outage',resume:'Restored',handoff:'Handed off'};
+    const captions={launch:'Entered aisle','wait-lane':'Waiting for lane',offer:'Arrival',refuse:'Intake refused',arrive:'Reached',depart:'Sent to',start:'Started',finish:'Finished',block:'Held for space',stop:'Outage',resume:'Restored',handoff:'Handed off'};
     dialog('Trace parcel','<div class="line"><label>Parcel ID<input type="number" id="parcel" min="1" value="'+id+'"></label><button id="lookup">Look up</button></div>'+
       (log.length?'<p>'+esc(log[0].kind)+' · '+log.length+' recorded events</p><table><tr><th>Elapsed</th><th>Action</th><th>Station</th></tr>'+
-      log.map(e=>'<tr><td>'+time(e.at)+'.'+String(e.at%1000).padStart(3,'0')+'</td><td>'+esc(captions[e.type]||e.type)+'</td><td>'+esc(D.locate(m.config,e.to||e.station)?.name||'')+'</td></tr>').join('')+'</table>':'<p>That parcel has not arrived. The current arrival count is '+num(m.summary().counts.offered)+'.</p>'));
+      log.map(e=>'<tr><td>'+time(e.at)+'.'+String(e.at%1000).padStart(3,'0')+'</td><td>'+esc((e.type==='depart'&&e.launchAt!==undefined?'Reserved':captions[e.type]||e.type)+(e.reason==='lane'?' · staging full':'')+(e.laneWaitMs?' · '+span(e.laneWaitMs)+' planned wait':''))+'</td><td>'+esc(D.locate(m.config,e.to||e.station)?.name||'')+'</td></tr>').join('')+'</table>':'<p>That parcel has not arrived. The current arrival count is '+num(m.summary().counts.offered)+'.</p>'));
     on('lookup',()=>attempt(()=>trace(numeric('parcel'))));
   }
   on('trace',()=>trace(Math.max(1,m.summary().counts.offered)));
@@ -532,12 +552,25 @@
     '<h3>3 · Route each class</h3><p>In Workflow, select a step. Specific rules take priority over Other. Matching weights of 1 and 2 send about one third and two thirds to the respective destinations. A full first destination refuses an arrival. Later stages wait for space.</p>'+
     '<h3>4 · Try a real comparison</h3><p>Run the Order fulfillment template. Select Build → Order picking. Change the Packing line A weight from 3 to 1. Compare shift shows the difference with the same arrivals. Search variations also tries added workers and machines.</p>'+
     '<h3>5 · Keep your results</h3><p>Use Open / save for project JSON, arrival CSV and verified runs. Store files locally before leaving the page. Exports include all loaded rows. Trace a parcel by its arrival number or stop a station to observe backpressure.</p>'+
-    '<h3>Model boundaries</h3><p>One entrance, up to 64 total stations, multiple exits, no routing loops. Transfer links have travel time and unlimited concurrency. Server pools stay at their own stations. Graphics sample up to 250 transfers and representative workers. Physical clearance, shared-aisle conflicts, ergonomics and site performance require separate validation.</p>'));
+    '<h3>6 · Test the plan</h3><p>Plan evaluates staffing and routing on fresh shifts. Validate checks predictions against anonymous handoff records. Network connects complete floors with scheduled departures and finite capacity. Open any case below the floor for a synthetic example.</p>'+
+    '<h3>Model boundaries</h3><p>One entrance, up to 64 total stations, multiple exits, no routing loops. Set shared aisle spacing in Facility &amp; shift to reserve contested links and floor tiles. Zero allows unlimited simultaneous travel. Server pools stay at their own stations. Graphics sample up to 250 transfers and representative workers. Physical clearance, vehicle dynamics, ergonomics and site performance require separate validation.</p>'));
   on('license',()=>{
     dialog('Developer tools','<p>This offline build uses the same simulation modules as the Node CLI. A saved project can be opened in either environment. The source distribution includes a JSON Schema, six templates, tests and a JavaScript API.</p>'+
       '<pre>node kit/cli.js run @parcel\nnode kit/cli.js validate my-floor.json\nnode kit/cli.js batch @ecommerce --runs 8 --change pick.to.packA.any=1</pre>'+
       btn('code','Edit project JSON')+'<h3>License</h3><pre id="legal"></pre>');
     txt('legal',$('notice').textContent.trim());on('code',jsonEditor);
   });
+  const api={dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,load};
+  const project=()=>{if(mode==='run')return m.config;if(!valid.ok)throw Error(valid.error);return valid.config;};
+  on('trialsTab',()=>attempt(()=>ShiftTrialsUI.open(api,m.config,mode==='run'?null:project())));
+  on('validateTab',()=>attempt(()=>ShiftFieldUI.open(api,project())));
+  on('caseStudy',()=>attempt(()=>ShiftTrialsUI.open(api,C.preset('ecommerce'),null,true)));
+  on('fieldStudy',()=>attempt(()=>ShiftFieldUI.open(api,mode==='run'?m.config:valid?.ok?valid.config:m.config,true)));
+  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,project())));
+  on('scaleStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'scale')));
+  on('networkStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,true)));
   run(m,running);camera('home');requestAnimationFrame(frame);
+  const jumpTo=new Map([['#scale','scaleStudy'],['#network','networkStudy'],['#staffing','caseStudy'],['#validation','fieldStudy']]);
+  const hash=window.location?.hash;
+  if(jumpTo.has(hash))$(jumpTo.get(hash)).click();
 })();

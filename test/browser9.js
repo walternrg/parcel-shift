@@ -8,7 +8,7 @@ const { join } = require('node:path');
 const { check } = require('../kit/check.js');
 const { reproduce } = require('../kit/engine.js');
 const read = file => fs.readFileSync(join(__dirname,'..',file),'utf8');
-const html = read('Parcel-Shift-0.9.html');
+const html = read('docs/index.html');
 const entities = {'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"};
 const decode = text => String(text).replace(/&(amp|lt|gt|quot|#39);/g,s=>entities[s]);
 
@@ -100,7 +100,7 @@ function page(paint=false, options={}) {
   ctx.window = ctx;
   for (const [,attrs,body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
     if (attrs.includes('text/plain')) node('script',attrs,document.body).textContent = body;
-    else vm.runInContext(body,ctx,{filename:'Parcel-Shift-0.9.html'});
+    else vm.runInContext(body,ctx,{filename:'docs/index.html'});
   }
   return {
     el, find:id=>ids.get(id)??null, click:id => el(id).click(), downloads, filenames, pixels:() => pixels,

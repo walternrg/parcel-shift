@@ -1,94 +1,91 @@
 # Parcel Shift
 
-**A warehouse simulator you can reshape.** Draw a room, set up your own process, and run identical parcels through two designs. Trace a single order or run batches of 100,000 arrivals per shift. Use the visual editor, the command line or the JavaScript API.
+**When a feeder is late, should the next departure wait?** Model the queues at each hub, change the timetable and follow the same parcels all the way to their final handoff. Reuse the engine to test staffing, floor layouts, shared aisles and service promises.
 
-[Download the standalone app](Parcel-Shift-0.9.html) · [Six starting projects](examples/) · [Project format](docs/CONFIG9.md) · [CLI](docs/CLI9.md) · [Engine](docs/ENGINE9.md) · [MIT license](LICENSE)
+[Open the offline app](docs/index.html) · [Network guide](docs/NETWORK10.md) · [Run the benchmarks](docs/SCALE10.md) · [Validate with your data](docs/FIELD10.md) · [Developer CLI](docs/CLI10.md) · [MIT](LICENSE)
 
-![The parcel hub with two staffed scan desks, automated stations and colored transfer routes](docs/kit.png)
+![A running Parcel Shift warehouse with two staffed workbenches, a verification station and dispatch lanes](docs/kit.png)
 
-## Open the simulator
+## Start in a browser
 
-Download the repository ZIP and extract it. Open **Parcel-Shift-0.9.html** in a modern desktop browser. If GitHub shows HTML source, use its download button to save the actual file first. There is no network service, sign-in or install step. The app starts 331 simulated seconds into a sample shift. **Reset** returns to zero.
+Download the [source ZIP](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip), extract it and open **docs/index.html**. This one file works offline. It contains all code, graphics and interactive examples. Version 0.10 also opens earlier floor projects. The old 0.9 file remains for compatibility.
 
-1. Choose **Templates → Blank workflow** for an intake, workbench and exit. Other templates cover a parcel hub, freight forwarding, returns, order fulfillment and regional sorting.
-2. In **Facility & shift**, set the room dimensions, shift duration, arrival count, transfer speed and parcel mix. When making the room smaller, choose **Rearrange stations to fit**. Move any fixed obstacles inside the new room first.
-3. Choose **Build**. Drag a station or type its coordinates. Each tile is one metre. The southwest station tile is (0, 0). Use **+ Add** to insert a step between stations, split a line in parallel, add an exit or block a rectangle. Undo a change or discard the whole draft.
-4. Open **Workflow** to see the connections. Select a station and choose a worker pool or machines. Enter the number of parallel units, timing, variation and total space. The station reserves room for incoming parcels. It holds a finished item if the next step is full.
-5. Select **Run design**. Stop a station during a shift, inspect its upstream queues, resume it and trace an original by ID. **Forecast** projects forward with current stops in effect. **Compare** starts both plans from zero without interruptions.
-6. Use **Open / save** before closing the page. A project JSON file is a reusable design, while a shift report also records the clock, station commands, paths and counts. A report can be checked, reconstructed and resumed.
+Choose **Network** for a four-hub example. Open **Plan** for staffing tests, **Validate** to compare against recorded work or **Build** to customize a warehouse. The floor starts 331 seconds into a sample shift. Reset returns to zero. The browser keeps changes in memory. Save your network and floor projects separately before closing.
 
-## Try a staffing decision
+## Investigate a missed connection
 
-Choose **Templates → Order fulfillment → Run design**. Choose **Test a change → Search variations**. The search tests small routing and staffing changes, including the following alternatives. Select one to inspect the comparison and export outcome rows.
+In the [synthetic network](docs/NETWORK10.md), Miami and Bogotá feed Madrid. Madrid sorts the combined freight for Barcelona. Every parcel has a service promise at the final hub. The Miami departure is 75 minutes late.
 
-| Same 4,500 arrivals on seed 1702 | Staff | Handoffs | Refused | Unfinished |
-|---|---:|---:|---:|---:|
-| Original split | 10 | 3,293 | 1,158 | 49 |
-| Add one worker at packing line A | 11 | 4,500 | 0 | 0 |
-| Shift work toward line B | 10 | 4,500 | 0 | 0 |
+1. In **Network**, select **Trace #764**. It misses the Madrid loading cutoff by 2.663 seconds. The next connection leaves it 35 minutes late.
+2. Return to the network. Select **+15** in the chart, then apply that departure time. The original demand stays fixed. Trace the same parcel again. It finishes 14 minutes early.
+3. Select **Reset to reference**. After testing departure times, select **Test multiple delays**. Each row represents another possible inbound delay. Select a cell to inspect gains and losses, then export the matrix.
+4. On the network screen, select **Madrid** under Hub performance. Open it in Build, then **Run design → Finish → Traffic**. Each parcel has the same random draw key it had in the full network. Use the local intake number from its journey to trace the floor events.
 
-To reproduce the routing change manually, select **Build → Order picking**. Under **Send parcels to**, change the Packing line A weight from 3 to 1. Keep line B at 2. This changes the expected split from 60/40 to roughly 33/67 for orders outside the heavy branch.
+| Madrid schedule in the 75-minute delay scenario | On time | Late | No final handoff |
+|---|---:|---:|---:|
+| Current departure | 1,563 | 337 | 0 |
+| 15 minutes later | 1,876 | 24 | 0 |
+| 45 minutes later | 1,227 | 673 | 0 |
 
-In [32 additional synthetic shifts](docs/CONFIG9.md), both alternatives reached 144,000 handoffs. The added worker also shortened mean time to handoff by about 97 seconds compared with routing alone. Check service time as well as completion count. Results depend on these illustrative assumptions.
+The best move depends on the objective. Across [70 timetable tests](docs/STRESS10.md), moving the departure 25 minutes later maximized the worst on-time count, yet cost 209 on-time handoffs in one case. Moving it 15 minutes later preserved every previously on-time parcel across the seven tested delays. Those delays have no assumed probabilities.
 
-## Bring your own data
+## Try a larger network
 
-Use a two-column arrival CSV sorted by seconds since shift start. Classes are regular, flag and heavy. No tracking numbers, addresses or customer names are needed.
+Choose **100k example** in Network. Four hubs share 40 departures. A feeder delay of 20 minutes strands 2,340 parcels. Moving the last departure 15 minutes later gives all 2,340 a connection. **Only 888 more finish on time.** The [benchmark](docs/SCALE10.md) checks original IDs, terminal times and every hub count for three schedules.
 
-```csv
-arrival_s,kind
-0,regular
-5.25,flag
-10,heavy
-```
+All published cases use synthetic data. These tests establish repeatability under the specified rules. They provide no estimate of a particular carrier’s performance.
 
-The imported rows replace generated arrivals. Custom routing rules prioritize exact class matches, then use the fallback group named **Other** in the editor and `any` in JSON. Weights represent relative probabilities. Every process has a separate, stationary resource pool. The [project schema](project.schema.json) describes fields and ranges. The runtime also validates graph structure, routing and room occupancy.
+## Questions you can test
 
-Before using a result for an operating decision, measure arrivals, service times by station, outages, queues, walking or transport times and actual handoffs. Fit on one set of shifts and compare predicted refusals, time to completion and queues against separate days. Keep operational rows and layouts private. Saved reports and projects can include an entire imported manifest.
+| Decision | How to examine it |
+|---|---|
+| Can the same team clear a backlog? | Open the [staffing case](docs/TRIALS10.md) below the floor. A search moves one of ten workers from picking to packing. Across 12 new synthetic shifts, handoffs increase from 39,159 to 54,000. Review the time to handoff as well as the count. |
+| Do two workstations compete for the same aisle? | Set **Facility & shift → Shared aisle spacing** above zero. Compare [crossing](examples/crossing.json) and [parallel](examples/parallel.json) layouts with equal travel distances. Inspect [reservation rules and limitations](docs/LANES10.md). |
+| How close are predictions to actual work? | Open **Validate → Try two synthetic shifts**. Fit one service time on a training day. On the second day, mean absolute timing error falls from 107.8 s to 26.8 s, while status mismatches increase from two to four. [Reproduce both metrics](docs/FIELD10.md). |
+| Where is a queue forming? | Stop a station and advance time. In **Forecast** inspect blocking, active work and staged transfers. **Traffic** counts completed trips through each aisle tile. A busy tile alone doesn’t prove a bottleneck. |
 
-## Developer quick start
+## Use your own operation
 
-Use Node.js 22.2 or later. No dependencies need to be installed. The tests and builder use Node built-ins. Run these commands in the extracted directory.
+- **Warehouse** — Start with a [floor template](docs/CONFIG9.md) or a blank workflow. Move stations, set service times and resource pools, and route regular, flagged and heavy freight. Import anonymous arrivals with the two-column header `arrival_s,kind`.
+- **Courier** — In **Network → Open / edit JSON**, use the [example](examples/network-demo.json) as a starting point. Enter the UTC start, hub time zones and operating windows, floor projects, arrival streams, scheduled legs, capacity, loading cutoffs, unloading times and promises. Select an individual departure for a change or cancellation.
+- **Field check** — Gather one anonymous row per attempted intake, including failures. Use the [CSV format and separate training and check days](docs/FIELD10.md). For a real pilot, compare the model against measured outcomes before using recommendations. Review late, refused and stranded parcels by service as well as totals.
+
+There is no sign-in, telemetry or upload service in the simulator. Projects and exports can contain private arrival rows and layouts. Use the offline copy for sensitive work, store exports privately and contribute only invented examples.
+
+## Run from source
+
+Node.js 22.2 or later. No third-party packages or installation step.
 
 ```sh
-node build.js
 npm test
-node kit/cli.js list
-node kit/cli.js run @parcel
-node kit/cli.js batch @ecommerce --runs 8 --change pick.to.packA.any=1
-node kit/cli.js run @sorter --report | node kit/cli.js verify -
-node tools/benchmark9.js --check
+npm run benchmark
+node kit/cli.js network @demo --stress West,Early
+node kit/cli.js network examples/network-scale.json --trace 100000
+node kit/cli.js optimize @ecommerce --extra-workers 0 --train 3 --runs 12
+node kit/cli.js field @parcel --observed examples/observed-demo.csv --calibrate examples/observed-training.csv --station sort
 ```
 
-In a Node program in the same directory, use elapsed integer milliseconds. A subscriber can collect events without the 3D renderer.
+The command-line `@demo` is the original timetable. The browser connection study adds the 75-minute inbound delay. Recreate the incident with the same JavaScript API used by the browser.
 
 ```js
-const { Model, preset, check } = require('./main.js')
-const project = preset('parcel')
-const shift = new Model(project)
-shift.advance(60_000).command({ type: 'stop', id: 'sort' })
-shift.advance(180_000).command({ type: 'resume', id: 'sort' })
-shift.advance(shift.end)
-console.log(check(shift.report()).counts)
-console.log(shift.trace(1))
+const {network} = require('./main.js')
+const plan = network.demo()
+plan.legs.find(t => t.id === 'West').delay = 75
+console.table(network.sweep(plan, 'Early'))
+console.table(network.run(plan, {traceId: 764}).parcels[763].trace)
 ```
 
-| Extension | Start here |
+| Extend or verify | References |
 |---|---|
-| Set up a site, add nodes and change rules | [Projects](docs/CONFIG9.md) and [editing functions](kit/design.js) |
-| Run parameter sweeps, CSV inputs and matched tests | [CLI reference](docs/CLI9.md) |
-| Write a policy or subscribe to live events | [Engine reference](docs/ENGINE9.md) and [simulation code](kit/engine.js) |
-| Modify pathfinding and automatic placement | [Routing](docs/ROUTES9.md) |
-| Customize the 3D view and replace visual assets | [Scene](docs/SCENE9.md) |
-| Verify counts, timing and capacity | [Independent audit](docs/CHECK9.md) and [benchmark report](results/benchmark9.json) |
+| Program a layout and modify routing | [Project schema](project.schema.json) · [Editing API](kit/design.js) · [Pathfinding](docs/ROUTES9.md) |
+| Run time forward and inspect events | [Engine](docs/ENGINE9.md) · [Aisles](docs/LANES10.md) · [Network](docs/NETWORK10.md) |
+| Check results independently | [Floor audit](docs/CHECK9.md) · [Transfer audit](docs/CHECK10.md) · [Network scale checks](tools/network-benchmark.js) |
+| Edit the interface | [3D renderer](docs/SCENE9.md) · [Traffic](docs/SCENE10.md) · [Page source](kit/page.html) · [Builder](build.js) |
 
-## What the numbers mean
+## Scope
 
-This is a discrete-event process and queue model. A handoff occurs at a modeled exit. An arrival refused at intake is counted once and leaves. Accepted parcels still in the system at cutoff are reported separately. Each simulation supports a 4–200 m span per axis, up to 64 stations including one source and multiple exits, 100 obstacles, up to 64 parallel servers per process, and up to 100,000 arrivals over 1–1,440 minutes.
+A run allows up to 100,000 original parcels, 64 hubs, 256 services and 512 departures. Each hub has one shift and an acyclic floor workflow with up to 64 stations. Separate visits to the same location need separate hub IDs. Processing stations use dedicated resources. Shared aisle reservations are optional. Tiles are schematic. Vehicle contact, physical clearance and worker ergonomics require separate engineering checks.
 
-The workflow is acyclic. Model a second inspection with another station. Shared transport lanes have travel time and unlimited simultaneous capacity. The renderer shows representative equipment, workers and queue contents, plus up to 250 simultaneous transfers. A station always takes one logical tile even when it represents many workers. The model does not calculate rigid-body contact, ergonomic clearance, labor sharing, damage, replenishment or equipment cost. A valid plan still needs real-world engineering and operational review.
+Network trips have fixed travel times and capacity measured in parcels. A service follows a declared route. Final handoff means the parcel reached the last modeled hub exit. Customs decisions, weight or cube limits, fleet availability, driver hours and doorstep delivery are outside this model. See [network assumptions](docs/NETWORK10.md) before interpreting results.
 
-## Contribute
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for a reproducible way to propose a workflow or model change. Parcel Shift is released under the [MIT license](LICENSE). Keep the copyright and license notice with copies and substantial portions of the software.
-
+[Contributions](CONTRIBUTING.md) are welcome under the [MIT license](LICENSE).

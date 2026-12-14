@@ -18,6 +18,7 @@
     "volume": {"type":"integer","minimum":1,"maximum":100000,"description":"Number of parcels. Defaults to the feed length or 2,000 generated arrivals."},
     "seed": {"type":"integer","minimum":0,"maximum":4294967295,"default":97001,"description":"Use the same seed to compare alternatives."},
     "speed": {"type":"number","minimum":0.2,"maximum":5,"default":1.25,"description":"Travel speed between stations in metres per second."},
+    "laneGap": {"type":"number","minimum":0,"maximum":60,"multipleOf":0.001,"description":"Optional seconds between shared aisle uses. Zero or omitted disables reservations. The minimum effective interval is one metre of travel."},
     "pattern": {"type":"string","enum":["even","waves","front"],"default":"even","description":"Generated arrival timing. A feed overrides this setting."},
     "flagPct": {"type":"number","minimum":0,"maximum":100,"default":10,"description":"Percentage of generated parcels flagged for exceptions."},
     "heavyPct": {"type":"number","minimum":0,"maximum":100,"default":5,"description":"Percentage of generated parcels classed as heavy. The two percentages together cannot exceed 100."},
@@ -87,6 +88,7 @@
       "type":"object","additionalProperties":false,"required":["at","kind"],
       "properties":{
         "at":{"type":"integer","minimum":0,"maximum":86400000,"description":"Elapsed milliseconds from the start, up to the configured cutoff."},
+        "key":{"type":"integer","minimum":1,"maximum":100000,"description":"Optional stable and unique random draw key for this parcel. Defaults to one-based row number."},
         "kind":{"type":"string","enum":["regular","flag","heavy"]}
       }
     }

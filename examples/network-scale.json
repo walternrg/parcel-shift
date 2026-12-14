@@ -1,0 +1,875 @@
+{
+  "name": "Regional sort and transfer",
+  "start": "2026-01-12T00:00:00Z",
+  "hubs": [
+    {
+      "id": "East",
+      "open": 0,
+      "project": {
+        "name": "Parcel sort",
+        "width": 16,
+        "depth": 11,
+        "minutes": 840,
+        "seed": 4100,
+        "speed": 4,
+        "laneGap": 0,
+        "stations": [
+          {
+            "id": "entry",
+            "type": "source",
+            "x": 1,
+            "y": 5,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "x": 4,
+            "y": 5,
+            "servers": 3,
+            "seconds": 0.8,
+            "machine": true,
+            "capacity": 200,
+            "variation": 15,
+            "routes": [
+              {
+                "to": "manual",
+                "when": "flag"
+              },
+              {
+                "to": "large",
+                "when": "heavy"
+              },
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "manual",
+            "x": 8,
+            "y": 8,
+            "servers": 2,
+            "seconds": 14,
+            "machine": false,
+            "capacity": 80,
+            "variation": 20,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "large",
+            "x": 8,
+            "y": 2,
+            "servers": 4,
+            "seconds": 18,
+            "machine": false,
+            "capacity": 80,
+            "variation": 20,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "x": 8,
+            "y": 5,
+            "servers": 3,
+            "seconds": 0.85,
+            "machine": true,
+            "capacity": 80,
+            "variation": 20,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "x": 14,
+            "y": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "West",
+      "open": 0,
+      "project": {
+        "name": "Parcel sort",
+        "width": 16,
+        "depth": 11,
+        "minutes": 840,
+        "seed": 4101,
+        "speed": 4,
+        "laneGap": 0,
+        "stations": [
+          {
+            "id": "entry",
+            "type": "source",
+            "x": 1,
+            "y": 5,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "x": 4,
+            "y": 5,
+            "servers": 3,
+            "seconds": 0.8,
+            "machine": true,
+            "capacity": 200,
+            "variation": 15,
+            "routes": [
+              {
+                "to": "manual",
+                "when": "flag"
+              },
+              {
+                "to": "large",
+                "when": "heavy"
+              },
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "manual",
+            "x": 8,
+            "y": 8,
+            "servers": 2,
+            "seconds": 14,
+            "machine": false,
+            "capacity": 80,
+            "variation": 20,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "large",
+            "x": 8,
+            "y": 2,
+            "servers": 4,
+            "seconds": 18,
+            "machine": false,
+            "capacity": 80,
+            "variation": 20,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "x": 8,
+            "y": 5,
+            "servers": 3,
+            "seconds": 0.85,
+            "machine": true,
+            "capacity": 80,
+            "variation": 20,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "x": 14,
+            "y": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "Central",
+      "open": 140,
+      "project": {
+        "name": "Parcel sort",
+        "width": 16,
+        "depth": 11,
+        "minutes": 840,
+        "seed": 4102,
+        "speed": 4,
+        "laneGap": 0.25,
+        "stations": [
+          {
+            "id": "entry",
+            "type": "source",
+            "x": 1,
+            "y": 5,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "x": 4,
+            "y": 5,
+            "servers": 3,
+            "seconds": 0.8,
+            "machine": true,
+            "capacity": 200,
+            "variation": 15,
+            "routes": [
+              {
+                "to": "manual",
+                "when": "flag"
+              },
+              {
+                "to": "large",
+                "when": "heavy"
+              },
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "manual",
+            "x": 8,
+            "y": 8,
+            "servers": 2,
+            "seconds": 14,
+            "machine": false,
+            "capacity": 80,
+            "variation": 20,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "large",
+            "x": 8,
+            "y": 2,
+            "servers": 4,
+            "seconds": 18,
+            "machine": false,
+            "capacity": 80,
+            "variation": 20,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "x": 8,
+            "y": 5,
+            "servers": 3,
+            "seconds": 0.85,
+            "machine": true,
+            "capacity": 80,
+            "variation": 20,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "x": 14,
+            "y": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "Depot",
+      "open": 300,
+      "project": {
+        "name": "Parcel sort",
+        "width": 16,
+        "depth": 11,
+        "minutes": 840,
+        "seed": 4103,
+        "speed": 4,
+        "laneGap": 0.25,
+        "stations": [
+          {
+            "id": "entry",
+            "type": "source",
+            "x": 1,
+            "y": 5,
+            "routes": [
+              {
+                "to": "scan"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "x": 4,
+            "y": 5,
+            "servers": 3,
+            "seconds": 0.8,
+            "machine": true,
+            "capacity": 200,
+            "variation": 15,
+            "routes": [
+              {
+                "to": "manual",
+                "when": "flag"
+              },
+              {
+                "to": "large",
+                "when": "heavy"
+              },
+              {
+                "to": "sort"
+              }
+            ]
+          },
+          {
+            "id": "manual",
+            "x": 8,
+            "y": 8,
+            "servers": 2,
+            "seconds": 14,
+            "machine": false,
+            "capacity": 80,
+            "variation": 20,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "large",
+            "x": 8,
+            "y": 2,
+            "servers": 4,
+            "seconds": 18,
+            "machine": false,
+            "capacity": 80,
+            "variation": 20,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "x": 8,
+            "y": 5,
+            "servers": 3,
+            "seconds": 0.85,
+            "machine": true,
+            "capacity": 80,
+            "variation": 20,
+            "routes": [
+              {
+                "to": "out"
+              }
+            ]
+          },
+          {
+            "id": "out",
+            "type": "sink",
+            "x": 14,
+            "y": 5
+          }
+        ]
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "EastExpress",
+      "route": [
+        "East",
+        "Central",
+        "Depot"
+      ],
+      "volume": 15000,
+      "first": 0,
+      "last": 600,
+      "priority": 0,
+      "due": 880,
+      "seed": 5100,
+      "flagPct": 3,
+      "heavyPct": 5
+    },
+    {
+      "id": "EastStandard",
+      "route": [
+        "East",
+        "Central",
+        "Depot"
+      ],
+      "volume": 35000,
+      "first": 0,
+      "last": 600,
+      "priority": 1,
+      "due": 930,
+      "seed": 5101,
+      "flagPct": 3,
+      "heavyPct": 5
+    },
+    {
+      "id": "WestExpress",
+      "route": [
+        "West",
+        "Central",
+        "Depot"
+      ],
+      "volume": 15000,
+      "first": 30,
+      "last": 630,
+      "priority": 0,
+      "due": 880,
+      "seed": 5102,
+      "flagPct": 3,
+      "heavyPct": 5
+    },
+    {
+      "id": "WestStandard",
+      "route": [
+        "West",
+        "Central",
+        "Depot"
+      ],
+      "volume": 35000,
+      "first": 30,
+      "last": 630,
+      "priority": 1,
+      "due": 930,
+      "seed": 5103,
+      "flagPct": 3,
+      "heavyPct": 5
+    }
+  ],
+  "legs": [
+    {
+      "id": "East1",
+      "from": "East",
+      "to": "Central",
+      "depart": 90,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run1",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 205,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "West1",
+      "from": "West",
+      "to": "Central",
+      "depart": 120,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run2",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 235,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "East2",
+      "from": "East",
+      "to": "Central",
+      "depart": 150,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run3",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 265,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "West2",
+      "from": "West",
+      "to": "Central",
+      "depart": 180,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run4",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 295,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "East3",
+      "from": "East",
+      "to": "Central",
+      "depart": 210,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run5",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 325,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "West3",
+      "from": "West",
+      "to": "Central",
+      "depart": 240,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run6",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 355,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "East4",
+      "from": "East",
+      "to": "Central",
+      "depart": 270,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run7",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 385,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "West4",
+      "from": "West",
+      "to": "Central",
+      "depart": 300,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run8",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 415,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "East5",
+      "from": "East",
+      "to": "Central",
+      "depart": 330,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run9",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 445,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "West5",
+      "from": "West",
+      "to": "Central",
+      "depart": 360,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run10",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 475,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "East6",
+      "from": "East",
+      "to": "Central",
+      "depart": 390,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run11",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 505,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "West6",
+      "from": "West",
+      "to": "Central",
+      "depart": 420,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run12",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 535,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "East7",
+      "from": "East",
+      "to": "Central",
+      "depart": 450,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run13",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 565,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "West7",
+      "from": "West",
+      "to": "Central",
+      "depart": 480,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run14",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 595,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "East8",
+      "from": "East",
+      "to": "Central",
+      "depart": 510,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run15",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 625,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "West8",
+      "from": "West",
+      "to": "Central",
+      "depart": 540,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run16",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 655,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "East9",
+      "from": "East",
+      "to": "Central",
+      "depart": 570,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run17",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 685,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "West9",
+      "from": "West",
+      "to": "Central",
+      "depart": 600,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run18",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 715,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "East10",
+      "from": "East",
+      "to": "Central",
+      "depart": 630,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "Run19",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 745,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    },
+    {
+      "id": "West10",
+      "from": "West",
+      "to": "Central",
+      "depart": 660,
+      "minutes": 70,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000,
+      "delay": 20
+    },
+    {
+      "id": "Run20",
+      "from": "Central",
+      "to": "Depot",
+      "depart": 775,
+      "minutes": 120,
+      "cutoff": 10,
+      "unload": 28,
+      "capacity": 5000
+    }
+  ]
+}
