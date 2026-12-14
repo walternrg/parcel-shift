@@ -29,6 +29,11 @@ const help = [
   '  optimize PLAN            Search staffing and routes, then test on new seeds',
   '  field PLAN               Compare predictions with observed shift outcomes',
   '  network SCENARIO         Simulate linked hubs and departures',
+  '  fulfillment SHIFT        Reserve stock, walk pick routes, pack and ship',
+  '  rescue SHIFT             Test earlier replenishment for a short order',
+  '  dispatch SHIFT           Test departures against simulated handoffs',
+  '  slotting TRAIN           Choose a design on one shift, test on another',
+  '  custody RECORD           Reconcile independent scans and physical handoffs',
   '  verify REPORT            Reproduce an exported full report and compare',
   '',
   'PLAN accepts a JSON file, @template or - for standard input.',
@@ -60,7 +65,7 @@ const help = [
   '  --project                Export plan with observed arrivals and any fitted time',
   '',
   'Network options (choose at most one)',
-  '  SCENARIO                 Network JSON file, @demo or - for standard input',
+  '  SCENARIO                 Network JSON, @demo, @cargo or - for standard input',
   '  --project                Export the scenario as JSON',
   '  --csv                    Write one outcome per original',
   '  --trace ID               Show the journey of one original by its 1-based ID',
@@ -68,6 +73,53 @@ const help = [
   '  --sweep LEG              Test later scheduled departures for one leg',
   '  --stress LEG,NEXT        Compare one connection across multiple feeder delays',
   '  --hub ID                 Export one floor project with its modeled arrivals',
+  '  --manifest LEG           Export a departure manifest in CSV format',
+  '',
+  'Fulfillment, rescue, dispatch, slotting and custody accept @demo, JSON or - for stdin.',
+  '  --project                Export the current input or selected holdout plan',
+  '  --csv                    Export individual outcomes as CSV',
+  '  --trace ID               Trace a fulfillment order, dispatch or custody original',
+  '',
+  'Fulfillment options',
+  '  --seed N                 Generate demo orders for one day',
+  '  --set FIELD=VALUE        Change staffing, timing or cart limits. Repeatable.',
+  '  --orders FILE.csv        Replace orders with a CSV of order lines',
+  '  --inventory FILE.csv     Set opening stock for the listed SKUs',
+  '  --order-lines            Export the input order lines in CSV format',
+  '  --opening-stock          Export the input stock by SKU in CSV format',
+  '  --stock                  Export final SKU balances',
+  '  --routes                 Export timed work assignments and paths',
+  '  --at-ms N                Inspect state at elapsed milliseconds N',
+  '  --actuals-template       Export synthetic id,packed_ms rows for a format check',
+  '  --actuals FILE.csv       Compare observed handoffs. Add --csv for paired rows.',
+  '',
+  'Rescue and dispatch accept the same fulfillment input, --seed, --set, --orders and --inventory.',
+  'Rescue options',
+  '  --minutes N              Test moving a receipt up to 1–120 minutes earlier, default 30',
+  '  --trace ID               Choose the target order, default first missed deadline',
+  '  --csv                    Write a row for each receipt time tested',
+  '  --project                Export the chosen shift for reuse with fulfillment',
+  '',
+  'Dispatch options',
+  '  --plan PLAN.json         Supply a departure plan or use the built-in schedule',
+  '  --project                Export the departure plan for reuse with --plan',
+  '  --compare OTHER.json     Test another plan with identical handoffs',
+  '  --departures             Test departures up to 15 minutes earlier and later',
+  '',
+  'Slotting options',
+  '  --evaluate HOLDOUT       Required with custom training data',
+  '  --training | --holdout   Export either synthetic input from @demo',
+  '  --limit N                Cap candidate designs at 1 to 64',
+  '  --max-batch N            Set the order limit per cart, from 1 to 16',
+  '  --max-swaps N            Allow 0 to 16 bin swaps',
+  '  --hourly N               Hourly labor cost in your currency',
+  '  --miss-cost N            Cost per missed deadline',
+  '  --swap-cost N            Cost per swap',
+  '',
+  'Custody options',
+  '  @corrected               Audit a synthetic record with a second attempt',
+  '  --through N              Consider only the first N observations received',
+  '  --strict                 Fail unless every parcel is confirmed on time',
   '',
   'Examples',
   '  node kit/cli.js list',
@@ -78,10 +130,17 @@ const help = [
   '  node kit/cli.js optimize @ecommerce --extra-workers 1 --runs 16',
   '  node kit/cli.js field @parcel --observed examples/observed-demo.csv',
   '  node kit/cli.js network @demo --trace 1',
+  '  node kit/cli.js network @cargo --manifest Van',
+  '  node kit/cli.js fulfillment @demo --set batch=4 --trace O001',
+  '  node kit/cli.js rescue @demo --trace O085 --minutes 15',
+  '  node kit/cli.js dispatch @demo --project',
+  '  node kit/cli.js slotting @demo --max-batch 4',
+  '  node kit/cli.js custody @demo --trace PK-102',
   '',
-  'See docs/CLI10.md for examples, units and reproducibility limits.'
+  'See docs/CLI11.md for examples, units and reproducibility limits.'
 ].join('\n');
 
+const shiftInputs = ['set','seed','orders','inventory'];
 const options = {
   list:[], template:[], verify:[], validate:['feed','seed','set'], configure:['feed','seed','set'],
   arrivals:['feed','seed','set'], run:['feed','seed','set','stop','report'],
@@ -90,7 +149,22 @@ const options = {
   trials:['feed','seed','set','runs','change','compare','csv'],
   optimize:['feed','seed','set','runs','csv','train','extra-workers','limit','project'],
   field:['seed','set','observed','interval','station','calibrate','project'],
-  network:['project','csv','trace','compare','sweep','stress','hub']
+  network:['project','csv','trace','compare','sweep','stress','hub','manifest'],
+  fulfillment:[...shiftInputs,'order-lines','opening-stock','project','csv','trace','stock','routes','at-ms',
+    'actuals-template','actuals'],
+  rescue:[...shiftInputs,'minutes','trace','csv','project'],
+  dispatch:[...shiftInputs,'plan','compare','project','csv','trace','departures'],
+  slotting:['evaluate','project','training','holdout','csv','limit','max-batch','max-swaps','hourly','miss-cost','swap-cost'],
+  custody:['project','csv','trace','through','strict']
+};
+const switches = new Set(['report','project','csv','training','holdout','stock','routes','strict',
+  'order-lines','opening-stock','departures','actuals-template']);
+const selectors = {
+  network:options.network,
+  fulfillment:['project','csv','trace','stock','routes','at-ms','order-lines','opening-stock','actuals-template'],
+  dispatch:['project','csv','trace','compare','departures'],
+  slotting:['project','training','holdout','csv'],
+  custody:['project','csv','trace','strict']
 };
 const maxSeed = 0xffffffff;
 const seconds = /^(?:\d+(?:\.\d{1,3})?|\.\d{1,3})$/;
@@ -111,7 +185,7 @@ function args(argv) {
     const key = input.slice(2);
     if (!input.startsWith('--') || !options[command].includes(key))
       throw new Error('Unsupported option for ' + command + '. See --help.');
-    const v = ['report','project','csv'].includes(key) ? true : argv[++i];
+    const v = switches.has(key) ? true : argv[++i];
     if (v !== true && (!v || v.startsWith('--'))) throw new Error('--' + key + ' needs a value.');
     if (Array.isArray(flags[key])) flags[key].push(v);
     else if (Object.hasOwn(flags,key)) throw new Error('Use --' + key + ' only once.');
@@ -123,8 +197,24 @@ function args(argv) {
   if (command==='trials' && !flags.change.length && !flags.compare)
     throw new Error('Use --change or --compare to specify the alternative design.');
   if (flags.project && flags.csv) throw new Error('Choose either --project or --csv.');
-  if (command==='network' && options.network.filter(key=>flags[key]).length>1)
-    throw new Error('Choose one network output from --project, --csv, --trace, --compare, --sweep, --stress or --hub.');
+  const outputs = selectors[command];
+  if (outputs && outputs.filter(key=>flags[key]).length>1)
+    throw new Error('Choose one ' + command + ' output from --' + outputs.join(', --') + '.');
+  if (flags.actuals && outputs.some(key=>key!=='csv' && flags[key]))
+    throw new Error('Use --actuals with a summary or --csv for paired handoffs.');
+  if (['fulfillment','rescue','dispatch'].includes(command) && flags.seed!==undefined) {
+    if (positional[0]!=='@demo') throw new Error('Use --seed only with @demo. A supplied shift already specifies the orders.');
+    if (flags.orders) throw new Error('Choose --seed to generate orders or --orders to supply them.');
+  }
+  if (command==='custody' && flags.through && flags.project)
+    throw new Error('Use --through with a custody summary, --trace or --csv. A project contains the full record.');
+  if (command==='slotting') {
+    const demo = positional[0]==='@demo';
+    if (demo && flags.evaluate) throw new Error('The slotting demo includes two shifts. Use a training file with --evaluate.');
+    if (!demo && !flags.evaluate) throw new Error('Supply a separate evaluation file with --evaluate HOLDOUT.json.');
+    if ((flags.training || flags.holdout) && (!demo || options.slotting.some(key=>key!=='training' && key!=='holdout' && flags[key])))
+      throw new Error('Export a demo shift with slotting @demo --training or --holdout and no search options.');
+  }
   if (command==='field') {
     if (!flags.observed) throw new Error('Use --observed with an anonymous outcome CSV.');
     if (!!flags.calibrate !== !!flags.station)
@@ -132,7 +222,9 @@ function args(argv) {
     if (flags.set.some(s=>/^(volume|pattern|flagPct|heavyPct)=/.test(s)))
       throw new Error('Observed rows fix the volume, pattern and parcel classes.');
   }
-  if ([positional[0],flags.compare,flags.feed,flags.observed,flags.calibrate].filter(v=>v === '-').length > 1)
+  const inputs = [positional[0],flags.compare,flags.feed,flags.observed,flags.calibrate,flags.evaluate,
+    flags.orders,flags.inventory,flags.plan,flags.actuals];
+  if (inputs.filter(v=>v==='-').length>1)
     throw new Error('Only one input can use standard input.');
   return {command, positional, flags};
 }
@@ -149,8 +241,8 @@ function read(filename, maxBytes) {
   if (data.length > maxBytes) throw new Error('Input file exceeds ' + maxBytes + ' bytes.');
   return data.toString('utf8').replace(/^\uFEFF/,'');
 }
-function json(path) {
-  const text = read(path,64000000);
+function json(path, maxBytes=64000000) {
+  const text = read(path,maxBytes);
   try { return JSON.parse(text); }
   catch { throw new Error('Expected a valid UTF-8 JSON document.'); }
 }
@@ -348,10 +440,11 @@ function observe(config, opts) {
 
 function network(path, opts) {
   const model = require('./network.js');
-  const scenario = file=>file==='@demo' ? model.demo() : json(file);
+  const scenario = file=>file==='@demo' ? model.demo() : file==='@cargo' ? model.cargo() : json(file);
   const summary = ({parcels,...report})=>report;
   const input = scenario(path);
   if (opts.project) return pretty(model.normalize(input));
+  if (opts.manifest) return model.manifest(input,opts.manifest).trimEnd();
   if (opts.sweep) return pretty(model.sweep(input,opts.sweep));
   if (opts.stress) {
     const ids = opts.stress.split(',').map(id=>id.trim());
@@ -377,6 +470,137 @@ function network(path, opts) {
   return pretty(summary(result));
 }
 
+function shift(path, opts) {
+  const model = require('./fulfillment.js');
+  const seed = opts.seed===undefined ? undefined : integer(opts.seed,'Seed',0,maxSeed);
+  let input = path==='@demo' ? model.demo(seed) : json(path);
+  if (!input || typeof input!=='object' || Array.isArray(input))
+    throw new Error('Expected a fulfillment project object.');
+  const fields = ['minutes','pickers','packers','speed','pickSeconds','packSeconds','batch','cartUnits','packCapacity'];
+  const changed = new Set();
+  for (const setting of opts.set) {
+    const pair = /^([A-Za-z]+)=(\d+(?:\.\d+)?|\.\d+)$/.exec(setting);
+    if (!pair || !fields.includes(pair[1]))
+      throw new Error('Use --set FIELD=NUMBER for ' + fields.join(', ') + '.');
+    const field = pair[1];
+    if (changed.has(field)) throw new Error('Set ' + field + ' only once.');
+    input[field] = Number(pair[2]);
+    changed.add(field);
+  }
+  if (opts.orders || opts.inventory) {
+    const orders = opts.orders ? read(opts.orders,6000003) : undefined;
+    const stock = opts.inventory ? read(opts.inventory,64003) : undefined;
+    return require('./waves.js').read(input,orders,stock);
+  }
+  return input;
+}
+
+function fulfillment(path, opts) {
+  const model = require('./fulfillment.js');
+  const input = shift(path,opts);
+  if (opts['order-lines']) return require('./waves.js').orders(input).trimEnd();
+  if (opts['opening-stock']) return require('./waves.js').stock(input).trimEnd();
+  if (opts.project) return pretty(model.normalize(input));
+  const result = model.run(input);
+  if (opts['actuals-template']) return require('./actuals.js').template(result).trimEnd();
+  if (opts.actuals) {
+    const actuals = require('./actuals.js');
+    const audit = actuals.compare(result,read(opts.actuals,1000003));
+    return opts.csv ? actuals.csv(audit).trimEnd() : pretty(audit.summary);
+  }
+  if (opts.csv) return model.csv(result).trimEnd();
+  if (opts.trace) return pretty(model.trace(result,opts.trace));
+  if (opts.stock) return pretty(result.bins);
+  if (opts.routes) return JSON.stringify(result.tasks);
+  if (opts['at-ms']!==undefined) {
+    const at = integer(opts['at-ms'],'Elapsed milliseconds',0,result.end);
+    const {config,...snapshot} = model.snapshot(result,at);
+    return pretty(snapshot);
+  }
+  return pretty(result.summary);
+}
+
+function rescue(path, opts) {
+  const model = require('./rescue.js');
+  const minutes = integer(opts.minutes ?? '30','Receipt flexibility in minutes',1,120);
+  const result = model.run(shift(path,opts),opts.trace,minutes);
+  if (opts.project) return pretty(result.project);
+  if (opts.csv) return model.csv(result).trimEnd();
+  const {id,index,receipt,trials,best,reference,proposal,gained,lost,worst} = result;
+  const target = opts.trace ? {id,receipt} : {receipt:{at:receipt.at,units:receipt.units}};
+  // Target timing belongs to an individual. Only expose it for explicit traces.
+  const metric = trial=>{
+    if (opts.trace) return trial;
+    const {targetStatus,targetEnd,...summary} = trial;
+    return summary;
+  };
+  return pretty({...target,index,minutes,best:metric(best),reference,proposal,gained:gained.length,
+    lost:lost.length,worstDelayMs:worst?.delayMs ?? null,trials:trials.map(metric)});
+}
+
+function dispatch(path, opts) {
+  const model = require('./dispatch.js');
+  const result = require('./fulfillment.js').run(shift(path,opts));
+  const plan = opts.plan ? json(opts.plan) : {};
+  const summary = ({plan,totals,legs})=>({plan,totals,legs});
+  if (opts.departures) return pretty(model.sweep(result,plan));
+  if (opts.compare) {
+    const {reference,proposal,gained,lost} = model.compare(result,plan,json(opts.compare));
+    return pretty({reference:summary(reference),proposal:summary(proposal),gained,lost});
+  }
+  const report = model.run(result,plan);
+  if (opts.project) return pretty(report.plan);
+  if (opts.csv) return model.csv(report).trimEnd();
+  if (opts.trace) {
+    const order = report.orders.find(row=>row.id===opts.trace);
+    if (!order) throw new Error('Choose an existing order ID.');
+    return pretty(order);
+  }
+  return pretty(summary(report));
+}
+
+function custody(path, opts) {
+  const model = require('./custody.js');
+  const input = path==='@demo' ? model.demo() : path==='@corrected' ? model.correctionDemo() : json(path,256000000);
+  if (opts.project) return JSON.stringify(model.normalize(input));
+  const through = opts.through===undefined ? undefined : integer(opts.through,'Observation count',0,600000);
+  const result = model.run(input,through);
+  if (opts.csv) return model.csv(result).trimEnd();
+  if (opts.trace) return pretty(model.trace(result,opts.trace));
+  const {onTime,parcels,conflicts} = result.summary;
+  if (opts.strict && (onTime!==parcels || conflicts))
+    throw new Error('Custody check failed. Confirmed on time ' + onTime + ' of ' + parcels + '. Conflicts ' + conflicts + '.');
+  return pretty(result.summary);
+}
+
+function slotting(path, opts) {
+  const model = require('./slotting.js');
+  if (opts.training || opts.holdout) {
+    const days = model.days();
+    return pretty(require('./fulfillment.js').normalize(opts.training ? days.training : days.holdout));
+  }
+  const settings = {};
+  if (opts.limit) settings.limit = integer(opts.limit,'Candidate limit',1,64);
+  if (opts['max-batch']) settings.maxBatch = integer(opts['max-batch'],'Maximum batch size',1,16);
+  if (opts['max-swaps']) settings.maxSwaps = integer(opts['max-swaps'],'Maximum swaps',0,16);
+  for (const [key,field] of [['hourly','hourly'],['miss-cost','missCost'],['swap-cost','swapCost']]) {
+    if (opts[key]===undefined) continue;
+    const value = Number(opts[key]);
+    if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(opts[key]) || value>1000000)
+      throw new Error('--' + key + ' must be a number from 0 to 1000000.');
+    settings[field] = value;
+  }
+  const result = path==='@demo' ? model.demo(settings) : model.run(json(path),json(opts.evaluate),settings);
+  if (opts.csv) return model.csv(result).trimEnd();
+  if (opts.project) return pretty(result.project);
+  // Keep order IDs, SKU codes and input streams out of summary logs.
+  const {label,changed,decision,flags,action,options,ranking,reference,proposal,delta,gained,lost,worst} = result;
+  return pretty({label,changed,decision,flags,
+    action:{batch:action.batch,swaps:action.swaps.map(({from,to})=>({from,to}))},
+    options,ranking,reference,proposal,delta,
+    gained:gained.length,lost:lost.length,worstDelayMs:worst?.delayMs ?? null});
+}
+
 function execute(argv) {
   if (!argv.length || ['-h','--help','help'].includes(argv[0])) return help;
   if (argv.length===1 && ['--version','-v'].includes(argv[0])) return version;
@@ -384,6 +608,11 @@ function execute(argv) {
   if (command==='list') return pretty(Config.presets());
   if (command==='template') return pretty(checked(Config.preset(path)).config);
   if (command==='network') return network(path,flags);
+  if (command==='fulfillment') return fulfillment(path,flags);
+  if (command==='rescue') return rescue(path,flags);
+  if (command==='dispatch') return dispatch(path,flags);
+  if (command==='custody') return custody(path,flags);
+  if (command==='slotting') return slotting(path,flags);
   if (command==='verify') {
     const saved = json(path);
     const audit = require('./check.js').check(saved);

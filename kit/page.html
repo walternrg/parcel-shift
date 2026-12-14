@@ -14,12 +14,55 @@
 </head>
 <body>
 <header><div class="wrap line">
-  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.10</small></div>
-  <div class="line seg"><button id="runTab">Simulate</button><button id="buildTab">Build</button><button id="compareTab">Compare</button><button id="trialsTab">Plan</button><button id="validateTab">Validate</button><button id="networkTab">Network</button></div>
-  <div class="line"><button id="guide" class="plain">Guide</button><button id="files">Open / save</button></div>
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.11</small></div>
+  <nav class="line seg" aria-label="Workspaces"><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="line" id="parcelLinks"><button id="guide" class="plain">Guide</button><button id="files">Open / save</button></div>
+  <div class="line" id="whLinks" hidden><button id="whGuide" class="plain">Guide</button><button id="whFiles">Open / save</button></div>
 </div></header>
 <noscript>Open this page in a browser with JavaScript enabled.</noscript>
-<main class="wrap">
+<main class="wrap" id="warehouse" hidden>
+  <div class="line heading">
+    <div class="title"><div class="line"><h1 id="whTitle"></h1><span id="whBadge"></span></div><div class="sub" id="whSub"></div></div>
+    <div class="line actions"><button id="whUndo" hidden>Undo</button><button id="whSetup">Shift settings</button><button id="whOrders">Orders &amp; stock</button><button id="whStudy" class="dark">Optimize layout ↗</button></div>
+  </div>
+  <div class="layout">
+    <section class="stage card">
+      <div class="line view">
+        <div class="line seg"><button id="whHome" aria-pressed="true">3D floor</button><button id="whTop">Top</button></div>
+        <div class="line compact"><button id="whRoutes" aria-pressed="true">Routes</button><button id="whLabels" aria-pressed="true">Labels</button><button id="whPixel" aria-pressed="false">Pixel</button></div>
+      </div>
+      <div class="viewport"><canvas width="960" height="590" tabindex="0" id="pickWorld" aria-label="Pick and pack floor. Drag to rotate, scroll to zoom, select a shelf or picker. Use Orders and stock for a list."></canvas></div>
+      <div class="line hint"><span id="whHint">Drag to rotate · Select a shelf or picker</span><div class="line compact"><button id="whMinus" aria-label="Zoom out">−</button><button id="whPlus" aria-label="Zoom in">+</button><button id="whResetView">Fit</button></div></div>
+      <div class="whControls">
+        <div class="line controls"><button id="whPlay" class="dark">Pause</button><strong id="whClock">00:00:00</strong><select id="whSpeed" aria-label="Fulfillment simulation speed"><option value="0.5">½×</option><option value="1">1×</option><option value="5" selected>5×</option><option value="30">30×</option><option value="120">120×</option><option value="600">600×</option></select><button id="whStep">+1 min</button><button id="whNext">+15 min</button><button id="whFinish">Finish</button><button id="whReset" class="plain">Reset</button></div>
+        <div class="line timeline"><span>Start</span><input type="range" id="whTime" min="0" step="1" value="0" aria-label="Time in shift"><span id="whEnd"></span></div>
+      </div>
+    </section>
+    <aside class="card">
+      <div class="line section"><h2>On the floor</h2><button id="whStock" class="link">Inventory ↗</button></div>
+      <div class="metrics"><div>Released<b id="whReleased"></b></div><div>Picking<b id="whPicking"></b></div><div>At pack<b id="whPacking"></b></div><div>Packed<b id="whPacked" class="good"></b></div></div>
+      <div class="line whQueue fine"><span id="whQueue"></span><span id="whHeld"></span></div>
+      <div class="line section"><h3>Pickers</h3><span class="fine">Select to follow</span></div>
+      <div id="whPeople"></div>
+      <div id="whResult">
+        <div class="line"><h2>Shift forecast</h2><button id="whDetail" class="link">Breakdown ↗</button></div>
+        <div class="line" id="whFigures"><div><strong id="whPercent"></strong><span>on time</span></div><span id="whTotal"></span></div>
+        <div class="bar stack"><i id="whOK"></i><i id="whLate"></i></div>
+        <div id="whLine"></div>
+      </div>
+      <button id="whMiss"><span><b id="whMissTitle"></b><small id="whMissText"></small></span><strong>↗</strong></button>
+      <div class="line foot"><button id="whDispatch">Plan departures ↗</button><button id="whTry" class="orange">Test a change</button></div>
+    </aside>
+  </div>
+  <section class="studies" aria-label="Explore Parcel Shift">
+    <button id="whSample"><span class="eyebrow">01 &nbsp; / &nbsp; Same team</span><strong>Can we save a wave of orders?</strong><span>Test bin swaps on a second day <b>↗</b></span></button>
+    <button id="whScan"><span class="eyebrow">02 &nbsp; / &nbsp; Scan audit</span><strong>Which label went on the wrong box?</strong><span>Follow the evidence and correct a hold <b>↗</b></span></button>
+    <button id="whCargo"><span class="eyebrow">03 &nbsp; / &nbsp; Courier network</span><strong>Why did a half-empty van leave?</strong><span>Trace rejected parcels by weight and volume <b>↗</b></span></button>
+  </section>
+  <div class="line footer"><div id="whSource"></div><button class="link" id="whValidate">Check observed times ↗</button><button class="link" id="whSeries">30-shift layout study ↗</button><button class="link" id="whScale">100,000-parcel benchmark ↗</button><button class="plain" id="whLicense">MIT license · Developer tools</button></div>
+</main>
+<main class="wrap" id="parcelWorkspace">
+  <div class="line seg floorNav"><button id="runTab">Simulate</button><button id="buildTab">Build</button><button id="compareTab">Compare</button><button id="trialsTab">Plan</button><button id="validateTab">Validate</button></div>
 <div class="line heading">
   <div class="title"><div class="line"><h1 id="title"></h1><span id="badge">Live</span></div><div class="sub" id="sub"></div></div>
   <div class="line actions"><button id="templates">Templates</button><button id="configure">Facility &amp; shift</button><button id="build" class="dark">Customize</button></div>

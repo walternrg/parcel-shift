@@ -4,6 +4,13 @@ const {preset,presets,normalize,station}=require('./kit/config.js');
 const {check}=require('./kit/check.js');
 module.exports=Object.freeze({
   Model,reproduce,check,preset,presets,normalize,station,
+  fulfillment:require('./kit/fulfillment.js'),
+  actuals:require('./kit/actuals.js'),
+  rescue:require('./kit/rescue.js'),
+  slotting:require('./kit/slotting.js'),
+  waves:require('./kit/waves.js'),
+  custody:require('./kit/custody.js'),
+  dispatch:require('./kit/dispatch.js'),
   stress:require('./kit/stress.js'),
   trials:require('./kit/trials.js'),
   field:require('./kit/field.js'),

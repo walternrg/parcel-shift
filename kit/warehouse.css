@@ -1,0 +1,72 @@
+/* Fulfillment */
+.floorNav{margin-top:12px;width:fit-content}
+#whBadge{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:650;padding:4px 9px;background:#dcf1e9;color:#066352;white-space:nowrap;border-radius:15px}
+#whBadge:before{content:'';width:6px;height:6px;border-radius:100%;background:currentColor}
+#whBadge.off{color:#985214;background:#ffeedf}
+.whControls{border-top:1px solid var(--line);padding:14px 18px 12px;background:white}
+#whPlay{min-width:80px}
+#whClock{margin:0 4px;font:600 18px ui-monospace,"SF Mono",Consolas,monospace;letter-spacing:-.6px}
+#whTime{flex:1;accent-color:#00796b;cursor:pointer;padding:0;height:17px;border:0;margin:0}
+#warehouse .timeline{margin-top:8px}
+#warehouse .viewport{height:clamp(395px,min(52vw,calc(100svh - 354px)),870px)}
+.whQueue{margin:10px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#whPeople{margin:-7px -6px 12px;max-height:148px;overflow:auto}
+#whPeople .station{height:36px}
+#whPeople .station .stat{font:500 12px ui-monospace,monospace}
+#whResult{padding:13px 15px;color:white;border-radius:11px;background:#193949}
+#whResult .link{color:#a0e8dc}
+#whResult .link:hover{background:#285364}
+#whResult h2{font-size:16px}
+#whFigures{margin:6px 0;color:#d7e5ea;font-size:12px}
+#whPercent{letter-spacing:-1.2px;font-size:29px;color:white;margin-right:6px;font-weight:600}
+#whResult .stack{background:#89a3b0;height:5px;margin:10px 0}
+#whOK{background:#64d4b5}#whLate{background:#ff8554}
+#whLine{font-size:12px;color:#d7e5ea;line-height:1.45}
+#whMiss{margin:10px 0 0;display:flex;justify-content:space-between;width:100%;text-align:left;height:auto;padding:12px 14px;background:#fff2e8;color:#883d18;border-color:#f8dbc7;border-radius:11px;white-space:normal;line-height:1.38;overflow-wrap:anywhere}
+#whMiss.clear{background:#eff9f5;color:#175e53;border-color:#cce8db}
+#whMiss:hover{filter:brightness(.976)}#whMiss small{display:block;margin-top:3px;font-size:12px;font-weight:450}
+#whMiss strong{font-size:18px}
+#whSample{background:#193949;border-color:#193949;color:white}
+#whSample .eyebrow{color:#98e2d0}
+#whSample span:last-child{color:#d8e9ec}
+#whSample:hover{background:#234a5c}
+#whResult .link:focus-visible{outline-color:#92d5ee}
+#warehouse .foot{padding-top:0;border-top:0;margin-top:11px}
+#whStudyDays{margin-top:12px}
+@media(max-height:820px) and (min-width:980px){
+ #warehouse .viewport{height:clamp(360px,calc(100svh - 319px),590px)}
+ #whPeople .station{height:30px}#whPeople{max-height:110px;margin-bottom:7px}
+ #whResult{padding:8px 13px}#whFigures{margin:2px 0}#whMiss{padding:9px 13px}
+ #whResult .stack{margin:6px 0}.whQueue{margin:7px 0;padding-bottom:9px}
+}
+@media(max-width:1199px){
+ .whControls{padding:12px}#whClock{font-size:16px;margin:0 2px}#whPlay{min-width:66px}
+}
+@media(max-width:979px){
+ #warehouse .viewport{height:clamp(290px,58vw,555px)}
+ .floorNav{width:100%}.floorNav button{flex:1}
+}
+@media(max-width:690px){
+ .floorNav{overflow:auto}.floorNav button{padding:0 8px;font-size:12px}
+ header .seg button{font-size:11px;padding:0 5px}
+ #networkTab:before{display:none}
+ #whLinks,#parcelLinks{gap:4px}#whLinks button,#parcelLinks button{font-size:12px}
+ #warehouse .viewport{height:clamp(242px,68vw,456px)}
+ #warehouse .actions{flex-wrap:wrap;gap:5px}#warehouse .actions button{font-size:12px}
+ #warehouse .hint{font-size:11px}.whControls .controls{gap:5px}
+ .whControls .controls>*{font-size:12px}
+ #whClock{font-size:15px}
+ #warehouse .footer{flex-wrap:wrap}
+}
+@media(max-width:390px){
+ .brand small{display:none}
+ header .seg button{padding:0 4px}
+ #whLinks button,#parcelLinks button{padding:0 5px}
+ #warehouse .view button{font-size:11px}
+}
+.whBars{display:flex;gap:2px;overflow:auto;background:linear-gradient(transparent 62px,#dbe3e3 62px,#dbe3e3 63px,transparent 63px)}
+.whBars button{position:relative;min-width:22px;flex:1;background:transparent;padding:5px 2px;border:none;height:128px;font-size:11px;display:flex;flex-direction:column;justify-content:space-between}
+.whBars button:hover{background:#eaf6f1}
+.whBars button i{display:block;position:absolute;width:62%;border-radius:2px}
+.whBars button span:last-child{color:var(--mid);font-weight:450}
+#warehouse .footer{flex-wrap:wrap}

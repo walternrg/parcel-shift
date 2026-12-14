@@ -1,0 +1,470 @@
+{
+  "version": 1,
+  "parcels": [
+    {
+      "id": "PK-101",
+      "body": "BIN-21",
+      "route": "Coast",
+      "due": 90000
+    },
+    {
+      "id": "PK-102",
+      "body": "BIN-22",
+      "route": "Hill",
+      "due": 90000
+    },
+    {
+      "id": "PK-103",
+      "body": "BIN-23",
+      "route": "Coast",
+      "due": 90000
+    },
+    {
+      "id": "PK-104",
+      "body": "BIN-24",
+      "route": "Hill",
+      "due": 90000
+    },
+    {
+      "id": "PK-105",
+      "body": "BIN-25",
+      "route": "Coast",
+      "due": 47999
+    },
+    {
+      "id": "PK-106",
+      "body": "BIN-26",
+      "route": "Hill",
+      "due": 90000
+    },
+    {
+      "id": "PK-107",
+      "body": "BIN-27",
+      "route": "Coast",
+      "due": 90000
+    },
+    {
+      "id": "PK-108",
+      "body": "BIN-28",
+      "route": "Hill",
+      "due": 90000
+    }
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "parcel": "PK-101",
+      "body": "BIN-21",
+      "device": "Scale2",
+      "at": 8000,
+      "type": "capture",
+      "grams": 795,
+      "photo": "Img1"
+    },
+    {
+      "id": "E2",
+      "parcel": "PK-101",
+      "body": "BIN-21",
+      "device": "Desk",
+      "at": 9200,
+      "type": "authorize",
+      "route": "Coast"
+    },
+    {
+      "id": "E3",
+      "parcel": "PK-101",
+      "body": "BIN-21",
+      "device": "Pack4",
+      "at": 11300,
+      "type": "apply",
+      "route": "Coast",
+      "revision": 1
+    },
+    {
+      "id": "E4",
+      "parcel": "PK-101",
+      "body": "BIN-21",
+      "device": "Read5",
+      "at": 13100,
+      "type": "verify",
+      "label": "PK-101",
+      "revision": 1,
+      "route": "Coast"
+    },
+    {
+      "id": "E5",
+      "parcel": "PK-101",
+      "body": "BIN-21",
+      "device": "Gate3",
+      "at": 16000,
+      "type": "outlet",
+      "label": "PK-101",
+      "revision": 1,
+      "route": "Coast"
+    },
+    {
+      "id": "E5",
+      "parcel": "PK-101",
+      "body": "BIN-21",
+      "device": "Gate3",
+      "at": 16000,
+      "type": "outlet",
+      "label": "PK-101",
+      "revision": 1,
+      "route": "Coast"
+    },
+    {
+      "id": "E7",
+      "parcel": "PK-102",
+      "body": "BIN-22",
+      "device": "Scale2",
+      "at": 16000,
+      "type": "capture",
+      "grams": 890,
+      "photo": "Img2"
+    },
+    {
+      "id": "E8",
+      "parcel": "PK-102",
+      "body": "BIN-22",
+      "device": "Desk",
+      "at": 17200,
+      "type": "authorize",
+      "route": "Hill"
+    },
+    {
+      "id": "E9",
+      "parcel": "PK-102",
+      "body": "BIN-22",
+      "device": "Pack4",
+      "at": 19300,
+      "type": "apply",
+      "route": "Hill",
+      "revision": 1
+    },
+    {
+      "id": "E10",
+      "parcel": "PK-102",
+      "body": "BIN-22",
+      "device": "Read5",
+      "at": 21100,
+      "type": "verify",
+      "label": "PK-999",
+      "revision": 1,
+      "route": "Hill"
+    },
+    {
+      "id": "E11",
+      "parcel": "PK-102",
+      "body": "BIN-22",
+      "device": "Pack4",
+      "at": 21400,
+      "type": "print",
+      "revision": 1
+    },
+    {
+      "id": "E12",
+      "parcel": "PK-103",
+      "body": "BIN-23",
+      "device": "Scale2",
+      "at": 24000,
+      "type": "capture",
+      "grams": 985,
+      "photo": "Img3"
+    },
+    {
+      "id": "E13",
+      "parcel": "PK-103",
+      "body": "BIN-23",
+      "device": "Desk",
+      "at": 25200,
+      "type": "authorize",
+      "route": "Coast"
+    },
+    {
+      "id": "E14",
+      "parcel": "PK-103",
+      "body": "BIN-23",
+      "device": "Pack4",
+      "at": 27300,
+      "type": "apply",
+      "route": "Coast",
+      "revision": 1
+    },
+    {
+      "id": "E15",
+      "parcel": "PK-103",
+      "body": "BIN-23",
+      "device": "Read5",
+      "at": 29100,
+      "type": "verify",
+      "label": "PK-103",
+      "revision": 1,
+      "route": "Coast"
+    },
+    {
+      "id": "E16",
+      "parcel": "PK-103",
+      "body": "BIN-23",
+      "device": "Gate3",
+      "at": 32000,
+      "type": "outlet",
+      "label": "PK-103",
+      "revision": 1,
+      "route": "Hill"
+    },
+    {
+      "id": "E17",
+      "parcel": "PK-104",
+      "body": "BIN-24",
+      "device": "Scale2",
+      "at": 32000,
+      "type": "capture",
+      "grams": 1080,
+      "photo": "Img4"
+    },
+    {
+      "id": "E18",
+      "parcel": "PK-104",
+      "body": "BIN-24",
+      "device": "Desk",
+      "at": 33200,
+      "type": "authorize",
+      "route": "Hill"
+    },
+    {
+      "id": "E19",
+      "parcel": "PK-104",
+      "body": "BIN-24",
+      "device": "Pack4",
+      "at": 35300,
+      "type": "apply",
+      "route": "Hill",
+      "revision": 1
+    },
+    {
+      "id": "E20",
+      "parcel": "PK-104",
+      "body": "BIN-24",
+      "device": "Read5",
+      "at": 37100,
+      "type": "verify",
+      "label": "PK-104",
+      "revision": 1,
+      "route": "Hill"
+    },
+    {
+      "id": "E21",
+      "parcel": "PK-105",
+      "body": "BIN-25",
+      "device": "Scale2",
+      "at": 40000,
+      "type": "capture",
+      "grams": 1175,
+      "photo": "Img5"
+    },
+    {
+      "id": "E22",
+      "parcel": "PK-105",
+      "body": "BIN-25",
+      "device": "Desk",
+      "at": 41200,
+      "type": "authorize",
+      "route": "Coast"
+    },
+    {
+      "id": "E23",
+      "parcel": "PK-105",
+      "body": "BIN-25",
+      "device": "Pack4",
+      "at": 43300,
+      "type": "apply",
+      "route": "Coast",
+      "revision": 1
+    },
+    {
+      "id": "E25",
+      "parcel": "PK-105",
+      "body": "BIN-25",
+      "device": "Gate3",
+      "at": 48000,
+      "type": "outlet",
+      "label": "PK-105",
+      "revision": 1,
+      "route": "Coast"
+    },
+    {
+      "id": "E24",
+      "parcel": "PK-105",
+      "body": "BIN-25",
+      "device": "Read5",
+      "at": 45100,
+      "type": "verify",
+      "label": "PK-105",
+      "revision": 1,
+      "route": "Coast"
+    },
+    {
+      "id": "E26",
+      "parcel": "PK-106",
+      "body": "BIN-26",
+      "device": "Scale2",
+      "at": 48000,
+      "type": "capture",
+      "grams": 1270,
+      "photo": "Img6"
+    },
+    {
+      "id": "E27",
+      "parcel": "PK-106",
+      "body": "BIN-26",
+      "device": "Desk",
+      "at": 49200,
+      "type": "authorize",
+      "route": "Hill"
+    },
+    {
+      "id": "E28",
+      "parcel": "PK-106",
+      "body": "BIN-26",
+      "device": "Pack4",
+      "at": 51300,
+      "type": "apply",
+      "route": "Hill",
+      "revision": 1
+    },
+    {
+      "id": "E29",
+      "parcel": "PK-106",
+      "body": "BIN-26",
+      "device": "Read5",
+      "at": 53100,
+      "type": "verify",
+      "label": "PK-106",
+      "revision": 1,
+      "route": "Hill"
+    },
+    {
+      "id": "E30",
+      "parcel": "PK-106",
+      "body": "BIN-26",
+      "device": "Gate3",
+      "at": 56000,
+      "type": "outlet",
+      "label": "PK-106",
+      "revision": 1,
+      "route": "Hill"
+    },
+    {
+      "id": "E30",
+      "parcel": "PK-106",
+      "body": "BIN-26",
+      "device": "Gate3",
+      "at": 56100,
+      "type": "outlet",
+      "label": "PK-106",
+      "revision": 1,
+      "route": "Hill"
+    },
+    {
+      "id": "E32",
+      "parcel": "PK-107",
+      "body": "BIN-27",
+      "device": "Scale2",
+      "at": 56000,
+      "type": "capture",
+      "grams": 1365,
+      "photo": "Img7"
+    },
+    {
+      "id": "E33",
+      "parcel": "PK-107",
+      "body": "BIN-27",
+      "device": "Desk",
+      "at": 57200,
+      "type": "authorize",
+      "route": "Coast"
+    },
+    {
+      "id": "E34",
+      "parcel": "PK-107",
+      "body": "BIN-27",
+      "device": "Pack4",
+      "at": 59300,
+      "type": "apply",
+      "route": "Coast",
+      "revision": 1
+    },
+    {
+      "id": "E35",
+      "parcel": "PK-107",
+      "body": "BIN-27",
+      "device": "Read5",
+      "at": 61100,
+      "type": "verify",
+      "label": "PK-999",
+      "revision": 1,
+      "route": "Coast"
+    },
+    {
+      "id": "Fix-PK-107-reset",
+      "parcel": "PK-107",
+      "body": "BIN-27",
+      "device": "Review7",
+      "at": 62000,
+      "type": "reset",
+      "after": "E35"
+    },
+    {
+      "id": "Fix-PK-107-capture",
+      "parcel": "PK-107",
+      "body": "BIN-27",
+      "device": "Scale2",
+      "at": 64300,
+      "type": "capture",
+      "grams": 1100,
+      "photo": "Retake-PK-107"
+    },
+    {
+      "id": "Fix-PK-107-authorize",
+      "parcel": "PK-107",
+      "body": "BIN-27",
+      "device": "Desk",
+      "at": 65900,
+      "type": "authorize",
+      "route": "Coast"
+    },
+    {
+      "id": "Fix-PK-107-apply",
+      "parcel": "PK-107",
+      "body": "BIN-27",
+      "device": "Pack4",
+      "at": 67700,
+      "type": "apply",
+      "route": "Coast",
+      "revision": 2
+    },
+    {
+      "id": "Fix-PK-107-verify",
+      "parcel": "PK-107",
+      "body": "BIN-27",
+      "device": "Read5",
+      "at": 69800,
+      "type": "verify",
+      "route": "Coast",
+      "label": "PK-107",
+      "revision": 2
+    },
+    {
+      "id": "Fix-PK-107-outlet",
+      "parcel": "PK-107",
+      "body": "BIN-27",
+      "device": "Gate3",
+      "at": 73800,
+      "type": "outlet",
+      "route": "Coast",
+      "label": "PK-107",
+      "revision": 2
+    }
+  ]
+}

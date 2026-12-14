@@ -17,6 +17,7 @@
   const defaultId=c=>(c.stations.find(s=>s.type==='process'&&!s.machine)||c.stations.find(s=>s.type==='process')||c.stations[0]).id;
   const world=$('world'),scene=Scene.create(world);
   let m=new E.Model(C.preset('parcel')).advance(331000),mode='run',selection=defaultId(m.config);
+  let picking=false,wh;
   let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false,stamp=null,fraction=0;
   let draft,undo=[],redo=[],valid,pressed,viewMode='home',paths=true,tags=true,retro=false;
   let traffic=false,comp,refView=false,notice,epoch=0;
@@ -165,7 +166,7 @@
   on('reset',()=>run(new E.Model(m.config),false));
   function frame(t){
     requestAnimationFrame(frame);
-    if(!running||mode!=='run'||$('modal').open||document.hidden){stamp=null;return;}
+    if(picking||!running||mode!=='run'||$('modal').open||document.hidden){stamp=null;return;}
     if(stamp===null){stamp=t;return;}
     if(t-stamp<29)return;
     const dt=Math.min(250,t-stamp)*Number($('speed').value)+fraction;
@@ -435,15 +436,16 @@
   }
   function readFile(id,limit,fn){
     const node=$(id);
+    let readVersion=0;
     node.onchange=async()=>{
-      const f=node.files?.[0];if(!f)return;
+      const version=++readVersion,f=node.files?.[0];if(!f)return;
       try{
         if(f.size>limit)throw Error('The selected file exceeds '+(limit/1000000)+' MB.');
         const data=await f.text();
-        if(!$('modal').open||$(id)!==node)return;
+        if(version!==readVersion||!$('modal').open||$(id)!==node)return;
         fn(data);
       }catch(e){
-        if($('modal').open&&$(id)===node)txt('error',e instanceof SyntaxError?'Choose valid JSON.':e.message);
+        if(version===readVersion&&$('modal').open&&$(id)===node)txt('error',e instanceof SyntaxError?'Choose valid JSON.':e.message);
       }
     };
   }
@@ -541,7 +543,7 @@
   world.onpointercancel=()=>{if(pressed&&mode==='build'){draft=pressed.ref;renderEditor();}pressed=null;};
   world.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);scene.zoom(Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.002))),p.x,p.y);},{passive:false});
   document.addEventListener('keydown',e=>{
-    if($('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
     const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
     if(mode==='build'&&d){e.preventDefault();const p=find();commit(D.move(draft,selection,p.x+d[0],p.y+d[1]));}
     else if(mode==='run'&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
@@ -560,17 +562,41 @@
       btn('code','Edit project JSON')+'<h3>License</h3><pre id="legal"></pre>');
     txt('legal',$('notice').textContent.trim());on('code',jsonEditor);
   });
-  const api={dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,load};
+  const api={dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,press,toast,
+    load(c){if(picking)workspace(false);load(c);}};
+  function workspace(warehouse){
+    picking=warehouse;stamp=null;
+    for(const id of ['warehouse','whLinks'])show(id,picking);
+    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!picking);
+    press('warehouseTab',picking);press('floorTab',!picking);
+    if(picking){
+      wh??=ShiftWarehouse.create(api);
+      wh.visible(true);
+    }else{
+      wh?.visible(false);
+      paint(null,true);
+    }
+  }
+  on('warehouseTab',()=>workspace(true));
+  on('floorTab',()=>workspace(false));
+  on('custodyTab',()=>attempt(()=>ShiftCustodyUI.open(api)));
+  on('cargoTab',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'cargo')));
   const project=()=>{if(mode==='run')return m.config;if(!valid.ok)throw Error(valid.error);return valid.config;};
   on('trialsTab',()=>attempt(()=>ShiftTrialsUI.open(api,m.config,mode==='run'?null:project())));
   on('validateTab',()=>attempt(()=>ShiftFieldUI.open(api,project())));
   on('caseStudy',()=>attempt(()=>ShiftTrialsUI.open(api,C.preset('ecommerce'),null,true)));
   on('fieldStudy',()=>attempt(()=>ShiftFieldUI.open(api,mode==='run'?m.config:valid?.ok?valid.config:m.config,true)));
-  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,project())));
+  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,picking?m.config:project())));
   on('scaleStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'scale')));
   on('networkStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,true)));
   run(m,running);camera('home');requestAnimationFrame(frame);
-  const jumpTo=new Map([['#scale','scaleStudy'],['#network','networkStudy'],['#staffing','caseStudy'],['#validation','fieldStudy']]);
-  const hash=window.location?.hash;
-  if(jumpTo.has(hash))$(jumpTo.get(hash)).click();
+  const jumpTo=new Map([['#scale','scaleStudy'],['#network','networkStudy'],['#staffing','caseStudy'],['#validation','fieldStudy'],
+    ['#cargo','cargoTab'],['#custody','custodyTab'],['#actuals','whValidate'],['#series','whSeries'],['#slotting','whSample'],['#rescue','whTry'],['#dispatch','whDispatch'],['#orders','whOrders']]);
+  function navigate(){
+    const hash=window.location?.hash;
+    close();
+    workspace(!['#floor','#network','#staffing','#scale','#validation','#cargo'].includes(hash));
+    if(jumpTo.has(hash))$(jumpTo.get(hash)).click();
+  }
+  navigate();window.addEventListener('hashchange',navigate);
 })();

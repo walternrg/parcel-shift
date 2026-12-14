@@ -1,16 +1,54 @@
 # Parcel Shift
 
-**When a feeder is late, should the next departure wait?** Model the queues at each hub, change the timetable and follow the same parcels all the way to their final handoff. Reuse the engine to test staffing, floor layouts, shared aisles and service promises.
+**Can every order leave the packing bench on time and still miss the customer’s deadline?** Parcel Shift is an open-source warehouse and courier simulator. Change one operational decision, rerun the same orders and inspect who gained or lost time.
 
-**[Launch Parcel Shift](https://walternrg.github.io/parcel-shift/)**　·　[Trace a late connection](https://walternrg.github.io/parcel-shift/#network)　·　[Run 100,000 parcels](https://walternrg.github.io/parcel-shift/#scale)　·　[Compare staffing](https://walternrg.github.io/parcel-shift/#staffing)　·　[Check a forecast](https://walternrg.github.io/parcel-shift/#validation)
+**[Open the 3D warehouse](https://walternrg.github.io/parcel-shift/)**　·　[Fix a shortage](https://walternrg.github.io/parcel-shift/#rescue)　·　[Test 30 shifts](https://walternrg.github.io/parcel-shift/#series)　·　[Audit scans](https://walternrg.github.io/parcel-shift/#custody)　·　[Trace a late connection](https://walternrg.github.io/parcel-shift/#network)
 
-![A running Parcel Shift warehouse with two staffed workbenches, a verification station and dispatch lanes](docs/kit.png)
+[![Three pickers following computed routes in the four-aisle sample, 25 minutes into a shift](docs/fulfillment.png)](https://walternrg.github.io/parcel-shift/)
 
 ## Start in a browser
 
-Open the [live simulator](https://walternrg.github.io/parcel-shift/) without an account or installation. For offline use, download the [source ZIP](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip), extract it and open **docs/index.html**. This one file works offline. It contains all code, graphics and interactive examples. Version 0.10 also opens earlier floor projects. The old 0.9 file remains for compatibility.
+Open the [live simulator](https://walternrg.github.io/parcel-shift/) without installing anything. For offline use, download the [source ZIP](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip), extract it and open **docs/index.html**. Everything runs locally. Use **Open / save** before leaving. The browser keeps edits in memory.
 
-Choose **Network** for a four-hub example. Open **Plan** for staffing tests, **Validate** to compare against recorded work or **Build** to customize a warehouse. The floor starts 331 seconds into a sample shift. Reset returns to zero. The browser keeps changes in memory. Save your network and floor projects separately before closing.
+The examples are synthetic. This is a planning and verification tool. It does not control equipment or commit live inventory transactions.
+
+## Follow one missing unit
+
+In **Fulfillment**, select **First missed deadline · O085**. The order needs two units of S05, but only one is free. The stock arrives almost ten minutes after the packing deadline. Select a timestamp to inspect the floor, or **Test earlier stock** to move just that receipt. Staffing, stock quantity and the other orders stay fixed.
+
+| Compare the same 270 orders | Original receipt at minute 48 | Proposed receipt at minute 36 |
+|---|---:|---:|
+| Packed on time | 257 | 270 |
+| Peak queue for packing | 12 | 14 |
+| Packed orders left without transport | 17 | 0 |
+| Arrived on time at the modeled destination | 154 | 188 |
+| Arrived late | 99 | 82 |
+
+**Minute 37 still leaves two orders late at packing.** At minute 36, all meet the packing deadline, although O120 finishes four minutes later than before. Select **Use proposed time → Plan departures**. The transport plan still leaves 82 late. The two departures, cutoff, transit time, vehicle slots and delivery promises are editable. Check the real availability of replenishment before treating this as an option.
+
+See the [receipt experiment](docs/RESCUE11.md), [departure model](docs/DISPATCH11.md) and [command-line reproduction](docs/CLI11.md).
+
+## Check the cost of an improvement
+
+[Run 30 new shifts](https://walternrg.github.io/parcel-shift/#series). The model searches 19 designs on one training shift and locks the selected bin assignments and cart policy before evaluation. On 8,100 other orders, walking falls from 211,722 m to 79,282 m. On-time packing rises from 7,919 to 7,961. That net gain of 42 hides **59 newly on-time orders and 17 newly late orders**. Seven days finish with fewer on-time orders. Inspect shift 6 for O117 and O139.
+
+Use **Optimize layout** with a second project to try your own demand. See [selection rules and multi-day API](docs/SLOTTING11.md). Each simulated shift starts with its own inventory. The examples give no estimate of performance at a particular site.
+
+## Bring your own operation
+
+| Task | Where to begin |
+|---|---|
+| Recreate a picking shift | Use [a fulfillment project](examples/fulfillment.json), **Shift settings**, and **Orders & stock**. Set stock, pick faces, receipts, breaks, cart limits and packing space. Review the [model](docs/FULFILLMENT11.md) and [3D assumptions](docs/PICK-SCENE11.md). |
+| Use recorded order lines | In **Open / save → Import order lines and stock**, download the current inputs as [CSV templates](docs/WAVES11.md). Keep identifiers anonymous. |
+| Test the forecast | [Compare observed packing times](https://walternrg.github.io/parcel-shift/#actuals) for an independent shift. Every ID must appear. Check [timing errors and wrong decisions](docs/ACTUALS11.md), including unfinished work. |
+| Investigate a label mix-up | [Scan audit](https://walternrg.github.io/parcel-shift/#custody) retains contradictory evidence and shows how rework changes each decision. [Event format and limitations](docs/CUSTODY11.md). |
+| Plan freight capacity | [Cargo](https://walternrg.github.io/parcel-shift/#cargo) shows how a van can leave with seven empty slots while at both weight and volume limits. [Inspect a manifest](docs/CARGO11.md). |
+| Model inbound parcels and sorting | [Parcel floor](https://walternrg.github.io/parcel-shift/#floor) opens the station editor, staffing experiments and observed floor validation. It retains earlier floor projects. The 0.9 HTML remains archived. |
+
+The pick-and-pack study feeds its own two-departure plan. The separate network simulator models multiple parcel-processing floors with scheduled connections. Scan audit evaluates supplied event histories. Save each project in its own format.
+
+![Parcel processing floor with two workbenches, a verification station and dispatch lanes](docs/kit.png)
+
 
 ## Investigate a missed connection
 
@@ -44,11 +82,11 @@ All published cases use synthetic data. These tests establish repeatability unde
 | How close are predictions to actual work? | Open **Validate → Try two synthetic shifts**. Fit one service time on a training day. On the second day, mean absolute timing error falls from 107.8 s to 26.8 s, while status mismatches increase from two to four. [Reproduce both metrics](docs/FIELD10.md). |
 | Where is a queue forming? | Stop a station and advance time. In **Forecast** inspect blocking, active work and staged transfers. **Traffic** counts completed trips through each aisle tile. A busy tile alone doesn’t prove a bottleneck. |
 
-## Use your own operation
+## Test an independent courier shift
 
 **[Run a private carrier pilot](docs/PILOT.md)** with a fixed intake manifest and independent final outcomes. The included four-parcel exercise shows how two incorrect predictions disappear in an apparently perfect total.
 
-- **Warehouse** — Start with a [floor template](docs/CONFIG9.md) or a blank workflow. Move stations, set service times and resource pools, and route regular, flagged and heavy freight. Import anonymous arrivals with the two-column header `arrival_s,kind`.
+- **Parcel floor** — Start with a [floor template](docs/CONFIG9.md) or a blank workflow. Move stations, set service times and resource pools, and route regular, flagged and heavy freight. Import anonymous arrivals with the two-column header `arrival_s,kind`.
 - **Courier** — In **Network → Open / edit JSON**, use the [example](examples/network-demo.json) as a starting point. Enter the UTC start, hub time zones and operating windows, floor projects, arrival streams, scheduled legs, capacity, loading cutoffs, unloading times and promises. Select an individual departure for a change or cancellation.
 - **Field check** — Gather one anonymous row per attempted intake, including failures. Use the [CSV format and separate training and check days](docs/FIELD10.md). For a real pilot, compare the model against measured outcomes before using recommendations. Review late, refused and stranded parcels by service as well as totals.
 
@@ -61,15 +99,16 @@ For data formats and limits, read the [network guide](docs/NETWORK10.md), [field
 Node.js 22.2 or later. No third-party packages or installation step.
 
 ```sh
-npm test
-npm run benchmark
+npm run verify
+node kit/cli.js fulfillment @demo --trace O085
+node kit/cli.js rescue @demo --project | node kit/cli.js dispatch -
 node kit/cli.js network @demo --stress West,Early
 node kit/cli.js network examples/network-scale.json --trace 100000
 node kit/cli.js optimize @ecommerce --extra-workers 0 --train 3 --runs 12
 node kit/cli.js field @parcel --observed examples/observed-demo.csv --calibrate examples/observed-training.csv --station sort
 ```
 
-The command-line `@demo` is the original timetable. The browser connection study adds the 75-minute inbound delay. Recreate the incident with the same JavaScript API used by the browser.
+The network command’s `@demo` is the original timetable. The browser connection study adds the 75-minute inbound delay. Recreate the incident with the same JavaScript API used by the browser.
 
 ```js
 const {network} = require('./main.js')
@@ -88,8 +127,10 @@ console.table(network.run(plan, {traceId: 764}).parcels[763].trace)
 
 ## Scope
 
-A run allows up to 100,000 original parcels, 64 hubs, 256 services and 512 departures. Each hub has one shift and an acyclic floor workflow with up to 64 stations. Separate visits to the same location need separate hub IDs. Processing stations use dedicated resources. Shared aisle reservations are optional. Tiles are schematic. Vehicle contact, physical clearance and worker ergonomics require separate engineering checks.
+The [warehouse benchmark](results/warehouse.json) simulates 10,000 orders with 50,000 lines, 100 bins and 105,049 tasks. It verifies outcomes, work histories and stock conservation, including 761 unfinished orders. This mode permits up to 256 bins and 32 workers per role. Timed paths go around obstacles, but workers can pass through each other. Cart turns and case transfers are illustrative.
 
-Network trips have fixed travel times and capacity measured in parcels. A service follows a declared route. Final handoff means the parcel reached the last modeled hub exit. Customs decisions, weight or cube limits, fleet availability, driver hours and doorstep delivery are outside this model. See [network assumptions](docs/NETWORK10.md) before interpreting results.
+The [network example](https://walternrg.github.io/parcel-shift/#scale) allows up to 100,000 original parcels, 64 hubs, 256 services and 512 departures. Each hub has one shift and an acyclic floor workflow with up to 64 stations. Separate visits to the same location need separate hub IDs. Processing stations use dedicated resources. Shared aisle reservations are optional. Tiles are schematic. Vehicle contact, physical clearance and worker ergonomics require separate engineering checks.
+
+Network trips have fixed travel times and parcel slots with optional aggregate mass and volume limits. A service follows a declared route. Final handoff means the parcel reached the last modeled hub exit. Customs decisions, geometric cargo fit, fleet availability, driver hours and doorstep delivery are outside this model. See [network assumptions](docs/NETWORK10.md) before interpreting results.
 
 [Contributions](CONTRIBUTING.md) are welcome under the [MIT license](LICENSE).

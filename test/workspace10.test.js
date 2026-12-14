@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const test=require('node:test');
 const {page,report,upload}=require('./browser9.js');
 const {network:N,Model,design,normalize,preset,check}=require('../main.js');
-const ui=(hash='',paint=false)=>page(paint,{location:{hash},setTimeout(fn,ms){if(ms<1000)fn();return 1;}});
+const ui=(hash='#floor',paint=false)=>page(paint,{location:{hash},setTimeout(fn,ms){if(ms<1000)fn();return 1;}});
 const delayed=()=>{const data=N.demo();data.legs[0].delay=75;return data;};
 
 test('a direct network link computes the recovery curve, traces parcel 764 and retains the original reference',async()=>{
@@ -65,7 +65,7 @@ test('network import validates demand, saves custom inputs and resists markup in
 });
 
 test('traffic peak, staging, projects and verified reports share the simulated transfer ledger',async()=>{
-  const h=ui('',true);h.click('traffic');
+  const h=ui('#floor',true);h.click('traffic');
   assert.match(h.el('heatNote').textContent,/38 completed/);
   h.click('hotTile');h.click('configure');h.el('laneGap').value='3.0123';h.click('update');
   assert.match(h.el('error').textContent,/three decimals/);

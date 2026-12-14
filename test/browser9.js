@@ -76,7 +76,7 @@ function page(paint=false, options={}) {
     createElement:tag => node(tag), addEventListener(key,fn) { this['on'+key] = fn; }
   };
   register(html.split('<body>')[1].split('<script')[0]);
-  const canvas = el('world');
+  for (const canvas of [el('world'),el('pickWorld')])
   Object.assign(canvas,{
     clientWidth:paint ? 520 : 0, clientHeight:paint ? 360 : 0,
     getBoundingClientRect:() => ({left:0,top:0,width:canvas.clientWidth,height:canvas.clientHeight}),
@@ -86,7 +86,7 @@ function page(paint=false, options={}) {
     } : null
   });
   const ctx = vm.createContext({
-    document, performance:{now:() => time}, devicePixelRatio:1,
+    document, location:{hash:'#floor'}, performance:{now:() => time}, devicePixelRatio:1,
     Blob, URL:{
       createObjectURL(blob) { const key = 'blob:'+(++serial); urls.set(key,blob); return key; },
       revokeObjectURL:key => urls.delete(key)

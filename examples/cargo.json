@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "name": "Van payload study",
+  "start": "2026-02-16T08:00:00Z",
+  "hubs": [
+    {
+      "id": "Hub",
+      "name": "Sort centre",
+      "project": "minimal"
+    },
+    {
+      "id": "Depot",
+      "name": "Local depot",
+      "project": "minimal"
+    }
+  ],
+  "services": [
+    {
+      "id": "Express",
+      "route": [
+        "Hub",
+        "Depot"
+      ],
+      "due": 60,
+      "weightGrams": 5000,
+      "volumeCm3": 100000,
+      "feed": [
+        {
+          "at": 0,
+          "kind": "regular",
+          "weightGrams": 40000,
+          "volumeCm3": 300000
+        },
+        {
+          "at": 30000,
+          "kind": "regular",
+          "weightGrams": 30000,
+          "volumeCm3": 300000
+        },
+        {
+          "at": 60000,
+          "kind": "regular",
+          "weightGrams": 40000,
+          "volumeCm3": 20000
+        },
+        {
+          "at": 90000,
+          "kind": "regular",
+          "weightGrams": 5000,
+          "volumeCm3": 500000
+        },
+        {
+          "at": 120000,
+          "kind": "regular",
+          "weightGrams": 45000,
+          "volumeCm3": 600000
+        },
+        {
+          "at": 150000,
+          "kind": "regular",
+          "weightGrams": 20000,
+          "volumeCm3": 200000
+        },
+        {
+          "at": 180000,
+          "kind": "regular"
+        },
+        {
+          "at": 210000,
+          "kind": "regular"
+        }
+      ]
+    }
+  ],
+  "legs": [
+    {
+      "id": "Van",
+      "from": "Hub",
+      "to": "Depot",
+      "depart": 20,
+      "minutes": 25,
+      "capacity": 12,
+      "maxWeightGrams": 100000,
+      "maxVolumeCm3": 1000000
+    },
+    {
+      "id": "Relief",
+      "from": "Hub",
+      "to": "Depot",
+      "depart": 50,
+      "minutes": 25,
+      "capacity": 12,
+      "maxWeightGrams": 100000,
+      "maxVolumeCm3": 1300000
+    }
+  ]
+}

@@ -12,10 +12,14 @@
   const captions={onTime:'On time',late:'Late',noConnection:'No connection',closed:'Hub closed',
     unfinished:'Unfinished',refused:'Refused',inbound:'Arrival after unloading',intake:'Intake offer',
     ready:'Ready for transfer',booked:'Load cutoff',full:'No remaining capacity',depart:'Departed',land:'Reached hub'};
+  const reasons={slots:'Slots',weight:'Weight',volume:'Volume',both:'Weight and volume',loaded:'Loaded',missedCutoff:'Missed cutoff'};
+  const kg=g=>g==null?'—':(g/1000).toLocaleString('en-US',{maximumFractionDigits:3});
+  const cube=cm3=>cm3==null?'—':(cm3/1e6).toLocaleString('en-US',{maximumFractionDigits:6});
   function open(api,floor,demo=false){
     const {dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,num,sign,numeric,download,attempt,readFile,load}=api;
     const scale=demo==='scale';
-    const session=scale?{base:N.normalize(root.ShiftScale),data:N.normalize(root.ShiftScale),leg:'Run20',synthetic:true,scale:true}:demo?sample():(saved||sample());
+    const session=demo==='cargo'?{base:N.normalize(N.cargo()),data:N.normalize(N.cargo()),leg:'Van',synthetic:true,cargo:true}:
+      scale?{base:N.normalize(root.ShiftScale),data:N.normalize(root.ShiftScale),leg:'Run20',synthetic:true,scale:true}:demo?sample():(saved||sample());
     if(scale)byLeg(session.data.legs,'Run20').depart+=15;
     function byLeg(legs,id){return legs.find(t=>t.id===id);}
     if(!demo||!saved)saved=session;
@@ -51,12 +55,53 @@
     function table(h,rows) {
       return '<div class="overflow"><table class="ledger"><thead><tr>'+h.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
     }
+    function payload(r,changed){
+      if(!r.legs[0].deniedBy)return '';
+      const meter=(value,limit,format)=>'<td'+(value===limit?' class="bad"':'')+'>'+format(value)+
+        (limit===undefined?'<small>Uncapped</small>':' / '+format(limit)+'<div class="bar"><i style="width:'+(100*value/limit)+'%"></i></div>')+'</td>';
+      const rows=r.legs.map(t=>{
+        const denied=Object.entries(t.deniedBy).filter(([,n])=>n).map(([key,n])=>reasons[key]+' · '+num(n));
+        return '<tr><td><button class="link" id="payload-'+t.id+'">'+esc(t.id)+' ↗</button></td>'+
+          (t.cancelled?'<td colspan="5">Cancelled</td>':meter(t.loaded,t.capacity,num)+meter(t.loadedGrams,t.maxWeightGrams,kg)+
+            meter(t.loadedCm3,t.maxVolumeCm3,cube)+'<td>'+(denied.join('<br>')||'—')+'</td>'+
+            '<td>'+action('manifest-'+t.id,'Manifest ↗','link')+'</td>')+'</tr>';
+      });
+      return '<h3>Payload fit</h3>'+
+        (session.cargo&&!changed?'<div class="tip"><b>Seven slots left, but the van is full.</b> Parcels #3, #4 and #5 wait for Relief. Smaller parcels fill the gaps.</div>'+
+          buttons('<span class="fine">Keep 12 slots. Test a larger vehicle on the same route.</span>'+action('largerVan','Try 190 kg · 2.12 m³','dark')):'')+
+        '<div id="payloadTable">'+table(['Edit trip','Slots','kg','m³','Denied by','Details'],rows)+'</div>'+
+        '<p class="fine">Loaded / limit. Select a trip to edit limits. A dash in a measurement means incomplete data. Volume is the sum of package sizes. Shape and stacking are outside this model.</p>';
+    }
+    function manifest(id){
+      const result=N.run(session.data,{manifestLeg:id}),trip=byId(result.legs,id);
+      const entries=result.manifest;
+      const row=m=>'<tr><td><button class="link" id="inspectParcel-'+m.id+'">#'+m.id+' ↗</button><small>'+esc(m.service)+'</small></td>'+
+        '<td>'+when(trip.from,m.ready,true)+'</td><td>'+kg(m.weightGrams)+'</td><td>'+cube(m.volumeCm3)+'</td>'+
+        '<td>'+reasons[m.decision]+'</td><td>'+m.slotsLeft+' / '+kg(m.gramsLeft)+' / '+cube(m.cm3Left)+'</td>'+
+        '<td>'+captions[result.parcels[m.id-1].status]+'</td></tr>';
+      dialog(id+' manifest',buttons(action('backNet','Back to network')+action('manifestCsv','Manifest CSV','dark'))+
+        '<div class="sub">'+esc(trip.from)+' → '+esc(trip.to)+' · Cutoff '+when(trip.from,trip.closeMs,true)+' local · '+
+        num(trip.loaded)+' loaded · '+num(trip.denied)+' denied</div>'+
+        '<p class="fine">A missed cutoff does not count as a denial. Remaining slots, kg and m³ follow each decision. Dashes mark unknown measurements or uncapped dimensions. Select a parcel to trace it.</p>'+
+        '<div id="manifestRows"></div><div class="line netSub"><span id="manifestRange" class="fine"></span>'+action('manifestPrev','Previous')+action('manifestNext','Next')+'</div>',true);
+      function render(start){
+        const page=entries.slice(start,start+50);
+        html('manifestRows',table(['Parcel','Ready','kg','m³','Decision','Left · slots / kg / m³','Final status'],page.map(row)));
+        txt('manifestRange',entries.length?num(start+1)+'–'+num(start+page.length)+' of '+num(entries.length):'No parcels reached this departure.');
+        for(const m of page)on('inspectParcel-'+m.id,()=>attempt(()=>trace(m.id)));
+        disable('manifestPrev',!start);disable('manifestNext',start+page.length>=entries.length);
+        on('manifestPrev',()=>render(start-50));on('manifestNext',()=>render(start+50));
+      }
+      render(0);
+      on('manifestCsv',()=>attempt(()=>download('manifest-'+id+'.csv',N.manifest(session.data,id))));
+      on('backNet',()=>home());
+    }
     function trace(id){
       const p=N.run(session.data,{traceId:id}).parcels[id-1];
       const route=byId(session.data.services,p.service).route;
       const promise=when(route.at(-1),p.due,true);
       const rows=p.trace.map((e,i)=>{
-        const event=e.event==='inbound'&&i===0?'Original arrival':captions[e.event];
+        const event=e.reason?'Denied · '+reasons[e.reason]:e.event==='inbound'&&i===0?'Original arrival':captions[e.event];
         return '<tr><td>'+event+(e.leg?' · '+esc(e.leg):'')+(e.localId?' · #'+e.localId:'')+'</td><td>'+esc(e.hub)+'</td><td>'+
           when(e.hub,e.at,true)+'</td><td>'+new Date(Date.parse(session.data.start)+e.at).toISOString().slice(11,23)+'</td><td>'+((e.at-p.start)/60000).toFixed(2)+'</td></tr>';
       });
@@ -69,7 +114,8 @@
             'Ready at '+esc(e.hub)+' '+((e.at-(d.depart-d.cutoff)*60000)/1000).toFixed(3)+' seconds after the '+esc(d.id)+' cutoff.')[0];
       }).filter(Boolean);
       const margin=['late','onTime'].includes(p.status)?' Finished '+(Math.abs(p.due-p.end)/60000).toFixed(2)+' minutes '+(p.due>=p.end?'before':'after')+' the deadline.':'';
-      dialog('Parcel #'+id,buttons('<span class="sub">'+esc(p.service)+' · '+esc(p.kind)+' · '+route.map(esc).join(' → ')+'</span>'+action('goNet','Back to network'))+
+      const cargo=(p.weightGrams?' · '+kg(p.weightGrams)+' kg':'')+(p.volumeCm3?' · '+cube(p.volumeCm3)+' m³':'');
+      dialog('Parcel #'+id,buttons('<span class="sub">'+esc(p.service)+' · '+esc(p.kind)+cargo+' · '+route.map(esc).join(' → ')+'</span>'+action('goNet','Back to network'))+
         '<div class="tip'+(p.status==='onTime'?'':' warn')+'"><b>'+captions[p.status]+'</b> at '+esc(p.hub)+'. Final hub deadline '+promise+' local time.'+margin+'</div>'+(missed.length?'<p>'+missed.join(' ')+'</p>':'')+
         table(['Event','Hub','Local time','UTC clock','Elapsed min'],rows)+
         '<p class="fine">Intake numbers match the floor trace at that hub. The original parcel keeps its network ID across connections.</p>'+
@@ -104,10 +150,21 @@
     }
     function edit(id){
       const trip=byId(session.data.legs,id);
+      function setLimit(next,key,field,places){
+        const input=$(field),value=input.value.trim();
+        if(input.validity?.badInput)throw Error('Enter a number or leave the limit blank.');
+        if(!value){delete next[key];return;}
+        if(!/^\d*\.?\d+$/.test(value)||(value.split('.')[1]?.length||0)>places||Number(value)<=0)
+          throw Error('Use a positive limit with at most '+places+' decimal places.');
+        next[key]=Math.round(Number(value)*10**places);
+      }
       dialog('Edit '+id,'<div class="sub">'+esc(trip.from)+' → '+esc(trip.to)+' · '+esc(session.data.start)+' is minute 0</div>'+
         '<div class="fields three">'+number('dep','Departure · min',trip.depart,0,43200)+number('lead','Cutoff lead · min',trip.cutoff,0,43200)+number('duration','Transit · min',trip.minutes,1,43200)+'</div>'+
         '<div class="fields three">'+number('places','Parcel capacity',trip.capacity,1,100000)+number('delay','Delay · min',trip.delay,0,43200)+number('unload','Unload · min',trip.unload,0,1440)+'</div>'+
-        pick('operates','Status',opt('go','In service',trip.cancelled?'':'go')+opt('cancel','Cancelled',trip.cancelled?'cancel':''))+
+        '<div class="fields three">'+number('maxKg','Weight limit · kg',trip.maxWeightGrams?trip.maxWeightGrams/1000:'',0.001,1e11,0.001)+
+        number('maxCube','Volume limit · m³',trip.maxVolumeCm3?trip.maxVolumeCm3/1e6:'',0.000001,1e8,0.000001)+
+        pick('operates','Status',opt('go','In service',trip.cancelled?'':'go')+opt('cancel','Cancelled',trip.cancelled?'cancel':''))+'</div>'+
+        '<p class="fine">Leave a limit blank to remove it. For capped dimensions, supply weightGrams or volumeCm3 in the network JSON for each service or each parcel on this route.</p>'+
         '<p>Rescheduling departure also moves its loading cutoff. A delay keeps the original cutoff. Unloading spreads arrivals over the specified time at destination.</p>'+
         buttons(action('backNet','Back')+action('saveTrip','Run change','dark')),true);
       on('backNet',()=>home());
@@ -115,6 +172,8 @@
         const next=N.normalize(session.data);
         Object.assign(byId(next.legs,id),{depart:numeric('dep'),minutes:numeric('duration'),capacity:numeric('places'),
           delay:numeric('delay'),cutoff:numeric('lead'),unload:numeric('unload'),cancelled:$('operates').value==='cancel'});
+        setLimit(byId(next.legs,id),'maxWeightGrams','maxKg',3);
+        setLimit(byId(next.legs,id),'maxVolumeCm3','maxCube',6);
         update(next);
       }));
     }
@@ -134,7 +193,7 @@
         let data;
         try{data=JSON.parse(raw);}catch{throw Error('Choose valid network JSON.');}
         const next=N.normalize(data),pair=N.compare(next,next);
-        Object.assign(session,{base:next,data:N.normalize(data),synthetic:false,scale:false,leg:next.legs[0].id,tested:null});
+        Object.assign(session,{base:next,data:N.normalize(data),synthetic:false,scale:false,cargo:false,leg:next.legs[0].id,tested:null});
         saved=session;home(pair);
       }));
     }
@@ -213,38 +272,52 @@
       const details=changed?'Reference '+num(a.onTime)+' · '+num(pair.gained)+' gained · '+num(pair.lost)+' lost · '+sign(t.onTime-a.onTime)+' net':
         'Reference plan · '+num(t.offered)+' original parcels';
       dialog('Courier network',buttons('<span class="sub">'+esc(data.name)+' · '+(session.synthetic?'Synthetic example':'User scenario')+'</span>'+
-        (session.scale?action('smaller','Small example'):action('scaleCase','100k example'))+
+        (session.cargo?'':action('cargoCase','Cargo example'))+((session.scale||session.cargo)?action('smaller','Small example'):'')+
+        (session.scale?'':action('scaleCase','100k example'))+
         action('netSettings','Open / edit JSON')+action('netSave','Save plan'))+
         '<div class="scorecards">'+tile('On time',num(t.onTime))+tile('On-time rate',rate(t.onTime,t.offered))+
         tile('Late handoffs',num(t.late))+tile('No final handoff',num(missing))+'</div>'+
         '<div class="line netSub"><span class="fine" id="networkStatus">'+details+'</span>'+
         action('traceCandidate','Trace #'+candidate.id+' ↗','link')+(changed?action('resetNet','Reset to reference','link')+action('pinNet','Set as reference','link'):'')+'</div>'+
+        payload(r,changed)+
         (session.scale?'<div class="tip"><b>'+num(t.noConnection)+' without a connection</b> · '+num(a.noConnection)+' in the reference. The reference has a 20-minute inbound delay on West10. Check the deadline count separately. This example starts with Run20 scheduled 15 minutes later.</div>':'')+
         '<h3>Connection recovery</h3>'+
-        ((session.synthetic&&!changed&&!session.scale)?'<div class="sub">The Miami departure is 75 minutes late. Test a later connection in Madrid while keeping the Barcelona deadlines fixed.</div>':'')+
+        ((session.synthetic&&!changed&&!session.scale&&!session.cargo)?'<div class="sub">The Miami departure is 75 minutes late. Test a later connection in Madrid while keeping the Barcelona deadlines fixed.</div>':'')+
         '<div class="netChoice">'+pick('whichLeg','Departure to reschedule',r.legs.map(t=>opt(t.id,t.id+' · '+t.from+' → '+t.to+(t.cancelled?' · cancelled':''),selected.id)).join(''))+
         action('netSweep','Test departure times','orange')+'</div><div id="recover"></div>'+
         '<h3>Service promises</h3>'+table(['Service','Due at final hub','Originals','On time','Late','No handoff'],r.services.map(serviceRow))+
         '<p class="fine">Deadlines apply to the final hub handoff. A final delivery to the customer would need a separate last-mile model.</p>'+
         '<h3>Departure board</h3><div class="fine">All times are local to the listed hubs. Select a trip to change capacity, delay, scheduled time or cancellation.</div>'+
         table(['Departure','Cutoff','Leaves','Reaches','Loaded / slots','Denied'],r.legs.map(showTrip))+
-        '<p class="fine">Denied counts eligible parcels that found a departure full. One parcel may try multiple departures.</p>'+
+        '<p class="fine">Denied counts eligible parcels that did not fit. One parcel may try multiple departures.</p>'+
         '<h3>Hub performance</h3><div class="fine">Select a site to inspect its incoming parcels in 3D or test your current floor there.</div>'+
         table(['Hub','Arrived','Early','Refused','Closed / open work','Stranded','Sent','Final'],r.hubs.map(showHub))+
         '<div class="fine">Early arrivals wait outside until opening. Stranded parcels completed work but found no remaining connection.</div>'+
         '<div class="netChoice">'+number('netOriginal','Trace original parcel ID',candidate.id,1,t.offered)+action('netTrace','Follow parcel','dark')+action('netCsv','Outcomes CSV')+'</div>'+
         '<p class="fine">Schedule starts '+esc(data.start)+'. Exports contain parcel timing data. Use anonymous inputs and keep operating data private. The model tests published schedules with fixed travel times and one shift per hub.</p>',true);
-      if(session.scale)on('smaller',()=>open(api,floor,true));
-      else on('scaleCase',()=>open(api,floor,'scale'));
+      if(session.scale||session.cargo)on('smaller',()=>open(api,floor,true));
+      if(!session.scale)on('scaleCase',()=>open(api,floor,'scale'));
+      if(!session.cargo)on('cargoCase',()=>open(api,floor,'cargo'));
+      if(session.cargo&&!changed)on('largerVan',()=>attempt(()=>{
+        const next=N.normalize(data);
+        Object.assign(byId(next.legs,'Van'),{maxWeightGrams:190000,maxVolumeCm3:2120000});
+        update(next);
+      }));
       on('netSave',save);on('netSettings',settings);
       on('netCsv',()=>download('network-outcomes.csv',N.csv(r)));
       on('traceCandidate',()=>attempt(()=>trace(candidate.id)));
       on('netTrace',()=>attempt(()=>trace(numeric('netOriginal'))));
       if(changed){
         on('resetNet',()=>update(session.base));
-        on('pinNet',()=>{session.base=N.normalize(data);session.synthetic=false;session.scale=false;saved=session;home();});
+        on('pinNet',()=>{session.base=N.normalize(data);session.synthetic=false;session.scale=false;session.cargo=false;saved=session;home();});
       }
-      r.legs.forEach(t=>on('editLeg-'+t.id,()=>edit(t.id)));
+      r.legs.forEach(t=>{
+        on('editLeg-'+t.id,()=>edit(t.id));
+        if(t.deniedBy){
+          on('payload-'+t.id,()=>edit(t.id));
+          if(!t.cancelled)on('manifest-'+t.id,()=>attempt(()=>manifest(t.id)));
+        }
+      });
       r.hubs.forEach(h=>on('inspect-'+h.id,()=>attempt(()=>inspect(h.id))));
       change('whichLeg',()=>{
         session.leg=$('whichLeg').value;session.tested=null;html('recover','');
@@ -259,7 +332,7 @@
       dialog('Regional sort and transfer','<p id="loadingNet">Simulating 100,000 originals across four hubs and 40 departures. Comparing the same parcels with and without a timetable change…</p>',true);
       const job=$('loadingNet');
       setTimeout(()=>{if($('modal').open&&$('loadingNet')===job)attempt(()=>home());},20);
-    }else home(null,demo||session.synthetic&&!session.tested&&JSON.stringify(session.data)===JSON.stringify(session.base));
+    }else home(null,!session.cargo&&(demo||session.synthetic&&!session.tested&&JSON.stringify(session.data)===JSON.stringify(session.base)));
   }
   root.ShiftNetworkUI=Object.freeze({open});
 })(globalThis);

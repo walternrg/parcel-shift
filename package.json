@@ -1,6 +1,6 @@
 {
   "name": "parcel-shift",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Simulate warehouses and courier networks, validate handoffs and compare capacity plans offline.",
   "license": "MIT",
   "type": "commonjs",
@@ -13,9 +13,10 @@
   },
   "scripts": {
     "build": "node build.js",
+    "verify": "node build.js --check && node --test test/*.test.js && npm run benchmark",
     "test": "node build.js && node --test test/*.test.js",
-    "benchmark": "node tools/benchmark9.js --check && node tools/network-benchmark.js --check",
-    "preview": "node tools/render-kit.js"
+    "benchmark": "node tools/benchmark9.js --check && node tools/network-benchmark.js --check && node tools/warehouse-benchmark.js --check",
+    "preview": "node tools/render-kit.js && node tools/render-fulfillment.js"
   },
   "keywords": [
     "warehouse",

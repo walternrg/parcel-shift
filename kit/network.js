@@ -17,6 +17,15 @@
     assert(Number.isSafeInteger(n)&&n>=lo&&n<=hi,label+' must be an integer from '+lo+' to '+hi+'.');
     return n;
   }
+  // Integer grams and cubic centimetres keep exact-fit decisions stable.
+  // Even 100,000 maximum-size parcels fit in a safe integer.
+  const measures=['weightGrams','volumeCm3'],limits=['maxWeightGrams','maxVolumeCm3'];
+  function dimensions(row,fields,name) {
+    const out={};
+    for(const k of fields)if(Object.hasOwn(row,k))
+      out[k]=integer(row[k],name+' '+k,1,fields===limits?1e14:1e9);
+    return out;
+  }
   function label(name) {
     assert(typeof name==='string'&&name.trim()&&name.length<=80&&!/[\x00-\x1f\x7f]/.test(name),'Use a name of 1–80 characters.');
     return name.trim();
@@ -66,36 +75,45 @@
     });
     const ids=new Set(hubs.map(x=>x.id));
     const legs=group(raw.legs,512,'departures',(t,id)=>{
-      record(t,['id','from','to','depart','minutes','capacity','cutoff','delay','cancelled','unload'],'departure '+id);
+      record(t,['id','from','to','depart','minutes','capacity','cutoff','delay','cancelled','unload',...limits],'departure '+id);
       const {from,to,depart,minutes,capacity,cutoff=0,delay=0,cancelled=false,unload=0}=t;
       assert(ids.has(from)&&ids.has(to)&&from!==to,'Check departure endpoints for '+id+'.');
       integer(depart,'Departure');integer(minutes,'Transit',1);integer(capacity,'Capacity',1,100000);
       integer(cutoff,'Cutoff lead',0,depart);integer(delay,'Delay');integer(unload,'Unloading time',0,1440);
       assert(typeof cancelled==='boolean','Use true or false for cancelled.');
-      return {id,from,to,depart,minutes,capacity,cutoff,delay,cancelled,unload};
+      return {id,from,to,depart,minutes,capacity,cutoff,delay,cancelled,unload,...dimensions(t,limits,id)};
     });
     order(hubs,legs);
     let total=0;
     const services=group(raw.services,256,'services',(s,id)=>{
-      record(s,['id','route','priority','due','volume','first','last','seed','flagPct','heavyPct','feed'],'service '+id);
+      record(s,['id','route','priority','due','volume','first','last','seed','flagPct','heavyPct','feed',...measures],'service '+id);
       const {route,priority=1,due,volume=s.feed?.length,first=0,last=first,seed=1,flagPct=0,heavyPct=0}=s;
       assert(Array.isArray(route)&&route.length>=2&&route.length<=hubs.length,'Provide a route of at least two hubs for '+id+'.');
-      for(let i=1;i<route.length;i++)assert(legs.some(l=>l.from===route[i-1]&&l.to===route[i]),'Missing scheduled link on '+id+'.');
+      const required=new Set();
+      for(let i=1;i<route.length;i++){
+        const links=legs.filter(l=>l.from===route[i-1]&&l.to===route[i]);
+        assert(links.length,'Missing scheduled link on '+id+'.');
+        for(const l of links)limits.forEach((key,j)=>{if(l[key]!==undefined)required.add(measures[j]);});
+      }
       integer(priority,'Priority',0,99);integer(due,'Promise',1);integer(volume,'Volume',1,100000);
       total+=volume;
       assert(total<=100000,'Limit one simulation to 100,000 original parcels.');
       integer(first,'First arrival');integer(last,'Last arrival',first);
       integer(seed,'Seed',0,4294967295);integer(flagPct,'Flagged percentage',0,100);integer(heavyPct,'Heavy percentage',0,100-flagPct);
-      const service={id,route:route.slice(),priority,due,volume,first,last,seed,flagPct,heavyPct};
+      const service={id,route:route.slice(),priority,due,volume,first,last,seed,flagPct,heavyPct,...dimensions(s,measures,id)};
       if(s.feed!==undefined){
         assert(Array.isArray(s.feed)&&s.feed.length===volume,'Supply one row per original on '+id+'.');
         let previous=0;
-        service.feed=Array.from(s.feed,row=>{
-          record(row,['at','kind'],'service feed');
+        service.feed=Array.from(s.feed,(row,i)=>{
+          record(row,['at','kind',...measures],'service feed');
           previous=integer(row.at,'Arrival in ms',previous,maxTime*min);
           assert(['heavy','regular','flag'].includes(row.kind),'Check the parcel class on '+id+'.');
-          return {at:previous,kind:row.kind};
+          return {at:previous,kind:row.kind,...dimensions(row,measures,id+' row '+(i+1))};
         });
+      }
+      for(const k of required)if(service[k]===undefined){
+        const missing=service.feed?.findIndex(row=>row[k]===undefined);
+        assert(missing===-1,'Supply '+k+' on service '+id+(missing===undefined?'':' or feed row '+(missing+1))+' before setting this limit.');
       }
       return service;
     });
@@ -113,11 +131,17 @@
   }
   const ledger=()=>({offered:0,onTime:0,late:0,noConnection:0,refused:0,unfinished:0,closed:0});
   function settle(dst,status){dst.offered++;dst[status]++;}
-  function run(data,{traceId,keepHub}={}) {
+  function run(data,{traceId,keepHub,manifestLeg}={}) {
     const cfg=normalize(data);
+    const cargoMode=cfg.legs.some(l=>limits.some(k=>l[k]!==undefined))||
+      cfg.services.some(s=>measures.some(k=>s[k]!==undefined||s.feed?.some(row=>row[k]!==undefined)));
+    const manifest=[];
+    if(manifestLeg!==undefined)assert(cfg.legs.some(l=>l.id===manifestLeg&&!l.cancelled),'Select a departure in service.');
     const nodes=new Map(cfg.hubs.map(h=>[h.id,{...h,arrivals:[],send:new Map()}]));
     const totals=ledger(),parcels=[],hubs=[],services=cfg.services.map(s=>({id:s.id,...ledger()}));
-    const legs=cfg.legs.map(t=>({...t,loaded:0,denied:0,closeMs:(t.depart-t.cutoff)*min,
+    const legs=cfg.legs.map(t=>({...t,loaded:0,denied:0,
+      ...(cargoMode?{loadedGrams:0,loadedCm3:0,deniedBy:{slots:0,weight:0,volume:0,both:0}}:{}),
+      closeMs:(t.depart-t.cutoff)*min,
       departMs:(t.depart+t.delay)*min,arrivalMs:(t.depart+t.delay+t.minutes)*min}));
     let hubProject=null;
     if(keepHub!==undefined)assert(nodes.has(keepHub),'Select a hub in this network.');
@@ -125,6 +149,7 @@
       for(const input of demand(s)){
         const id=parcels.length+1;
         const p={id,service:s.id,kind:input.kind,start:input.at,due:s.due*min,status:null,end:null,hub:null};
+        if(cargoMode)for(const k of measures)if((input[k]??s[k])!==undefined)p[k]=input[k]??s[k];
         if(traceId===id)p.trace=[];
         parcels.push(p);
         nodes.get(s.route[0]).arrivals.push({p,s,i,step:0,at:input.at});
@@ -181,14 +206,42 @@
         for(const t of trips){
           if(!remaining.length)break;
           const next=[],load=[];
+          // Scan once in priority order. An oversized parcel waits for the
+          // next trip without blocking a smaller parcel further down the queue.
           for(const a of remaining){
-            if(a.ready<=t.closeMs&&load.length<t.capacity)load.push(a);
-            else{
-              if(a.ready<=t.closeMs){t.denied++;a.p.trace?.push({event:'full',hub:id,leg:t.id,at:t.closeMs});}
+            const p=a.p;
+            let decision='loaded';
+            if(a.ready>t.closeMs)decision='missedCutoff';
+            else if(load.length===t.capacity)decision='slots';
+            else if(cargoMode){
+              const heavy=t.maxWeightGrams!==undefined&&t.loadedGrams+p.weightGrams>t.maxWeightGrams;
+              const bulky=t.maxVolumeCm3!==undefined&&t.loadedCm3+p.volumeCm3>t.maxVolumeCm3;
+              if(heavy||bulky)decision=heavy&&bulky?'both':heavy?'weight':'volume';
+            }
+            if(decision==='loaded'){
+              load.push(a);
+              if(cargoMode){
+                t.loadedGrams=t.loadedGrams===null||p.weightGrams===undefined?null:t.loadedGrams+p.weightGrams;
+                t.loadedCm3=t.loadedCm3===null||p.volumeCm3===undefined?null:t.loadedCm3+p.volumeCm3;
+              }
+            }else{
+              if(decision!=='missedCutoff'){
+                t.denied++;
+                if(cargoMode)t.deniedBy[decision]++;
+                p.trace?.push({event:'full',hub:id,leg:t.id,at:t.closeMs,...(cargoMode?{reason:decision}:{})});
+              }
               next.push(a);
             }
+            if(t.id===manifestLeg)manifest.push({id:p.id,service:p.service,kind:p.kind,ready:a.ready,
+              weightGrams:p.weightGrams,volumeCm3:p.volumeCm3,decision,slotsLeft:t.capacity-load.length,
+              gramsLeft:t.maxWeightGrams===undefined?null:t.maxWeightGrams-t.loadedGrams,
+              cm3Left:t.maxVolumeCm3===undefined?null:t.maxVolumeCm3-t.loadedCm3});
           }
           t.loaded=load.length;stats.loaded+=load.length;
+          if(cargoMode)assert(t.loaded<=t.capacity&&
+            (t.maxWeightGrams===undefined||t.loadedGrams!==null&&t.loadedGrams<=t.maxWeightGrams)&&
+            (t.maxVolumeCm3===undefined||t.loadedCm3!==null&&t.loadedCm3<=t.maxVolumeCm3)&&
+            Object.values(t.deniedBy).reduce((a,b)=>a+b,0)===t.denied,'Departure ledger mismatch.');
           for(let i=0;i<load.length;i++){
             const a=load[i],at=t.arrivalMs+Math.ceil(t.unload*min*(i+1)/load.length);
             a.p.trace?.push({event:'booked',hub:id,leg:t.id,at:t.closeMs},
@@ -205,7 +258,8 @@
       h.arrivals=[];h.send.clear();
     }
     assert(totals.offered===parcels.length&&parcels.every(p=>p.status),'Network ledger mismatch.');
-    return {name:cfg.name,version:cfg.version,start:cfg.start,totals,services,hubs,legs,parcels,...(keepHub===undefined?{}:{hubProject})};
+    return {name:cfg.name,version:cfg.version,start:cfg.start,totals,services,hubs,legs,parcels,
+      ...(keepHub===undefined?{}:{hubProject}),...(manifestLeg===undefined?{}:{manifest})};
   }
 
   function compare(a,b) {
@@ -219,7 +273,8 @@
     let gained=0,lost=0;
     for(const [i,p] of reference.parcels.entries()){
       const q=proposal.parcels[i];
-      assert(p.service===q.service&&p.start===q.start&&p.kind===q.kind,'Match parcel demand.');
+      assert(p.service===q.service&&p.start===q.start&&p.kind===q.kind&&
+        p.weightGrams===q.weightGrams&&p.volumeCm3===q.volumeCm3,'Match parcel demand.');
       if(p.status==='onTime'&&q.status!=='onTime')lost++;
       if(p.status!=='onTime'&&q.status==='onTime')gained++;
     }
@@ -247,6 +302,26 @@
     return 'id,service,kind,start_ms,promise_ms,status,hub,event_ms\n'+result.parcels.map(p=>
       [p.id,p.service,p.kind,p.start,p.due,p.status,p.hub,p.end].join(',')).join('\n')+'\n';
   }
+  function manifest(data,legId) {
+    assert(typeof legId==='string','Select a departure in service.');
+    const result=run(data,{manifestLeg:legId});
+    const rows=['leg,id,service,kind,ready_ms,weight_g,volume_cm3,decision,slots_left,grams_left,cm3_left,final_status'];
+    for(const row of result.manifest)rows.push([legId,row.id,row.service,row.kind,row.ready,row.weightGrams,
+      row.volumeCm3,row.decision,row.slotsLeft,row.gramsLeft,row.cm3Left,result.parcels[row.id-1].status].join(','));
+    return rows.join('\n')+'\n';
+  }
+  function cargo(){
+    const feed=[[40000,300000],[30000,300000],[40000,20000],[5000,500000],[45000,600000],
+      [20000,200000],[],[]].map(([weightGrams,volumeCm3],i)=>({at:i*30000,kind:'regular',
+        ...(weightGrams===undefined?{}:{weightGrams,volumeCm3})}));
+    return {version:1,name:'Van payload study',start:'2026-02-16T08:00:00Z',
+      hubs:[{id:'Hub',name:'Sort centre',project:'minimal'},{id:'Depot',name:'Local depot',project:'minimal'}],
+      services:[{id:'Express',route:['Hub','Depot'],due:60,weightGrams:5000,volumeCm3:100000,feed}],
+      legs:[
+        {id:'Van',from:'Hub',to:'Depot',depart:20,minutes:25,capacity:12,maxWeightGrams:100000,maxVolumeCm3:1000000},
+        {id:'Relief',from:'Hub',to:'Depot',depart:50,minutes:25,capacity:12,maxWeightGrams:100000,maxVolumeCm3:1300000}
+      ]};
+  }
   function demo(){
     const hub=(id,name,zone,open,seconds,servers,seed)=>({
       id,name,zone,open,project:{name:name+' sort',width:12,depth:8,minutes:420,speed:1.5,laneGap:0.75,seed,
@@ -269,5 +344,5 @@
         {id:'Late',from:'MAD',to:'BCN',depart:955,cutoff:15,minutes:70,capacity:900,unload:50}
       ]};
   }
-  return Object.freeze({demo,normalize,run,compare,csv,steps,sweep});
+  return Object.freeze({demo,cargo,normalize,run,compare,csv,manifest,steps,sweep});
 });
