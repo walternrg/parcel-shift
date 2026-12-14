@@ -20,10 +20,12 @@ A red aisle might be fast and free of waits. To investigate a bottleneck, compar
 
 ## What the equipment shows
 
-- **Two amber bars** on a station tag mean an outgoing parcel has reserved a trip and is waiting to launch. The source rack shows up to four sampled staged parcels. A workbench can show one on the lower shelf. The bars use the full station's outgoing transfer data.
-- **A wheeled cart** shows up to six of the parcels waiting for service. An amber strip at the base indicates more than six. A cart appears only if the display can place it on a free neighboring tile at the current detail level. Read exact counts in the station list.
-- **A box on the bench** represents the first active job, or the first blocked one when the station has no active jobs. Straps indicate a heavy item. Orange tape indicates a flagged item. The representative service progress drives the operator's reach and the automated scan line.
-- **Workers and carts** use spare adjacent tiles away from paths, obstacles and other equipment. They are omitted on tight or distant views. Their footprints, gestures, box sizes and handling devices are illustrative. The engine models station capacities, paths, travel and reservations. Use measured equipment dimensions and operating observations to check a proposed layout.
+Follow [a carton through the transfer](FLOOR-MOTION13.md) to understand the displayed positions and limits.
+
+- **Two amber bars** mean an outgoing parcel has reserved a trip and is waiting to launch. A tray lowers while waiting at a process station.
+- **Shelves** hold waiting cartons on nearby free tiles. A station can show up to six waiting items. Its tag reports full counts.
+- **A workbench** represents a station group. The operator and scanner follow the service progress of its first position. Straps indicate a heavy item. Orange tape indicates a flagged item.
+- **Staff and shelves** use spare tiles away from paths, obstacles and other equipment. The engine models station capacities, routes and reservations. Check actual footprints and handling clearances against measured equipment.
 
 ## Embed or audit the overlay
 

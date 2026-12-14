@@ -29,7 +29,7 @@
   function explain(report,id,parcelId){
     const plan=get(report.plans,id),base=report.plans[0];
     if(!plan)throw Error('Choose a plan.');
-    const {before,after}=R.trace(report,id,parcelId??witness(report,plan));
+    const {before,after}=R.trace(report,id,parcelId??witness(report,plan),{traceFloor:true});
     const connection=get(base.result.legs,report.options.connection);
     const booked=(p,h)=>p.trace.find(x=>x.hub===h&&x.event==='booked')?.leg;
     const route=get(report.network.services,before.service).route;
@@ -61,7 +61,7 @@
       const facts=[intake==null?'Did not reach '+hub:'Entered '+hub+' for processing',
         ready==null?'No dispatch scan':('Ready after '+elapsed(ready-intake)+' at '+hub),decision,
         completed?(p.hub+' · '+(p.end===p.due?'Exactly on deadline':elapsed(p.end-p.due)+(p.end<p.due?' before deadline':' late'))):name[p.status]+' at '+p.hub];
-      return {p,hub,trip:trip?.id,planned:intended?.id,loaded,margin,decision,at,facts,completed};
+      return {p,hub,departAt:intended?.departMs,trip:trip?.id,planned:intended?.id,loaded,margin,decision,at,facts,completed};
     }
     return {id:before.id,service:before.service,route,hub,before:detail(before,base),after:detail(after,plan)};
   }

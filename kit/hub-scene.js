@@ -1,5 +1,5 @@
-/* Cross-dock cutaway. Model units are metres. The scene takes an elapsed
- * stage fraction, not a wall clock. Switching plans never moves the camera.
+/* Cross-dock cutaway. Model units are metres. The scene samples a dock pose
+ * tied to the selected shipment’s trace. Switching plans never moves the camera.
  * The composition illustrates a transfer, not a surveyed building. */
 (function(root,make){
   if(typeof module==='object'&&module.exports)module.exports=make(root);
@@ -361,10 +361,12 @@
     belt(g,2.712,-2.1,1.859,0,true);
     belt(g,-2.179,1.748,4.281,-PI/2,true);
     belt(g,1.462,2.094,4.151,0);
-    for(const s of sides){
-      const y=-2.1+s*.794;
-      box(-3.534,y,.084,.47,.397,.169,blue);
-      box(-3.534,y,1.108,.288,.212,2.178,blue);
+    // A rear cantilever leaves the operator side and tracking view clear.
+    {
+      const s=1,y=-2.1+s*.794;
+      box(-3.534,y,.084,.62,.615,.169,blue);
+      box(-3.534,y,1.17,.362,.321,2.245,blue);
+      box(-3.534,y-.269,2.092,.386,.492,.229,lead);
       box(-3.532,y,1.452,.379,.262,1.142,teal);
       box(-3.528,y-s*.156,1.456,.329,.054,.979,0x74ffda);
       box(-3.535,y+s*.137,1.241,.267,.034,.134,mint);
@@ -408,7 +410,6 @@
       for(let j=0;j<4;j++)parcel(g,x,3.551,.269+j*.339,.536,.595,.329,j);
       for(let i=0;i<7;i++)box(x,3.201,.354+i*.227,.626,.024,.023,zinc);
     }
-    worker(g,-5.193,-3.355,-.724,0xc28963);
     worker(g,-.833,.562,.927,0x86533a,0xfbb544);
     worker(g,2.967,-1.055,2.403,0xd2986c);
     for(const x of [-1.48,.026]){
@@ -431,10 +432,12 @@
     shell(g);sorter(g);truck(g,3.788,2.11,false,true);
     return Float32Array.from(g.a);
   }
-  function offsetOf({stage,progress}){
+  function offsetOf({stage,progress,pose}){
+    if(pose)return pose.truck;
     return stage==='arrival'?1.44*progress:0;
   }
-  function cargoPoint({stage,progress:t,loaded}){
+  function cargoPoint({stage,progress:t,loaded,pose}){
+    if(pose)return [pose.x,-2.11,1.115];
     if(stage==='arrival')return loaded?[5.735+offsetOf({stage,progress:t}),-2.11,1.115]:[2.844,-2.11,1.115];
     if(stage==='gate'){
       if(loaded&&t>.54){
@@ -446,30 +449,92 @@
     if(stage==='sort')return [mix(-6.4,.05,t),-2.11,1.115];
     return [-6.4,mix(4.07,-2.11,t),1.115];
   }
+  // The scanner and operator share the same event fraction, even when seeking.
+  function dockDetail(g,state,x,y,z){
+    const {local,box,tube,disc,upright,tile}=g;
+    const t=state.present!==false&&Number.isFinite(state.scan)?clamp(state.scan):0;
+    const lift=t===1?0:sin(PI*t)**2,skin=0xc28963;
+    // Two fixed lenses on the gate lintel. Only the active signal changes.
+    box(3.424,-3.204,3.071,.213,.476,.119,dark);
+    box(3.424,-3.313,3.139,.173,.16,.088,state.sealed?0xff533c:0x532f30);
+    box(3.424,-3.095,3.139,.173,.16,.088,state.sealed?0x214a45:0x62ffb5);
+    if(t>0&&t<1){
+      // A line of reflected light crosses the top and front labels. Taper
+      // the width at both ends so it never spills off the carton.
+      const u=x-.35*cos(PI*t),w=.042*min(1,lift*6);
+      tile(u,y,z+.262,w,.703,0x87fffa);
+      box(u,y-.365,z,w,.002,.504,0x87fffa);
+    }
+    local(-5.193,-3.355,0,-.724,()=>{
+      disc(0,0,.008,.28,.185,0x879ba8);
+      tube([0,0,.867],[0,0,1.06],.194,blue,10,.175);
+      tube([0,0,.991],[0,.032,1.415],.192,0xd4dc37,10,.216);
+      for(const h of [1.092,1.185])tube([0,.011,h],[0,.014,h+.044],.207,ivory,10,.211);
+      const reach=.351+.121*lift,height=1.179+.195*lift;
+      for(const s of sides){
+        const dx=s*.126,dy=s*.075;
+        box(dx,dy+.04,.067,.124,.276,.112,rubber);
+        tube([dx,dy,.122],[dx,dy+.035,.516],.071,blue,8,.095);
+        tube([dx,dy+.035,.516],[dx*.72,0,.91],.092,dark,8,.119);
+        tube([s*.091,-.169,1.228],[s*.139,-.132,1.407],.032,white,6);
+        // The wrists follow the reader. Solve each elbow with constant
+        // upper arm and forearm lengths and an outward bend direction.
+        const shoulder=[s*.189,.038,1.359],wrist=[s*.126,reach,height];
+        const axis=plus(wrist,shoulder,-1),len=hypot(...axis),dir=unit(axis);
+        const pole=[s*.49,0,-1],bend=unit(plus(pole,dir,-dot(pole,dir)));
+        const along=(.305**2-.29**2+len*len)/(2*len);
+        const elbow=plus(plus(shoulder,dir,along),bend,sqrt(max(0,.305**2-along*along)));
+        tube(shoulder,elbow,.081,blue,8,.064);
+        tube(elbow,wrist,.066,skin,8,.037);
+        tube(wrist,[s*.097,reach+.043,height+.043],.051,rubber,8);
+      }
+      box(0,reach+.055,height+.054,.203,.049,.166,dark);
+      box(0,reach+.029,height+.059,.168,.006,.114,teal);
+      box(-.069*(1-lift),reach+.025,height+.058,.013+.138*lift,.003,.038,mint);
+      upright(0,.025,1.389,.163,.078,skin,10);
+      tube([0,.055,1.494],[0,.028,1.684],.092,skin,10,.126);
+      upright(0,.035,1.644,.04,.16,ivory,12);
+      tube([0,.026,1.677],[0,.026,1.783],.139,white,12,.094);
+    });
+  }
+
   function movingMesh(state,vehicle){
     const g=geometry(),[x,y,z]=cargoPoint(state);
-    // Retractable transfer table fills the space to the trailer bed.
-    if(state.loaded&&state.stage==='gate'&&state.progress>.52){
-      g.box(3.847,-2.11,.792,.696,1.044,.111,zinc);
-    }
-    // An inbound queue trails the selected carton until the merge.
+    dockDetail(g,state,x,y,z);
+    // The plate slides out of the belt housing. Its upper face is flush
+    // with the belt and truck table. A single vehicle stays cut away throughout.
+    const extension=state.pose?.bridge??(state.loaded&&state.stage==='gate'?clamp((state.progress-.44)*10):0);
+    g.box(3.295+.4*extension,-2.11,.792,.696,1.004,.142,zinc);
+    for(const s of sides)g.box(3.295+.4*extension,-2.11+s*.466,.867,.695,.035,.014,yellow);
+    // The inlet queue waits upstream of the merge. These props do not
+    // flicker in or out of existence when the selected box changes stage.
     for(let i=0;i<4;i++){
-      const Y=(state.stage==='inbound'?y:-2.11)+1.15+i*1.203;
+      const Y=state.pose?-1+i*1.201:(state.stage==='inbound'?y:-2.11)+1.15+i*1.203;
       if(Y<4.105)parcel(g,-6.4,Y,.863,.61,.612,.324+i*.033,i);
     }
     if(state.present){
       parcel(g,x,y,z-.252,.749,.703,.504,-1);
       // A locator attached to the carton stays in world space as the camera turns.
-      g.tube([x,y,z+.412],[x,y,z+.743],.012,orange,16,.224);
-      g.upright(x,y,z+.743,.053,.22,ivory,16);
-      g.tube([x,y,z+.796],[x,y,z+.872],.218,orange,16,.144);
-      g.upright(x,y,z+.872,.004,.144,orange,16);
+      g.tube([x,y,z+.365],[x,y,z+.653],.012,orange,16,.224);
+      g.upright(x,y,z+.653,.053,.22,ivory,16);
+      g.tube([x,y,z+.706],[x,y,z+.782],.218,orange,16,.144);
+      g.upright(x,y,z+.782,.004,.144,orange,16);
     }
-    const open=state.loaded&&(state.stage==='arrival'||state.stage==='gate');
-    const body=vehicle[open?1:0],dx=offsetOf(state);
+    const body=vehicle,dx=offsetOf(state);
     const data=new Float32Array(body.length+g.a.length);
     data.set(body);
-    if(dx)for(let i=0;i<body.length;i+=6)data[i]+=dx;
+    if(dx){
+      const turn=dx/.431,c=cos(turn),s=sin(turn);
+      for(let i=0;i<body.length;i+=6){
+        const u=body[i]-3.817,v=body[i+2]+1.055-.429;
+        const axle=u>3.8?5.95:1.66,rx=u-axle;
+        if(rx*rx+v*v<.31*.31&&Math.abs(body[i+1]+2.11)>1.155){
+          data[i]=3.817+axle+rx*c+v*s;
+          data[i+2]=-.626+v*c-rx*s;
+        }
+        data[i]+=dx;
+      }
+    }
     data.set(g.a,body.length);
     return data;
   }
@@ -506,6 +571,7 @@
     }
   }
   const cameras={
+    track:{yaw:-.22,pitch:.486,distance:6.8,target:[0,-2.11,1.13],scale:1.3},
     overview:{yaw:-.295,pitch:.578,distance:23.6,target:[1.515,-.613,-.02],scale:1.577},
     sort:{yaw:-.718,pitch:.503,distance:7.32,target:[-3.514,-1.924,1.148],scale:1.167},
     gate:{yaw:-.673,pitch:.414,distance:8.526,target:[3.121,-2.054,1.141],scale:1.122},
@@ -629,7 +695,7 @@
   let shared;
   function resources(){
     if(shared)return shared;
-    const base=staticMesh(),vehicles=[vehicle(false),vehicle(true)];
+    const base=staticMesh(),vehicles=vehicle(true);
     const baked=new Uint8Array(SW*SH);
     cast(base,baked);return shared={base,vehicles,baked};
   }
@@ -637,7 +703,7 @@
     const {base,vehicles,baked}=resources(),atlas=baked.slice();
     const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,powerPreference:'low-power'});
     let renderer=gl?gpu(gl,base):cpu(canvas.getContext('2d'),base);
-    let settings={...cameras.overview,mag:1},state,part,destroyed=false;
+    let tracking=false,settings={...cameras.overview,mag:1},state,part,destroyed=false;
     const pointers=new Map(),events=[];
     function listen(key,fn,options){
       canvas.addEventListener(key,fn,options);events.push([key,fn,options]);
@@ -649,13 +715,19 @@
       const W=max(1,Math.round(w*dpr)),H=max(1,Math.round(h*dpr));
       if(canvas.width!==W)canvas.width=W;
       if(canvas.height!==H)canvas.height=H;
+      if(tracking&&state.present)settings.target=[cargoPoint(state)[0],-2.11,1.13];
       renderer.render(camera(settings,W,H),part,atlas);
     }
     // A missing event has no known parcel location. Keep the dock visible.
-    function draw({stage='gate',progress=1,loaded=false,variant=false,present=true}={}){
+    function draw({pose=null,stage='gate',progress=1,loaded=false,variant=false,present=true}={}){
       if(destroyed)return;
       const t=Number.isFinite(progress)?clamp(progress):1;
-      if(!state||stage!==state.stage||t!==state.progress||loaded!==state.loaded||present!==state.present){
+      if(pose){
+        const same=state?.pose&&['x','truck','scan','present','sealed','bridge'].every(k=>state.pose[k]===pose[k]);
+        if(same)return state.present?cargoPoint(state):null;
+        state={pose:{...pose},present:pose.present,scan:pose.scan,sealed:pose.sealed};
+        part=movingMesh(state,vehicles);atlas.set(baked);cast(part,atlas);paint();
+      }else if(!state||state.pose||stage!==state.stage||t!==state.progress||loaded!==state.loaded||present!==state.present){
         state={stage,progress:t,loaded,variant,present};part=movingMesh(state,vehicles);
         atlas.set(baked);cast(part,atlas);paint();
       }else paint();
@@ -663,7 +735,7 @@
     }
     function view(key='overview'){
       if(!Object.hasOwn(cameras,key))throw RangeError('Unknown hub camera.');
-      settings={...cameras[key],mag:1};paint();
+      tracking=key==='track';settings={...cameras[key],mag:1};paint();
     }
     function zoom(k){
       if(!(k>0&&Number.isFinite(k)))return;
@@ -706,7 +778,7 @@
       for(const args of events)canvas.removeEventListener?.(...args);
       pointers.clear();part=null;
     }
-    return {draw,view,zoom,turn,destroy,project:p=>project(camera(settings,canvas.clientWidth,canvas.clientHeight),p)};
+    return {draw,refresh:paint,view,zoom,turn,destroy,project:p=>project(camera(settings,canvas.clientWidth,canvas.clientHeight),p)};
   }
   return Object.freeze({create});
 });

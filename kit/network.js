@@ -131,7 +131,7 @@
   }
   const ledger=()=>({offered:0,onTime:0,late:0,noConnection:0,refused:0,unfinished:0,closed:0});
   function settle(dst,status){dst.offered++;dst[status]++;}
-  function run(data,{traceId,keepHub,manifestLeg}={}) {
+  function run(data,{traceId,keepHub,manifestLeg,traceFloor=false}={}) {
     const cfg=normalize(data);
     const cargoMode=cfg.legs.some(l=>limits.some(k=>l[k]!==undefined))||
       cfg.services.some(s=>measures.some(k=>s[k]!==undefined||s.feed?.some(row=>row[k]!==undefined)));
@@ -150,7 +150,7 @@
         const id=parcels.length+1;
         const p={id,service:s.id,kind:input.kind,start:input.at,due:s.due*min,status:null,end:null,hub:null};
         if(cargoMode)for(const k of measures)if((input[k]??s[k])!==undefined)p[k]=input[k]??s[k];
-        if(traceId===id)p.trace=[];
+        if(traceId===id){p.trace=[];if(traceFloor)p.floor=[];}
         parcels.push(p);
         nodes.get(s.route[0]).arrivals.push({p,s,i,step:0,at:input.at});
       }
@@ -180,6 +180,14 @@
         const project={...h.project,volume:active.length,feed:active.map(a=>({at:Math.max(0,a.at-open),kind:a.p.kind,key:a.p.id}))};
         if(keepHub===id)hubProject=project;
         const m=new E.Model(project,{onEvent:e=>{
+          // Local IDs restart at each hub. Capture this original parcel only,
+          // in the same run as the booking decision, on the network clock.
+          if(traceFloor&&e.id&&active[e.id-1].p.floor){
+            const a=active[e.id-1];
+            const stamp={...e,hub:id,at:open+e.at,localId:e.id,id:a.p.id};
+            if(e.launchAt!=null)stamp.launchAt=open+e.launchAt;
+            a.p.floor.push(stamp);
+          }
           if(e.type!=='refuse'&&e.type!=='handoff'&&e.type!=='offer')return;
           const a=active[e.id-1],at=open+e.at;
           if(e.type==='offer'){a.p.trace?.push({event:'intake',at,hub:id,localId:e.id});return;}

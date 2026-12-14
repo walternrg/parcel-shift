@@ -1,11 +1,11 @@
-// A finite comparison of interventions. No clock advances while the report is open.
+// A finite comparison of interventions. Playback samples one shipment independently of the report.
 (function(root){
   'use strict';
   const N=ShiftNetwork,R=ShiftRecovery,A=ShiftIncident,I=ShiftInternational,M=ShiftManifest;
   const {name:state,cash,clock}=A;
   const get=(a,id)=>a.find(x=>x.id===id);
-  const stages=['inbound','sort','gate','arrival'],stageNames=['Intake','Ready','Cutoff','Outcome'];
-  const cameras=['Overview','Low','Sort','Gate'];
+  const stageNames=['Intake','Ready','Cutoff','Outcome'];
+  const cameras=['Overview','Low','Sort','Gate','Track'];
   function create(api){
     const {$,txt,html,on,change,show,disable,press,dialog,close,esc,number,opt,btn,num,sign,numeric,download,readFile,attempt}=api;
     const visual=ShiftHubScene.create($('rcHubCanvas'));
@@ -43,38 +43,133 @@
       choose(goal?.selected.id||r.best.id);
       if(isGeo)mapView(true);
     }
+    const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let clip=null,localTime,at=0,ticket=null,last=null,playing=false,seek=null,part=0;
+    const sideFor=()=>variant?pair.after:pair.before;
+    function halt(){
+      if(ticket!=null)cancelAnimationFrame(ticket);
+      ticket=last=seek=null;part=0;playing=false;
+      txt('rcPlay',clip&&at>=clip.end?'Replay':step===-1?'Resume':'Play path');
+    }
+    function sample(){
+      const frame=clip.sample(at), guided=$('rcRate').value==='guide';
+      visual.draw({pose:frame});
+      txt('rcMoment',localTime.format(new Date(Date.parse(net.start)+frame.at)));
+      const fast=frame.compressed&&guided&&playing;
+      const message=(seek?'Seeking · ':fast?'Wait sped up · ':'')+frame.action;
+      txt('rcNote',message);
+      $('rcScrub').value=String(Math.round(clip.guide.toPosition(at)));
+      $('rcScrub').setAttribute('aria-valuetext',$('rcMoment').textContent+' · '+message);
+      if(step===-1){
+        const remaining=clip.cutoff==null?null:clip.cutoff-at;
+        const changed=remaining!=null&&remaining<=0;
+        txt('rcFact',remaining===null?frame.action:changed?sideFor().decision:
+          A.elapsed(remaining)+' to '+sideFor().planned+' cutoff');
+        $('rcFact').classList.toggle('bad',changed&&!sideFor().loaded);
+      }
+    }
     function draw(){
       if(!active||!pair)return;
       if(isGeo){drawGeo();return;}
-      const side=variant?pair.after:pair.before;
-      // A representative parcel changes position only at explicit milestones.
-      const present=side.at[0]!=null&&(step===0||side.at[1]!=null)&&(step!==2||side.at[2]!=null);
-      visual.draw({present,stage:stages[step],progress:step===0?.4:step===1?.7:1,loaded:side.loaded,variant});
-      txt('rcLocation',pair.hub+'  /  '+hub(pair.hub).name+(present?' · Schematic':' · No parcel at this stage'));
+      const side=sideFor();
+      txt('rcLocation',pair.hub+'  /  '+hub(pair.hub).name+(side.at[0]==null?' · No arrival':' · Schematic'));
       txt('rcParcel','Parcel '+ref(pair.id)+' · '+pair.service+' ↗');
-      txt('rcFact',side.facts[step]);
-      $('rcFact').classList.toggle('bad',step===2?!side.loaded:step===3&&side.p.status!=='onTime');
+      if(step>=0){
+        txt('rcFact',side.facts[step]);
+        $('rcFact').classList.toggle('bad',step===2?!side.loaded:step===3&&side.p.status!=='onTime');
+      }
       press('rcBefore',!variant);press('rcAfter',variant);
       for(let i=0;i<4;i++){
         const node='rcM'+i;
         const local=i===3?side.p.hub:pair.hub;
         const t=side.at[i];
-        html(node,'<span>'+stageNames[i]+' · '+esc(local)+'</span><b>'+esc(clock(net,t,local))+'</b>');
+        const label=stageNames[i]+' · '+local;
+        html(node,'<span>'+esc(label)+'</span><b>'+esc(clock(net,t,local))+'</b>');
         $(node).setAttribute('title',labelTime(t,local));press(node,i===step);
+        disable(node,t==null);
       }
-      txt('rcNote',step===3?'Destination promise · '+labelTime(side.p.due,pair.route.at(-1)):'Local times · Drag to orbit, scroll to zoom');
+      $('rcScrub').max=String(Math.max(1,clip.guide.length));
+      disable('rcScrub',clip.end===clip.start);disable('rcPlay',clip.end===clip.start);
+      sample();
+      if(step===3)txt('rcNote','Final handoff summary · Camera stays at '+pair.hub);
     }
+    function selectClip(){
+      clip=ShiftDock.create(sideFor());
+      localTime=new Intl.DateTimeFormat('en-GB',{timeZone:hub(pair.hub).zone,hourCycle:'h23',
+        hour:'2-digit',minute:'2-digit',second:'2-digit',fractionalSecondDigits:3});
+    }
+    function tick(now){
+      ticket=null;
+      if(!active||isGeo||document.hidden||$('modal').open){halt();return;}
+      const dt=last==null?0:Math.max(0,Math.min(80,now-last));last=now;
+      if(seek){
+        seek.elapsed+=dt;
+        const t=Math.min(1,seek.elapsed/seek.duration);
+        at=clip.guide.toTime(seek.from+(seek.to-seek.from)*t*t*(3-2*t));
+        if(t>=1){
+          step=seek.index;at=clip.marks[step];halt();draw();return;
+        }
+      }else if(playing){
+        if($('rcRate').value==='guide'){
+          part+=dt;at=clip.guide.toTime(part);
+        }else{
+          part+=dt*Number($('rcRate').value);at=Math.min(clip.end,clip.start+Math.round(part));
+        }
+        if(at>=clip.end){
+          halt();step=3;draw();return;
+        }
+      }else return;
+      sample();ticket=requestAnimationFrame(tick);
+    }
+    function jump(index,before=at){
+      halt();
+      const dest=clip.marks[index],from=clip.guide.toPosition(before),to=clip.guide.toPosition(dest);
+      if(reduced||Math.abs(to-from)<80||!active||isGeo){
+        at=dest;step=index;halt();draw();return;
+      }
+      // A manual seek follows the same reversible trajectory as playback.
+      step=-1;at=clip.guide.toTime(from);
+      seek={from,to,index,elapsed:0,duration:Math.min(1800,Math.max(240,Math.abs(to-from)*.16))};
+      draw();ticket=requestAnimationFrame(tick);
+    }
+    function switchSide(after){
+      if(after===variant)return;
+      const elapsed=at-clip.start,index=step;
+      halt();variant=after;selectClip();
+      const sameElapsed=Math.min(clip.end,clip.start+Math.max(0,elapsed));
+      if(index>=0)jump(index,sameElapsed);
+      else {at=sameElapsed;halt();draw();}
+    }
+    function play(){
+      if(playing){halt();sample();return;}
+      halt();
+      if(step===2||at>=clip.end)at=clip.start;
+      step=-1;playing=true;part=$('rcRate').value==='guide'?clip.guide.toPosition(at):at-clip.start;
+      draw();txt('rcPlay','Pause');ticket=requestAnimationFrame(tick);
+    }
+    on('rcPlay',play);
+    on('rcRewind',()=>{halt();step=0;at=clip.start;halt();draw();});
+    $('rcScrub').oninput=()=>{
+      halt();step=-1;at=clip.guide.toTime(Number($('rcScrub').value));halt();draw();
+    };
+    change('rcRate',()=>{
+      part=$('rcRate').value==='guide'?clip.guide.toPosition(at):at-clip.start;last=null;
+    });
+    window.addEventListener('blur',()=>{if(playing||seek)halt();});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||seek))halt();});
+
     function camera(next){
       for(const k of cameras)press('rc'+k,k===next);
       visual.view(next.toLowerCase());draw();
     }
     function mapView(value){
+      if(value)halt();
       isGeo=value;show('rcLocation',!value);
       for(const k of ['rcGeography','rcHubSelect'])show(k,isGeo);
       for(const k of ['rcCam','rcHubCanvas','rcEvidence'])show(k,!isGeo);
       show('rcGlobeCanvas',isGeo&&coords.length>0);show('rcNoMap',isGeo&&!coords.length);
       show('rcOut',!isGeo||coords.length>0);show('rcIn',!isGeo||coords.length>0);
-      press('rcHubView',!isGeo);press('rcGlobeView',isGeo);draw();
+      press('rcHubView',!isGeo);press('rcGlobeView',isGeo);draw();if(!isGeo)visual.refresh();
     }
     function drawGeo(){
       const h=get(plan.result.hubs,picked);
@@ -94,9 +189,9 @@
       disable('rcInspect',!h.arrivals||h.arrivals===h.closed);
     }
     function pickParcel(id){
-      pair=A.explain(report,plan.id,id);
+      halt();pair=A.explain(report,plan.id,id);
       step=2;variant=pair.before.p.status==='onTime'&&pair.after.p.status!=='onTime';
-      draw();
+      selectClip();at=clip.marks[step];halt();draw();
     }
     function choose(id){
       plan=get(report.plans,id);
@@ -125,7 +220,7 @@
       renderServices(rows,'rcServices');
       txt('rcTotals',num(plan.late)+' late · '+num(plan.stranded)+' stranded · '+num(plan.refused)+' refused · '+num(plan.closed)+' closed · '+num(plan.unfinished)+' unfinished');
       pickParcel();
-      if(!isGeo)camera('Overview');
+
     }
     function renderServices(rows,target){
       html(target,table(['Service','Route','Parcels','On time before','On time after','Recovered','New misses',''],rows.map((s,i)=>{
@@ -425,10 +520,10 @@
     function guide(){
       dialog('Recover a connection',
         '<h3>1 · Find the decision</h3><p>Start with a delayed feeder. Compare leaving on time, holding the next departure, adding a trip, or doing both. All four plans process the same parcels at each hub. The suggested plan has the highest positive modeled value within the selected limits. A tie at zero keeps the original schedule.</p>'+
-        '<h3>2 · Inspect a parcel</h3><p>Select a row in Recovery options. Before and After follow the same shipment. Select Intake, Ready, Cutoff or Outcome to inspect a milestone. If a proposal causes a new miss, you see an affected parcel first. Full journey shows times for each local hub.</p>'+
+        '<h3>2 · Inspect a parcel</h3><p>Select a row in Recovery options. Choose Track and Play path to follow one shipment. Guided shortens stationary waits. Use 1× or ½× for continuous time and drag the slider to seek. Before and After compare the same reference. Select Intake, Ready, Cutoff or Outcome to inspect a milestone. If a proposal causes a new miss, you see an affected parcel first. Full journey shows times for each local hub.</p>'+
         '<h3>3 · Check other choices</h3><p>Search each minute of holding time, test different feeder delays, or change costs and priority protection. Service target checks waits with and without an extra trip and finds the least expensive tested plan that meets your required percentage. The Best badge ranks the four configured plans by net benefit. The recommended schedule depends on the assumptions you enter. Save a printable decision brief before leaving the tab.</p>'+
         '<h3>4 · Verify at a real site</h3><p>Use Open data to load an anonymous arrival manifest and compare the original schedule with terminal events. Keep a separate day for evaluation. A better simulated plan does not establish a real-world saving.</p>'+
-        '<h3>Model boundaries</h3><p>The cross-dock is a schematic view of the selected milestone. The globe shows illustrative routes. Neither determines elapsed time. Each hub runs its own queueing model. Delivery means the final modeled hub handoff. Confirm vehicle and crew availability, physical handling, dispatch lead time, customs and last-mile performance separately.</p>'+
+        '<h3>Model boundaries</h3><p>The dock uses the selected parcel’s actual simulated floor and booking events. The belt layout, bridge motion and vehicle pull-away are schematic. Loading is illustrated after the booking cutoff only when the timetable leaves a loading interval. Outcome shows the destination result while the camera stays at the transfer hub. The globe shows illustrative routes. Neither determines elapsed time. Each hub runs its own queueing model. Delivery means the final modeled hub handoff. Confirm vehicle and crew availability, physical handling, dispatch lead time, customs and last-mile performance separately.</p>'+
         btn('rcCheckNow','Check observed outcomes','dark'));
       on('rcCheckNow',fieldCheck);
     }
@@ -436,8 +531,8 @@
     on('rcOut',()=>{(isGeo?geo:visual)?.zoom(.81);});on('rcIn',()=>{(isGeo?geo:visual)?.zoom(1.23);});
     on('rcReset',()=>{if(isGeo)geo?.reset();else camera('Overview');});
     for(const k of cameras)on('rc'+k,()=>camera(k));
-    for(let i=0;i<4;i++)on('rcM'+i,()=>{step=i;camera(['Overview','Sort','Gate','Low'][i]);});
-    on('rcBefore',()=>{variant=false;draw();});on('rcAfter',()=>{variant=true;draw();});
+    for(let i=0;i<4;i++)on('rcM'+i,()=>jump(i));
+    on('rcBefore',()=>switchSide(false));on('rcAfter',()=>switchSide(true));
     on('rcTrace',()=>journey(pair.id));on('rcParcel',()=>journey(pair.id));
     change('rcHubSelect',()=>{picked=$('rcHubSelect').value;drawGeo();geo?.focus(picked);});
     on('rcInspect',()=>attempt(()=>{
@@ -454,12 +549,12 @@
       renderServices(plan.services,'rcAllRows');
     });
     on('rcGuide',guide);on('rcAbout',guide);on('rcOpen',fileMenu);on('rcBench',large);
-    window.addEventListener('resize',()=>{if(active)draw();});
+    window.addEventListener('resize',()=>{if(active){draw();if(!isGeo)visual.refresh();}});
     return {visible(on){
       active=on;
-      if(!active)return;
+      if(!active){halt();return;}
       if(!report)mount(R.run(I.demo(),I.settings()),demoData());
-      else draw();
+      else {draw();visual.refresh();}
     }};
   }
   root.ShiftDesk=Object.freeze({create});

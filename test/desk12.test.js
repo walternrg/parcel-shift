@@ -23,6 +23,8 @@ test('Landing view holds a fixed decision, renders new viewpoints and follows th
   h.click('rcAfter');
   assert.ok(!gate.equals(rendered(h)));
   h.click('rcM3');
+  // A user-requested seek follows the shipment to its final local frame.
+  for(let i=0;i<25;i++)h.frame(80);
   assert.match(t('rcFact'),/44\.6 min before deadline/);
   h.click('rcPlan-hold');
   assert.match(t('rcRisk'),/330 recovered · 193 newly missed/);

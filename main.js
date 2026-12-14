@@ -8,6 +8,7 @@ module.exports=Object.freeze({
   recovery:require('./kit/recovery.js'),
   manifest:require('./kit/manifest.js'),
   international:require('./kit/international.js'),
+  dock:require('./kit/dock.js'),
   incident:require('./kit/incident.js'),
   fulfillment:require('./kit/fulfillment.js'),
   actuals:require('./kit/actuals.js'),

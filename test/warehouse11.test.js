@@ -18,7 +18,10 @@ test('the fulfillment entry renders the timed picking floor and leaves both cloc
   const pixels=h.pixels().data.slice();
   h.frame(0);h.frame(210);
   assert.equal(text(h,'whClock'),'00:25:25');
-  h.click('whPlay');h.frame(0);h.frame(210);
+  assert.equal(h.el('whSpeed').value,'1');
+  h.change('whSpeed','5');h.click('whPlay');h.frame(0);
+  for(let i=0;i<3;i++)h.frame(70);
+  assert.equal(+h.el('whTime').value,1526550);
   assert.equal(text(h,'whClock'),'00:25:26');
   assert.notDeepEqual(pixels,h.pixels().data);
   h.click('whTop');assert.match(text(h,'whHint'),/pan/);

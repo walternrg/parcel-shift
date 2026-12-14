@@ -150,7 +150,7 @@
       c, id:c.id, process:c.type === 'process', stopped:false, done:0, peak:0,
       incoming:0, queue:new FIFO(), jobs:new Set(), ready:new Set(), waitingForSpace:new Set(),
       edges:new Map(), rules:{}, serviceKey:hash('duration/' + c.id), routeKey:hash('branch/' + c.id),
-      started:0, waitMs:0, changed:0, busyMs:0, blockedMs:0, pausedMs:0
+      displaySlots:0, started:0, waitMs:0, changed:0, busyMs:0, blockedMs:0, pausedMs:0
     };
   }
   function prepare(s) {
@@ -333,6 +333,10 @@
       p.arrived = this.now;
       this._event('arrive',s,p,{from:edge.path.from});
       if (s.process) {
+        const inlet=edge.path.points.at(-2);
+        p.lip=edge.path.distance===1?.21:2/3;
+        p.inX=inlet.x-s.c.x;
+        p.inY=inlet.y-s.c.y;
         s.queue.push(p);
         this._start(s);
       } else {
@@ -356,7 +360,14 @@
         const p = s.queue.shift();
         const u = fraction(this.config.seed,p.key ?? p.id,s.serviceKey);
         const duration = Math.round(s.c.seconds*1000*(1+(2*u-1)*s.c.variation/100));
-        const job = {p,s,duration,left:duration,ticket:null,edge:null};
+        const job = {p,s,duration,left:duration,ticket:null,edge:null,startedAt:this.now,sequence:s.started};
+        // Stable, illustrative bench indices. These never feed back into
+        // routing, staffing or the order in which events are processed.
+        if(s.c.servers>1){
+          const free=~s.displaySlots;
+          job.bench=free?31-Math.clz32(free&-free):32;
+          if(job.bench<32)s.displaySlots|=1<<job.bench;
+        }
         s.jobs.add(job);
         s.started++;
         s.waitMs += this.now-p.arrived;
@@ -390,6 +401,7 @@
 
     _release(job) {
       const {s,p,edge} = job;
+      if(job.bench<32)s.displaySlots&=~(1<<job.bench);
       this._ship(s,p,edge);
       this._start(s);
       // One open slot may free an arbitrarily long chain of upstream
@@ -501,17 +513,44 @@
     }
 
     view() {
-      const parcels = [];
-      for (const trip of this._inFlight.values()) {
+      // Renderer-only timing. Keep the public compact samples and the event
+      // journal unchanged. Delays, gestures and transfers share this snapshot.
+      const parcels=[],active=[],trips=[],jobs=[],queue=[];
+      for(const trip of this._inFlight.values()){
+        const {path}=trip.edge;
+        const from=this._stations.get(path.from),to=trip.edge.to;
+        const progress=metres(trip,this.now);
         parcels.push(position(trip,this.now));
-        if (parcels.length === 250) break;
+        trips.push({
+          id:trip.p.id,from:path.from,to:path.to,
+          lip:path.distance===1?.21:2/3,inX:path.points.at(-2).x-to.c.x,inY:path.points.at(-2).y-to.c.y,
+          entry:!from.process,exit:!to.process,
+          moved:Math.max(0,progress),remaining:path.distance-progress,
+          stagedMs:trip.booked===undefined?0:Math.min(this.now-trip.booked,Math.max(0,trip.start-this.now))
+        });
+        if(parcels.length===250)break;
       }
-      const active = [];
-      for (const s of this._stations.values()) {
-        const job = s.jobs.values().next().value || s.ready.values().next().value;
-        if (job) active.push({station:s.id, id:job.p.id, kind:job.p.kind});
+      for(const s of this._stations.values()){
+        const job=s.jobs.values().next().value||s.ready.values().next().value;
+        if(job)active.push({station:s.id,id:job.p.id,kind:job.p.kind});
+        const sample=(j,blocked)=>{
+          const left=blocked?0:s.stopped?j.left:j.ticket.at-this.now;
+          jobs.push({
+            id:j.p.id,kind:j.p.kind,station:s.id,blocked,lip:j.p.lip,inX:j.p.inX,inY:j.p.inY,
+            duration:j.duration,workedMs:j.duration-left,
+            waitedMs:j.startedAt-j.p.arrived,slot:j.sequence%6,bench:j.bench||0
+          });
+        };
+        for(const j of s.jobs)sample(j,false);
+        for(const j of s.ready)sample(j,true);
+        // FIFO sequence survives a dequeue. A waiting parcel must not jump
+        // to a new cart slot merely because its predecessor started work.
+        for(let i=0;i<Math.min(6,s.queue.length);i++){
+          const p=s.queue.rows[s.queue.pos+i];
+          queue.push({id:p.id,kind:p.kind,station:s.id,lip:p.lip,inX:p.inX,inY:p.inY,waitedMs:this.now-p.arrived,slot:(s.started+i)%6});
+        }
       }
-      return {config:this.config,plan:this.plan,...this.summary(),parcels,active};
+      return {config:this.config,plan:this.plan,...this.summary(),parcels,active,motion:{trips,jobs,queue}};
     }
 
     trace(id) {

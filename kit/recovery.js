@@ -164,11 +164,11 @@
     assert(plan&&ids.includes(id),'Select keep, hold, extra or both.');
     return plan;
   }
-  function trace(report,id,parcelId){
+  function trace(report,id,parcelId,{traceFloor=false}={}){
     const plan=select(report,id);
     assert(Number.isInteger(parcelId)&&parcelId>=1&&parcelId<=plan.offered,
       'Select an original parcel number from the network.');
-    const path=network=>N.run(network,{traceId:parcelId}).parcels[parcelId-1];
+    const path=network=>N.run(network,{traceId:parcelId,traceFloor}).parcels[parcelId-1];
     const before=path(report.network),after=path(plan.network);
     same(before,after);
     return {before,after};

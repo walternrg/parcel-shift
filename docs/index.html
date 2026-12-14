@@ -413,11 +413,38 @@ dialog.roomy input[type=range]{accent-color:#00786d}
  .rcGoalEdits label{flex:1 0 50%}
  .rcGoalEdits button{flex:1 0 25%}
 }
+
+/* Exact time and the playhead share the same row as the speed control. */
+.rcTransport{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.rcTransport button,.rcTransport select{height:31px;font-size:12px;padding:0 9px}
+#rcPlay{min-width:76px}
+#rcRewind{font-size:18px;padding:0 7px;border-color:transparent}
+#rcMoment{font:600 12px ui-monospace,Menlo,monospace;color:#163c4d}
+#rcScrub{flex:1;min-width:52px;height:22px;padding:0;margin:0;cursor:pointer;accent-color:#087869}
+#rcStage{height:clamp(309px,min(40vw,calc(100svh - 465px)),735px)}
+#rcNote{overflow-wrap:anywhere}
+.rcFoot{min-height:27px}
+@media(max-width:1050px){
+ .rcTransport{gap:5px}
+ .rcToolbar .compact button{padding-inline:5px}
+ .rcToolbar{flex-wrap:wrap}
+}
+@media(max-width:860px){#rcStage{height:clamp(278px,53vw,420px)}}
+@media(max-width:590px){
+ #rcCam{flex-basis:100%}
+ .rcTransport{display:grid;grid-template-columns:auto auto 1fr auto;row-gap:3px;margin-bottom:5px}
+ .rcTransport button,.rcTransport select{padding-inline:7px}
+ #rcScrub{grid-column:1/-1;grid-row:2;width:100%}
+ #rcMoment{text-align:center}
+ #rcStage{height:clamp(252px,72vw,342px)}
+ .rcFoot{font-size:10px}
+}
+
 </style>
 </head>
 <body>
 <header><div class="wrap line">
-  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.12</small></div>
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.13</small></div>
   <nav class="line seg" aria-label="Workspaces"><button id="rcTab">Recovery</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
   <div class="line" id="rcLinks" hidden><button id="rcGuide" class="plain">Guide</button><button id="rcOpen">Open data</button></div>
   <div class="line" id="parcelLinks"><button id="guide" class="plain">Guide</button><button id="files">Open / save</button></div>
@@ -440,7 +467,7 @@ dialog.roomy input[type=range]{accent-color:#00786d}
     <section class="card rcModel">
       <div class="line rcToolbar">
         <div class="line seg"><button id="rcHubView" aria-pressed="true">3D hub</button><button id="rcGlobeView">Global routes</button></div>
-        <div id="rcCam" class="line compact"><button id="rcOverview" aria-pressed="true">Overview</button><button id="rcLow">Floor</button><button id="rcSort">Sorter</button><button id="rcGate">Gate</button></div>
+        <div id="rcCam" class="line compact"><button id="rcOverview" aria-pressed="true">Overview</button><button id="rcLow">Floor</button><button id="rcSort">Sorter</button><button id="rcGate">Gate</button><button id="rcTrack" title="Move the camera with this parcel">Track</button></div>
         <select id="rcHubSelect" aria-label="Focus a hub" hidden></select>
       </div>
       <div id="rcStage">
@@ -450,6 +477,15 @@ dialog.roomy input[type=range]{accent-color:#00786d}
         <div class="line compact rcZoom"><button id="rcOut" aria-label="Zoom out">−</button><button id="rcIn" aria-label="Zoom in">+</button><button id="rcReset">Fit</button></div>
       </div>
       <div id="rcEvidence">
+        <div class="rcTransport">
+          <button id="rcPlay" class="dark">Play path</button>
+          <button id="rcRewind" aria-label="Return to intake" title="Return to intake">↶</button>
+          <input id="rcScrub" type="range" aria-label="Seek along the parcel path" min="0" max="1" step="1" value="0">
+          <time id="rcMoment" title="Time at the displayed hub"></time>
+          <select id="rcRate" title="Guided shortens stationary waits. Choose 1× for real time." aria-label="Transfer playback speed">
+            <option value="guide" selected>Guided</option><option value="0.5">½×</option><option value="1">1×</option><option value="2">2×</option>
+          </select>
+        </div>
         <div class="line rcCaption"><div><button id="rcParcel" class="link">Shipment</button><strong id="rcFact"></strong></div>
           <div class="line seg"><button id="rcBefore" aria-pressed="true">Before</button><button id="rcAfter">After</button></div>
         </div>
@@ -499,7 +535,7 @@ dialog.roomy input[type=range]{accent-color:#00786d}
       <div class="viewport"><canvas width="960" height="590" tabindex="0" id="pickWorld" aria-label="Pick and pack floor. Drag to rotate, scroll to zoom, select a shelf or picker. Use Orders and stock for a list."></canvas></div>
       <div class="line hint"><span id="whHint">Drag to rotate · Select a shelf or picker</span><div class="line compact"><button id="whMinus" aria-label="Zoom out">−</button><button id="whPlus" aria-label="Zoom in">+</button><button id="whResetView">Fit</button></div></div>
       <div class="whControls">
-        <div class="line controls"><button id="whPlay" class="dark">Pause</button><strong id="whClock">00:00:00</strong><select id="whSpeed" aria-label="Fulfillment simulation speed"><option value="0.5">½×</option><option value="1">1×</option><option value="5" selected>5×</option><option value="30">30×</option><option value="120">120×</option><option value="600">600×</option></select><button id="whStep">+1 min</button><button id="whNext">+15 min</button><button id="whFinish">Finish</button><button id="whReset" class="plain">Reset</button></div>
+        <div class="line controls"><button id="whPlay" class="dark">Pause</button><strong id="whClock">00:00:00</strong><select id="whSpeed" aria-label="Fulfillment simulation speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="5">5×</option><option value="30">30×</option><option value="120">120×</option><option value="600">600×</option></select><button id="whStep">+1 min</button><button id="whNext">+15 min</button><button id="whFinish">Finish</button><button id="whReset" class="plain">Reset</button></div>
         <div class="line timeline"><span>Start</span><input type="range" id="whTime" min="0" step="1" value="0" aria-label="Time in shift"><span id="whEnd"></span></div>
       </div>
     </section>
@@ -1731,7 +1767,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       c, id:c.id, process:c.type === 'process', stopped:false, done:0, peak:0,
       incoming:0, queue:new FIFO(), jobs:new Set(), ready:new Set(), waitingForSpace:new Set(),
       edges:new Map(), rules:{}, serviceKey:hash('duration/' + c.id), routeKey:hash('branch/' + c.id),
-      started:0, waitMs:0, changed:0, busyMs:0, blockedMs:0, pausedMs:0
+      displaySlots:0, started:0, waitMs:0, changed:0, busyMs:0, blockedMs:0, pausedMs:0
     };
   }
   function prepare(s) {
@@ -1914,6 +1950,10 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       p.arrived = this.now;
       this._event('arrive',s,p,{from:edge.path.from});
       if (s.process) {
+        const inlet=edge.path.points.at(-2);
+        p.lip=edge.path.distance===1?.21:2/3;
+        p.inX=inlet.x-s.c.x;
+        p.inY=inlet.y-s.c.y;
         s.queue.push(p);
         this._start(s);
       } else {
@@ -1937,7 +1977,14 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         const p = s.queue.shift();
         const u = fraction(this.config.seed,p.key ?? p.id,s.serviceKey);
         const duration = Math.round(s.c.seconds*1000*(1+(2*u-1)*s.c.variation/100));
-        const job = {p,s,duration,left:duration,ticket:null,edge:null};
+        const job = {p,s,duration,left:duration,ticket:null,edge:null,startedAt:this.now,sequence:s.started};
+        // Stable, illustrative bench indices. These never feed back into
+        // routing, staffing or the order in which events are processed.
+        if(s.c.servers>1){
+          const free=~s.displaySlots;
+          job.bench=free?31-Math.clz32(free&-free):32;
+          if(job.bench<32)s.displaySlots|=1<<job.bench;
+        }
         s.jobs.add(job);
         s.started++;
         s.waitMs += this.now-p.arrived;
@@ -1971,6 +2018,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
 
     _release(job) {
       const {s,p,edge} = job;
+      if(job.bench<32)s.displaySlots&=~(1<<job.bench);
       this._ship(s,p,edge);
       this._start(s);
       // One open slot may free an arbitrarily long chain of upstream
@@ -2082,17 +2130,44 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     }
 
     view() {
-      const parcels = [];
-      for (const trip of this._inFlight.values()) {
+      // Renderer-only timing. Keep the public compact samples and the event
+      // journal unchanged. Delays, gestures and transfers share this snapshot.
+      const parcels=[],active=[],trips=[],jobs=[],queue=[];
+      for(const trip of this._inFlight.values()){
+        const {path}=trip.edge;
+        const from=this._stations.get(path.from),to=trip.edge.to;
+        const progress=metres(trip,this.now);
         parcels.push(position(trip,this.now));
-        if (parcels.length === 250) break;
+        trips.push({
+          id:trip.p.id,from:path.from,to:path.to,
+          lip:path.distance===1?.21:2/3,inX:path.points.at(-2).x-to.c.x,inY:path.points.at(-2).y-to.c.y,
+          entry:!from.process,exit:!to.process,
+          moved:Math.max(0,progress),remaining:path.distance-progress,
+          stagedMs:trip.booked===undefined?0:Math.min(this.now-trip.booked,Math.max(0,trip.start-this.now))
+        });
+        if(parcels.length===250)break;
       }
-      const active = [];
-      for (const s of this._stations.values()) {
-        const job = s.jobs.values().next().value || s.ready.values().next().value;
-        if (job) active.push({station:s.id, id:job.p.id, kind:job.p.kind});
+      for(const s of this._stations.values()){
+        const job=s.jobs.values().next().value||s.ready.values().next().value;
+        if(job)active.push({station:s.id,id:job.p.id,kind:job.p.kind});
+        const sample=(j,blocked)=>{
+          const left=blocked?0:s.stopped?j.left:j.ticket.at-this.now;
+          jobs.push({
+            id:j.p.id,kind:j.p.kind,station:s.id,blocked,lip:j.p.lip,inX:j.p.inX,inY:j.p.inY,
+            duration:j.duration,workedMs:j.duration-left,
+            waitedMs:j.startedAt-j.p.arrived,slot:j.sequence%6,bench:j.bench||0
+          });
+        };
+        for(const j of s.jobs)sample(j,false);
+        for(const j of s.ready)sample(j,true);
+        // FIFO sequence survives a dequeue. A waiting parcel must not jump
+        // to a new cart slot merely because its predecessor started work.
+        for(let i=0;i<Math.min(6,s.queue.length);i++){
+          const p=s.queue.rows[s.queue.pos+i];
+          queue.push({id:p.id,kind:p.kind,station:s.id,lip:p.lip,inX:p.inX,inY:p.inY,waitedMs:this.now-p.arrived,slot:(s.started+i)%6});
+        }
       }
-      return {config:this.config,plan:this.plan,...this.summary(),parcels,active};
+      return {config:this.config,plan:this.plan,...this.summary(),parcels,active,motion:{trips,jobs,queue}};
     }
 
     trace(id) {
@@ -3776,7 +3851,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   }
   const ledger=()=>({offered:0,onTime:0,late:0,noConnection:0,refused:0,unfinished:0,closed:0});
   function settle(dst,status){dst.offered++;dst[status]++;}
-  function run(data,{traceId,keepHub,manifestLeg}={}) {
+  function run(data,{traceId,keepHub,manifestLeg,traceFloor=false}={}) {
     const cfg=normalize(data);
     const cargoMode=cfg.legs.some(l=>limits.some(k=>l[k]!==undefined))||
       cfg.services.some(s=>measures.some(k=>s[k]!==undefined||s.feed?.some(row=>row[k]!==undefined)));
@@ -3795,7 +3870,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         const id=parcels.length+1;
         const p={id,service:s.id,kind:input.kind,start:input.at,due:s.due*min,status:null,end:null,hub:null};
         if(cargoMode)for(const k of measures)if((input[k]??s[k])!==undefined)p[k]=input[k]??s[k];
-        if(traceId===id)p.trace=[];
+        if(traceId===id){p.trace=[];if(traceFloor)p.floor=[];}
         parcels.push(p);
         nodes.get(s.route[0]).arrivals.push({p,s,i,step:0,at:input.at});
       }
@@ -3825,6 +3900,14 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         const project={...h.project,volume:active.length,feed:active.map(a=>({at:Math.max(0,a.at-open),kind:a.p.kind,key:a.p.id}))};
         if(keepHub===id)hubProject=project;
         const m=new E.Model(project,{onEvent:e=>{
+          // Local IDs restart at each hub. Capture this original parcel only,
+          // in the same run as the booking decision, on the network clock.
+          if(traceFloor&&e.id&&active[e.id-1].p.floor){
+            const a=active[e.id-1];
+            const stamp={...e,hub:id,at:open+e.at,localId:e.id,id:a.p.id};
+            if(e.launchAt!=null)stamp.launchAt=open+e.launchAt;
+            a.p.floor.push(stamp);
+          }
           if(e.type!=='refuse'&&e.type!=='handoff'&&e.type!=='offer')return;
           const a=active[e.id-1],at=open+e.at;
           if(e.type==='offer'){a.p.trace?.push({event:'intake',at,hub:id,localId:e.id});return;}
@@ -4866,33 +4949,6 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     });
   }
 
-  function rack(accent) {
-    shade(.946,.9);
-    for(const s of signs) {
-      for(const f of signs) {
-        const x=s*.446,y=f*.414;
-        box(x,y,.085,.081,.079,.106,metal);
-        rod([x-.037,y,.063],[x+.037,y,.063],.062,dark);
-        box(x,y,1.31,.065,.063,2.406,navy);
-        box(x,y,.302,.071,.074,.246,yellow);
-        box(x,y,2.509,.078,.077,.066,light);
-      }
-      box(s*.447,0,2.48,.067,.894,.061,accent);
-      rod([s*.441,.418,.207],[-s*.441,.418,2.463],.018,steel,.018,5);
-    }
-    for(const z of [.2,.78,1.36,1.94]) {
-      box(0,0,z-.034,.957,.899,.065,metal);
-      box(0,-.461,z-.038,.97,.033,.068,accent);
-      box(-.279,-.483,z-.035,.13,.012,.038,paint);
-      for(const s of signs) {
-        box(.465*s,0,z-.031,.043,.921,.081,accent);
-        box(.449*s,.413,z+.121,.081,.079,.042,metal);
-      }
-    }
-    box(0,.418,2.48,.948,.088,.131,accent);
-    box(0,.367,2.476,.554,.011,.054,green);
-    for(let k=0;k<3;k++)tile(.029*k+.236,.414,2.549,.013,.056,paint);
-  }
   function stand(accent) {
     shade(.907,.895);
     for(const s of signs) {
@@ -4914,11 +4970,13 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         tile(s*.334,f*.339,.902,.086,.022,paint);
         tile(s*.366,f*.31,.902,.022,.065,paint);
       }
-      box(.449*s,.127,1.207,.081,.128,.798,navy);
-      box(.449*s,.124,.973,.095,.147,.144,accent);
-      box(.449*s,.122,1.266,.086,.099,.411,dark);
-      box(.404*s,.124,1.266,.013,.043,.376,'#a9efe6!');
-      box(.439*s,.051,1.282,.027,.018,.244,metal);
+      // Corner posts and cantilever leave both axes of the line open.
+      box(.449*s,.412,1.207,.081,.128,.798,navy);
+      box(.449*s,.409,.973,.095,.126,.144,accent);
+      box(.449*s,.407,1.266,.086,.099,.411,dark);
+      box(.404*s,.409,1.266,.013,.043,.376,'#a9efe6!');
+      box(.439*s,.339,1.282,.027,.018,.244,metal);
+      box(.449*s,.267,1.578,.085,.377,.074,navy);
     }
     box(0,.116,1.664,.986,.364,.17,dark);
     box(0,.113,1.765,.989,.361,.057,accent);
@@ -4931,35 +4989,12 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     rod([0,.109,1.458],[0,.109,1.533],.066,coal,.076,12);
     rod([0,.109,1.445],[0,.109,1.46],.044,green,.044,12);
     box(0,-.076,1.667,.662,.035,.045,'#a9e1ef!');
-    // Recessed rear terminal keeps the handoff aperture clear.
-    box(-.319,.428,1.104,.064,.059,.51,navy);
-    box(-.251,.419,1.278,.354,.068,.222,dark);
-    box(-.251,.379,1.278,.32,.015,.192,'#0b3344!');
-    for(let k=0;k<3;k++)box(-.298,.368,1.32-k*.044,.153-k*.021,.012,.017,k?light:green);
+    // The monitor sits above the tallest visual carton.
+    box(-.363,.419,1.55,.199,.068,.222,dark);
+    box(-.363,.379,1.55,.176,.015,.192,'#0b3344!');
+    for(let k=0;k<3;k++)box(-.374,.368,1.599-k*.044,.131-k*.021,.012,.017,k?light:green);
     box(.35,.225,1.824,.084,.081,.076,navy);
     box(.35,.225,1.897,.071,.073,.076,green);
-  }
-  function outlet(accent) {
-    stand(accent);
-    for(let k=0;k<11;k++) {
-      const y=(k-5)*.089;
-      rod([-.418,y,.858],[.418,y,.858],.042,k%2 ? light : '#a6bac4',.042,10);
-    }
-    for(const s of signs) {
-      box(s*.447,0,.823,.093,.987,.157,navy);
-      box(s*.448,0,.902,.095,.98,.052,accent);
-      for(const f of signs)box(s*.448,f*.419,.923,.099,.134,.077,yellow);
-      box(s*.446,.006,.947,.067,.472,.039,metal);
-      box(s*.443,-.291,.935,.061,.099,.023,green);
-      box(s*.479,.169,.747,.032,.188,.085,steel);
-    }
-    for(const base of [-.36,0]) for(const s of signs)for(let j=0;j<3;j++) {
-      tile(s*(.194-j*.081),base+.089*j,.902,.119,.036,accent);
-    }
-    // Drive motor and ribbed gearbox below the roller bed.
-    rod([-.422,.056,.571],[-.083,.056,.571],.094,navy,.094,10);
-    for(let i=0;i<4;i++)box(-.372+.046*i,.056,.577,.021,.174,.158,steel);
-    box(-.143,.054,.629,.117,.179,.201,metal);
   }
   const timber = ['#c88b50','#dda661','#ce9457','#e4aa68','#d89d5e'];
   function pallet(variant) {
@@ -5046,42 +5081,28 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     for(const s of signs){
       tile(s*.306,.196,.904,.076,.018,paint);
       tile(s*.34,.16,.904,.018,.09,paint);
-      box(.452*s,.354,1.136,.054,.061,.528,navy);
-      box(.452*s,.354,1.317,.069,.083,.096,accent);
+      box(.452*s,.401,1.204,.054,.061,.655,navy);
+      box(.452*s,.401,1.374,.069,.083,.096,accent);
     }
-    box(0,.357,1.397,.976,.109,.079,navy);
-    box(0,.35,1.352,.743,.128,.035,'#feffce!');
-    box(-.242,.34,1.082,.336,.065,.246,dark);
-    box(-.242,.301,1.082,.304,.02,.208,'#14425a');
-    for(let j=0;j<3;j++)box(-.244,.282,1.126-j*.044,.219-j*.032,.029,.013,j?white:green);
-    box(.354,.172,.956,.106,.214,.094,coal);
-    box(.354,.199,1.01,.075,.082,.036,white);
+    box(0,.401,1.536,.976,.109,.079,navy);
+    box(0,.389,1.495,.743,.128,.035,'#feffce!');
+    box(-.242,.389,1.561,.336,.065,.246,dark);
+    box(-.242,.35,1.561,.304,.02,.208,'#14425a');
+    for(let j=0;j<3;j++)box(-.244,.331,1.605-j*.044,.219-j*.032,.029,.013,j?white:green);
+    box(.403,.401,.956,.106,.119,.094,coal);
+    box(.403,.401,1.01,.075,.082,.036,white);
     box(.419,-.346,1.181,.056,.056,.616,navy);
     box(.419,-.346,1.492,.109,.11,.128,dark);
   }
 
   function simpleUnit(it,accent,detail){
-    if(it.type==='source'){
-      for(const s of signs)box(s*.416,.36,1.236,.087,.08,2.34,navy);
-      for(let i=0;i<4;i++) {
-        const z=.166+.58*i;
-        box(0,0,z,.94,.95,.067,metal);
-        box(0,-.46,z,.94,.054,.069,accent);
-      }
-      box(0,.359,2.415,.94,.129,.089,accent);
-      return;
-    }
     if(detail){
       for(const f of signs)for(const s of signs)box(s*.39,.399*f,.39,.091,.091,.78,metal);
       box(0,0,.737,.975,.94,.109,navy);
     }else box(0,0,.398,.918,.901,.796,navy);
     box(0,0,.85,.974,.948,.1,accent);
-    if(it.type==='sink'){
-      if(detail)for(let i=0;i<9;i++)box(0,(i-4)*.098,.897,.764,.073,.047,light);
-    }else if(it.machine){
-      for(const s of signs)box(.439*s,0,1.291,.088,.112,.782,navy);
-      box(0,0,1.685,.96,.276,.119,accent);
-    }else box(0,.413,1.134,.95,.078,.451,navy);
+    for(const s of signs)box(.439*s,.406,1.291,.088,.112,.782,navy);
+    box(0,.394,1.685,.96,.172,.119,accent);
   }
 
   function block(o,i,detail){
@@ -5179,7 +5200,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     for(const p of plan?.paths||[])for(const q of p.points)used.add(key(q.x,q.y));
     for(const o of config.obstacles||[])for(let y=o.y;y<o.y+o.h;y++)
       for(let x=o.x;x<o.x+o.w;x++)occupied.add(key(x,y));
-    const dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+    const dirs=[[0,-1],[1,0],[0,1],[-1,0],[-1,-1],[1,-1],[-1,1],[1,1]];
     function free(it,order){
       for(const i of order){
         const [dx,dy]=dirs[i],x=it.x+dx,y=it.y+dy,k=key(x,y);
@@ -5191,7 +5212,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     }
     const stations=config.stations.map((it,index)=>{
       const site={...it,index,x:it.x-r.x,y:it.y-r.y,angle:0,worker:false,accent:color(it)+'!'};
-      if(it.type!=='process'||it.machine||detail<1)return site;
+      if(it.type!=='process'||it.machine)return site;
       const chosen=free(it,[0,1,3,2]);
       if(chosen){
         site.angle=chosen.i*pi/2;
@@ -5201,10 +5222,18 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     });
     // Assign representative queue carts only after all staff positions.
     // They must never spill into a live aisle, wall, workstation or worker.
-    if(detail)for(const site of stations){
+    for(const site of stations){
       if(site.type!=='process')continue;
-      const spot=free(config.stations[site.index],[3,1,2,0]);
+      const spot=free(config.stations[site.index],site.machine?[3,1,2,0,4,5,6,7]:[3,1,2,0]);
       if(spot)site.cart={x:spot.x-r.x,y:spot.y-r.y,angle:spot.i*pi/2};
+    }
+    // A second bank holds the next three FIFO positions. Allocate it only
+    // after each station has had a chance to claim its primary shelf.
+    for(const site of stations){
+      if(!site.cart||site.capacity<=4)continue;
+      const source=config.stations[site.index];
+      const spot=free(source,[3,1,2,0,4,5,6,7]);
+      if(spot)site.reserve={x:spot.x-r.x,y:spot.y-r.y};
     }
     return {obstacles,stations};
   }
@@ -5256,6 +5285,11 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     floor(r,edit,detail);
     walls(r,back,side,detail);
     if(paths!==false)routes(view,r,detail,selected,options.traffic);
+    if(!edit&&!options.traffic)belts(view,r,detail,selected,paths!==false);
+    for(const it of items.stations)if(it.cart)span(spans,it.id,()=>{
+      bufferCart(it,detail);
+      if(it.reserve)bufferCart({...it,cart:it.reserve},detail);
+    });
     const status=invalid?red:dragging?green:amber;
     const lots=items.obstacles.reduce((n,o)=>n+o.h*o.w,0);
     for(const o of items.obstacles)span(spans,o.id,()=>at(o.x,o.y,0,()=>{
@@ -5263,10 +5297,9 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       if(o.id===selected)surround(o,status);
     }));
     for(const it of items.stations)span(spans,it.id,()=>at(it.x,it.y,it.angle,()=>{
-      if(detail>1){
-        if(it.type==='source')rack(it.accent);
-        else if(it.type==='sink')outlet(it.accent);
-        else if(it.machine)scanner(it.accent);
+      if(it.type!=='process')port(it,detail);
+      else if(detail>1){
+        if(it.machine)scanner(it.accent);
         else table(it.accent);
       }else simpleUnit(it,it.accent,detail);
       if(it.id===selected)surround(it,status);
@@ -5327,7 +5360,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     const accent=site.accent,vest='#d6ee44',boots='#1b2c3a';
     const clothes='#294052',skin=site.index%2?'#a66846':'#d8996d';
     const fraction=job.working?clamp(job.progress||0):0;
-    const reach=job.working?.62+.38*smooth(fraction/.095)*smooth((1-fraction)/.095):0;
+    const reach=job.working?job.reach:0;
     const feet=[{y:.056,z:0},{y:-.056,z:0}];
     const hip=.935-.48*Math.max(...feet.map(p=>p.y*p.y))-.102*reach;
     const sway=(feet[0].y-feet[1].y)*.023;
@@ -5397,65 +5430,179 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       tile(0,0,z+body.height+.01,.105,body.width,kind==='flag'?amber:paint);
     }
   }
-  // A waiting count is distinct from units that are still travelling or
-  // already in service. Show up to six queued items in a wheeled roll cage.
-  function bufferCart(it,count,detail){
-    const {x,y,angle}=it.cart;
+  // Waiting hardware is part of the room. Only the parcels move.
+  function bufferCart(it,detail){
+    const {x,y}=it.cart;
     at(x,y,0,()=>{
-      shade(.894,.66);
-      at(0,0,angle,()=>tile(0,.438,.018,.17,.282,it.accent));
-      for(const s of signs){
-        for(const f of signs){
-          box(s*.36,f*.218,.091,.077,.116,.16,dark);
-          box(s*.429,f*.266,.751,.041,.043,1.216,steel);
-        }
-        box(s*.43,0,1.345,.038,.562,.043,it.accent);
-        if(detail>1)for(let i=0;i<3;i++)box(s*.43,(i-1)*.134,.763,.017,.018,1.113,metal);
-        box(0,s*.274,.176,.898,.055,.093,it.accent);
+      shade(.82,.74);
+      for(const s of signs)for(const f of signs){
+        box(s*.344,f*.29,.104,.077,.116,.16,dark);
+        box(s*.366,f*.32,.98,.041,.042,1.65,steel);
+        if(detail>1)box(s*.368,f*.322,1.71,.045,.046,.138,it.accent);
       }
-      box(0,0,.178,.887,.533,.076,coal);
-      box(0,.266,1.345,.844,.044,.045,steel);
-      for(let i=0;i<Math.min(count,6);i++){
-        const left=(i%2?1:-1)*.202,z=.376+.322*(i>>1);
-        box(left,0,z,.389,.466,.317,kraft[(i+it.index)%5]);
-        tile(left,0,z+.161,.05,.458,'#f9ca88');
-        box(left,-.234,z+.115,.05,.012,.082,'#efb575');
-        box(left-.112,-.235,z+.044,.083,.013,.098,paint);
-        if(detail>1)box(left-.112,-.244,z+.038,.056,.009,.025,coal);
+      for(const z of [.28,.902,1.524]){
+        box(0,0,z-.037,.755,.677,.07,navy);
+        box(0,0,z-.009,.75,.672,.018,metal);
+        box(0,-.336,z-.032,.758,.023,.048,it.accent);
       }
-      if(count>6)box(0,-.316,.179,.28,.035,.061,amber);
     });
   }
-  function jobState(it,state,detail,item,staged){
-    const status=state.stopped?red:state.blocked?amber:state.working?green:metal;
-    const id=item?.id??((state.done||0)+it.index),kind=item?.kind||'regular',load=state.working||state.blocked;
-    const phase=clamp(state.progress||0);
-    const drawIn=it.worker&&state.working?.125*smooth(phase/.24)*smooth((1-phase)/.18):0;
-    if(it.cart&&state.waiting>0)bufferCart(it,state.waiting,detail);
-    at(it.x,it.y,it.angle,()=>{
-      if(it.type==='source') {
-        for(let i=0;i<Math.min(staged?.length||0,4);i++)carton(staged[i].id,staged[i].kind,.202+.58*i,detail);
-        box(0,.367,2.476,.557,.015,.057,status);
-      }else if(it.type==='sink'){
-        if(load)carton(id,'regular',.941,detail);
-        for(const s of signs)box(s*.443,-.291,.936,.062,.101,.026,status);
-      }else{
-        if(it.machine){
-          box(.35,.225,1.897,.076,.077,.083,status);
-          box(0,-.079,1.667,.654,.035,.042,status);
-          if(state.working){
-            const heavy=kind==='heavy',y=(heavy?.255:.186)*cos(phase*8*pi);
-            tile(0,y,heavy?1.383:1.263,heavy?.661:.46,.034,green);
-          }
-        }else box(.419,-.346,1.514,.114,.12,.084,status);
-        if(load)at(0,-drawIn,0,()=>carton(id,kind,.905,detail));
-        // One representative staged parcel can sit on the shelf under
-        // the work surface without overlapping another parcel at service.
-        if(staged?.length){
-          box(0,0,.132,.746,.697,.054,amber);
-          carton(staged[0].id,staged[0].kind,.161,detail);
+
+  // The intake and handoff events are instantaneous in the model. Show
+  // the corresponding crossing through a covered port using spatial
+  // clipping. There is no synthetic grace interval after final handoff.
+  function port(it,detail){
+    stand(it.accent);
+    box(0,0,.854,.974,.977,.092,metal);
+    for(const s of signs){
+      for(const f of signs)box(s*.439,f*.439,1.166,.082,.082,.56,navy);
+      for(const turn of [0,pi/2])at(0,0,turn,()=>{
+        box(0,s*.367,1.171,.789,.017,.538,dark);
+        if(detail>1)for(let k=-3;k<=3;k++)box(k*.1,s*.379,1.171,.006,.008,.528,navy);
+        box(0,s*.47,1.456,.858,.021,.045,it.accent);
+      });
+    }
+    box(0,0,1.473,.99,.99,.108,navy);
+    box(0,0,1.553,.95,.95,.071,it.accent);
+    if(detail>1){
+      tile(0,0,1.59,.73,.73,metal);
+      tile(0,0,1.593,.639,.63,it.accent);
+      chevron(0,0,it.type==='source'?0:pi,.225,white,1.597);
+    }
+  }
+
+  // A low-profile, fixed conveying surface replaces illustrative vehicles
+  // that formerly vanished a fraction of a tile before every workstation.
+  // Merge duplicate cells and leave traffic maps unobstructed.
+  function belts(view,r,detail,selected,paths){
+    const cells=new Map();
+    for(const path of view.plan?.paths||[]){
+      const focus=selected===path.from||selected===path.to;
+      for(let i=1;i<path.points.length-1;i++){
+        const a=path.points[i-1],b=path.points[i],c=path.points[i+1],k=key(b.x,b.y);
+        const flags=(a.x<b.x||c.x<b.x?1:0)|(a.x>b.x||c.x>b.x?2:0)|
+          (a.y<b.y||c.y<b.y?4:0)|(a.y>b.y||c.y>b.y?8:0);
+        const cell=cells.get(k);
+        if(cell){cell.flags|=flags;cell.focus||=focus;}
+        else cells.set(k,{x:b.x-r.x,y:b.y-r.y,flags,angle:Math.atan2(c.y-b.y,c.x-b.x),focus});
+      }
+    }
+    for(const {x,y,flags,angle,focus} of cells.values()){
+      const l=flags&1?.5:.397,h=flags&2?.5:.397,b=flags&4?.5:.397,t=flags&8?.5:.397;
+      const cx=x+(h-l)/2,cy=y+(t-b)/2;
+      if(!detail||cells.size>800){
+        tile(cx,cy,.9,l+h,t+b,focus&&paths?'#ce7940':'#688298');
+        continue;
+      }
+      const stripe=focus&&paths?amber:metal;
+      box(cx,cy,.833,l+h,t+b,.134,navy);
+      tile(cx,cy,.901,l+h-.018,t+b-.018,'#506879');
+      if(detail>=2&&cells.size<=160){
+        const straight=flags===3||flags===12;
+        if(straight)at(x,y,flags===12?pi/2:0,()=>{
+          for(let k=-3;k<=3;k++)tile(k/7,0,.902,.022,.702,'#7591a1');
+          for(const s of signs)box(0,s*.39,.85,.977,.034,.06,stripe);
+        });
+        if((x+y+r.x+r.y)%2===0){
+          box(x,y,.393,.133,.175,.754,steel);
+          box(x,y,.051,.346,.331,.052,navy);
         }
       }
+      if(paths)chevron(x,y,angle,.13,focus?amber:light,.903);
+    }
+  }
+
+  function zone(view,items,r){
+    const byId=new Map(items.stations.map(s=>[s.id,s]));
+    const active=new Map((view.active||[]).map(p=>[p.station,p]));
+    const states=new Map((view.stations||[]).map(s=>[s.id,s]));
+    const out=[],gestures=new Map();
+    const Z=.905;
+    function pose(p,mode,x,y,z,more={}){
+      out.push({id:p.id,kind:p.kind,mode,x,y,z,...more});
+    }
+    // Brake on the final inbound tile. A queued item enters the empty
+    // edge of the table and does not materialize inside the worker's box.
+    function offset(it,p,t){
+      const dx=(p.inX||0)*(p.lip||0),dy=(p.inY||0)*(p.lip||0);
+      if(!it.cart||!t)return [dx,dy,0];
+      const shelf=(p.slot>=3&&it.reserve)||it.cart;
+      return [dx+(shelf.x-it.x-dx)*t,dy+(shelf.y-it.y-dy)*t,([.902,.28,1.524][p.slot%3]-Z)*t];
+    }
+    function queued(it,q){
+      if(!it||!states.get(q.station)?.waiting)return;
+      const [x,y,z]=offset(it,q,smooth(q.waitedMs/910));
+      pose(q,'waiting',it.x+r.x+x,it.y+r.y+y,Z+z,{station:it.id,compact:!it.cart});
+    }
+    for(const q of view.motion?.queue||[])queued(byId.get(q.station),q);
+    const jobs=view.motion?.jobs||[...active.values()].map(p=>({...p,bench:0,
+      duration:1,workedMs:states.get(p.station)?.progress||0,waitedMs:0,
+      blocked:!states.get(p.station)?.working}));
+    for(const job of jobs){
+      const it=byId.get(job.station);
+      if(!it||job.bench>=9)continue;
+      const primary=active.get(it.id);
+      const p=primary?.id===job.id?primary:job;
+      const phase=clamp(job.workedMs/job.duration);
+      const initial=it.cart?smooth(job.waitedMs/910):0;
+      const release=job.inX||job.inY?Math.min(.43,(initial?910:530)/job.duration):0;
+      const returned=release?smooth(phase/release):1;
+      const [dx,dy,dz]=offset(it,job,initial).map(v=>v*(1-returned));
+      const work=clamp((phase-release)/(1-release));
+      const reach=smooth(work/.17)*smooth((1-work)/.17);
+      const lead=job.bench===0;
+      // Parallel processing shares one visual workstation. Stable miniature
+      // positions show up to nine server slots, never a substituted ID.
+      const side=Math.min(3,Math.ceil(Math.sqrt(it.servers||1)));
+      const spread=side>1?returned*smooth(phase/.15)*smooth((1-phase)/.15):0;
+      const size=1-spread*(1-1/side);
+      const u=(job.bench%side-(side-1)/2)*.74*spread/side;
+      const v=(Math.floor(job.bench/side)-(side-1)/2)*.68*spread/side;
+      const drawIn=it.worker&&lead&&side===1?.091*reach:0;
+      const x=it.x+r.x+dx+cos(it.angle)*u-sin(it.angle)*(v-drawIn);
+      const y=it.y+r.y+dy+sin(it.angle)*u+cos(it.angle)*(v-drawIn);
+      pose(p,job.blocked?'blocked':'service',x,y,Z+dz,{station:it.id,size});
+      if(lead)gestures.set(it.id,{reach,drawIn,work,kind:p.kind,working:!job.blocked});
+    }
+    const trips=new Map((view.motion?.trips||[]).map(t=>[t.id,t]));
+    for(const p of view.parcels||[]){
+      const t=trips.get(p.id),cuts=[];
+      if(t){
+        for(const [boundary,dist,id] of [[t.entry,t.moved,t.from],[t.exit,t.remaining,t.to]]){
+          if(!boundary||dist>=.74)continue;
+          const port=byId.get(id);
+          if(!port)continue;
+          const dx=p.x-port.x-r.x,dy=p.y-port.y-r.y;
+          cuts.push({axis:Math.abs(dx)>Math.abs(dy)?0:1,sign:Math.sign(dx||dy)||1,limit:.375-dist});
+        }
+      }
+      // Staging at a process station uses the shelf below its bench. The
+      // tray descends and returns within the exact booked waiting interval.
+      const drop=p.laneWaiting&&t&&!t.entry?.68*smooth(t.stagedMs/750):0;
+      const brake=t&&!t.exit?t.lip*clamp(1-t.remaining)**1.5:0;
+      pose(p,p.laneWaiting?'staged':'travel',p.x+brake*(t?.inX||0),p.y+brake*(t?.inY||0),Z-drop,{cuts});
+    }
+    return {out,gestures,states};
+  }
+  function sampleMotion(view){
+    const r=room(view.config);
+    return zone(view,arrange(view,r,2),r).out;
+  }
+
+  function jobState(it,state,detail,gesture){
+    const status=state.stopped?red:state.blocked?amber:state.working?green:metal;
+    const {drawIn=0,work=0,kind='regular',reach=0}=gesture||{};
+    at(it.x,it.y,it.angle,()=>{
+      if(it.type!=='process'){
+        box(0,-.49,1.465,.37,.021,.045,status);
+      }else if(it.machine){
+        box(.35,.225,1.897,.076,.077,.083,status);
+        box(0,-.079,1.667,.654,.035,.042,status);
+        if(gesture?.working&&reach>0&&it.servers===1){
+          const heavy=kind==='heavy',y=(heavy?.255:.186)*cos(work*8*pi);
+          tile(0,y,heavy?1.376:1.256,(heavy?.661:.46)*reach,.024,green);
+        }
+      }else box(.419,-.346,1.514,.114,.12,.084,status);
       const total=it.capacity||1,fill=clamp((state.waiting||0)/total);
       if(fill>0){
         box(0,-.505,.73,.967,.041,.097,dark);
@@ -5464,7 +5611,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       if(state.stopped||state.blocked)surround(it,status);
     });
     if(it.worker){
-      if(detail>=2)operator(it,state,kind,drawIn);
+      if(detail>=2)operator(it,{working:gesture?.working,progress:work,reach},kind,drawIn);
       else at(it.worker.x,it.worker.y,it.angle,()=>{
         box(0,0,.488,.328,.275,.915,navy);
         box(0,0,1.196,.429,.33,.541,'#d6ee44');
@@ -5475,21 +5622,30 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     }
   }
 
-  function foreground(view,shell,r,detail,spans){
-    const state=new Map((view.stations||[]).map(job=>[job.id,job]));
-    const active=new Map((view.active||[]).map(p=>[p.station,p]));
-    const samples=view.parcels||[];
-    const staging=new Map(),held=new Set();
-    for(const p of samples)if(p.laneWaiting){
-      const k=key(p.x,p.y);
-      if(!staging.has(k))staging.set(k,[]);
-      staging.get(k).push(p);
+  function clip(start,cut){
+    const {axis,sign,limit}=cut;
+    const faces=mesh.splice(start);
+    const distance=p=>p[axis]*sign-limit;
+    for(const face of faces){
+      const poly=[];
+      let a=face[2],u=distance(a);
+      for(let k=0;k<3;k++){
+        const b=face[k],v=distance(b);
+        if((u>0)!==(v>0))poly.push(between(a,b,u/(u-v)));
+        if(v>0)poly.push(b);
+        a=b;u=v;
+      }
+      for(let i=2;i<poly.length;i++)mesh.push([poly[0],poly[i-1],poly[i],face[3]]);
     }
+  }
+  function foreground(view,shell,r,detail,spans){
+    const {out,gestures,states}=zone(view,shell.items,r);
+    const held=new Set();
     for(const t of view.transfers||[])if(t.laneWaiting>0)held.add(t.from);
     for(const it of shell.items.stations)span(spans,it.id,()=>{
-      jobState(it,state.get(it.id)||{},detail,active.get(it.id),staging.get(key(it.x+r.x,it.y+r.y)));
+      jobState(it,states.get(it.id)||{},detail,gestures.get(it.id));
       if(held.has(it.id)){
-        state.set(it.id,{...state.get(it.id),laneHeld:true});
+        states.set(it.id,{...states.get(it.id),laneHeld:true});
         at(it.x,it.y,it.angle,()=>{
           const h=assetHeight(it)+.039;
           box(0,0,h,.489,.404,.061,dark);
@@ -5498,39 +5654,26 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         });
       }
     });
-    const d=samples.length>36?0:samples.length>18?1:detail;
-    for(const p of samples){
-      if(p.laneWaiting)continue;
+    for(const p of out){
+      const faceStart=mesh.length;
       at(p.x-r.x,p.y-r.y,0,()=>{
-        const atPort=shell.items.stations.some(it=>Math.max(Math.abs(it.x+r.x-p.x),Math.abs(it.y+r.y-p.y))<.76);
-        if(d>=1&&!atPort){
-          ring(.05,-.061,.034,.385,.31,'#9eb1b9');
-          box(0,0,.14,.61,.53,.154,navy);
-          box(0,0,.259,.596,.522,.085,metal);
-          box(0,0,.499,.152,.15,.46,steel);
-          for(const s of signs){
-            box(.224*s,-.266,.15,.067,.018,.04,green);
-            if(d>1) {
-              box(.139*s,0,.517,.044,.266,.431,navy);
-              box(.132*s,-.137,.544,.057,.014,.166,yellow);
-              box(.307*s,0,.224,.03,.355,.049,'#26c2ae!');
-              box(.31*s,.14,.766,.097,.053,.078,yellow);
-              for(const f of signs)
-                rod([.243*s-.039,.165*f,.088],[.243*s+.039,.165*f,.088],.076,coal,.076,6);
-            }
-          }
+        const start=mesh.length;
+        if(p.mode==='travel'||p.mode==='staged'){
+          tile(0,0,p.z-.005,.68,.582,p.kind==='flag'?amber:steel);
         }
-        if(!atPort){
-          box(0,0,.781,.716,.605,.105,navy);
-          box(0,0,.864,.714,.602,.072,p.kind==='flag'?amber:p.kind==='heavy'?dark:metal);
-        }
-        carton(p.id,p.kind,.902,d);
+        carton(p.id,p.kind,p.z,p.compact?0:detail);
+        if(p.size&&p.size!==1)transform(start,v=>{
+          v[0]*=p.size;v[1]*=p.size;v[2]=p.z+(v[2]-p.z)*p.size;
+        });
+        for(const c of p.cuts||[])clip(start,c);
       });
+      if(p.station)spans.push({id:p.station,start:faceStart,end:mesh.length});
     }
-    return state;
+    return states;
   }
 
-  const assetHeight=it=>it.type==='source'?2.57:it.type==='sink'?1.34:it.type==='obstacle'?1.76:it.machine?1.93:1.58;
+
+  const assetHeight=it=>it.type==='source'||it.type==='sink'?1.63:it.type==='obstacle'?1.76:it.machine?1.93:1.72;
   // Keep labels aligned to the viewport in both the WebGL and the CPU renderer.
   // A fixed pixel size makes tiny stations addressable on a large site.
   function labels(items,state,camera,options,spans,r,canvas){
@@ -5747,7 +5890,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       retro(enabled){renderer.setRetro(enabled);repaint();}
     };
   }
-  const api=Object.freeze({create,color});
+  const api=Object.freeze({create,color,sampleMotion});
   root.ShiftScene=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);
@@ -7877,15 +8020,15 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     box(x,y-d*.505,z+h*.84,w*.12,.009,h*.32,'#ebbc7b');
   }
 
-  // One SKU occupies one cell. A set of six representative facings and a
-  // continuous stock bar show remaining inventory at different zoom levels.
+  // Fixed drawers stay put. Stock changes only affect their indicator
+  // strips and the exact stock bar, never a group of unrelated cartons.
   function rack(g,b,level,lod,h,n){
     const {box,tile,shadow,at}=g;
     g.start();
     at(b.x,b.y,0,()=>{
       const k=styleFor(b.sku),color=labels[k%labels.length];
       if(!lod){
-        box(0,0,h*.5,.88,.94,h,level?'#a07345':alum);
+        box(0,0,h*.5,.88,.94,h,'#9baeb5');
         tile(0,0,h+.012,.78,.21,level?color:red);
         return;
       }
@@ -7900,8 +8043,18 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         box(0,0,z,.81,.877,.064,'#7794a2');
         for(const s of sides)box(.408*s,0,z,.033,.9,.067,'#f78e24');
         box(0,-.444,z,.757,.044,.07,'#f49226');
-        if(2*i<level)parcel(g,-.182,0,z+.037,.326,.714,tier*.742,k+i,lod>1);
-        if(2*i+1<level)parcel(g,.182,-.02,z+.037,.321,.769,tier*.827,k+i+1,lod>1);
+        for(let j=0;j<2;j++){
+          const x=j?.174:-.174,high=z+.401;
+          box(x,0,z+.22,.321,.774,.364,cardboards[(k+i+j)%cardboards.length]);
+          box(x,-.395,high-.071,.119,.019,.043,ink);
+          if(lod>1)box(x-.025,-.392,high-.186,.17,.011,.062,paper);
+          box(x,-.405,high,.276,.015,.024,2*i+j<level?mint:rail);
+        }
+        if(i===1)for(const s of sides){
+          // Recesses at hand height on the exterior faces.
+          box(s*.397,0,1.005,.045,.675,.176,ink);
+          box(0,s*.419,1.005,.68,.049,.176,ink);
+        }
       }
       box(0,0,h-.054,.81,.87,.054,ink);
       box(0,-.435,h-.061,.84,.045,.120,color);
@@ -7910,21 +8063,17 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         for(let j=0;j<5;j++)box(-.266+.05*j,-.47,h-.056,(n+j)%2?.02:.012,.012,.053,ink);
         for(const s of sides)box(.396*s,0,h-.07,.055,.85,.09,color);
       }
-      // The rendered top shelf contains samples only and is never counted.
-      if(level){
-        const c=level>=5?3:level>=3?2:1;
-        for(let j=0;j<c;j++){
-          const x=j===2?-.18:j*.366-.18,y=j===2?.239:-.091;
-          parcel(g,x,y,h-.025,.317,.312,.194+.047*((j+k)%3),j+k,lod>1);
-          if(lod>1)box(x+.078,y-.159,h+.11,.05,.011,.098,color);
-        }
+      for(const side of sides){
+        box(.17*side,.057,h+.018,.31,.495,.081,'#93aeba');
+        box(.17*side,.057,h+.073,.174,.047,.029,ink);
+        if(lod>1)tile(.17*side,.198,h+.059,.178,.108,paper);
       }
     });
     return g.mesh;
   }
 
   // Workbench and outbound gravity rollers. Packing is pooled at the depot.
-  function packBay(g,x,y,lod,active,progress,id){
+  function packBay(g,x,y,lod,{active,item},id){
     const {box,tile,at,shadow}=g;
     at(x,y,0,()=>{
       shadow(0,0,.934,.712);
@@ -7932,6 +8081,11 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         box(s*.392,.27*v,.392,.058,.068,.784,alum);
         if(lod)box(s*.392,.27*v,.037,.144,.138,.073,ink);
       }
+      // Closed lift below the rollers hides the incoming and outgoing
+      // carton once its top has crossed the work surface.
+      box(.046,0,.491,.655,.695,.624,rail);
+      box(.046,-.353,.508,.534,.018,.448,alum);
+      box(.046,-.365,.628,.188,.024,.036,ink);
       box(0,0,.765,.967,.711,.103,rail);
       box(0,0,.836,.915,.668,.061,'#c3d3d8');
       for(const s of sides)box(s*.434,0,.887,.046,.703,.089,'#02796c');
@@ -7944,15 +8098,15 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         box(-.38,.198,1.46,.22,.013,.02,paper);
         box(-.426,.198,1.396,.13,.013,.02,mint);
       }
-      if(active)parcel(g,.061,.077-.218*ease((progress-.65)*3),.924,.434,.396,.293,id,lod);
+      if(active)parcel(g,item.x,item.y,item.z,.434,.396,.293,id,lod);
     });
   }
 
   // Hands meet a cart handle while walking. A pick rotates the body toward
   // the bin face and moves a sample case into the tote during its service.
-  function person(g,coat,stride,walk,pick,pack,phase,lod,k) {
+  function person(g,coat,stride,walk,pick,pack,phase,lod,k,hands) {
     const {box,bar}=g,skin=['#ba7953','#db9f71','#985535','#d08b54'][k%4];
-    const lean=pick?.09*Math.sin(PI*phase):pack?.053:0;
+    const lean=pick?.09*Math.sin(PI*phase):.053*pack;
     const bounce=Math.abs(Math.cos(stride))*.027*walk;
     const z=.81+bounce;
     for(const s of sides){
@@ -7980,20 +8134,15 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       box(0,lean+.166,z+.658,.047,.046,.042,skin);
     }
     const reach=pick?Math.sin(PI*phase):0;
-    const transfer=pick?ease((phase-.49)/.4):0;
-    const handY=pick?.293+.288*reach:pack?.331+.106*sin(phase*PI):.298;
-    const handX=pick?.345*transfer:0;
-    const handZ=pick?.966+.197*reach-.188*transfer:pack?1.10-.06*cos(phase*4*PI):.958;
     for(const s of sides){
       const elbow=[s*.249,.087+lean+.089*reach,1.028+bounce+.075*reach];
-      const wrist=[handX+s*(pick?.115:.166),handY,handZ];
+      const wrist=[hands.x+s*hands.spread,hands.y,hands.z];
       bar([s*.19,lean,z+.446],elbow,.064,ink);
       bar(elbow,wrist,.052,skin);
       box(...wrist,.097,.114,.107,rail);
     }
-    if(pick&&phase>.48&&phase<.94)parcel(g,handX,handY,handZ-.065,.171,.174,.148,k,lod);
   }
-  function cart(g,x,y,accent,lod,load){
+  function cart(g,x,y,accent,lod){
     const {box,at,tile}=g;
     at(x,y,0,()=>{
       for(const s of sides){
@@ -8009,7 +8158,6 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       box(0,0,.603,.528,.546,.071,accent);
       tile(0,0,.641,.427,.441,ink);
       if(lod)box(0,.254,.451,.176,.009,.082,paper);
-      if(load)parcel(g,0,0,.643,.352,.372,.132,load,lod);
     });
   }
 
@@ -8083,39 +8231,144 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     const x=dx+(nx-dx)*f,y=dy+(ny-dy)*f,len=hypot(x,y);
     return len<1e-6?[dx,dy]:[x/len,y/len];
   }
-  function drawPicker(g,picker,bins,tour,position,lod,selected){
-    const {worker:id,task:t,progress:phase}=picker;
-    const b=t?.type==='pick'&&bins.get(t.sku),walk=t?.type==='walk';
-    let [ux,uy]=walk?direction(t,phase):b?[b.x-picker.x,b.y-picker.y]:[0,1];
-    let side=0,unit=phase;
-    if(b){
-      // Use the ends of the allocated service interval to turn from the
-      // incoming leg and line up with the next. Timing stays in the model.
-      const turn=clamp(400/(t.end-t.start),.035,.16);
-      const previous=phase<.5;
-      side=ease((previous?phase:1-phase)/turn);
-      unit=clamp((phase-turn)/(1-2*turn))*t.units;
-      if(side<1){
-        const index=tour.findIndex(q=>q.start===t.start);
-        const adjacent=tour[index+(previous?-1:1)];
-        if(adjacent?.type==='walk'){
-          const [dx,dy]=direction(adjacent,previous?1:0);
-          const angle=Math.atan2(dx,dy)+side*Math.atan2(ux*dy-uy*dx,ux*dx+uy*dy);
-          ux=sin(angle);uy=cos(angle);
-        }
+  const mix=(x,y,t)=>x+(y-x)*t;
+  const face=(x,y,a)=>[sin(Math.atan2(x,y)*a),cos(Math.atan2(x,y)*a)];
+  const turnTo=([x,y],[u,v],a)=>{
+    const angle=Math.atan2(x,y)+a*Math.atan2(u*y-v*x,u*x+v*y);
+    return [sin(angle),cos(angle)];
+  };
+  // Each batch has one immutable timeline. The picture of the top item
+  // changes only after a drop. The load count still follows the ledger.
+  function motion(result){
+    const c=result.config,layout=depotLayout(c),tours=batchIndex(result.tasks);
+    const bins=new Map(c.bins.map(b=>[b.sku,b])),states=new Map();
+    const holds=new Map(),lastByWorker=new Map();
+    const retained=new Set(result.orders.filter(o=>o.batch!=null&&o.packReady==null).map(o=>o.batch));
+    for(const t of result.tasks)if(t.role==='picker'){
+      if(t.type==='hold'){
+        if(!holds.has(t.batch))holds.set(t.batch,[]);
+        holds.get(t.batch).push(t);
       }
+      lastByWorker.set(t.worker,t);
     }
-    const steps=walk?phase*(t.path.length-1):0;
-    const load=t&&tour.reduce((n,q)=>n+(q.type==='pick'&&q.end<=t.start?q.units:0),0);
-    const accent=color(id);
-    g.at(position.x,position.y,0,()=>{
+    for(const [batch,tour] of tours){
+      let load=0,style=0;
+      const sequence=tour.concat(holds.get(batch)||[]);
+      sequence.forEach((t,i)=>{
+        const before=sequence[i-1],after=sequence[i+1];
+        states.set(t,{before,after,load:t.type==='hold'?t.units:load,style});
+        if(t.type==='pick'){load+=t.units;style=styleFor(t.sku);}
+      });
+    }
+    function picker(p,now){
+      const id=p.worker,home=layout.parking[id-1]||c.depot;
+      let t=p.task,phase=p.progress;
+      // A horizon can land exactly on a non-depot task boundary with
+      // no next task in the retained history. Keep that final pose.
+      const last=lastByWorker.get(id);
+      if(!t&&now===result.end&&last?.end===now&&states.has(last)){
+        t=last;phase=1;
+      }
+      const {before,after,load=0,style=0}=states.get(t)||{};
+      const b=t?.type==='pick'?bins.get(t.sku):null;
+      const walk=t?.type==='walk',rest=t?.type==='break';
+      let ux=0,uy=1,weight=1,side=0,cycle=0,placed=0,gait=0,stride=0;
+      let unload=0;
+      const unloading=t&&!after&&!retained.has(t.batch);
+      const atDepot=q=>q.x===c.depot.x&&q.y===c.depot.y;
+      if(walk){
+        const length=t.path.length-1,distance=phase*length,left=length-distance;
+        [ux,uy]=direction(t,phase);
+        const out=!before,back=atDepot(t.path.at(-1))&&(!after||after.type==='hold');
+        // Turn into and out of the parking pose rather than flipping the
+        // whole cart when adjacent batches run in opposite directions.
+        if(out&&distance<.48)[ux,uy]=face(ux,uy,ease(distance/.48));
+        if(back&&left<.48)[ux,uy]=face(ux,uy,ease(left/.48));
+        weight=out?1-ease(distance/Math.min(length,1.75)):back?1-ease(left/Math.min(length,1.75)):0;
+        stride=distance*2*PI/1.41;
+        gait=ease(Math.min(distance,left)/.31);
+        if(unloading)unload=ease(1-left/.44);
+      }else if(b){
+        const turn=clamp(400/(t.end-t.start),.035,.16);
+        const arriving=phase<.5,other=arriving?before:after;
+        side=ease(Math.min(phase,1-phase)/turn);
+        const adj=other?.type==='walk'?direction(other,arriving?1:0):[0,1];
+        [ux,uy]=turnTo(adj,[b.x-p.x,b.y-p.y],side);
+        const units=clamp((phase-turn)/(1-2*turn))*t.units;
+        placed=Math.floor(units);cycle=units-placed;
+        weight=atDepot(p)&&(!before&&arriving||(!after||after.type==='hold')&&!arriving)?1-side:0;
+        if(unloading&&!arriving)unload=1-side;
+      }else if(t?.type==='hold'&&unloading&&!t.open){
+        unload=ease(1-(t.end-now)/Math.min(t.end-t.start,370));
+      }
+      // Idle and held staff have reserved display positions around the
+      // pooled depot. Do not displace a picker across a distant aisle.
+      const dx=home.x-c.depot.x,dy=home.y-c.depot.y;
+      weight*=Math.min(1,1.55/Math.max(.001,hypot(dx,dy)));
+      const center={x:p.x+weight*dx,y:p.y+weight*dy};
+      const person={x:-.167*side,y:-.256+.22*side};
+      const cart={x:.22*side,y:.304-.113*side};
+      const handle={x:cart.x,y:cart.y-.262,z:.958};
+      // Reach out, draw a case through the bin opening, carry it above
+      // the rim, settle it into the tote and release before steering.
+      const reach=ease(cycle/.26),pull=ease((cycle-.26)/.19);
+      const swing=ease((cycle-.45)/.245),drop=ease((cycle-.695)/.14);
+      const release=ease((cycle-.835)/.165);
+      const item={
+        x:mix(person.x,cart.x,swing),y:mix(.647-.217*pull,cart.y,swing),
+        z:1.002+.086*sin(PI*swing)-.29*drop
+      };
+      const grip=ease((cycle-.14)/.12)*(1-release);
+      const hands={
+        x:mix(handle.x,item.x,reach),
+        y:mix(handle.y,Math.min(.505,item.y),reach),
+        z:mix(handle.z,item.z,reach),
+        spread:mix(.166,.123,grip)
+      };
+      if(release){
+        hands.x=mix(item.x,handle.x,release);
+        hands.y=mix(item.y,handle.y,release);
+        hands.z=mix(item.z,handle.z,release)+.115*sin(release*PI);
+      }
+      // A box can only enter through a rack face. Clip the covered part
+      // against the opening rather than creating it out in the aisle.
+      const depth=clamp(.56-item.y+.087,0,.174);
+      const carried=b&&cycle>=.26&&cycle<.835&&depth>.000001?
+        {...item,y:item.y-.087+depth/2,depth,style:styleFor(t.sku)}:null;
+      const current=b&&(placed>0||cycle>=.835);
+      const sink=cycle<.835?ease((cycle-.53)/.155):0;
+      const top=(load||current)?{x:cart.x,y:cart.y,z:.712-.188*Math.max(sink,unload),
+        style:current?styleFor(t.sku):style}:null;
+      return {center,ux,uy,side,person,cart,hands,gait,stride,carried,top,rest,cycle,load};
+    }
+    function packer(p){
+      const active=p.task?.type==='pack',phase=active?p.progress:0;
+      const lift=ease(phase/.145)*ease((1-phase)/.145);
+      const slide=ease((phase-.54)/.29),reach=ease((phase-.13)/.125)*ease((.87-phase)/.125);
+      const item={x:.046,y:.094-.182*slide,z:.548+.376*lift};
+      // The packer faces -Y, so convert the centre of the case on the
+      // roller table into local arm coordinates.
+      const hands={x:-item.x*reach,y:mix(.19,.483-item.y,reach),
+        z:mix(.956,1.098-.045*cos(phase*6*PI),reach),spread:.166+.074*reach};
+      return {active,phase,hands,item,reach,rest:p.task?.type==='break'};
+    }
+    return {layout,tours,picker,packer};
+  }
+  function drawPicker(g,id,pose,lod,selected){
+    const {center,ux,uy,person:body,cart:tote,top,carried,rest}=pose;
+    g.at(center.x,center.y,0,()=>{
       if(selected)g.tile(0,0,.005,.91,.97,yellow);
       g.shadow(0,0,.522,.861);
-      g.at(-.123*side,-.256+.186*side,0,()=>person(g,'#cfde27',steps*2*PI/1.41,walk?1:0,
-        !!b,false,unit%1,lod,id));
-      cart(g,.245*side,.304-.069*side,accent,lod,load||Math.floor(unit));
+      const hands={...pose.hands,x:pose.hands.x-body.x,y:pose.hands.y-body.y};
+      g.at(body.x,body.y,0,()=>person(g,rest?rail:'#cfde27',pose.stride,
+        pose.gait,pose.side,false,pose.cycle,lod,id,hands));
+      cart(g,tote.x,tote.y,color(id),lod);
+      for(const a of [top,carried])if(a&&a.z>.56){
+        parcel(g,a.x,a.y,a.z-.071,.171,a.depth||.174,.142,a.style,lod);
+      }
     },ux,uy);
   }
+
 
   // Pixel type, drawn directly by both renderers. Rows run from top to bottom.
   const glyphs=['75557','26227','71747','71717','55711','74717','74757','71111','75757','75717'];
@@ -8144,7 +8397,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
 
   function create(canvas){
     const renderer=root.createRenderer(canvas);
-    let result,frame,options={},r,g,base,layout,batches,camera,baseKey;
+    let result,frame,options={},r,g,base,layout,batches,camera,baseKey,poses;
     let yaw=.247,pitch=.658,mag=1,panX=0,panY=0,follow=null,destroyed=false;
     let racks=new Map(),objects=[],tags=[],positions=new Map();
     const project=(x,y,z=0)=>{
@@ -8173,7 +8426,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       if(destroyed)return;
       if(data!==result){
         result=data;r=room(result.config);g=geometry(r.divisor);base=null;
-        layout=depotLayout(result.config);batches=batchIndex(result.tasks);
+        poses=motion(result);layout=poses.layout;batches=poses.tours;
         racks.clear();
       }
       options=opts;
@@ -8185,14 +8438,10 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       const width=canvas.clientWidth,height=canvas.clientHeight;
       if(!frame||destroyed||!width||!height)return;
       const {pickers,packers,bins}=frame;
-      const bySku=new Map(bins.map(b=>[b.sku,b]));
       const selected=options.worker||follow?.worker,sku=options.sku||follow?.sku;
       positions=new Map();
-      for(const p of pickers){
-        if(p.task?.type==='break')continue;
-        const position=p.task&&p.task.type!=='hold'?p:layout.parking[p.worker-1]||p;
-        if(position)positions.set(p.worker,position);
-      }
+      const actors=pickers.map(p=>poses.picker(p,frame.now));
+      for(const p of pickers)positions.set(p.worker,actors[p.worker-1].center);
       const scale=view(width,height);
       const lod=scale>=19&&bins.length<=32?2:scale>=10&&bins.length<=104?1:0;
       const walls=pitch>=1.48?0:(cos(yaw)>.08?1:0)|(sin(yaw)>.08?2:0);
@@ -8239,22 +8488,20 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       for(const p of packers){
         const pos=layout.benches[p.worker-1];
         if(!pos)continue;
-        const {x,y}=pos,active=p.task?.type==='pack';
-        packBay(g,x,y-.111,lod,active,p.progress,p.worker);
-        if(p.task?.type!=='break'){
-          g.at(x,y+.372,0,()=>{
-            g.shadow(0,0,.4,.27);
-            person(g,'#029a88',0,0,false,active,p.progress,lod,p.worker+2);
-          },0,-1);
-        }
+        const {x,y}=pos,pose=poses.packer(p);
+        packBay(g,x,y-.111,lod,pose,p.worker);
+        g.at(x,y+.372,0,()=>{
+          g.shadow(0,0,.4,.27);
+          person(g,pose.rest?rail:'#029a88',0,0,false,pose.reach,pose.phase,lod,p.worker+2,pose.hands);
+        },0,-1);
       }
       for(const p of pickers){
         const id=p.worker,pos=positions.get(id);
         if(!pos)continue;
         const {x,y}=pos,hit={worker:id},from=g.mesh.length;
-        drawPicker(g,p,bySku,batches.get(p.task?.batch)||[],pos,lod,id===selected);
+        drawPicker(g,id,actors[id-1],lod,id===selected);
         objects.push({from,to:g.mesh.length,hit,x,y});
-        if(options.labels!==false&&(scale>17||id===selected))
+        if(!actors[id-1].rest&&options.labels!==false&&(scale>17||id===selected))
           labels.push({hit,x,y,z:1.74,text:'P'+id,fill:color(id)+'!',selected:id===selected});
       }
       // Keep badges legible when several pickers share a cell. Priority
@@ -8391,12 +8638,12 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       for(const args of events)canvas.removeEventListener?.(...args);
       canvas.title=initialTitle;
       pointers.clear();racks.clear();positions.clear();tags=[];objects=[];
-      g=frame=result=base=layout=batches=camera=null;
+      g=frame=result=base=layout=batches=camera=poses=null;
     }
     return {draw,reset,top,zoom,turn,pan,focus,focusSku,pick,project,destroy,
       retro(enabled){renderer.setRetro(enabled);paint();}};
   }
-  return Object.freeze({create,color});
+  return Object.freeze({create,color,motion});
 });
 
 ;
@@ -8411,7 +8658,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     const {dialog,close,on,change,$,txt,html,show,disable,press,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile}=api;
     const scene=Scene.create($('pickWorld'));
     const sample='Synthetic example',start=F.demo(),history=[];
-    let result=F.run(start),c=result.config,now=1525500,source=sample,seen=false,play=false,last=null;
+    let result=F.run(start),c=result.config,now=1525500,source=sample,seen=false,play=false;
     let routes=true,labels=true,retro=false,worker=null,sku=null,snap,first;
     const grid=(rows)=>'<div class="scorecards">'+rows.map(([k,v])=>'<div>'+esc(k)+'<b>'+esc(v)+'</b></div>').join('')+'</div>';
     const table=(heads,rows)=>'<div class="overflow"><table class="ledger"><thead><tr>'+heads.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -8462,7 +8709,8 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       txt('whReleased',num(s.orders));txt('whPicking',num(s.picking));txt('whPacking',num(s.packQueue+s.packing));txt('whPacked',num(s.handed));
       txt('whQueue',num(s.waiting)+' waiting · '+num(s.short)+' short stock');
       txt('whHeld',s.held?num(s.held)+' held at pack':num(s.packQueue)+' in pack queue');
-      txt('whClock',time(now));$('whTime').value=now;$('whTime').setAttribute('aria-valuetext',time(now));
+      txt('whClock',time(snap.now));$('whClock').title=moment(snap.now);
+      $('whTime').value=snap.now;$('whTime').setAttribute('aria-valuetext',moment(snap.now));
       txt('whPlay',now===result.end?'Restart':play?'Ⅱ  Pause':'▶  Run');
       txt('whBadge',now===result.end?'Complete':play?'Running':'Paused');
       $('whBadge').classList.toggle('off',!play);
@@ -8477,27 +8725,27 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     }
     function seek(at,resume=false){
       now=Math.min(result.end,Math.max(0,Math.round(at)));play=resume&&now<result.end;
-      last=null;draw();
+      clock(true);draw();
     }
     function changeRun(next,description,at=now){
       const nextRun=F.run(next);
       history.push({c,source,now});if(history.length>5)history.shift();
       result=nextRun;source=description;now=Math.min(at,result.end);
-      play=false;last=null;close();setup();look();
+      play=false;clock(true);close();setup();look();
     }
     on('whUndo',()=>{
       const old=history.pop();if(!old)return;
-      result=F.run(old.c);source=old.source;now=old.now;play=false;last=null;setup();look();
+      result=F.run(old.c);source=old.source;now=old.now;play=false;clock(true);setup();look();
     });
-    function frame(t){
-      requestAnimationFrame(frame);
-      if(!seen||!play||document.hidden||$('modal').open){last=null;return;}
-      if(last===null){last=t;return;}
-      if(t-last<(c.orders.length>3000?145:40))return;
-      now=Math.min(result.end,now+Math.round(Math.min(300,t-last)*Number($('whSpeed').value)));
-      last=t;if(now===result.end)play=false;draw();
-    }
-    on('whPlay',()=>seek(now===result.end?0:now,!play));
+    const clock=api.makeClock('whSpeed',()=>seen&&play,dt=>{
+      now=Math.min(result.end,now+dt);
+      if(now===result.end)play=false;
+      draw();
+    },()=>c.orders.length>3000);
+    on('whPlay',()=>{
+      if(now===result.end)return seek(0,true);
+      play=!play;clock();draw();
+    });
     on('whReset',()=>seek(0));on('whStep',()=>seek(now+60000));on('whNext',()=>seek(now+900000));on('whFinish',()=>seek(result.end));
     $('whTime').oninput=()=>seek(numeric('whTime'));change('whTime',$('whTime').oninput);
     on('whHome',()=>look());on('whResetView',()=>look());on('whTop',()=>look(true));
@@ -8874,7 +9122,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       }));
     }
     on('whGuide',()=>dialog('From shelf to delivery',
-      '<h3>1 · Inspect the work</h3><p>Pause or drag the clock. Select a picker to follow a cart. Select any bin to inspect reserved stock, adjust its coordinates, or schedule a receipt. Fit shows the whole room again.</p>'+
+      '<h3>1 · Inspect the work</h3><p>Use 1× or ½× to follow individual transfers. Faster settings can skip visible steps. Pause or drag the clock. Select a picker to follow a cart. Select any bin to inspect reserved stock, adjust its coordinates, or schedule a receipt. Fit shows the whole room again.</p>'+
       '<h3>2 · Start with the first miss</h3><p>Open the missed deadline below the forecast. Jump to any event or test an earlier receipt. Preview the orders gained and lost, then try the proposed time. Undo restores the prior project.</p>'+
       '<h3>3 · Test the whole trip</h3><p>Plan departures uses each order’s actual simulated packing time. Check for orders that miss a departure or arrive late. Network and Cargo use separate sample manifests for multi-hub and vehicle studies.</p>'+
       '<h3>4 · Use your data</h3><p>Open / save downloads the project, order lines or stock. Edit the example or load a second day in Optimize layout. Save your files before closing this tab.</p>'+
@@ -8891,8 +9139,8 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     on('whTry',()=>R.receipt(result,first)>=0?rescue(first):settings());
     on('whDispatch',()=>attempt(()=>ShiftDispatchUI.open(api,result)));
     for(const [id,other] of [['whCargo','cargoTab'],['whScale','scaleStudy']])on(id,()=>$(other).click());
-    setup();requestAnimationFrame(frame);
-    return {visible(value){seen=value;last=null;if(seen)draw();}};
+    setup();
+    return {visible(value){seen=value;clock();if(seen)draw();}};
   }
   root.ShiftWarehouse=Object.freeze({create});
 })(globalThis);
@@ -9135,11 +9383,11 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     assert(plan&&ids.includes(id),'Select keep, hold, extra or both.');
     return plan;
   }
-  function trace(report,id,parcelId){
+  function trace(report,id,parcelId,{traceFloor=false}={}){
     const plan=select(report,id);
     assert(Number.isInteger(parcelId)&&parcelId>=1&&parcelId<=plan.offered,
       'Select an original parcel number from the network.');
-    const path=network=>N.run(network,{traceId:parcelId}).parcels[parcelId-1];
+    const path=network=>N.run(network,{traceId:parcelId,traceFloor}).parcels[parcelId-1];
     const before=path(report.network),after=path(plan.network);
     same(before,after);
     return {before,after};
@@ -9461,8 +9709,131 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
 });
 
 ;
-/* Cross-dock cutaway. Model units are metres. The scene takes an elapsed
- * stage fraction, not a wall clock. Switching plans never moves the camera.
+/* A reversible, single-hub view of one original consignment. Times are
+ * integer milliseconds since network start. Pose never advances the model. */
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make();
+  else root.ShiftDock=make();
+})(globalThis,function(){
+  'use strict';
+  const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
+  const ease=t=>t*t*(3-2*t);
+  // Integrate a straight run with linear acceleration and braking.
+  function glide(t,r=.16){
+    if(t<=0)return 0;
+    if(t>=1)return 1;
+    if(t<r)return t*t/(2*r*(1-r));
+    if(t>1-r)return 1-(1-t)*(1-t)/(2*r*(1-r));
+    return (t-r/2)/(1-r);
+  }
+  const X0=-6.4,scanX=-3.534,gate=2.844,bed=5.735;
+  const loadMs=4800,driveMs=2400;
+  const lerp=(a,b,t)=>t<=0?a:t>=1?b:a+(b-a)*t;
+  // Compress only periods in which there is no movement. Preserve the
+  // processing event boundaries and the clock at every intermediate pose.
+  function scale(start,end,intervals){
+    const keys=[...new Set([start,end,...intervals.flat().filter(t=>t>start&&t<end)])].sort((a,b)=>a-b);
+    let length=0;
+    const spans=[];
+    for(let i=1;i<keys.length;i++){
+      const a=keys[i-1],b=keys[i];
+      const active=intervals.some(([l,r])=>a<r&&b>l);
+      const duration=active?b-a:Math.min(1200,b-a);
+      spans.push({a,b,u:length,v:length+duration,fast:duration<b-a});
+      length+=duration;
+    }
+    function toTime(pos){
+      if(!spans.length)return start;
+      const s=spans.find(s=>pos<s.v)||spans.at(-1);
+      return Math.round(lerp(s.a,s.b,(pos-s.u)/(s.v-s.u)));
+    }
+    function toPosition(at){
+      if(!spans.length)return 0;
+      const s=spans.find(s=>at<s.b)||spans.at(-1);
+      return lerp(s.u,s.v,(at-s.a)/(s.b-s.a));
+    }
+    return {length,spans,toTime,toPosition};
+  }
+  function create(side){
+    const {hub,p,departAt:departure,loaded,planned}=side;
+    const [inbound,ready,cutoff]=side.at;
+    const events=(p.floor||[]).filter(e=>e.hub===hub);
+    const offered=events.find(e=>e.type==='offer')?.at;
+    const moves=events.filter(e=>e.type==='depart');
+    const start=inbound??p.end;
+    const present=inbound!=null&&offered!=null&&!events.some(e=>e.type==='refuse');
+    const complete=ready!=null;
+    const stopHere=complete?ready:p.hub===hub?p.end:start;
+    // A zero lead time records a booking but cannot resolve a physical
+    // transfer. Freeze at the gate rather than invent an instant load.
+    const unresolved=loaded&&(departure==null||cutoff==null||departure-cutoff<loadMs);
+    const canLoad=loaded&&complete&&ready<=cutoff&&!unresolved;
+    const canDrive=departure!=null&&!unresolved;
+    const end=inbound==null?start:Math.max(start,stopHere,complete&&canDrive?departure+driveMs:stopHere);
+    const points=[X0];
+    if(moves.length===3&&complete)points.push(scanX,-.33,gate);
+    else for(let i=0;i<moves.length;i++)points.push(lerp(X0,gate,(i+1)/(moves.length+(complete?0:1))));
+    const runs=moves.map((e,i)=>{
+      const a=e.launchAt??e.at;
+      return {a,b:a+e.duration,from:points[i],to:points[i+1],label:e.to};
+    });
+    const services=events.filter(e=>e.type==='start').map(e=>({a:e.at,b:e.at+e.duration,label:e.station}));
+    const intervals=runs.map(({a,b})=>[a,b]);
+    for(const s of services){
+      // Short gestures during a service, then the box stays on that station.
+      intervals.push([s.a,Math.min(s.b,s.a+1800)]);
+    }
+    if(canLoad)intervals.push([cutoff,cutoff+loadMs]);
+    if(canDrive)intervals.push([departure,departure+driveMs]);
+    if(cutoff!=null)intervals.push([cutoff-250,cutoff+250]);
+    const guide=scale(start,end,intervals);
+    function sample(time){
+      const at=clamp(Math.round(time),start,end);
+      const sealed=cutoff!=null&&at>=cutoff;
+      let x=X0,scan=null,action='Waiting for intake';
+      if(!present)action=(inbound==null?'No arrival at ':'No floor intake at ')+hub;
+      else if(complete&&at>=ready)action='Ready at gate';
+      else if(offered!=null&&at>=offered)action='Waiting on floor';
+      for(const r of runs){
+        if(at<r.a)break;
+        if(at<r.b){
+          x=lerp(r.from,r.to,glide((at-r.a)/(r.b-r.a)));
+          action='Moving to '+r.label;break;
+        }
+        x=r.to;
+      }
+      for(const s of services)if(at>=s.a&&at<s.b){
+        action='Processing · '+s.label;
+        if(x===scanX&&at-s.a<1800)scan=(at-s.a)/Math.min(1800,s.b-s.a);
+      }
+      let bridge=0,transfer=0;
+      const truck=canDrive?1.44*clamp((at-departure)/driveMs)**2:0;
+      if(present&&complete&&at>=ready&&sealed){
+        if(canLoad){
+          const t=at-cutoff;
+          bridge=ease(clamp(t/500))*ease(clamp((loadMs-t)/500));
+          transfer=glide((t-500)/(loadMs-1000),.22);
+          x=lerp(gate,bed,transfer)+truck;
+          action=t<500?'Extending bridge':transfer<1?'Loading · '+planned:
+            at<departure?'On board · '+planned:'Departed · '+planned;
+        }else if(unresolved)action='Booked · No loading interval';
+        else action=side.trip?'Waiting for '+side.trip:'No onward booking';
+      }else if(sealed&&!loaded&&complete&&at<ready)action+=' · Cutoff passed';
+      if(!complete&&present&&at===end)action='No dispatch scan · '+hub;
+      return {at,x,truck,bridge,transfer,scan,action,planned,present,sealed,
+        compressed:!!guide.spans.find(s=>at>=s.a&&at<s.b)?.fast};
+    }
+    // The final network result is contextual. The local camera stops as
+    // this vehicle clears its berth, never simulating an entire road trip.
+    const marks=[start,ready??end,clamp(cutoff??end,start,end),end];
+    return Object.freeze({start,end,marks,guide,sample,ready,cutoff,departure,unresolved,runs});
+  }
+  return Object.freeze({create});
+});
+
+;
+/* Cross-dock cutaway. Model units are metres. The scene samples a dock pose
+ * tied to the selected shipment’s trace. Switching plans never moves the camera.
  * The composition illustrates a transfer, not a surveyed building. */
 (function(root,make){
   if(typeof module==='object'&&module.exports)module.exports=make(root);
@@ -9824,10 +10195,12 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     belt(g,2.712,-2.1,1.859,0,true);
     belt(g,-2.179,1.748,4.281,-PI/2,true);
     belt(g,1.462,2.094,4.151,0);
-    for(const s of sides){
-      const y=-2.1+s*.794;
-      box(-3.534,y,.084,.47,.397,.169,blue);
-      box(-3.534,y,1.108,.288,.212,2.178,blue);
+    // A rear cantilever leaves the operator side and tracking view clear.
+    {
+      const s=1,y=-2.1+s*.794;
+      box(-3.534,y,.084,.62,.615,.169,blue);
+      box(-3.534,y,1.17,.362,.321,2.245,blue);
+      box(-3.534,y-.269,2.092,.386,.492,.229,lead);
       box(-3.532,y,1.452,.379,.262,1.142,teal);
       box(-3.528,y-s*.156,1.456,.329,.054,.979,0x74ffda);
       box(-3.535,y+s*.137,1.241,.267,.034,.134,mint);
@@ -9871,7 +10244,6 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       for(let j=0;j<4;j++)parcel(g,x,3.551,.269+j*.339,.536,.595,.329,j);
       for(let i=0;i<7;i++)box(x,3.201,.354+i*.227,.626,.024,.023,zinc);
     }
-    worker(g,-5.193,-3.355,-.724,0xc28963);
     worker(g,-.833,.562,.927,0x86533a,0xfbb544);
     worker(g,2.967,-1.055,2.403,0xd2986c);
     for(const x of [-1.48,.026]){
@@ -9894,10 +10266,12 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     shell(g);sorter(g);truck(g,3.788,2.11,false,true);
     return Float32Array.from(g.a);
   }
-  function offsetOf({stage,progress}){
+  function offsetOf({stage,progress,pose}){
+    if(pose)return pose.truck;
     return stage==='arrival'?1.44*progress:0;
   }
-  function cargoPoint({stage,progress:t,loaded}){
+  function cargoPoint({stage,progress:t,loaded,pose}){
+    if(pose)return [pose.x,-2.11,1.115];
     if(stage==='arrival')return loaded?[5.735+offsetOf({stage,progress:t}),-2.11,1.115]:[2.844,-2.11,1.115];
     if(stage==='gate'){
       if(loaded&&t>.54){
@@ -9909,30 +10283,92 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     if(stage==='sort')return [mix(-6.4,.05,t),-2.11,1.115];
     return [-6.4,mix(4.07,-2.11,t),1.115];
   }
+  // The scanner and operator share the same event fraction, even when seeking.
+  function dockDetail(g,state,x,y,z){
+    const {local,box,tube,disc,upright,tile}=g;
+    const t=state.present!==false&&Number.isFinite(state.scan)?clamp(state.scan):0;
+    const lift=t===1?0:sin(PI*t)**2,skin=0xc28963;
+    // Two fixed lenses on the gate lintel. Only the active signal changes.
+    box(3.424,-3.204,3.071,.213,.476,.119,dark);
+    box(3.424,-3.313,3.139,.173,.16,.088,state.sealed?0xff533c:0x532f30);
+    box(3.424,-3.095,3.139,.173,.16,.088,state.sealed?0x214a45:0x62ffb5);
+    if(t>0&&t<1){
+      // A line of reflected light crosses the top and front labels. Taper
+      // the width at both ends so it never spills off the carton.
+      const u=x-.35*cos(PI*t),w=.042*min(1,lift*6);
+      tile(u,y,z+.262,w,.703,0x87fffa);
+      box(u,y-.365,z,w,.002,.504,0x87fffa);
+    }
+    local(-5.193,-3.355,0,-.724,()=>{
+      disc(0,0,.008,.28,.185,0x879ba8);
+      tube([0,0,.867],[0,0,1.06],.194,blue,10,.175);
+      tube([0,0,.991],[0,.032,1.415],.192,0xd4dc37,10,.216);
+      for(const h of [1.092,1.185])tube([0,.011,h],[0,.014,h+.044],.207,ivory,10,.211);
+      const reach=.351+.121*lift,height=1.179+.195*lift;
+      for(const s of sides){
+        const dx=s*.126,dy=s*.075;
+        box(dx,dy+.04,.067,.124,.276,.112,rubber);
+        tube([dx,dy,.122],[dx,dy+.035,.516],.071,blue,8,.095);
+        tube([dx,dy+.035,.516],[dx*.72,0,.91],.092,dark,8,.119);
+        tube([s*.091,-.169,1.228],[s*.139,-.132,1.407],.032,white,6);
+        // The wrists follow the reader. Solve each elbow with constant
+        // upper arm and forearm lengths and an outward bend direction.
+        const shoulder=[s*.189,.038,1.359],wrist=[s*.126,reach,height];
+        const axis=plus(wrist,shoulder,-1),len=hypot(...axis),dir=unit(axis);
+        const pole=[s*.49,0,-1],bend=unit(plus(pole,dir,-dot(pole,dir)));
+        const along=(.305**2-.29**2+len*len)/(2*len);
+        const elbow=plus(plus(shoulder,dir,along),bend,sqrt(max(0,.305**2-along*along)));
+        tube(shoulder,elbow,.081,blue,8,.064);
+        tube(elbow,wrist,.066,skin,8,.037);
+        tube(wrist,[s*.097,reach+.043,height+.043],.051,rubber,8);
+      }
+      box(0,reach+.055,height+.054,.203,.049,.166,dark);
+      box(0,reach+.029,height+.059,.168,.006,.114,teal);
+      box(-.069*(1-lift),reach+.025,height+.058,.013+.138*lift,.003,.038,mint);
+      upright(0,.025,1.389,.163,.078,skin,10);
+      tube([0,.055,1.494],[0,.028,1.684],.092,skin,10,.126);
+      upright(0,.035,1.644,.04,.16,ivory,12);
+      tube([0,.026,1.677],[0,.026,1.783],.139,white,12,.094);
+    });
+  }
+
   function movingMesh(state,vehicle){
     const g=geometry(),[x,y,z]=cargoPoint(state);
-    // Retractable transfer table fills the space to the trailer bed.
-    if(state.loaded&&state.stage==='gate'&&state.progress>.52){
-      g.box(3.847,-2.11,.792,.696,1.044,.111,zinc);
-    }
-    // An inbound queue trails the selected carton until the merge.
+    dockDetail(g,state,x,y,z);
+    // The plate slides out of the belt housing. Its upper face is flush
+    // with the belt and truck table. A single vehicle stays cut away throughout.
+    const extension=state.pose?.bridge??(state.loaded&&state.stage==='gate'?clamp((state.progress-.44)*10):0);
+    g.box(3.295+.4*extension,-2.11,.792,.696,1.004,.142,zinc);
+    for(const s of sides)g.box(3.295+.4*extension,-2.11+s*.466,.867,.695,.035,.014,yellow);
+    // The inlet queue waits upstream of the merge. These props do not
+    // flicker in or out of existence when the selected box changes stage.
     for(let i=0;i<4;i++){
-      const Y=(state.stage==='inbound'?y:-2.11)+1.15+i*1.203;
+      const Y=state.pose?-1+i*1.201:(state.stage==='inbound'?y:-2.11)+1.15+i*1.203;
       if(Y<4.105)parcel(g,-6.4,Y,.863,.61,.612,.324+i*.033,i);
     }
     if(state.present){
       parcel(g,x,y,z-.252,.749,.703,.504,-1);
       // A locator attached to the carton stays in world space as the camera turns.
-      g.tube([x,y,z+.412],[x,y,z+.743],.012,orange,16,.224);
-      g.upright(x,y,z+.743,.053,.22,ivory,16);
-      g.tube([x,y,z+.796],[x,y,z+.872],.218,orange,16,.144);
-      g.upright(x,y,z+.872,.004,.144,orange,16);
+      g.tube([x,y,z+.365],[x,y,z+.653],.012,orange,16,.224);
+      g.upright(x,y,z+.653,.053,.22,ivory,16);
+      g.tube([x,y,z+.706],[x,y,z+.782],.218,orange,16,.144);
+      g.upright(x,y,z+.782,.004,.144,orange,16);
     }
-    const open=state.loaded&&(state.stage==='arrival'||state.stage==='gate');
-    const body=vehicle[open?1:0],dx=offsetOf(state);
+    const body=vehicle,dx=offsetOf(state);
     const data=new Float32Array(body.length+g.a.length);
     data.set(body);
-    if(dx)for(let i=0;i<body.length;i+=6)data[i]+=dx;
+    if(dx){
+      const turn=dx/.431,c=cos(turn),s=sin(turn);
+      for(let i=0;i<body.length;i+=6){
+        const u=body[i]-3.817,v=body[i+2]+1.055-.429;
+        const axle=u>3.8?5.95:1.66,rx=u-axle;
+        if(rx*rx+v*v<.31*.31&&Math.abs(body[i+1]+2.11)>1.155){
+          data[i]=3.817+axle+rx*c+v*s;
+          data[i+2]=-.626+v*c-rx*s;
+        }
+        data[i]+=dx;
+      }
+    }
     data.set(g.a,body.length);
     return data;
   }
@@ -9969,6 +10405,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     }
   }
   const cameras={
+    track:{yaw:-.22,pitch:.486,distance:6.8,target:[0,-2.11,1.13],scale:1.3},
     overview:{yaw:-.295,pitch:.578,distance:23.6,target:[1.515,-.613,-.02],scale:1.577},
     sort:{yaw:-.718,pitch:.503,distance:7.32,target:[-3.514,-1.924,1.148],scale:1.167},
     gate:{yaw:-.673,pitch:.414,distance:8.526,target:[3.121,-2.054,1.141],scale:1.122},
@@ -10092,7 +10529,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   let shared;
   function resources(){
     if(shared)return shared;
-    const base=staticMesh(),vehicles=[vehicle(false),vehicle(true)];
+    const base=staticMesh(),vehicles=vehicle(true);
     const baked=new Uint8Array(SW*SH);
     cast(base,baked);return shared={base,vehicles,baked};
   }
@@ -10100,7 +10537,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     const {base,vehicles,baked}=resources(),atlas=baked.slice();
     const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,powerPreference:'low-power'});
     let renderer=gl?gpu(gl,base):cpu(canvas.getContext('2d'),base);
-    let settings={...cameras.overview,mag:1},state,part,destroyed=false;
+    let tracking=false,settings={...cameras.overview,mag:1},state,part,destroyed=false;
     const pointers=new Map(),events=[];
     function listen(key,fn,options){
       canvas.addEventListener(key,fn,options);events.push([key,fn,options]);
@@ -10112,13 +10549,19 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       const W=max(1,Math.round(w*dpr)),H=max(1,Math.round(h*dpr));
       if(canvas.width!==W)canvas.width=W;
       if(canvas.height!==H)canvas.height=H;
+      if(tracking&&state.present)settings.target=[cargoPoint(state)[0],-2.11,1.13];
       renderer.render(camera(settings,W,H),part,atlas);
     }
     // A missing event has no known parcel location. Keep the dock visible.
-    function draw({stage='gate',progress=1,loaded=false,variant=false,present=true}={}){
+    function draw({pose=null,stage='gate',progress=1,loaded=false,variant=false,present=true}={}){
       if(destroyed)return;
       const t=Number.isFinite(progress)?clamp(progress):1;
-      if(!state||stage!==state.stage||t!==state.progress||loaded!==state.loaded||present!==state.present){
+      if(pose){
+        const same=state?.pose&&['x','truck','scan','present','sealed','bridge'].every(k=>state.pose[k]===pose[k]);
+        if(same)return state.present?cargoPoint(state):null;
+        state={pose:{...pose},present:pose.present,scan:pose.scan,sealed:pose.sealed};
+        part=movingMesh(state,vehicles);atlas.set(baked);cast(part,atlas);paint();
+      }else if(!state||state.pose||stage!==state.stage||t!==state.progress||loaded!==state.loaded||present!==state.present){
         state={stage,progress:t,loaded,variant,present};part=movingMesh(state,vehicles);
         atlas.set(baked);cast(part,atlas);paint();
       }else paint();
@@ -10126,7 +10569,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     }
     function view(key='overview'){
       if(!Object.hasOwn(cameras,key))throw RangeError('Unknown hub camera.');
-      settings={...cameras[key],mag:1};paint();
+      tracking=key==='track';settings={...cameras[key],mag:1};paint();
     }
     function zoom(k){
       if(!(k>0&&Number.isFinite(k)))return;
@@ -10169,7 +10612,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       for(const args of events)canvas.removeEventListener?.(...args);
       pointers.clear();part=null;
     }
-    return {draw,view,zoom,turn,destroy,project:p=>project(camera(settings,canvas.clientWidth,canvas.clientHeight),p)};
+    return {draw,refresh:paint,view,zoom,turn,destroy,project:p=>project(camera(settings,canvas.clientWidth,canvas.clientHeight),p)};
   }
   return Object.freeze({create});
 });
@@ -10734,7 +11177,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   function explain(report,id,parcelId){
     const plan=get(report.plans,id),base=report.plans[0];
     if(!plan)throw Error('Choose a plan.');
-    const {before,after}=R.trace(report,id,parcelId??witness(report,plan));
+    const {before,after}=R.trace(report,id,parcelId??witness(report,plan),{traceFloor:true});
     const connection=get(base.result.legs,report.options.connection);
     const booked=(p,h)=>p.trace.find(x=>x.hub===h&&x.event==='booked')?.leg;
     const route=get(report.network.services,before.service).route;
@@ -10766,7 +11209,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       const facts=[intake==null?'Did not reach '+hub:'Entered '+hub+' for processing',
         ready==null?'No dispatch scan':('Ready after '+elapsed(ready-intake)+' at '+hub),decision,
         completed?(p.hub+' · '+(p.end===p.due?'Exactly on deadline':elapsed(p.end-p.due)+(p.end<p.due?' before deadline':' late'))):name[p.status]+' at '+p.hub];
-      return {p,hub,trip:trip?.id,planned:intended?.id,loaded,margin,decision,at,facts,completed};
+      return {p,hub,departAt:intended?.departMs,trip:trip?.id,planned:intended?.id,loaded,margin,decision,at,facts,completed};
     }
     return {id:before.id,service:before.service,route,hub,before:detail(before,base),after:detail(after,plan)};
   }
@@ -10831,14 +11274,14 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
 });
 
 ;
-// A finite comparison of interventions. No clock advances while the report is open.
+// A finite comparison of interventions. Playback samples one shipment independently of the report.
 (function(root){
   'use strict';
   const N=ShiftNetwork,R=ShiftRecovery,A=ShiftIncident,I=ShiftInternational,M=ShiftManifest;
   const {name:state,cash,clock}=A;
   const get=(a,id)=>a.find(x=>x.id===id);
-  const stages=['inbound','sort','gate','arrival'],stageNames=['Intake','Ready','Cutoff','Outcome'];
-  const cameras=['Overview','Low','Sort','Gate'];
+  const stageNames=['Intake','Ready','Cutoff','Outcome'];
+  const cameras=['Overview','Low','Sort','Gate','Track'];
   function create(api){
     const {$,txt,html,on,change,show,disable,press,dialog,close,esc,number,opt,btn,num,sign,numeric,download,readFile,attempt}=api;
     const visual=ShiftHubScene.create($('rcHubCanvas'));
@@ -10876,38 +11319,133 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       choose(goal?.selected.id||r.best.id);
       if(isGeo)mapView(true);
     }
+    const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let clip=null,localTime,at=0,ticket=null,last=null,playing=false,seek=null,part=0;
+    const sideFor=()=>variant?pair.after:pair.before;
+    function halt(){
+      if(ticket!=null)cancelAnimationFrame(ticket);
+      ticket=last=seek=null;part=0;playing=false;
+      txt('rcPlay',clip&&at>=clip.end?'Replay':step===-1?'Resume':'Play path');
+    }
+    function sample(){
+      const frame=clip.sample(at), guided=$('rcRate').value==='guide';
+      visual.draw({pose:frame});
+      txt('rcMoment',localTime.format(new Date(Date.parse(net.start)+frame.at)));
+      const fast=frame.compressed&&guided&&playing;
+      const message=(seek?'Seeking · ':fast?'Wait sped up · ':'')+frame.action;
+      txt('rcNote',message);
+      $('rcScrub').value=String(Math.round(clip.guide.toPosition(at)));
+      $('rcScrub').setAttribute('aria-valuetext',$('rcMoment').textContent+' · '+message);
+      if(step===-1){
+        const remaining=clip.cutoff==null?null:clip.cutoff-at;
+        const changed=remaining!=null&&remaining<=0;
+        txt('rcFact',remaining===null?frame.action:changed?sideFor().decision:
+          A.elapsed(remaining)+' to '+sideFor().planned+' cutoff');
+        $('rcFact').classList.toggle('bad',changed&&!sideFor().loaded);
+      }
+    }
     function draw(){
       if(!active||!pair)return;
       if(isGeo){drawGeo();return;}
-      const side=variant?pair.after:pair.before;
-      // A representative parcel changes position only at explicit milestones.
-      const present=side.at[0]!=null&&(step===0||side.at[1]!=null)&&(step!==2||side.at[2]!=null);
-      visual.draw({present,stage:stages[step],progress:step===0?.4:step===1?.7:1,loaded:side.loaded,variant});
-      txt('rcLocation',pair.hub+'  /  '+hub(pair.hub).name+(present?' · Schematic':' · No parcel at this stage'));
+      const side=sideFor();
+      txt('rcLocation',pair.hub+'  /  '+hub(pair.hub).name+(side.at[0]==null?' · No arrival':' · Schematic'));
       txt('rcParcel','Parcel '+ref(pair.id)+' · '+pair.service+' ↗');
-      txt('rcFact',side.facts[step]);
-      $('rcFact').classList.toggle('bad',step===2?!side.loaded:step===3&&side.p.status!=='onTime');
+      if(step>=0){
+        txt('rcFact',side.facts[step]);
+        $('rcFact').classList.toggle('bad',step===2?!side.loaded:step===3&&side.p.status!=='onTime');
+      }
       press('rcBefore',!variant);press('rcAfter',variant);
       for(let i=0;i<4;i++){
         const node='rcM'+i;
         const local=i===3?side.p.hub:pair.hub;
         const t=side.at[i];
-        html(node,'<span>'+stageNames[i]+' · '+esc(local)+'</span><b>'+esc(clock(net,t,local))+'</b>');
+        const label=stageNames[i]+' · '+local;
+        html(node,'<span>'+esc(label)+'</span><b>'+esc(clock(net,t,local))+'</b>');
         $(node).setAttribute('title',labelTime(t,local));press(node,i===step);
+        disable(node,t==null);
       }
-      txt('rcNote',step===3?'Destination promise · '+labelTime(side.p.due,pair.route.at(-1)):'Local times · Drag to orbit, scroll to zoom');
+      $('rcScrub').max=String(Math.max(1,clip.guide.length));
+      disable('rcScrub',clip.end===clip.start);disable('rcPlay',clip.end===clip.start);
+      sample();
+      if(step===3)txt('rcNote','Final handoff summary · Camera stays at '+pair.hub);
     }
+    function selectClip(){
+      clip=ShiftDock.create(sideFor());
+      localTime=new Intl.DateTimeFormat('en-GB',{timeZone:hub(pair.hub).zone,hourCycle:'h23',
+        hour:'2-digit',minute:'2-digit',second:'2-digit',fractionalSecondDigits:3});
+    }
+    function tick(now){
+      ticket=null;
+      if(!active||isGeo||document.hidden||$('modal').open){halt();return;}
+      const dt=last==null?0:Math.max(0,Math.min(80,now-last));last=now;
+      if(seek){
+        seek.elapsed+=dt;
+        const t=Math.min(1,seek.elapsed/seek.duration);
+        at=clip.guide.toTime(seek.from+(seek.to-seek.from)*t*t*(3-2*t));
+        if(t>=1){
+          step=seek.index;at=clip.marks[step];halt();draw();return;
+        }
+      }else if(playing){
+        if($('rcRate').value==='guide'){
+          part+=dt;at=clip.guide.toTime(part);
+        }else{
+          part+=dt*Number($('rcRate').value);at=Math.min(clip.end,clip.start+Math.round(part));
+        }
+        if(at>=clip.end){
+          halt();step=3;draw();return;
+        }
+      }else return;
+      sample();ticket=requestAnimationFrame(tick);
+    }
+    function jump(index,before=at){
+      halt();
+      const dest=clip.marks[index],from=clip.guide.toPosition(before),to=clip.guide.toPosition(dest);
+      if(reduced||Math.abs(to-from)<80||!active||isGeo){
+        at=dest;step=index;halt();draw();return;
+      }
+      // A manual seek follows the same reversible trajectory as playback.
+      step=-1;at=clip.guide.toTime(from);
+      seek={from,to,index,elapsed:0,duration:Math.min(1800,Math.max(240,Math.abs(to-from)*.16))};
+      draw();ticket=requestAnimationFrame(tick);
+    }
+    function switchSide(after){
+      if(after===variant)return;
+      const elapsed=at-clip.start,index=step;
+      halt();variant=after;selectClip();
+      const sameElapsed=Math.min(clip.end,clip.start+Math.max(0,elapsed));
+      if(index>=0)jump(index,sameElapsed);
+      else {at=sameElapsed;halt();draw();}
+    }
+    function play(){
+      if(playing){halt();sample();return;}
+      halt();
+      if(step===2||at>=clip.end)at=clip.start;
+      step=-1;playing=true;part=$('rcRate').value==='guide'?clip.guide.toPosition(at):at-clip.start;
+      draw();txt('rcPlay','Pause');ticket=requestAnimationFrame(tick);
+    }
+    on('rcPlay',play);
+    on('rcRewind',()=>{halt();step=0;at=clip.start;halt();draw();});
+    $('rcScrub').oninput=()=>{
+      halt();step=-1;at=clip.guide.toTime(Number($('rcScrub').value));halt();draw();
+    };
+    change('rcRate',()=>{
+      part=$('rcRate').value==='guide'?clip.guide.toPosition(at):at-clip.start;last=null;
+    });
+    window.addEventListener('blur',()=>{if(playing||seek)halt();});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||seek))halt();});
+
     function camera(next){
       for(const k of cameras)press('rc'+k,k===next);
       visual.view(next.toLowerCase());draw();
     }
     function mapView(value){
+      if(value)halt();
       isGeo=value;show('rcLocation',!value);
       for(const k of ['rcGeography','rcHubSelect'])show(k,isGeo);
       for(const k of ['rcCam','rcHubCanvas','rcEvidence'])show(k,!isGeo);
       show('rcGlobeCanvas',isGeo&&coords.length>0);show('rcNoMap',isGeo&&!coords.length);
       show('rcOut',!isGeo||coords.length>0);show('rcIn',!isGeo||coords.length>0);
-      press('rcHubView',!isGeo);press('rcGlobeView',isGeo);draw();
+      press('rcHubView',!isGeo);press('rcGlobeView',isGeo);draw();if(!isGeo)visual.refresh();
     }
     function drawGeo(){
       const h=get(plan.result.hubs,picked);
@@ -10927,9 +11465,9 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       disable('rcInspect',!h.arrivals||h.arrivals===h.closed);
     }
     function pickParcel(id){
-      pair=A.explain(report,plan.id,id);
+      halt();pair=A.explain(report,plan.id,id);
       step=2;variant=pair.before.p.status==='onTime'&&pair.after.p.status!=='onTime';
-      draw();
+      selectClip();at=clip.marks[step];halt();draw();
     }
     function choose(id){
       plan=get(report.plans,id);
@@ -10958,7 +11496,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       renderServices(rows,'rcServices');
       txt('rcTotals',num(plan.late)+' late · '+num(plan.stranded)+' stranded · '+num(plan.refused)+' refused · '+num(plan.closed)+' closed · '+num(plan.unfinished)+' unfinished');
       pickParcel();
-      if(!isGeo)camera('Overview');
+
     }
     function renderServices(rows,target){
       html(target,table(['Service','Route','Parcels','On time before','On time after','Recovered','New misses',''],rows.map((s,i)=>{
@@ -11258,10 +11796,10 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     function guide(){
       dialog('Recover a connection',
         '<h3>1 · Find the decision</h3><p>Start with a delayed feeder. Compare leaving on time, holding the next departure, adding a trip, or doing both. All four plans process the same parcels at each hub. The suggested plan has the highest positive modeled value within the selected limits. A tie at zero keeps the original schedule.</p>'+
-        '<h3>2 · Inspect a parcel</h3><p>Select a row in Recovery options. Before and After follow the same shipment. Select Intake, Ready, Cutoff or Outcome to inspect a milestone. If a proposal causes a new miss, you see an affected parcel first. Full journey shows times for each local hub.</p>'+
+        '<h3>2 · Inspect a parcel</h3><p>Select a row in Recovery options. Choose Track and Play path to follow one shipment. Guided shortens stationary waits. Use 1× or ½× for continuous time and drag the slider to seek. Before and After compare the same reference. Select Intake, Ready, Cutoff or Outcome to inspect a milestone. If a proposal causes a new miss, you see an affected parcel first. Full journey shows times for each local hub.</p>'+
         '<h3>3 · Check other choices</h3><p>Search each minute of holding time, test different feeder delays, or change costs and priority protection. Service target checks waits with and without an extra trip and finds the least expensive tested plan that meets your required percentage. The Best badge ranks the four configured plans by net benefit. The recommended schedule depends on the assumptions you enter. Save a printable decision brief before leaving the tab.</p>'+
         '<h3>4 · Verify at a real site</h3><p>Use Open data to load an anonymous arrival manifest and compare the original schedule with terminal events. Keep a separate day for evaluation. A better simulated plan does not establish a real-world saving.</p>'+
-        '<h3>Model boundaries</h3><p>The cross-dock is a schematic view of the selected milestone. The globe shows illustrative routes. Neither determines elapsed time. Each hub runs its own queueing model. Delivery means the final modeled hub handoff. Confirm vehicle and crew availability, physical handling, dispatch lead time, customs and last-mile performance separately.</p>'+
+        '<h3>Model boundaries</h3><p>The dock uses the selected parcel’s actual simulated floor and booking events. The belt layout, bridge motion and vehicle pull-away are schematic. Loading is illustrated after the booking cutoff only when the timetable leaves a loading interval. Outcome shows the destination result while the camera stays at the transfer hub. The globe shows illustrative routes. Neither determines elapsed time. Each hub runs its own queueing model. Delivery means the final modeled hub handoff. Confirm vehicle and crew availability, physical handling, dispatch lead time, customs and last-mile performance separately.</p>'+
         btn('rcCheckNow','Check observed outcomes','dark'));
       on('rcCheckNow',fieldCheck);
     }
@@ -11269,8 +11807,8 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     on('rcOut',()=>{(isGeo?geo:visual)?.zoom(.81);});on('rcIn',()=>{(isGeo?geo:visual)?.zoom(1.23);});
     on('rcReset',()=>{if(isGeo)geo?.reset();else camera('Overview');});
     for(const k of cameras)on('rc'+k,()=>camera(k));
-    for(let i=0;i<4;i++)on('rcM'+i,()=>{step=i;camera(['Overview','Sort','Gate','Low'][i]);});
-    on('rcBefore',()=>{variant=false;draw();});on('rcAfter',()=>{variant=true;draw();});
+    for(let i=0;i<4;i++)on('rcM'+i,()=>jump(i));
+    on('rcBefore',()=>switchSide(false));on('rcAfter',()=>switchSide(true));
     on('rcTrace',()=>journey(pair.id));on('rcParcel',()=>journey(pair.id));
     change('rcHubSelect',()=>{picked=$('rcHubSelect').value;drawGeo();geo?.focus(picked);});
     on('rcInspect',()=>attempt(()=>{
@@ -11287,12 +11825,12 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       renderServices(plan.services,'rcAllRows');
     });
     on('rcGuide',guide);on('rcAbout',guide);on('rcOpen',fileMenu);on('rcBench',large);
-    window.addEventListener('resize',()=>{if(active)draw();});
+    window.addEventListener('resize',()=>{if(active){draw();if(!isGeo)visual.refresh();}});
     return {visible(on){
       active=on;
-      if(!active)return;
+      if(!active){halt();return;}
       if(!report)mount(R.run(I.demo(),I.settings()),demoData());
-      else draw();
+      else {draw();visual.refresh();}
     }};
   }
   root.ShiftDesk=Object.freeze({create});
@@ -11303,8 +11841,11 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   'use strict';
   const C=ShiftConfig,D=ShiftDesign,E=ShiftEngine,R=ShiftRoutes,What=ShiftCompare,Scene=ShiftScene;
   const $=id=>document.getElementById(id),on=(id,fn)=>$(id).onclick=fn,change=(id,fn)=>$(id).onchange=fn;
-  const txt=(id,s)=>$(id).textContent=String(s),html=(id,s)=>$(id).innerHTML=s;
-  const show=(id,b)=>$(id).hidden=!b,press=(id,b)=>$(id).setAttribute('aria-pressed',String(b)),disable=(id,b)=>$(id).disabled=b;
+  function txt(id,s){const n=$(id),v=String(s);if(n.textContent!==v)n.textContent=v;}
+  const html=(id,s)=>$(id).innerHTML=s;
+  function show(id,b){const n=$(id);if(n.hidden!==!b)n.hidden=!b;}
+  function press(id,b){const n=$(id),v=String(b);if(n.getAttribute('aria-pressed')!==v)n.setAttribute('aria-pressed',v);}
+  function disable(id,b){const n=$(id);if(n.disabled!==!!b)n.disabled=!!b;}
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const opt=(v,s,k)=>'<option value="'+esc(v)+'"'+(v===k?' selected':'')+'>'+esc(s)+'</option>';
   const number=(k,name,v,min,max,step=1)=>'<label>'+esc(name)+'<input id="'+k+'" type="number" value="'+v+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>';
@@ -11319,7 +11860,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   const world=$('world'),scene=Scene.create(world);
   let m=new E.Model(C.preset('parcel')).advance(331000),mode='run',selection=defaultId(m.config);
   let picking=false,wh,recovering=false,desk;
-  let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false,stamp=null,fraction=0;
+  let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false;
   let draft,undo=[],redo=[],valid,pressed,viewMode='home',paths=true,tags=true,retro=false;
   let traffic=false,comp,refView=false,notice,epoch=0;
   const active=()=>mode==='run'||mode==='compare'&&refView?m.config:draft;
@@ -11334,13 +11875,56 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   function toast(s){
     txt('toast',s);show('toast',true);clearTimeout(notice);notice=setTimeout(()=>show('toast',false),3800);
   }
+  // Both workspaces spend elapsed time on one integer simulation timestamp
+  // per frame. Never pay back time spent in a different tab, dialog or window.
+  const clocks=new Set();
+  let away=false;
+  function makeClock(speedId,enabled,consume,large=()=>false){
+    let ticket=null,stamp=null,fraction=0;
+    const active=()=>!away&&!document.hidden&&!$('modal').open&&enabled();
+    function schedule(){
+      if(ticket===null&&active())ticket=requestAnimationFrame(frame);
+    }
+    function reset(seek=false){
+      if(ticket!==null)cancelAnimationFrame(ticket);
+      ticket=null;stamp=null;if(seek)fraction=0;
+      schedule();
+    }
+    function frame(t){
+      ticket=null;
+      if(!active()){stamp=null;return;}
+      const elapsed=t-stamp;
+      // Throttle heavy histories to ~30 fps. Fractional milliseconds carry
+      // through ordinary frames and pauses, including half-speed playback.
+      if(stamp===null||elapsed<0||elapsed>500)stamp=t;
+      else if(elapsed>=(large()?29:15)){
+        const rate=Number($(speedId).value);
+        // Under sustained load run slower instead of skipping a handoff.
+        const dt=Math.min(elapsed,rate<=5?80:125)*rate+fraction;
+        const whole=Math.floor(dt);
+        stamp=t;fraction=dt-whole;
+        if(whole>0)consume(whole);
+      }
+      schedule();
+    }
+    change(speedId,()=>reset());
+    clocks.add(reset);
+    return reset;
+  }
+  function rebase(){for(const reset of clocks)reset();}
+  document.addEventListener('visibilitychange',rebase);
+  window.addEventListener('blur',()=>{away=true;rebase();});
+  window.addEventListener('focus',()=>{away=false;rebase();});
+  window.addEventListener('pagehide',()=>{away=true;rebase();});
+  window.addEventListener('pageshow',()=>{away=false;rebase();});
+  $('modal').addEventListener('close',rebase);
   function dialog(title,contents,wide=false){
     $('modal').classList.toggle('roomy',wide);
     txt('modalTitle',title);html('body',contents);txt('error','');
     if(!$('modal').open)$('modal').showModal();
-    $('modal').scrollTop=0;stamp=null;
+    $('modal').scrollTop=0;rebase();
   }
-  function close(){if($('modal').open)$('modal').close();stamp=null;}
+  function close(){if($('modal').open){$('modal').close();rebase();}}
   on('close',close);
   function attempt(action){
     try{return action();}catch(e){
@@ -11382,7 +11966,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   }
   function paint(v,graph=false){
     show('traffic',mode==='run');
-    show('heat',false);
+    if(!traffic||mode!=='run'||viewMode==='map')show('heat',false);
     if(viewMode==='map'){
       if(graph)ShiftFlow.render($('diagram'),active(),selection,select);
       return;
@@ -11430,7 +12014,8 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     if(mode!=='run')return;
     if(m.now>=m.end&&running){running=false;badge();}
     const v=m.view(),n=v.counts;
-    txt('clock',time(m.now));$('progress').style.width=pct(m.now/m.end);
+    txt('clock',time(v.now));$('clock').title=time(v.now)+'.'+String(v.now%1000).padStart(3,'0');
+    $('progress').style.width=(100*v.now/v.end)+'%';
     txt('arrived',num(n.offered));txt('handed',num(n.handed));txt('refused',num(n.refused));txt('inside',num(kpi(n)));
     $('refused').classList.toggle('bad',n.refused>0);
     for(const [k,q] of [['okBar',n.handed],['openBar',kpi(n)],['lossBar',n.refused]])$(k).style.width=100*q/Math.max(1,n.offered)+'%';
@@ -11457,26 +12042,21 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   }
   function run(model,auto=true){
     epoch++;m=model;mode='run';draft=valid=comp=pressed=null;refView=false;undo=[];redo=[];
-    stamp=null;fraction=0;running=auto&&m.now<m.end;
+    running=auto&&m.now<m.end;floorClock(true);
     if(!find()||selection.startsWith('@'))selection=defaultId(m.config);
-    heading();stationList();refresh();paint(null,true);
+    heading();stationList();refresh();if(viewMode==='map')paint(null,true);
   }
-  function advance(dt){running=false;m.advance(Math.min(m.end,m.now+dt));badge();refresh();}
-  on('play',()=>{if(m.now===m.end)return run(new E.Model(m.config));running=!running;stamp=null;badge();});
+  function advance(dt){running=false;floorClock(true);m.advance(Math.min(m.end,m.now+dt));badge();refresh();}
+  on('play',()=>{if(m.now===m.end)return run(new E.Model(m.config));running=!running;floorClock();badge();});
   on('step',()=>advance(60000));on('jump',()=>advance(900000));on('finish',()=>advance(m.end));
   on('reset',()=>run(new E.Model(m.config),false));
-  function frame(t){
-    requestAnimationFrame(frame);
-    if(recovering||picking||!running||mode!=='run'||$('modal').open||document.hidden){stamp=null;return;}
-    if(stamp===null){stamp=t;return;}
-    if(t-stamp<29)return;
-    const dt=Math.min(250,t-stamp)*Number($('speed').value)+fraction;
-    stamp=t;fraction=dt%1;m.advance(Math.min(m.end,m.now+Math.floor(dt)));refresh();
-  }
+  const floorClock=makeClock('speed',()=>!recovering&&!picking&&running&&mode==='run',dt=>{
+    m.advance(Math.min(m.end,m.now+dt));refresh();
+  });
   // Editing keeps the current shift intact. Inputs and feeds are shared until replaced.
   function enter(){
     if(mode==='run'){
-      draft=D.clone(m.config);undo=[];redo=[];prior=running;running=false;
+      draft=D.clone(m.config);undo=[];redo=[];prior=running;running=false;floorClock();
     }
     epoch++;comp=null;refView=false;mode='build';
     if(!find())selection=defaultId(draft);
@@ -11850,7 +12430,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     else if(mode==='run'&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
   });
   on('guide',()=>dialog('A warehouse of your own',
-    '<h3>1 · Start with a floor</h3><p>Open Templates and try Blank workflow or Order fulfillment. In Facility &amp; shift, set your room size in metres, daily volume and parcel mix. Choose Rearrange stations to fit when shrinking a room. Obstacles stay fixed.</p>'+
+    '<h3>1 · Start with a floor</h3><p>Choose 1× or ½× to follow handoffs. Faster settings can skip visible steps. A manual step pauses the clock. Playback holds while the window is in the background or a dialog is open.</p><p>Open Templates and try Blank workflow or Order fulfillment. In Facility &amp; shift, set your room size in metres, daily volume and parcel mix. Choose Rearrange stations to fit when shrinking a room. Obstacles stay fixed.</p>'+
     '<h3>2 · Customize the work</h3><p>In Build, drag a station to a grid square or type its coordinates. Each station occupies a one-metre tile. Change parallel workers or machines, seconds per parcel, timing variation and total capacity. Add a stage on any connection, split it in parallel or create a separate exit.</p>'+
     '<h3>3 · Route each class</h3><p>In Workflow, select a step. Specific rules take priority over Other. Matching weights of 1 and 2 send about one third and two thirds to the respective destinations. A full first destination refuses an arrival. Later stages wait for space.</p>'+
     '<h3>4 · Try a real comparison</h3><p>Run the Order fulfillment template. Select Build → Order picking. Change the Packing line A weight from 3 to 1. Compare shift shows the difference with the same arrivals. Search variations also tries added workers and machines.</p>'+
@@ -11863,10 +12443,10 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       btn('code','Edit project JSON')+'<h3>License</h3><pre id="legal"></pre>');
     txt('legal',$('notice').textContent.trim());on('code',jsonEditor);
   });
-  const api={dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,press,toast,
+  const api={makeClock,dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,press,toast,
     load(c){if(picking||recovering)workspace(false);load(c);}};
   function workspace(warehouse,board=false){
-    picking=warehouse;recovering=board;stamp=null;
+    picking=warehouse;recovering=board;floorClock();
     for(const id of ['recoveryDesk','rcLinks'])show(id,recovering);
     press('rcTab',recovering);
     for(const id of ['warehouse','whLinks'])show(id,picking);
@@ -11900,14 +12480,17 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,picking||recovering?m.config:project())));
   on('scaleStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'scale')));
   on('networkStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,true)));
-  run(m,running);camera('home');requestAnimationFrame(frame);
+  run(m,running);camera('home');
   const jumpTo=new Map([['#scale','scaleStudy'],['#network','networkStudy'],['#staffing','caseStudy'],['#validation','fieldStudy'],
     ['#cargo','cargoTab'],['#custody','custodyTab'],['#delivery','whDelivery'],['#actuals','whValidate'],['#series','whSeries'],['#slotting','whSample'],['#rescue','whTry'],['#dispatch','whDispatch'],['#orders','whOrders']]);
   function navigate(){
     const hash=window.location?.hash;
     close();
-    if(!hash||['#recovery','#globe','#decision','#target'].includes(hash)){
+    if(!hash||['#recovery','#motion','#globe','#decision','#target'].includes(hash)){
       workspace(false,true);
+      if(hash==='#motion'){
+        $('rcHubView').click();$('rcAfter').click();$('rcRewind').click();$('rcTrack').click();
+      }
       if(hash==='#target')$('rcTarget').click();
       if(hash==='#globe')$('rcGlobeView').click();
       if(hash==='#decision')$('rcExport').click();

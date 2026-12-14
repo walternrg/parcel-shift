@@ -160,15 +160,15 @@
     box(x,y-d*.505,z+h*.84,w*.12,.009,h*.32,'#ebbc7b');
   }
 
-  // One SKU occupies one cell. A set of six representative facings and a
-  // continuous stock bar show remaining inventory at different zoom levels.
+  // Fixed drawers stay put. Stock changes only affect their indicator
+  // strips and the exact stock bar, never a group of unrelated cartons.
   function rack(g,b,level,lod,h,n){
     const {box,tile,shadow,at}=g;
     g.start();
     at(b.x,b.y,0,()=>{
       const k=styleFor(b.sku),color=labels[k%labels.length];
       if(!lod){
-        box(0,0,h*.5,.88,.94,h,level?'#a07345':alum);
+        box(0,0,h*.5,.88,.94,h,'#9baeb5');
         tile(0,0,h+.012,.78,.21,level?color:red);
         return;
       }
@@ -183,8 +183,18 @@
         box(0,0,z,.81,.877,.064,'#7794a2');
         for(const s of sides)box(.408*s,0,z,.033,.9,.067,'#f78e24');
         box(0,-.444,z,.757,.044,.07,'#f49226');
-        if(2*i<level)parcel(g,-.182,0,z+.037,.326,.714,tier*.742,k+i,lod>1);
-        if(2*i+1<level)parcel(g,.182,-.02,z+.037,.321,.769,tier*.827,k+i+1,lod>1);
+        for(let j=0;j<2;j++){
+          const x=j?.174:-.174,high=z+.401;
+          box(x,0,z+.22,.321,.774,.364,cardboards[(k+i+j)%cardboards.length]);
+          box(x,-.395,high-.071,.119,.019,.043,ink);
+          if(lod>1)box(x-.025,-.392,high-.186,.17,.011,.062,paper);
+          box(x,-.405,high,.276,.015,.024,2*i+j<level?mint:rail);
+        }
+        if(i===1)for(const s of sides){
+          // Recesses at hand height on the exterior faces.
+          box(s*.397,0,1.005,.045,.675,.176,ink);
+          box(0,s*.419,1.005,.68,.049,.176,ink);
+        }
       }
       box(0,0,h-.054,.81,.87,.054,ink);
       box(0,-.435,h-.061,.84,.045,.120,color);
@@ -193,21 +203,17 @@
         for(let j=0;j<5;j++)box(-.266+.05*j,-.47,h-.056,(n+j)%2?.02:.012,.012,.053,ink);
         for(const s of sides)box(.396*s,0,h-.07,.055,.85,.09,color);
       }
-      // The rendered top shelf contains samples only and is never counted.
-      if(level){
-        const c=level>=5?3:level>=3?2:1;
-        for(let j=0;j<c;j++){
-          const x=j===2?-.18:j*.366-.18,y=j===2?.239:-.091;
-          parcel(g,x,y,h-.025,.317,.312,.194+.047*((j+k)%3),j+k,lod>1);
-          if(lod>1)box(x+.078,y-.159,h+.11,.05,.011,.098,color);
-        }
+      for(const side of sides){
+        box(.17*side,.057,h+.018,.31,.495,.081,'#93aeba');
+        box(.17*side,.057,h+.073,.174,.047,.029,ink);
+        if(lod>1)tile(.17*side,.198,h+.059,.178,.108,paper);
       }
     });
     return g.mesh;
   }
 
   // Workbench and outbound gravity rollers. Packing is pooled at the depot.
-  function packBay(g,x,y,lod,active,progress,id){
+  function packBay(g,x,y,lod,{active,item},id){
     const {box,tile,at,shadow}=g;
     at(x,y,0,()=>{
       shadow(0,0,.934,.712);
@@ -215,6 +221,11 @@
         box(s*.392,.27*v,.392,.058,.068,.784,alum);
         if(lod)box(s*.392,.27*v,.037,.144,.138,.073,ink);
       }
+      // Closed lift below the rollers hides the incoming and outgoing
+      // carton once its top has crossed the work surface.
+      box(.046,0,.491,.655,.695,.624,rail);
+      box(.046,-.353,.508,.534,.018,.448,alum);
+      box(.046,-.365,.628,.188,.024,.036,ink);
       box(0,0,.765,.967,.711,.103,rail);
       box(0,0,.836,.915,.668,.061,'#c3d3d8');
       for(const s of sides)box(s*.434,0,.887,.046,.703,.089,'#02796c');
@@ -227,15 +238,15 @@
         box(-.38,.198,1.46,.22,.013,.02,paper);
         box(-.426,.198,1.396,.13,.013,.02,mint);
       }
-      if(active)parcel(g,.061,.077-.218*ease((progress-.65)*3),.924,.434,.396,.293,id,lod);
+      if(active)parcel(g,item.x,item.y,item.z,.434,.396,.293,id,lod);
     });
   }
 
   // Hands meet a cart handle while walking. A pick rotates the body toward
   // the bin face and moves a sample case into the tote during its service.
-  function person(g,coat,stride,walk,pick,pack,phase,lod,k) {
+  function person(g,coat,stride,walk,pick,pack,phase,lod,k,hands) {
     const {box,bar}=g,skin=['#ba7953','#db9f71','#985535','#d08b54'][k%4];
-    const lean=pick?.09*Math.sin(PI*phase):pack?.053:0;
+    const lean=pick?.09*Math.sin(PI*phase):.053*pack;
     const bounce=Math.abs(Math.cos(stride))*.027*walk;
     const z=.81+bounce;
     for(const s of sides){
@@ -263,20 +274,15 @@
       box(0,lean+.166,z+.658,.047,.046,.042,skin);
     }
     const reach=pick?Math.sin(PI*phase):0;
-    const transfer=pick?ease((phase-.49)/.4):0;
-    const handY=pick?.293+.288*reach:pack?.331+.106*sin(phase*PI):.298;
-    const handX=pick?.345*transfer:0;
-    const handZ=pick?.966+.197*reach-.188*transfer:pack?1.10-.06*cos(phase*4*PI):.958;
     for(const s of sides){
       const elbow=[s*.249,.087+lean+.089*reach,1.028+bounce+.075*reach];
-      const wrist=[handX+s*(pick?.115:.166),handY,handZ];
+      const wrist=[hands.x+s*hands.spread,hands.y,hands.z];
       bar([s*.19,lean,z+.446],elbow,.064,ink);
       bar(elbow,wrist,.052,skin);
       box(...wrist,.097,.114,.107,rail);
     }
-    if(pick&&phase>.48&&phase<.94)parcel(g,handX,handY,handZ-.065,.171,.174,.148,k,lod);
   }
-  function cart(g,x,y,accent,lod,load){
+  function cart(g,x,y,accent,lod){
     const {box,at,tile}=g;
     at(x,y,0,()=>{
       for(const s of sides){
@@ -292,7 +298,6 @@
       box(0,0,.603,.528,.546,.071,accent);
       tile(0,0,.641,.427,.441,ink);
       if(lod)box(0,.254,.451,.176,.009,.082,paper);
-      if(load)parcel(g,0,0,.643,.352,.372,.132,load,lod);
     });
   }
 
@@ -366,39 +371,144 @@
     const x=dx+(nx-dx)*f,y=dy+(ny-dy)*f,len=hypot(x,y);
     return len<1e-6?[dx,dy]:[x/len,y/len];
   }
-  function drawPicker(g,picker,bins,tour,position,lod,selected){
-    const {worker:id,task:t,progress:phase}=picker;
-    const b=t?.type==='pick'&&bins.get(t.sku),walk=t?.type==='walk';
-    let [ux,uy]=walk?direction(t,phase):b?[b.x-picker.x,b.y-picker.y]:[0,1];
-    let side=0,unit=phase;
-    if(b){
-      // Use the ends of the allocated service interval to turn from the
-      // incoming leg and line up with the next. Timing stays in the model.
-      const turn=clamp(400/(t.end-t.start),.035,.16);
-      const previous=phase<.5;
-      side=ease((previous?phase:1-phase)/turn);
-      unit=clamp((phase-turn)/(1-2*turn))*t.units;
-      if(side<1){
-        const index=tour.findIndex(q=>q.start===t.start);
-        const adjacent=tour[index+(previous?-1:1)];
-        if(adjacent?.type==='walk'){
-          const [dx,dy]=direction(adjacent,previous?1:0);
-          const angle=Math.atan2(dx,dy)+side*Math.atan2(ux*dy-uy*dx,ux*dx+uy*dy);
-          ux=sin(angle);uy=cos(angle);
-        }
+  const mix=(x,y,t)=>x+(y-x)*t;
+  const face=(x,y,a)=>[sin(Math.atan2(x,y)*a),cos(Math.atan2(x,y)*a)];
+  const turnTo=([x,y],[u,v],a)=>{
+    const angle=Math.atan2(x,y)+a*Math.atan2(u*y-v*x,u*x+v*y);
+    return [sin(angle),cos(angle)];
+  };
+  // Each batch has one immutable timeline. The picture of the top item
+  // changes only after a drop. The load count still follows the ledger.
+  function motion(result){
+    const c=result.config,layout=depotLayout(c),tours=batchIndex(result.tasks);
+    const bins=new Map(c.bins.map(b=>[b.sku,b])),states=new Map();
+    const holds=new Map(),lastByWorker=new Map();
+    const retained=new Set(result.orders.filter(o=>o.batch!=null&&o.packReady==null).map(o=>o.batch));
+    for(const t of result.tasks)if(t.role==='picker'){
+      if(t.type==='hold'){
+        if(!holds.has(t.batch))holds.set(t.batch,[]);
+        holds.get(t.batch).push(t);
       }
+      lastByWorker.set(t.worker,t);
     }
-    const steps=walk?phase*(t.path.length-1):0;
-    const load=t&&tour.reduce((n,q)=>n+(q.type==='pick'&&q.end<=t.start?q.units:0),0);
-    const accent=color(id);
-    g.at(position.x,position.y,0,()=>{
+    for(const [batch,tour] of tours){
+      let load=0,style=0;
+      const sequence=tour.concat(holds.get(batch)||[]);
+      sequence.forEach((t,i)=>{
+        const before=sequence[i-1],after=sequence[i+1];
+        states.set(t,{before,after,load:t.type==='hold'?t.units:load,style});
+        if(t.type==='pick'){load+=t.units;style=styleFor(t.sku);}
+      });
+    }
+    function picker(p,now){
+      const id=p.worker,home=layout.parking[id-1]||c.depot;
+      let t=p.task,phase=p.progress;
+      // A horizon can land exactly on a non-depot task boundary with
+      // no next task in the retained history. Keep that final pose.
+      const last=lastByWorker.get(id);
+      if(!t&&now===result.end&&last?.end===now&&states.has(last)){
+        t=last;phase=1;
+      }
+      const {before,after,load=0,style=0}=states.get(t)||{};
+      const b=t?.type==='pick'?bins.get(t.sku):null;
+      const walk=t?.type==='walk',rest=t?.type==='break';
+      let ux=0,uy=1,weight=1,side=0,cycle=0,placed=0,gait=0,stride=0;
+      let unload=0;
+      const unloading=t&&!after&&!retained.has(t.batch);
+      const atDepot=q=>q.x===c.depot.x&&q.y===c.depot.y;
+      if(walk){
+        const length=t.path.length-1,distance=phase*length,left=length-distance;
+        [ux,uy]=direction(t,phase);
+        const out=!before,back=atDepot(t.path.at(-1))&&(!after||after.type==='hold');
+        // Turn into and out of the parking pose rather than flipping the
+        // whole cart when adjacent batches run in opposite directions.
+        if(out&&distance<.48)[ux,uy]=face(ux,uy,ease(distance/.48));
+        if(back&&left<.48)[ux,uy]=face(ux,uy,ease(left/.48));
+        weight=out?1-ease(distance/Math.min(length,1.75)):back?1-ease(left/Math.min(length,1.75)):0;
+        stride=distance*2*PI/1.41;
+        gait=ease(Math.min(distance,left)/.31);
+        if(unloading)unload=ease(1-left/.44);
+      }else if(b){
+        const turn=clamp(400/(t.end-t.start),.035,.16);
+        const arriving=phase<.5,other=arriving?before:after;
+        side=ease(Math.min(phase,1-phase)/turn);
+        const adj=other?.type==='walk'?direction(other,arriving?1:0):[0,1];
+        [ux,uy]=turnTo(adj,[b.x-p.x,b.y-p.y],side);
+        const units=clamp((phase-turn)/(1-2*turn))*t.units;
+        placed=Math.floor(units);cycle=units-placed;
+        weight=atDepot(p)&&(!before&&arriving||(!after||after.type==='hold')&&!arriving)?1-side:0;
+        if(unloading&&!arriving)unload=1-side;
+      }else if(t?.type==='hold'&&unloading&&!t.open){
+        unload=ease(1-(t.end-now)/Math.min(t.end-t.start,370));
+      }
+      // Idle and held staff have reserved display positions around the
+      // pooled depot. Do not displace a picker across a distant aisle.
+      const dx=home.x-c.depot.x,dy=home.y-c.depot.y;
+      weight*=Math.min(1,1.55/Math.max(.001,hypot(dx,dy)));
+      const center={x:p.x+weight*dx,y:p.y+weight*dy};
+      const person={x:-.167*side,y:-.256+.22*side};
+      const cart={x:.22*side,y:.304-.113*side};
+      const handle={x:cart.x,y:cart.y-.262,z:.958};
+      // Reach out, draw a case through the bin opening, carry it above
+      // the rim, settle it into the tote and release before steering.
+      const reach=ease(cycle/.26),pull=ease((cycle-.26)/.19);
+      const swing=ease((cycle-.45)/.245),drop=ease((cycle-.695)/.14);
+      const release=ease((cycle-.835)/.165);
+      const item={
+        x:mix(person.x,cart.x,swing),y:mix(.647-.217*pull,cart.y,swing),
+        z:1.002+.086*sin(PI*swing)-.29*drop
+      };
+      const grip=ease((cycle-.14)/.12)*(1-release);
+      const hands={
+        x:mix(handle.x,item.x,reach),
+        y:mix(handle.y,Math.min(.505,item.y),reach),
+        z:mix(handle.z,item.z,reach),
+        spread:mix(.166,.123,grip)
+      };
+      if(release){
+        hands.x=mix(item.x,handle.x,release);
+        hands.y=mix(item.y,handle.y,release);
+        hands.z=mix(item.z,handle.z,release)+.115*sin(release*PI);
+      }
+      // A box can only enter through a rack face. Clip the covered part
+      // against the opening rather than creating it out in the aisle.
+      const depth=clamp(.56-item.y+.087,0,.174);
+      const carried=b&&cycle>=.26&&cycle<.835&&depth>.000001?
+        {...item,y:item.y-.087+depth/2,depth,style:styleFor(t.sku)}:null;
+      const current=b&&(placed>0||cycle>=.835);
+      const sink=cycle<.835?ease((cycle-.53)/.155):0;
+      const top=(load||current)?{x:cart.x,y:cart.y,z:.712-.188*Math.max(sink,unload),
+        style:current?styleFor(t.sku):style}:null;
+      return {center,ux,uy,side,person,cart,hands,gait,stride,carried,top,rest,cycle,load};
+    }
+    function packer(p){
+      const active=p.task?.type==='pack',phase=active?p.progress:0;
+      const lift=ease(phase/.145)*ease((1-phase)/.145);
+      const slide=ease((phase-.54)/.29),reach=ease((phase-.13)/.125)*ease((.87-phase)/.125);
+      const item={x:.046,y:.094-.182*slide,z:.548+.376*lift};
+      // The packer faces -Y, so convert the centre of the case on the
+      // roller table into local arm coordinates.
+      const hands={x:-item.x*reach,y:mix(.19,.483-item.y,reach),
+        z:mix(.956,1.098-.045*cos(phase*6*PI),reach),spread:.166+.074*reach};
+      return {active,phase,hands,item,reach,rest:p.task?.type==='break'};
+    }
+    return {layout,tours,picker,packer};
+  }
+  function drawPicker(g,id,pose,lod,selected){
+    const {center,ux,uy,person:body,cart:tote,top,carried,rest}=pose;
+    g.at(center.x,center.y,0,()=>{
       if(selected)g.tile(0,0,.005,.91,.97,yellow);
       g.shadow(0,0,.522,.861);
-      g.at(-.123*side,-.256+.186*side,0,()=>person(g,'#cfde27',steps*2*PI/1.41,walk?1:0,
-        !!b,false,unit%1,lod,id));
-      cart(g,.245*side,.304-.069*side,accent,lod,load||Math.floor(unit));
+      const hands={...pose.hands,x:pose.hands.x-body.x,y:pose.hands.y-body.y};
+      g.at(body.x,body.y,0,()=>person(g,rest?rail:'#cfde27',pose.stride,
+        pose.gait,pose.side,false,pose.cycle,lod,id,hands));
+      cart(g,tote.x,tote.y,color(id),lod);
+      for(const a of [top,carried])if(a&&a.z>.56){
+        parcel(g,a.x,a.y,a.z-.071,.171,a.depth||.174,.142,a.style,lod);
+      }
     },ux,uy);
   }
+
 
   // Pixel type, drawn directly by both renderers. Rows run from top to bottom.
   const glyphs=['75557','26227','71747','71717','55711','74717','74757','71111','75757','75717'];
@@ -427,7 +537,7 @@
 
   function create(canvas){
     const renderer=root.createRenderer(canvas);
-    let result,frame,options={},r,g,base,layout,batches,camera,baseKey;
+    let result,frame,options={},r,g,base,layout,batches,camera,baseKey,poses;
     let yaw=.247,pitch=.658,mag=1,panX=0,panY=0,follow=null,destroyed=false;
     let racks=new Map(),objects=[],tags=[],positions=new Map();
     const project=(x,y,z=0)=>{
@@ -456,7 +566,7 @@
       if(destroyed)return;
       if(data!==result){
         result=data;r=room(result.config);g=geometry(r.divisor);base=null;
-        layout=depotLayout(result.config);batches=batchIndex(result.tasks);
+        poses=motion(result);layout=poses.layout;batches=poses.tours;
         racks.clear();
       }
       options=opts;
@@ -468,14 +578,10 @@
       const width=canvas.clientWidth,height=canvas.clientHeight;
       if(!frame||destroyed||!width||!height)return;
       const {pickers,packers,bins}=frame;
-      const bySku=new Map(bins.map(b=>[b.sku,b]));
       const selected=options.worker||follow?.worker,sku=options.sku||follow?.sku;
       positions=new Map();
-      for(const p of pickers){
-        if(p.task?.type==='break')continue;
-        const position=p.task&&p.task.type!=='hold'?p:layout.parking[p.worker-1]||p;
-        if(position)positions.set(p.worker,position);
-      }
+      const actors=pickers.map(p=>poses.picker(p,frame.now));
+      for(const p of pickers)positions.set(p.worker,actors[p.worker-1].center);
       const scale=view(width,height);
       const lod=scale>=19&&bins.length<=32?2:scale>=10&&bins.length<=104?1:0;
       const walls=pitch>=1.48?0:(cos(yaw)>.08?1:0)|(sin(yaw)>.08?2:0);
@@ -522,22 +628,20 @@
       for(const p of packers){
         const pos=layout.benches[p.worker-1];
         if(!pos)continue;
-        const {x,y}=pos,active=p.task?.type==='pack';
-        packBay(g,x,y-.111,lod,active,p.progress,p.worker);
-        if(p.task?.type!=='break'){
-          g.at(x,y+.372,0,()=>{
-            g.shadow(0,0,.4,.27);
-            person(g,'#029a88',0,0,false,active,p.progress,lod,p.worker+2);
-          },0,-1);
-        }
+        const {x,y}=pos,pose=poses.packer(p);
+        packBay(g,x,y-.111,lod,pose,p.worker);
+        g.at(x,y+.372,0,()=>{
+          g.shadow(0,0,.4,.27);
+          person(g,pose.rest?rail:'#029a88',0,0,false,pose.reach,pose.phase,lod,p.worker+2,pose.hands);
+        },0,-1);
       }
       for(const p of pickers){
         const id=p.worker,pos=positions.get(id);
         if(!pos)continue;
         const {x,y}=pos,hit={worker:id},from=g.mesh.length;
-        drawPicker(g,p,bySku,batches.get(p.task?.batch)||[],pos,lod,id===selected);
+        drawPicker(g,id,actors[id-1],lod,id===selected);
         objects.push({from,to:g.mesh.length,hit,x,y});
-        if(options.labels!==false&&(scale>17||id===selected))
+        if(!actors[id-1].rest&&options.labels!==false&&(scale>17||id===selected))
           labels.push({hit,x,y,z:1.74,text:'P'+id,fill:color(id)+'!',selected:id===selected});
       }
       // Keep badges legible when several pickers share a cell. Priority
@@ -674,10 +778,10 @@
       for(const args of events)canvas.removeEventListener?.(...args);
       canvas.title=initialTitle;
       pointers.clear();racks.clear();positions.clear();tags=[];objects=[];
-      g=frame=result=base=layout=batches=camera=null;
+      g=frame=result=base=layout=batches=camera=poses=null;
     }
     return {draw,reset,top,zoom,turn,pan,focus,focusSku,pick,project,destroy,
       retro(enabled){renderer.setRetro(enabled);paint();}};
   }
-  return Object.freeze({create,color});
+  return Object.freeze({create,color,motion});
 });

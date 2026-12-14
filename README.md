@@ -4,7 +4,7 @@
 
 Parcel Shift is an MIT-licensed warehouse and courier simulator. It compares the same shipments under different timetables, identifies the ones that gain or lose a deadline, and shows where the change happened. Run it offline in a browser or use the same model from Node.js.
 
-**[Open the 3D hub](https://walternrg.github.io/parcel-shift/)** · [Set a service target](https://walternrg.github.io/parcel-shift/#target) · [Explore global routes](https://walternrg.github.io/parcel-shift/#globe) · [Read a decision brief](https://walternrg.github.io/parcel-shift/#decision) · [Try a warehouse shift](https://walternrg.github.io/parcel-shift/#warehouse)
+**[Open the 3D hub](https://walternrg.github.io/parcel-shift/)** · [Follow parcel 764](https://walternrg.github.io/parcel-shift/#motion) · [Set a service target](https://walternrg.github.io/parcel-shift/#target) · [Explore global routes](https://walternrg.github.io/parcel-shift/#globe) · [Read a decision brief](https://walternrg.github.io/parcel-shift/#decision) · [Try a warehouse shift](https://walternrg.github.io/parcel-shift/#warehouse)
 
 [![Cutaway of a cross-dock with an orange marker on the selected shipment](docs/hub.png)](https://walternrg.github.io/parcel-shift/)
 
@@ -22,7 +22,7 @@ A Miami departure is 75 minutes late. Madrid can wait for that freight, but some
 
 The example assigns $12 to each net gain in on-time handoffs. It protects existing on-time commitments and assumes a $2,500 budget. With these assumptions, **the extra trip saves 78 more deadlines than the 10-minute hold at an additional $1,620**. Change the costs, limits and priority rules before drawing conclusions for your operation.
 
-1. Choose **Gate**. Parcel 764 misses Madrid’s cutoff by 2.660 seconds. Compare **Before** and **After**, then select **Outcome** to check its deadline.
+1. Choose **Track → Play path**. Parcel 764 is still sorting when Madrid’s cutoff passes. It reaches the gate 2.660 seconds later. Select **After → Play path** to watch it board the extra trip.
 2. Select **Hold 15 min → Full journey**. Parcel 1978 misses its onward connection by 3.544 seconds. All event times use the local hub’s time zone.
 3. Choose **Find best hold**. A 10-minute hold saves 220 deadlines without losing any. At minute 11, **Trace the affected parcel** shows why parcel 2170 misses the cutoff by 1.043 seconds.
 4. Select **Find best hold → Compare 10 min hold → Test delays**. At a 65-minute feeder delay, the same hold causes 70 new misses. Export the results or open a row to recompute the scenario.
@@ -30,7 +30,9 @@ The example assigns $12 to each net gain in on-time handoffs. It protects existi
 
 [![Interactive globe with scheduled transport links across the Atlantic and into Europe](docs/globe.png)](https://walternrg.github.io/parcel-shift/#globe)
 
-**Global routes** lets you select a hub and open its processing floor. The [globe](docs/GLOBE12.md) shows aggregate traffic. The 3D dock shows the selected shipment at fixed milestones. Clock times come from simulated queues, capacity and scheduled trips. Neither view is a live vehicle tracker or a survey of a real facility.
+**Global routes** lets you select a hub and open its processing floor. The [globe](docs/GLOBE12.md) shows aggregate traffic. The [3D dock](docs/DOCK13.md) tracks one shipment continuously. **Guided** shortens stationary waits. Choose **½×** to inspect a handoff or drag the slider to seek. Clock times come from simulated queues, capacity and scheduled trips. Neither view is a live vehicle tracker or a survey of a real facility.
+
+The [parcel floor](docs/FLOOR-MOTION13.md) and [fulfillment workspace](docs/PICK-MOTION13.md) start at 1×. Workers, cartons, carts and progress counters share the simulation clock. Motion is illustrative. Validate contact, clearance and handling times against your own equipment.
 
 ## Plan to a service target
 

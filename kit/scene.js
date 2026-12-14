@@ -250,33 +250,6 @@
     });
   }
 
-  function rack(accent) {
-    shade(.946,.9);
-    for(const s of signs) {
-      for(const f of signs) {
-        const x=s*.446,y=f*.414;
-        box(x,y,.085,.081,.079,.106,metal);
-        rod([x-.037,y,.063],[x+.037,y,.063],.062,dark);
-        box(x,y,1.31,.065,.063,2.406,navy);
-        box(x,y,.302,.071,.074,.246,yellow);
-        box(x,y,2.509,.078,.077,.066,light);
-      }
-      box(s*.447,0,2.48,.067,.894,.061,accent);
-      rod([s*.441,.418,.207],[-s*.441,.418,2.463],.018,steel,.018,5);
-    }
-    for(const z of [.2,.78,1.36,1.94]) {
-      box(0,0,z-.034,.957,.899,.065,metal);
-      box(0,-.461,z-.038,.97,.033,.068,accent);
-      box(-.279,-.483,z-.035,.13,.012,.038,paint);
-      for(const s of signs) {
-        box(.465*s,0,z-.031,.043,.921,.081,accent);
-        box(.449*s,.413,z+.121,.081,.079,.042,metal);
-      }
-    }
-    box(0,.418,2.48,.948,.088,.131,accent);
-    box(0,.367,2.476,.554,.011,.054,green);
-    for(let k=0;k<3;k++)tile(.029*k+.236,.414,2.549,.013,.056,paint);
-  }
   function stand(accent) {
     shade(.907,.895);
     for(const s of signs) {
@@ -298,11 +271,13 @@
         tile(s*.334,f*.339,.902,.086,.022,paint);
         tile(s*.366,f*.31,.902,.022,.065,paint);
       }
-      box(.449*s,.127,1.207,.081,.128,.798,navy);
-      box(.449*s,.124,.973,.095,.147,.144,accent);
-      box(.449*s,.122,1.266,.086,.099,.411,dark);
-      box(.404*s,.124,1.266,.013,.043,.376,'#a9efe6!');
-      box(.439*s,.051,1.282,.027,.018,.244,metal);
+      // Corner posts and cantilever leave both axes of the line open.
+      box(.449*s,.412,1.207,.081,.128,.798,navy);
+      box(.449*s,.409,.973,.095,.126,.144,accent);
+      box(.449*s,.407,1.266,.086,.099,.411,dark);
+      box(.404*s,.409,1.266,.013,.043,.376,'#a9efe6!');
+      box(.439*s,.339,1.282,.027,.018,.244,metal);
+      box(.449*s,.267,1.578,.085,.377,.074,navy);
     }
     box(0,.116,1.664,.986,.364,.17,dark);
     box(0,.113,1.765,.989,.361,.057,accent);
@@ -315,35 +290,12 @@
     rod([0,.109,1.458],[0,.109,1.533],.066,coal,.076,12);
     rod([0,.109,1.445],[0,.109,1.46],.044,green,.044,12);
     box(0,-.076,1.667,.662,.035,.045,'#a9e1ef!');
-    // Recessed rear terminal keeps the handoff aperture clear.
-    box(-.319,.428,1.104,.064,.059,.51,navy);
-    box(-.251,.419,1.278,.354,.068,.222,dark);
-    box(-.251,.379,1.278,.32,.015,.192,'#0b3344!');
-    for(let k=0;k<3;k++)box(-.298,.368,1.32-k*.044,.153-k*.021,.012,.017,k?light:green);
+    // The monitor sits above the tallest visual carton.
+    box(-.363,.419,1.55,.199,.068,.222,dark);
+    box(-.363,.379,1.55,.176,.015,.192,'#0b3344!');
+    for(let k=0;k<3;k++)box(-.374,.368,1.599-k*.044,.131-k*.021,.012,.017,k?light:green);
     box(.35,.225,1.824,.084,.081,.076,navy);
     box(.35,.225,1.897,.071,.073,.076,green);
-  }
-  function outlet(accent) {
-    stand(accent);
-    for(let k=0;k<11;k++) {
-      const y=(k-5)*.089;
-      rod([-.418,y,.858],[.418,y,.858],.042,k%2 ? light : '#a6bac4',.042,10);
-    }
-    for(const s of signs) {
-      box(s*.447,0,.823,.093,.987,.157,navy);
-      box(s*.448,0,.902,.095,.98,.052,accent);
-      for(const f of signs)box(s*.448,f*.419,.923,.099,.134,.077,yellow);
-      box(s*.446,.006,.947,.067,.472,.039,metal);
-      box(s*.443,-.291,.935,.061,.099,.023,green);
-      box(s*.479,.169,.747,.032,.188,.085,steel);
-    }
-    for(const base of [-.36,0]) for(const s of signs)for(let j=0;j<3;j++) {
-      tile(s*(.194-j*.081),base+.089*j,.902,.119,.036,accent);
-    }
-    // Drive motor and ribbed gearbox below the roller bed.
-    rod([-.422,.056,.571],[-.083,.056,.571],.094,navy,.094,10);
-    for(let i=0;i<4;i++)box(-.372+.046*i,.056,.577,.021,.174,.158,steel);
-    box(-.143,.054,.629,.117,.179,.201,metal);
   }
   const timber = ['#c88b50','#dda661','#ce9457','#e4aa68','#d89d5e'];
   function pallet(variant) {
@@ -430,42 +382,28 @@
     for(const s of signs){
       tile(s*.306,.196,.904,.076,.018,paint);
       tile(s*.34,.16,.904,.018,.09,paint);
-      box(.452*s,.354,1.136,.054,.061,.528,navy);
-      box(.452*s,.354,1.317,.069,.083,.096,accent);
+      box(.452*s,.401,1.204,.054,.061,.655,navy);
+      box(.452*s,.401,1.374,.069,.083,.096,accent);
     }
-    box(0,.357,1.397,.976,.109,.079,navy);
-    box(0,.35,1.352,.743,.128,.035,'#feffce!');
-    box(-.242,.34,1.082,.336,.065,.246,dark);
-    box(-.242,.301,1.082,.304,.02,.208,'#14425a');
-    for(let j=0;j<3;j++)box(-.244,.282,1.126-j*.044,.219-j*.032,.029,.013,j?white:green);
-    box(.354,.172,.956,.106,.214,.094,coal);
-    box(.354,.199,1.01,.075,.082,.036,white);
+    box(0,.401,1.536,.976,.109,.079,navy);
+    box(0,.389,1.495,.743,.128,.035,'#feffce!');
+    box(-.242,.389,1.561,.336,.065,.246,dark);
+    box(-.242,.35,1.561,.304,.02,.208,'#14425a');
+    for(let j=0;j<3;j++)box(-.244,.331,1.605-j*.044,.219-j*.032,.029,.013,j?white:green);
+    box(.403,.401,.956,.106,.119,.094,coal);
+    box(.403,.401,1.01,.075,.082,.036,white);
     box(.419,-.346,1.181,.056,.056,.616,navy);
     box(.419,-.346,1.492,.109,.11,.128,dark);
   }
 
   function simpleUnit(it,accent,detail){
-    if(it.type==='source'){
-      for(const s of signs)box(s*.416,.36,1.236,.087,.08,2.34,navy);
-      for(let i=0;i<4;i++) {
-        const z=.166+.58*i;
-        box(0,0,z,.94,.95,.067,metal);
-        box(0,-.46,z,.94,.054,.069,accent);
-      }
-      box(0,.359,2.415,.94,.129,.089,accent);
-      return;
-    }
     if(detail){
       for(const f of signs)for(const s of signs)box(s*.39,.399*f,.39,.091,.091,.78,metal);
       box(0,0,.737,.975,.94,.109,navy);
     }else box(0,0,.398,.918,.901,.796,navy);
     box(0,0,.85,.974,.948,.1,accent);
-    if(it.type==='sink'){
-      if(detail)for(let i=0;i<9;i++)box(0,(i-4)*.098,.897,.764,.073,.047,light);
-    }else if(it.machine){
-      for(const s of signs)box(.439*s,0,1.291,.088,.112,.782,navy);
-      box(0,0,1.685,.96,.276,.119,accent);
-    }else box(0,.413,1.134,.95,.078,.451,navy);
+    for(const s of signs)box(.439*s,.406,1.291,.088,.112,.782,navy);
+    box(0,.394,1.685,.96,.172,.119,accent);
   }
 
   function block(o,i,detail){
@@ -563,7 +501,7 @@
     for(const p of plan?.paths||[])for(const q of p.points)used.add(key(q.x,q.y));
     for(const o of config.obstacles||[])for(let y=o.y;y<o.y+o.h;y++)
       for(let x=o.x;x<o.x+o.w;x++)occupied.add(key(x,y));
-    const dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+    const dirs=[[0,-1],[1,0],[0,1],[-1,0],[-1,-1],[1,-1],[-1,1],[1,1]];
     function free(it,order){
       for(const i of order){
         const [dx,dy]=dirs[i],x=it.x+dx,y=it.y+dy,k=key(x,y);
@@ -575,7 +513,7 @@
     }
     const stations=config.stations.map((it,index)=>{
       const site={...it,index,x:it.x-r.x,y:it.y-r.y,angle:0,worker:false,accent:color(it)+'!'};
-      if(it.type!=='process'||it.machine||detail<1)return site;
+      if(it.type!=='process'||it.machine)return site;
       const chosen=free(it,[0,1,3,2]);
       if(chosen){
         site.angle=chosen.i*pi/2;
@@ -585,10 +523,18 @@
     });
     // Assign representative queue carts only after all staff positions.
     // They must never spill into a live aisle, wall, workstation or worker.
-    if(detail)for(const site of stations){
+    for(const site of stations){
       if(site.type!=='process')continue;
-      const spot=free(config.stations[site.index],[3,1,2,0]);
+      const spot=free(config.stations[site.index],site.machine?[3,1,2,0,4,5,6,7]:[3,1,2,0]);
       if(spot)site.cart={x:spot.x-r.x,y:spot.y-r.y,angle:spot.i*pi/2};
+    }
+    // A second bank holds the next three FIFO positions. Allocate it only
+    // after each station has had a chance to claim its primary shelf.
+    for(const site of stations){
+      if(!site.cart||site.capacity<=4)continue;
+      const source=config.stations[site.index];
+      const spot=free(source,[3,1,2,0,4,5,6,7]);
+      if(spot)site.reserve={x:spot.x-r.x,y:spot.y-r.y};
     }
     return {obstacles,stations};
   }
@@ -640,6 +586,11 @@
     floor(r,edit,detail);
     walls(r,back,side,detail);
     if(paths!==false)routes(view,r,detail,selected,options.traffic);
+    if(!edit&&!options.traffic)belts(view,r,detail,selected,paths!==false);
+    for(const it of items.stations)if(it.cart)span(spans,it.id,()=>{
+      bufferCart(it,detail);
+      if(it.reserve)bufferCart({...it,cart:it.reserve},detail);
+    });
     const status=invalid?red:dragging?green:amber;
     const lots=items.obstacles.reduce((n,o)=>n+o.h*o.w,0);
     for(const o of items.obstacles)span(spans,o.id,()=>at(o.x,o.y,0,()=>{
@@ -647,10 +598,9 @@
       if(o.id===selected)surround(o,status);
     }));
     for(const it of items.stations)span(spans,it.id,()=>at(it.x,it.y,it.angle,()=>{
-      if(detail>1){
-        if(it.type==='source')rack(it.accent);
-        else if(it.type==='sink')outlet(it.accent);
-        else if(it.machine)scanner(it.accent);
+      if(it.type!=='process')port(it,detail);
+      else if(detail>1){
+        if(it.machine)scanner(it.accent);
         else table(it.accent);
       }else simpleUnit(it,it.accent,detail);
       if(it.id===selected)surround(it,status);
@@ -711,7 +661,7 @@
     const accent=site.accent,vest='#d6ee44',boots='#1b2c3a';
     const clothes='#294052',skin=site.index%2?'#a66846':'#d8996d';
     const fraction=job.working?clamp(job.progress||0):0;
-    const reach=job.working?.62+.38*smooth(fraction/.095)*smooth((1-fraction)/.095):0;
+    const reach=job.working?job.reach:0;
     const feet=[{y:.056,z:0},{y:-.056,z:0}];
     const hip=.935-.48*Math.max(...feet.map(p=>p.y*p.y))-.102*reach;
     const sway=(feet[0].y-feet[1].y)*.023;
@@ -781,65 +731,179 @@
       tile(0,0,z+body.height+.01,.105,body.width,kind==='flag'?amber:paint);
     }
   }
-  // A waiting count is distinct from units that are still travelling or
-  // already in service. Show up to six queued items in a wheeled roll cage.
-  function bufferCart(it,count,detail){
-    const {x,y,angle}=it.cart;
+  // Waiting hardware is part of the room. Only the parcels move.
+  function bufferCart(it,detail){
+    const {x,y}=it.cart;
     at(x,y,0,()=>{
-      shade(.894,.66);
-      at(0,0,angle,()=>tile(0,.438,.018,.17,.282,it.accent));
-      for(const s of signs){
-        for(const f of signs){
-          box(s*.36,f*.218,.091,.077,.116,.16,dark);
-          box(s*.429,f*.266,.751,.041,.043,1.216,steel);
-        }
-        box(s*.43,0,1.345,.038,.562,.043,it.accent);
-        if(detail>1)for(let i=0;i<3;i++)box(s*.43,(i-1)*.134,.763,.017,.018,1.113,metal);
-        box(0,s*.274,.176,.898,.055,.093,it.accent);
+      shade(.82,.74);
+      for(const s of signs)for(const f of signs){
+        box(s*.344,f*.29,.104,.077,.116,.16,dark);
+        box(s*.366,f*.32,.98,.041,.042,1.65,steel);
+        if(detail>1)box(s*.368,f*.322,1.71,.045,.046,.138,it.accent);
       }
-      box(0,0,.178,.887,.533,.076,coal);
-      box(0,.266,1.345,.844,.044,.045,steel);
-      for(let i=0;i<Math.min(count,6);i++){
-        const left=(i%2?1:-1)*.202,z=.376+.322*(i>>1);
-        box(left,0,z,.389,.466,.317,kraft[(i+it.index)%5]);
-        tile(left,0,z+.161,.05,.458,'#f9ca88');
-        box(left,-.234,z+.115,.05,.012,.082,'#efb575');
-        box(left-.112,-.235,z+.044,.083,.013,.098,paint);
-        if(detail>1)box(left-.112,-.244,z+.038,.056,.009,.025,coal);
+      for(const z of [.28,.902,1.524]){
+        box(0,0,z-.037,.755,.677,.07,navy);
+        box(0,0,z-.009,.75,.672,.018,metal);
+        box(0,-.336,z-.032,.758,.023,.048,it.accent);
       }
-      if(count>6)box(0,-.316,.179,.28,.035,.061,amber);
     });
   }
-  function jobState(it,state,detail,item,staged){
-    const status=state.stopped?red:state.blocked?amber:state.working?green:metal;
-    const id=item?.id??((state.done||0)+it.index),kind=item?.kind||'regular',load=state.working||state.blocked;
-    const phase=clamp(state.progress||0);
-    const drawIn=it.worker&&state.working?.125*smooth(phase/.24)*smooth((1-phase)/.18):0;
-    if(it.cart&&state.waiting>0)bufferCart(it,state.waiting,detail);
-    at(it.x,it.y,it.angle,()=>{
-      if(it.type==='source') {
-        for(let i=0;i<Math.min(staged?.length||0,4);i++)carton(staged[i].id,staged[i].kind,.202+.58*i,detail);
-        box(0,.367,2.476,.557,.015,.057,status);
-      }else if(it.type==='sink'){
-        if(load)carton(id,'regular',.941,detail);
-        for(const s of signs)box(s*.443,-.291,.936,.062,.101,.026,status);
-      }else{
-        if(it.machine){
-          box(.35,.225,1.897,.076,.077,.083,status);
-          box(0,-.079,1.667,.654,.035,.042,status);
-          if(state.working){
-            const heavy=kind==='heavy',y=(heavy?.255:.186)*cos(phase*8*pi);
-            tile(0,y,heavy?1.383:1.263,heavy?.661:.46,.034,green);
-          }
-        }else box(.419,-.346,1.514,.114,.12,.084,status);
-        if(load)at(0,-drawIn,0,()=>carton(id,kind,.905,detail));
-        // One representative staged parcel can sit on the shelf under
-        // the work surface without overlapping another parcel at service.
-        if(staged?.length){
-          box(0,0,.132,.746,.697,.054,amber);
-          carton(staged[0].id,staged[0].kind,.161,detail);
+
+  // The intake and handoff events are instantaneous in the model. Show
+  // the corresponding crossing through a covered port using spatial
+  // clipping. There is no synthetic grace interval after final handoff.
+  function port(it,detail){
+    stand(it.accent);
+    box(0,0,.854,.974,.977,.092,metal);
+    for(const s of signs){
+      for(const f of signs)box(s*.439,f*.439,1.166,.082,.082,.56,navy);
+      for(const turn of [0,pi/2])at(0,0,turn,()=>{
+        box(0,s*.367,1.171,.789,.017,.538,dark);
+        if(detail>1)for(let k=-3;k<=3;k++)box(k*.1,s*.379,1.171,.006,.008,.528,navy);
+        box(0,s*.47,1.456,.858,.021,.045,it.accent);
+      });
+    }
+    box(0,0,1.473,.99,.99,.108,navy);
+    box(0,0,1.553,.95,.95,.071,it.accent);
+    if(detail>1){
+      tile(0,0,1.59,.73,.73,metal);
+      tile(0,0,1.593,.639,.63,it.accent);
+      chevron(0,0,it.type==='source'?0:pi,.225,white,1.597);
+    }
+  }
+
+  // A low-profile, fixed conveying surface replaces illustrative vehicles
+  // that formerly vanished a fraction of a tile before every workstation.
+  // Merge duplicate cells and leave traffic maps unobstructed.
+  function belts(view,r,detail,selected,paths){
+    const cells=new Map();
+    for(const path of view.plan?.paths||[]){
+      const focus=selected===path.from||selected===path.to;
+      for(let i=1;i<path.points.length-1;i++){
+        const a=path.points[i-1],b=path.points[i],c=path.points[i+1],k=key(b.x,b.y);
+        const flags=(a.x<b.x||c.x<b.x?1:0)|(a.x>b.x||c.x>b.x?2:0)|
+          (a.y<b.y||c.y<b.y?4:0)|(a.y>b.y||c.y>b.y?8:0);
+        const cell=cells.get(k);
+        if(cell){cell.flags|=flags;cell.focus||=focus;}
+        else cells.set(k,{x:b.x-r.x,y:b.y-r.y,flags,angle:Math.atan2(c.y-b.y,c.x-b.x),focus});
+      }
+    }
+    for(const {x,y,flags,angle,focus} of cells.values()){
+      const l=flags&1?.5:.397,h=flags&2?.5:.397,b=flags&4?.5:.397,t=flags&8?.5:.397;
+      const cx=x+(h-l)/2,cy=y+(t-b)/2;
+      if(!detail||cells.size>800){
+        tile(cx,cy,.9,l+h,t+b,focus&&paths?'#ce7940':'#688298');
+        continue;
+      }
+      const stripe=focus&&paths?amber:metal;
+      box(cx,cy,.833,l+h,t+b,.134,navy);
+      tile(cx,cy,.901,l+h-.018,t+b-.018,'#506879');
+      if(detail>=2&&cells.size<=160){
+        const straight=flags===3||flags===12;
+        if(straight)at(x,y,flags===12?pi/2:0,()=>{
+          for(let k=-3;k<=3;k++)tile(k/7,0,.902,.022,.702,'#7591a1');
+          for(const s of signs)box(0,s*.39,.85,.977,.034,.06,stripe);
+        });
+        if((x+y+r.x+r.y)%2===0){
+          box(x,y,.393,.133,.175,.754,steel);
+          box(x,y,.051,.346,.331,.052,navy);
         }
       }
+      if(paths)chevron(x,y,angle,.13,focus?amber:light,.903);
+    }
+  }
+
+  function zone(view,items,r){
+    const byId=new Map(items.stations.map(s=>[s.id,s]));
+    const active=new Map((view.active||[]).map(p=>[p.station,p]));
+    const states=new Map((view.stations||[]).map(s=>[s.id,s]));
+    const out=[],gestures=new Map();
+    const Z=.905;
+    function pose(p,mode,x,y,z,more={}){
+      out.push({id:p.id,kind:p.kind,mode,x,y,z,...more});
+    }
+    // Brake on the final inbound tile. A queued item enters the empty
+    // edge of the table and does not materialize inside the worker's box.
+    function offset(it,p,t){
+      const dx=(p.inX||0)*(p.lip||0),dy=(p.inY||0)*(p.lip||0);
+      if(!it.cart||!t)return [dx,dy,0];
+      const shelf=(p.slot>=3&&it.reserve)||it.cart;
+      return [dx+(shelf.x-it.x-dx)*t,dy+(shelf.y-it.y-dy)*t,([.902,.28,1.524][p.slot%3]-Z)*t];
+    }
+    function queued(it,q){
+      if(!it||!states.get(q.station)?.waiting)return;
+      const [x,y,z]=offset(it,q,smooth(q.waitedMs/910));
+      pose(q,'waiting',it.x+r.x+x,it.y+r.y+y,Z+z,{station:it.id,compact:!it.cart});
+    }
+    for(const q of view.motion?.queue||[])queued(byId.get(q.station),q);
+    const jobs=view.motion?.jobs||[...active.values()].map(p=>({...p,bench:0,
+      duration:1,workedMs:states.get(p.station)?.progress||0,waitedMs:0,
+      blocked:!states.get(p.station)?.working}));
+    for(const job of jobs){
+      const it=byId.get(job.station);
+      if(!it||job.bench>=9)continue;
+      const primary=active.get(it.id);
+      const p=primary?.id===job.id?primary:job;
+      const phase=clamp(job.workedMs/job.duration);
+      const initial=it.cart?smooth(job.waitedMs/910):0;
+      const release=job.inX||job.inY?Math.min(.43,(initial?910:530)/job.duration):0;
+      const returned=release?smooth(phase/release):1;
+      const [dx,dy,dz]=offset(it,job,initial).map(v=>v*(1-returned));
+      const work=clamp((phase-release)/(1-release));
+      const reach=smooth(work/.17)*smooth((1-work)/.17);
+      const lead=job.bench===0;
+      // Parallel processing shares one visual workstation. Stable miniature
+      // positions show up to nine server slots, never a substituted ID.
+      const side=Math.min(3,Math.ceil(Math.sqrt(it.servers||1)));
+      const spread=side>1?returned*smooth(phase/.15)*smooth((1-phase)/.15):0;
+      const size=1-spread*(1-1/side);
+      const u=(job.bench%side-(side-1)/2)*.74*spread/side;
+      const v=(Math.floor(job.bench/side)-(side-1)/2)*.68*spread/side;
+      const drawIn=it.worker&&lead&&side===1?.091*reach:0;
+      const x=it.x+r.x+dx+cos(it.angle)*u-sin(it.angle)*(v-drawIn);
+      const y=it.y+r.y+dy+sin(it.angle)*u+cos(it.angle)*(v-drawIn);
+      pose(p,job.blocked?'blocked':'service',x,y,Z+dz,{station:it.id,size});
+      if(lead)gestures.set(it.id,{reach,drawIn,work,kind:p.kind,working:!job.blocked});
+    }
+    const trips=new Map((view.motion?.trips||[]).map(t=>[t.id,t]));
+    for(const p of view.parcels||[]){
+      const t=trips.get(p.id),cuts=[];
+      if(t){
+        for(const [boundary,dist,id] of [[t.entry,t.moved,t.from],[t.exit,t.remaining,t.to]]){
+          if(!boundary||dist>=.74)continue;
+          const port=byId.get(id);
+          if(!port)continue;
+          const dx=p.x-port.x-r.x,dy=p.y-port.y-r.y;
+          cuts.push({axis:Math.abs(dx)>Math.abs(dy)?0:1,sign:Math.sign(dx||dy)||1,limit:.375-dist});
+        }
+      }
+      // Staging at a process station uses the shelf below its bench. The
+      // tray descends and returns within the exact booked waiting interval.
+      const drop=p.laneWaiting&&t&&!t.entry?.68*smooth(t.stagedMs/750):0;
+      const brake=t&&!t.exit?t.lip*clamp(1-t.remaining)**1.5:0;
+      pose(p,p.laneWaiting?'staged':'travel',p.x+brake*(t?.inX||0),p.y+brake*(t?.inY||0),Z-drop,{cuts});
+    }
+    return {out,gestures,states};
+  }
+  function sampleMotion(view){
+    const r=room(view.config);
+    return zone(view,arrange(view,r,2),r).out;
+  }
+
+  function jobState(it,state,detail,gesture){
+    const status=state.stopped?red:state.blocked?amber:state.working?green:metal;
+    const {drawIn=0,work=0,kind='regular',reach=0}=gesture||{};
+    at(it.x,it.y,it.angle,()=>{
+      if(it.type!=='process'){
+        box(0,-.49,1.465,.37,.021,.045,status);
+      }else if(it.machine){
+        box(.35,.225,1.897,.076,.077,.083,status);
+        box(0,-.079,1.667,.654,.035,.042,status);
+        if(gesture?.working&&reach>0&&it.servers===1){
+          const heavy=kind==='heavy',y=(heavy?.255:.186)*cos(work*8*pi);
+          tile(0,y,heavy?1.376:1.256,(heavy?.661:.46)*reach,.024,green);
+        }
+      }else box(.419,-.346,1.514,.114,.12,.084,status);
       const total=it.capacity||1,fill=clamp((state.waiting||0)/total);
       if(fill>0){
         box(0,-.505,.73,.967,.041,.097,dark);
@@ -848,7 +912,7 @@
       if(state.stopped||state.blocked)surround(it,status);
     });
     if(it.worker){
-      if(detail>=2)operator(it,state,kind,drawIn);
+      if(detail>=2)operator(it,{working:gesture?.working,progress:work,reach},kind,drawIn);
       else at(it.worker.x,it.worker.y,it.angle,()=>{
         box(0,0,.488,.328,.275,.915,navy);
         box(0,0,1.196,.429,.33,.541,'#d6ee44');
@@ -859,21 +923,30 @@
     }
   }
 
-  function foreground(view,shell,r,detail,spans){
-    const state=new Map((view.stations||[]).map(job=>[job.id,job]));
-    const active=new Map((view.active||[]).map(p=>[p.station,p]));
-    const samples=view.parcels||[];
-    const staging=new Map(),held=new Set();
-    for(const p of samples)if(p.laneWaiting){
-      const k=key(p.x,p.y);
-      if(!staging.has(k))staging.set(k,[]);
-      staging.get(k).push(p);
+  function clip(start,cut){
+    const {axis,sign,limit}=cut;
+    const faces=mesh.splice(start);
+    const distance=p=>p[axis]*sign-limit;
+    for(const face of faces){
+      const poly=[];
+      let a=face[2],u=distance(a);
+      for(let k=0;k<3;k++){
+        const b=face[k],v=distance(b);
+        if((u>0)!==(v>0))poly.push(between(a,b,u/(u-v)));
+        if(v>0)poly.push(b);
+        a=b;u=v;
+      }
+      for(let i=2;i<poly.length;i++)mesh.push([poly[0],poly[i-1],poly[i],face[3]]);
     }
+  }
+  function foreground(view,shell,r,detail,spans){
+    const {out,gestures,states}=zone(view,shell.items,r);
+    const held=new Set();
     for(const t of view.transfers||[])if(t.laneWaiting>0)held.add(t.from);
     for(const it of shell.items.stations)span(spans,it.id,()=>{
-      jobState(it,state.get(it.id)||{},detail,active.get(it.id),staging.get(key(it.x+r.x,it.y+r.y)));
+      jobState(it,states.get(it.id)||{},detail,gestures.get(it.id));
       if(held.has(it.id)){
-        state.set(it.id,{...state.get(it.id),laneHeld:true});
+        states.set(it.id,{...states.get(it.id),laneHeld:true});
         at(it.x,it.y,it.angle,()=>{
           const h=assetHeight(it)+.039;
           box(0,0,h,.489,.404,.061,dark);
@@ -882,39 +955,26 @@
         });
       }
     });
-    const d=samples.length>36?0:samples.length>18?1:detail;
-    for(const p of samples){
-      if(p.laneWaiting)continue;
+    for(const p of out){
+      const faceStart=mesh.length;
       at(p.x-r.x,p.y-r.y,0,()=>{
-        const atPort=shell.items.stations.some(it=>Math.max(Math.abs(it.x+r.x-p.x),Math.abs(it.y+r.y-p.y))<.76);
-        if(d>=1&&!atPort){
-          ring(.05,-.061,.034,.385,.31,'#9eb1b9');
-          box(0,0,.14,.61,.53,.154,navy);
-          box(0,0,.259,.596,.522,.085,metal);
-          box(0,0,.499,.152,.15,.46,steel);
-          for(const s of signs){
-            box(.224*s,-.266,.15,.067,.018,.04,green);
-            if(d>1) {
-              box(.139*s,0,.517,.044,.266,.431,navy);
-              box(.132*s,-.137,.544,.057,.014,.166,yellow);
-              box(.307*s,0,.224,.03,.355,.049,'#26c2ae!');
-              box(.31*s,.14,.766,.097,.053,.078,yellow);
-              for(const f of signs)
-                rod([.243*s-.039,.165*f,.088],[.243*s+.039,.165*f,.088],.076,coal,.076,6);
-            }
-          }
+        const start=mesh.length;
+        if(p.mode==='travel'||p.mode==='staged'){
+          tile(0,0,p.z-.005,.68,.582,p.kind==='flag'?amber:steel);
         }
-        if(!atPort){
-          box(0,0,.781,.716,.605,.105,navy);
-          box(0,0,.864,.714,.602,.072,p.kind==='flag'?amber:p.kind==='heavy'?dark:metal);
-        }
-        carton(p.id,p.kind,.902,d);
+        carton(p.id,p.kind,p.z,p.compact?0:detail);
+        if(p.size&&p.size!==1)transform(start,v=>{
+          v[0]*=p.size;v[1]*=p.size;v[2]=p.z+(v[2]-p.z)*p.size;
+        });
+        for(const c of p.cuts||[])clip(start,c);
       });
+      if(p.station)spans.push({id:p.station,start:faceStart,end:mesh.length});
     }
-    return state;
+    return states;
   }
 
-  const assetHeight=it=>it.type==='source'?2.57:it.type==='sink'?1.34:it.type==='obstacle'?1.76:it.machine?1.93:1.58;
+
+  const assetHeight=it=>it.type==='source'||it.type==='sink'?1.63:it.type==='obstacle'?1.76:it.machine?1.93:1.72;
   // Keep labels aligned to the viewport in both the WebGL and the CPU renderer.
   // A fixed pixel size makes tiny stations addressable on a large site.
   function labels(items,state,camera,options,spans,r,canvas){
@@ -1131,7 +1191,7 @@
       retro(enabled){renderer.setRetro(enabled);repaint();}
     };
   }
-  const api=Object.freeze({create,color});
+  const api=Object.freeze({create,color,sampleMotion});
   root.ShiftScene=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

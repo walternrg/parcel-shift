@@ -9,7 +9,7 @@
     const {dialog,close,on,change,$,txt,html,show,disable,press,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile}=api;
     const scene=Scene.create($('pickWorld'));
     const sample='Synthetic example',start=F.demo(),history=[];
-    let result=F.run(start),c=result.config,now=1525500,source=sample,seen=false,play=false,last=null;
+    let result=F.run(start),c=result.config,now=1525500,source=sample,seen=false,play=false;
     let routes=true,labels=true,retro=false,worker=null,sku=null,snap,first;
     const grid=(rows)=>'<div class="scorecards">'+rows.map(([k,v])=>'<div>'+esc(k)+'<b>'+esc(v)+'</b></div>').join('')+'</div>';
     const table=(heads,rows)=>'<div class="overflow"><table class="ledger"><thead><tr>'+heads.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -60,7 +60,8 @@
       txt('whReleased',num(s.orders));txt('whPicking',num(s.picking));txt('whPacking',num(s.packQueue+s.packing));txt('whPacked',num(s.handed));
       txt('whQueue',num(s.waiting)+' waiting · '+num(s.short)+' short stock');
       txt('whHeld',s.held?num(s.held)+' held at pack':num(s.packQueue)+' in pack queue');
-      txt('whClock',time(now));$('whTime').value=now;$('whTime').setAttribute('aria-valuetext',time(now));
+      txt('whClock',time(snap.now));$('whClock').title=moment(snap.now);
+      $('whTime').value=snap.now;$('whTime').setAttribute('aria-valuetext',moment(snap.now));
       txt('whPlay',now===result.end?'Restart':play?'Ⅱ  Pause':'▶  Run');
       txt('whBadge',now===result.end?'Complete':play?'Running':'Paused');
       $('whBadge').classList.toggle('off',!play);
@@ -75,27 +76,27 @@
     }
     function seek(at,resume=false){
       now=Math.min(result.end,Math.max(0,Math.round(at)));play=resume&&now<result.end;
-      last=null;draw();
+      clock(true);draw();
     }
     function changeRun(next,description,at=now){
       const nextRun=F.run(next);
       history.push({c,source,now});if(history.length>5)history.shift();
       result=nextRun;source=description;now=Math.min(at,result.end);
-      play=false;last=null;close();setup();look();
+      play=false;clock(true);close();setup();look();
     }
     on('whUndo',()=>{
       const old=history.pop();if(!old)return;
-      result=F.run(old.c);source=old.source;now=old.now;play=false;last=null;setup();look();
+      result=F.run(old.c);source=old.source;now=old.now;play=false;clock(true);setup();look();
     });
-    function frame(t){
-      requestAnimationFrame(frame);
-      if(!seen||!play||document.hidden||$('modal').open){last=null;return;}
-      if(last===null){last=t;return;}
-      if(t-last<(c.orders.length>3000?145:40))return;
-      now=Math.min(result.end,now+Math.round(Math.min(300,t-last)*Number($('whSpeed').value)));
-      last=t;if(now===result.end)play=false;draw();
-    }
-    on('whPlay',()=>seek(now===result.end?0:now,!play));
+    const clock=api.makeClock('whSpeed',()=>seen&&play,dt=>{
+      now=Math.min(result.end,now+dt);
+      if(now===result.end)play=false;
+      draw();
+    },()=>c.orders.length>3000);
+    on('whPlay',()=>{
+      if(now===result.end)return seek(0,true);
+      play=!play;clock();draw();
+    });
     on('whReset',()=>seek(0));on('whStep',()=>seek(now+60000));on('whNext',()=>seek(now+900000));on('whFinish',()=>seek(result.end));
     $('whTime').oninput=()=>seek(numeric('whTime'));change('whTime',$('whTime').oninput);
     on('whHome',()=>look());on('whResetView',()=>look());on('whTop',()=>look(true));
@@ -472,7 +473,7 @@
       }));
     }
     on('whGuide',()=>dialog('From shelf to delivery',
-      '<h3>1 · Inspect the work</h3><p>Pause or drag the clock. Select a picker to follow a cart. Select any bin to inspect reserved stock, adjust its coordinates, or schedule a receipt. Fit shows the whole room again.</p>'+
+      '<h3>1 · Inspect the work</h3><p>Use 1× or ½× to follow individual transfers. Faster settings can skip visible steps. Pause or drag the clock. Select a picker to follow a cart. Select any bin to inspect reserved stock, adjust its coordinates, or schedule a receipt. Fit shows the whole room again.</p>'+
       '<h3>2 · Start with the first miss</h3><p>Open the missed deadline below the forecast. Jump to any event or test an earlier receipt. Preview the orders gained and lost, then try the proposed time. Undo restores the prior project.</p>'+
       '<h3>3 · Test the whole trip</h3><p>Plan departures uses each order’s actual simulated packing time. Check for orders that miss a departure or arrive late. Network and Cargo use separate sample manifests for multi-hub and vehicle studies.</p>'+
       '<h3>4 · Use your data</h3><p>Open / save downloads the project, order lines or stock. Edit the example or load a second day in Optimize layout. Save your files before closing this tab.</p>'+
@@ -489,8 +490,8 @@
     on('whTry',()=>R.receipt(result,first)>=0?rescue(first):settings());
     on('whDispatch',()=>attempt(()=>ShiftDispatchUI.open(api,result)));
     for(const [id,other] of [['whCargo','cargoTab'],['whScale','scaleStudy']])on(id,()=>$(other).click());
-    setup();requestAnimationFrame(frame);
-    return {visible(value){seen=value;last=null;if(seen)draw();}};
+    setup();
+    return {visible(value){seen=value;clock();if(seen)draw();}};
   }
   root.ShiftWarehouse=Object.freeze({create});
 })(globalThis);

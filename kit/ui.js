@@ -2,8 +2,11 @@
   'use strict';
   const C=ShiftConfig,D=ShiftDesign,E=ShiftEngine,R=ShiftRoutes,What=ShiftCompare,Scene=ShiftScene;
   const $=id=>document.getElementById(id),on=(id,fn)=>$(id).onclick=fn,change=(id,fn)=>$(id).onchange=fn;
-  const txt=(id,s)=>$(id).textContent=String(s),html=(id,s)=>$(id).innerHTML=s;
-  const show=(id,b)=>$(id).hidden=!b,press=(id,b)=>$(id).setAttribute('aria-pressed',String(b)),disable=(id,b)=>$(id).disabled=b;
+  function txt(id,s){const n=$(id),v=String(s);if(n.textContent!==v)n.textContent=v;}
+  const html=(id,s)=>$(id).innerHTML=s;
+  function show(id,b){const n=$(id);if(n.hidden!==!b)n.hidden=!b;}
+  function press(id,b){const n=$(id),v=String(b);if(n.getAttribute('aria-pressed')!==v)n.setAttribute('aria-pressed',v);}
+  function disable(id,b){const n=$(id);if(n.disabled!==!!b)n.disabled=!!b;}
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const opt=(v,s,k)=>'<option value="'+esc(v)+'"'+(v===k?' selected':'')+'>'+esc(s)+'</option>';
   const number=(k,name,v,min,max,step=1)=>'<label>'+esc(name)+'<input id="'+k+'" type="number" value="'+v+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>';
@@ -18,7 +21,7 @@
   const world=$('world'),scene=Scene.create(world);
   let m=new E.Model(C.preset('parcel')).advance(331000),mode='run',selection=defaultId(m.config);
   let picking=false,wh,recovering=false,desk;
-  let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false,stamp=null,fraction=0;
+  let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false;
   let draft,undo=[],redo=[],valid,pressed,viewMode='home',paths=true,tags=true,retro=false;
   let traffic=false,comp,refView=false,notice,epoch=0;
   const active=()=>mode==='run'||mode==='compare'&&refView?m.config:draft;
@@ -33,13 +36,56 @@
   function toast(s){
     txt('toast',s);show('toast',true);clearTimeout(notice);notice=setTimeout(()=>show('toast',false),3800);
   }
+  // Both workspaces spend elapsed time on one integer simulation timestamp
+  // per frame. Never pay back time spent in a different tab, dialog or window.
+  const clocks=new Set();
+  let away=false;
+  function makeClock(speedId,enabled,consume,large=()=>false){
+    let ticket=null,stamp=null,fraction=0;
+    const active=()=>!away&&!document.hidden&&!$('modal').open&&enabled();
+    function schedule(){
+      if(ticket===null&&active())ticket=requestAnimationFrame(frame);
+    }
+    function reset(seek=false){
+      if(ticket!==null)cancelAnimationFrame(ticket);
+      ticket=null;stamp=null;if(seek)fraction=0;
+      schedule();
+    }
+    function frame(t){
+      ticket=null;
+      if(!active()){stamp=null;return;}
+      const elapsed=t-stamp;
+      // Throttle heavy histories to ~30 fps. Fractional milliseconds carry
+      // through ordinary frames and pauses, including half-speed playback.
+      if(stamp===null||elapsed<0||elapsed>500)stamp=t;
+      else if(elapsed>=(large()?29:15)){
+        const rate=Number($(speedId).value);
+        // Under sustained load run slower instead of skipping a handoff.
+        const dt=Math.min(elapsed,rate<=5?80:125)*rate+fraction;
+        const whole=Math.floor(dt);
+        stamp=t;fraction=dt-whole;
+        if(whole>0)consume(whole);
+      }
+      schedule();
+    }
+    change(speedId,()=>reset());
+    clocks.add(reset);
+    return reset;
+  }
+  function rebase(){for(const reset of clocks)reset();}
+  document.addEventListener('visibilitychange',rebase);
+  window.addEventListener('blur',()=>{away=true;rebase();});
+  window.addEventListener('focus',()=>{away=false;rebase();});
+  window.addEventListener('pagehide',()=>{away=true;rebase();});
+  window.addEventListener('pageshow',()=>{away=false;rebase();});
+  $('modal').addEventListener('close',rebase);
   function dialog(title,contents,wide=false){
     $('modal').classList.toggle('roomy',wide);
     txt('modalTitle',title);html('body',contents);txt('error','');
     if(!$('modal').open)$('modal').showModal();
-    $('modal').scrollTop=0;stamp=null;
+    $('modal').scrollTop=0;rebase();
   }
-  function close(){if($('modal').open)$('modal').close();stamp=null;}
+  function close(){if($('modal').open){$('modal').close();rebase();}}
   on('close',close);
   function attempt(action){
     try{return action();}catch(e){
@@ -81,7 +127,7 @@
   }
   function paint(v,graph=false){
     show('traffic',mode==='run');
-    show('heat',false);
+    if(!traffic||mode!=='run'||viewMode==='map')show('heat',false);
     if(viewMode==='map'){
       if(graph)ShiftFlow.render($('diagram'),active(),selection,select);
       return;
@@ -129,7 +175,8 @@
     if(mode!=='run')return;
     if(m.now>=m.end&&running){running=false;badge();}
     const v=m.view(),n=v.counts;
-    txt('clock',time(m.now));$('progress').style.width=pct(m.now/m.end);
+    txt('clock',time(v.now));$('clock').title=time(v.now)+'.'+String(v.now%1000).padStart(3,'0');
+    $('progress').style.width=(100*v.now/v.end)+'%';
     txt('arrived',num(n.offered));txt('handed',num(n.handed));txt('refused',num(n.refused));txt('inside',num(kpi(n)));
     $('refused').classList.toggle('bad',n.refused>0);
     for(const [k,q] of [['okBar',n.handed],['openBar',kpi(n)],['lossBar',n.refused]])$(k).style.width=100*q/Math.max(1,n.offered)+'%';
@@ -156,26 +203,21 @@
   }
   function run(model,auto=true){
     epoch++;m=model;mode='run';draft=valid=comp=pressed=null;refView=false;undo=[];redo=[];
-    stamp=null;fraction=0;running=auto&&m.now<m.end;
+    running=auto&&m.now<m.end;floorClock(true);
     if(!find()||selection.startsWith('@'))selection=defaultId(m.config);
-    heading();stationList();refresh();paint(null,true);
+    heading();stationList();refresh();if(viewMode==='map')paint(null,true);
   }
-  function advance(dt){running=false;m.advance(Math.min(m.end,m.now+dt));badge();refresh();}
-  on('play',()=>{if(m.now===m.end)return run(new E.Model(m.config));running=!running;stamp=null;badge();});
+  function advance(dt){running=false;floorClock(true);m.advance(Math.min(m.end,m.now+dt));badge();refresh();}
+  on('play',()=>{if(m.now===m.end)return run(new E.Model(m.config));running=!running;floorClock();badge();});
   on('step',()=>advance(60000));on('jump',()=>advance(900000));on('finish',()=>advance(m.end));
   on('reset',()=>run(new E.Model(m.config),false));
-  function frame(t){
-    requestAnimationFrame(frame);
-    if(recovering||picking||!running||mode!=='run'||$('modal').open||document.hidden){stamp=null;return;}
-    if(stamp===null){stamp=t;return;}
-    if(t-stamp<29)return;
-    const dt=Math.min(250,t-stamp)*Number($('speed').value)+fraction;
-    stamp=t;fraction=dt%1;m.advance(Math.min(m.end,m.now+Math.floor(dt)));refresh();
-  }
+  const floorClock=makeClock('speed',()=>!recovering&&!picking&&running&&mode==='run',dt=>{
+    m.advance(Math.min(m.end,m.now+dt));refresh();
+  });
   // Editing keeps the current shift intact. Inputs and feeds are shared until replaced.
   function enter(){
     if(mode==='run'){
-      draft=D.clone(m.config);undo=[];redo=[];prior=running;running=false;
+      draft=D.clone(m.config);undo=[];redo=[];prior=running;running=false;floorClock();
     }
     epoch++;comp=null;refView=false;mode='build';
     if(!find())selection=defaultId(draft);
@@ -549,7 +591,7 @@
     else if(mode==='run'&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
   });
   on('guide',()=>dialog('A warehouse of your own',
-    '<h3>1 · Start with a floor</h3><p>Open Templates and try Blank workflow or Order fulfillment. In Facility &amp; shift, set your room size in metres, daily volume and parcel mix. Choose Rearrange stations to fit when shrinking a room. Obstacles stay fixed.</p>'+
+    '<h3>1 · Start with a floor</h3><p>Choose 1× or ½× to follow handoffs. Faster settings can skip visible steps. A manual step pauses the clock. Playback holds while the window is in the background or a dialog is open.</p><p>Open Templates and try Blank workflow or Order fulfillment. In Facility &amp; shift, set your room size in metres, daily volume and parcel mix. Choose Rearrange stations to fit when shrinking a room. Obstacles stay fixed.</p>'+
     '<h3>2 · Customize the work</h3><p>In Build, drag a station to a grid square or type its coordinates. Each station occupies a one-metre tile. Change parallel workers or machines, seconds per parcel, timing variation and total capacity. Add a stage on any connection, split it in parallel or create a separate exit.</p>'+
     '<h3>3 · Route each class</h3><p>In Workflow, select a step. Specific rules take priority over Other. Matching weights of 1 and 2 send about one third and two thirds to the respective destinations. A full first destination refuses an arrival. Later stages wait for space.</p>'+
     '<h3>4 · Try a real comparison</h3><p>Run the Order fulfillment template. Select Build → Order picking. Change the Packing line A weight from 3 to 1. Compare shift shows the difference with the same arrivals. Search variations also tries added workers and machines.</p>'+
@@ -562,10 +604,10 @@
       btn('code','Edit project JSON')+'<h3>License</h3><pre id="legal"></pre>');
     txt('legal',$('notice').textContent.trim());on('code',jsonEditor);
   });
-  const api={dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,press,toast,
+  const api={makeClock,dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,press,toast,
     load(c){if(picking||recovering)workspace(false);load(c);}};
   function workspace(warehouse,board=false){
-    picking=warehouse;recovering=board;stamp=null;
+    picking=warehouse;recovering=board;floorClock();
     for(const id of ['recoveryDesk','rcLinks'])show(id,recovering);
     press('rcTab',recovering);
     for(const id of ['warehouse','whLinks'])show(id,picking);
@@ -599,14 +641,17 @@
   on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,picking||recovering?m.config:project())));
   on('scaleStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'scale')));
   on('networkStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,true)));
-  run(m,running);camera('home');requestAnimationFrame(frame);
+  run(m,running);camera('home');
   const jumpTo=new Map([['#scale','scaleStudy'],['#network','networkStudy'],['#staffing','caseStudy'],['#validation','fieldStudy'],
     ['#cargo','cargoTab'],['#custody','custodyTab'],['#delivery','whDelivery'],['#actuals','whValidate'],['#series','whSeries'],['#slotting','whSample'],['#rescue','whTry'],['#dispatch','whDispatch'],['#orders','whOrders']]);
   function navigate(){
     const hash=window.location?.hash;
     close();
-    if(!hash||['#recovery','#globe','#decision','#target'].includes(hash)){
+    if(!hash||['#recovery','#motion','#globe','#decision','#target'].includes(hash)){
       workspace(false,true);
+      if(hash==='#motion'){
+        $('rcHubView').click();$('rcAfter').click();$('rcRewind').click();$('rcTrack').click();
+      }
       if(hash==='#target')$('rcTarget').click();
       if(hash==='#globe')$('rcGlobeView').click();
       if(hash==='#decision')$('rcExport').click();
