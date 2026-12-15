@@ -12,6 +12,8 @@ module.exports=Object.freeze({
   backtest:require('./kit/backtest.js'),
   replayInput:require('./kit/replay-input.js'),
   spaceStudy:require('./kit/space-study.js'),
+  quoteRisk:require('./kit/quote-risk.js'),
+  quoteTrials:require('./kit/quote-trials.js'),
   purchase:require('./kit/purchase.js'),
   purchaseCost:require('./kit/purchase-cost.js'),
   cart:require('./kit/cart.js'),

@@ -9,9 +9,11 @@ const modules=['floor/src/render','kit/config','kit/routes','kit/arrivals','kit/
   'kit/international','kit/recovery','kit/target','kit/manifest','kit/dock','kit/hub-scene','kit/dock-audit','kit/globe','kit/incident','kit/desk','kit/machine','kit/machine-network','kit/machine-scene','kit/machine-ui',
   'kit/shift-examples','kit/shift-input','kit/shift','kit/shift-check','kit/shift-stress','kit/shift-replay','kit/shift-scene','kit/shift-ui',
   'kit/cart-motion','kit/cart','kit/cart-check','kit/cart-field','kit/cart-replay','kit/cart-scene','kit/purchase-cost','kit/purchase','kit/outside-queue','kit/space-study','kit/space-ui',
-  'kit/replay-input','kit/replay-queue','kit/backtest','kit/backtest-ui','kit/purchase-ui','kit/cart-ui','kit/ui'];
+  'kit/replay-input','kit/replay-queue','kit/backtest','kit/backtest-ui',
+  'kit/quote-trials','kit/quote-risk','kit/quote-ui','kit/purchase-ui','kit/cart-ui','kit/ui'];
 const scale=JSON.stringify(JSON.parse(read('examples/network-scale.json')));
-const js='globalThis.ShiftScale='+scale+';\n'+modules.map(m=>read(m+'.js')).join('\n;\n'),css=read('kit/style.css')+read('kit/warehouse.css')+read('kit/desk.css')+read('kit/machine.css')+read('kit/shift.css')+read('kit/cart.css')+read('kit/purchase.css')+read('kit/space.css')+read('kit/backtest.css'),license=read('LICENSE').trim();
+const samples=JSON.stringify(JSON.parse(read('examples/quote-cases.json')));
+const js='globalThis.ShiftQuoteSamples='+samples+';\n'+'globalThis.ShiftScale='+scale+';\n'+modules.map(m=>read(m+'.js')).join('\n;\n'),css=read('kit/style.css')+read('kit/warehouse.css')+read('kit/desk.css')+read('kit/machine.css')+read('kit/shift.css')+read('kit/cart.css')+read('kit/purchase.css')+read('kit/space.css')+read('kit/backtest.css')+read('kit/quote.css'),license=read('LICENSE').trim();
 // Reject scripts pasted into styles before packaging the offline page.
 if(/(?:^|\n)\s*(?:\(function\s*\(|(?:const|let|var)\s+\w+\s*=)/.test(css))
   throw Error('Unexpected JavaScript in a stylesheet.');

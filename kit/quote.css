@@ -1,0 +1,61 @@
+/* Stress-test controls and diverging cost differences. */
+#pcRisk{flex-basis:160px}
+.pcChecks #pcBacktest,.pcChecks #pcMoreDays{flex-basis:166px;white-space:normal}
+dialog.roomy:has(#qrRoot){width:min(945px,96vw);padding:18px 23px 22px}
+.qrNav,.qrPresets,.qrActions,.qrLegend,.qrCheck,.qrSummary{flex-wrap:wrap}
+.qrNav{margin-bottom:10px}
+.qrFilters{display:grid;align-items:end;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px}
+.qrPresets{margin:9px 0 12px}
+#qrSteps{gap:5px;flex-wrap:wrap;justify-content:flex-start}
+#qrSteps span,.qrLegend span{color:var(--mid);font-size:12px}
+#qrSteps button{font-size:12px;padding:0 11px;height:27px}
+.qrSummary,.qrCheck{display:flex;gap:9px;align-items:center;justify-content:space-between;border-radius:12px;padding:14px 17px}
+.qrSummary{background:#173543;color:#c6e2de;font-weight:540;font-size:12px;line-height:1.4}
+#qrTitle{color:white;margin:3px 0 0;font-size:clamp(18px,2.3vw,24px);line-height:1.17;letter-spacing:-.7px}
+.qrWinner{border-left:1px solid #ffffff42;padding-left:19px}
+.qrWinner strong{display:block;color:white;font-size:16px;letter-spacing:-.25px}
+.qrLegend{margin:15px 0 7px}
+.qrLine{display:grid;grid-template-columns:minmax(135px,21%) minmax(0,1fr) minmax(140px,19%);align-items:center;border-top:1px solid #e7eceb;padding:6px 0;gap:10px;font-size:13px}
+.qrLine span,.qrCheck span{display:block;font-size:12px;line-height:1.35;font-weight:450;color:var(--mid);margin-top:2px}
+.qrLine strong{text-align:right;color:#006d60;overflow-wrap:anywhere}
+.qrLine strong.ctBad{color:var(--bad)}
+.qrTrack{background:#f3f6f5;border-radius:4px;position:relative;height:20px}
+.qrTrack::after{content:"";position:absolute;height:100%;left:50%;border-left:1px solid #879ea1}
+.qrTrack i{display:block;position:absolute;top:3px;bottom:3px}
+.qrLess{right:50%;background:#007866;border-radius:4px 0 0 4px}
+.qrMore{left:50%;background:#d36128;border-radius:0 4px 4px 0}
+.qrLimit{font-size:13px;border-top:1px solid var(--line);padding:9px 0 0;line-height:1.5}
+.qrLimit b{color:var(--green)}
+.qrCheck{background:#e9f6f1;color:#075d52;padding:11px 14px;margin-top:10px;font-size:13px}
+.qrCheck button{font-size:12px;height:29px;border-color:#b8d7ce}
+.qrFail{background:#fff0e3;color:#9f3914}
+.qrFail button{border-color:#efba98}
+.qrCheck>div{flex:1 1 380px}
+#qrRoot .qrExplain{font-size:12px;margin:8px 0 3px}
+.qrEmpty,.qrProgress{padding:15px 0 3px}
+#qrRoot .qrEmpty p{margin:5px 0}
+.qrProgress{min-height:210px;display:grid;align-content:center;justify-items:center;gap:12px}
+.qrProgress progress{width:min(100%,480px);accent-color:var(--green)}
+.qrScroll{overflow-x:auto}
+.qrScroll table{min-width:550px}
+#qrRoot select{width:min(100%,320px)}
+#qrRoot .qrSetup .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#qrRoot details{margin-top:10px;padding-top:7px}
+@media(max-width:700px){
+ dialog.roomy:has(#qrRoot){padding:14px}
+ dialog.roomy:has(#qrRoot) h2{font-size:19px}
+ .qrWinner{border:0;border-top:1px solid #ffffff30;padding:7px 0 0;width:100%}
+ .qrSummary{padding:13px}
+ .qrNav .seg button{padding-inline:8px;font-size:12px}
+ .qrFilters{grid-template-columns:1fr 1fr;gap:7px}
+ .qrFilters button{height:35px}
+ .qrLine{grid-template-columns:1fr auto;gap:5px}
+ .qrTrack{grid-column:1/-1;grid-row:2;height:13px}
+ .qrTrack i{top:2px;bottom:2px}
+ #qrRoot .qrSetup .fields{grid-template-columns:1fr}
+ .qrCheck>div{flex-basis:100%}
+ .qrCheck button{width:100%}
+ #qrSteps button{padding-inline:8px}
+ .qrLegend{gap:3px}
+ .qrLegend b{width:100%}
+}

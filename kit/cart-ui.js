@@ -287,9 +287,9 @@ A01,0,240,12,620,380,320,0</pre>
     for(const k of views)on('ct'+k,()=>view(k));
     on('ctPlus',()=>scene.zoom(1.2));on('ctMinus',()=>scene.zoom(1/1.2));
     $('ctWorld').addEventListener('keyup',e=>{if(e.key==='Home')view('Overview');});
-    function buyDemo(){
+    function buyDemo(risk=false){
       const data=setup(),cart={...C.defaults,distance:12,breakAt:240,pause:30};
-      purchase.opening({...data,syntheticDemo:true,before:{data,p:cart,q:{distance:5}}},{plan:data.plan,cart,offer:{kind:'handling',target:1.25},queue:{extra:3}});
+      purchase.opening({...data,syntheticDemo:true,before:{data,p:cart,q:{distance:5}}},{plan:data.plan,cart,offer:{kind:'handling',target:1.25},queue:{extra:3},cost:risk?{space:170}:undefined});
     }
     on('ctBuy',()=>attempt(()=>{
       if(source.buy){
@@ -322,6 +322,7 @@ A01,0,240,12,620,380,320,0</pre>
     return {visible(value,input){
       active=value;
       if(!active){pause();return;}
+      if(input?.preset==='risk'){buyDemo(true);purchase.risk(true);return;}
       if(input?.preset==='backtest'){buyDemo();purchase.backtest(true);return;}
       if(input?.preset==='space'){buyDemo();purchase.space(true);return;}
       if(input?.preset==='buy'){buyDemo();return;}
