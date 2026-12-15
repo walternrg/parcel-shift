@@ -235,12 +235,23 @@
       sensor(g,start+.8);
     });
   }
-  function carton(g,{x,l,w,h,id}){
+  function carton(g,{x,l,w,h,id,cg,offset}){
     const {box,tile}=g,z=.8+h;
-    const accent=id===1,coat=accent?0xf87329:id%2?0xc79059:0xe3ac70;
+    const accent=id===1,coat=accent?0xf87329:cg!==undefined?0x19887c:id%2?0xc79059:0xe3ac70;
     const seam=accent?0xc6531d:0x996236,tape=accent?0xffaa65:0xf0c78a;
     const t=min(.05,l*.15,w*.22),lip=min(.052,h*.31);
     box(x,0,.8+h/2,l,w,h,coat);
+    if(cg!==undefined){
+      // Project each center of mass onto both side faces, in body coordinates.
+      const r=min(.028,cg,h-cg,l/2-Math.abs(offset));
+      for(const s of sides){
+        const y=s*(w/2+.002),u=x+offset,v=.8+cg;
+        box(u,y,v,r*2,.0008,r*.31,dark);
+        box(u,y,v,r*.31,.0008,r*2,dark);
+        box(u,y+s*.0007,v,r*1.85,.0004,r*.14,white);
+        box(u,y+s*.0007,v,r*.14,.0004,r*1.85,white);
+      }
+    }
     for(const s of sides){
       tile(x,s*(w/2-.004),z+.0004,l,.0017,seam);
       box(x+s*(l/2+.0003),0,z-lip/2,.0008,t,lip,tape);
@@ -327,6 +338,17 @@
       g.box(start+.362,-.351,.722,.092,.005,.022,colors[mode]||steel);
       for(const s of sides)g.box(x,s*.324,.879,.026,.022,.005,eye?yellow:mint);
     });
+    if(pose.followLimit!==undefined&&!pose.staged){
+      // A clearance ruler outside the front rail, never a collision surface.
+      const o=pose.boxes[1],x=pose.followLimit,gap=x-o.x-o.l/2;
+      const color=gap<=0?red:yellow;
+      g.box(x,-.381,.754,.017,.012,.134,color);
+      for(let j=1;j<=10;j++){
+        const tick=j%5===0?.042:.019;
+        g.box(x-.02*j,-.381,.798-tick/2,.005,.009,tick,white);
+      }
+      g.box(o.x+o.l/2,-.389,.754,.014,.014,.113,teal);
+    }
     for(const b of pose.boxes){
       // Rejected pieces have not been inducted. The staging strip clears
       // the cabinet even for the widest permitted 800 mm carton.

@@ -30,6 +30,8 @@ module.exports=Object.freeze({
   shiftExamples:require('./kit/shift-examples.js'),
   shiftStress:require('./kit/shift-stress.js'),
   shiftReplay:require('./kit/shift-replay.js'),
+  physics:require('./kit/physics.js'),
+  physicsCheck:require('./kit/physics-check.js'),
   machine:require('./kit/machine.js'),
   machineNetwork:require('./kit/machine-network.js'),
   dockAudit:require('./kit/dock-audit.js'),

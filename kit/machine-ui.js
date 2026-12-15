@@ -15,7 +15,7 @@
   function create(api){
     const {$,on,html,txt,change,press,disable,makeClock,dialog,close,attempt,numeric,download,number,btn,num}=api;
     const visual=ShiftMachineScene.create($('mcWorld'));
-    let active=false,playing=false,ms=0,run;
+    let active=false,playing=false,ms=0,run,lab=null,prior=null;
     const clock=makeClock('mcRate',()=>active&&playing,dt=>{
       ms=Math.min(ms+dt,run.summary.duration);
       if(ms===run.summary.duration)playing=false;
@@ -28,6 +28,7 @@
     function paint(){
       const f=run.sample(ms),a=f.boxes[0],end=run.summary.duration;
       visual.draw(f);
+      if(run.pair)lab.frame(f);
       txt('mcV',a.v.toFixed(2)+' m/s');
       txt('mcForce',Math.max(...f.zones.map(z=>Math.abs(z.force))).toFixed(1)+' N');
       txt('mcSupport',a.rollers+' rollers');
@@ -55,10 +56,14 @@
     }
     const field=(name,val)=>name+'<b>'+val+'</b>';
     function load(c){
-      run=M.simulate(c);
+      mount(M.simulate(c));
+    }
+    function mount(next){
+      run=next;
       const {summary:s,config:q,drive:d}=run;
       $('mcSeek').max=String(s.duration||1);
       for(const id of ['mcPlay','mcBack','mcSeek'])disable(id,!s.duration);
+      if(run.pair){plot();pause(0);return;}
       for(const [key,values] of Object.entries(presets)){
         const preset={...M.defaults,...values};
         press('mc'+key,Object.keys(preset).every(k=>q[k]===preset[k]));
@@ -100,7 +105,7 @@
         '<p>Peak drive effort '+s.peakForce.toFixed(2)+' N · peak shaft power after losses '+s.peakPower.toFixed(2)+' W · peak roller reaction '+s.peakNormal.toFixed(1)+' N.</p>'+
         (s.stopping!==null?'<p>The lead carton traveled '+mm(s.stopping)+' beyond the final sensor, including response delay.</p>':'')+
         (s.followerOnlyMs?'<p>The lead carton traveled on belt-driven followers alone for '+sec(s.followerOnlyMs)+'. The drive supplier recommends direct motor-roller support. Verify these spans under load.</p>':'')+
-        '<p class="fine">Positions are sampled at most 8 ms apart. Contact integration uses 2 ms steps. Impact energy assumes a rigid, inelastic stop.</p>',true);
+        '<p class="fine">Positions are sampled at most 8 ms apart. Contact integration uses '+(run.stepMs||2)+' ms steps. Impact energy assumes a rigid, inelastic stop.</p>',true);
       run.events.forEach((e,i)=>on('mcAt'+i,()=>{close();pause(e.ms);}));
     }
     function compare(){
@@ -153,7 +158,22 @@
         '<h3>Check the network</h3><p>Test Madrid network reruns a separate synthetic example with the lead carton’s average speed. Compare the lost and gained deadlines, including when the total stays the same.</p>'+
         '<p class="fine">Drag to orbit, pinch or scroll to zoom, and use Home to reset the camera. Export includes the complete run and its inputs. Changing presets resets the clock.</p>',true);
     }
-    function save(){download('roller-line.json',JSON.stringify({version:1,stepMs:2,...run}));}
+    function save(){download('roller-line.json',JSON.stringify({version:run.pair?2:1,stepMs:2,...run}));}
+    function physics(){
+      pause();
+      const enter=!run.pair;
+      for(const id of ['mcPanel','mcNetwork','mcShift','mcSpecs','mcHelp','mcAssumptions'])api.show(id,!enter);
+      api.show('phPanel',enter);api.show('phGauge',enter);
+      txt('mcPhysics',enter?'Standard setup':'Mixed loads ↗');
+      txt('mcTitle',enter?'Mixed carton test':'Powered roller conveyor');
+      txt('mcSubtitle',enter?'4.8 m powered line · 40 rollers · Crosses mark the centers of mass':'4.8 m line · 4 independent drives · 40 rollers · 2 cartons');
+      if(enter){
+        prior=run;
+        lab??=ShiftPhysicsUI.create(api,{mount,pause,get:()=>run,view});
+        lab.open();
+      }else{mount(prior);prior=null;view('Overview');}
+    }
+    on('mcPhysics',physics);
     html('mcZones',Array.from({length:4},(_,i)=>'<div id="mcZ'+i+'"><b id="mcZa'+i+'"></b><span id="mcZb'+i+'"></span></div>').join(''));
     for(const k in views)on('mc'+k,()=>view(k));
     for(const k in presets)on('mc'+k,()=>load(presets[k]));
@@ -173,7 +193,7 @@
     on('mcCompare',compare);on('mcNetwork',network);on('mcSpecs',specs);on('mcAssumptions',specs);on('mcHelp',help);
     $('mcWorld').addEventListener('keyup',e=>{if(e.key==='Home')view('Overview');});
     load({});view('Overview');
-    return {settings:()=>({...run.config}),visible(value){active=value;if(!value)playing=false;clock();if(value)paint();}};
+    return {physics,settings:()=>({...run.config}),visible(value){active=value;if(!value)playing=false;clock();if(value)paint();}};
   }
   root.ShiftMachineUI=Object.freeze({create});
 })(globalThis);
