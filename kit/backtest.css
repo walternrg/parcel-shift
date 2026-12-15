@@ -1,0 +1,54 @@
+/* Recorded-shift comparison and evidence status on the quote. */
+.pcChecks,.btButtons,.btDays,.btLegend{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-start}
+.pcChecks{align-items:center;margin:12px 0 2px}
+.pcChecks button,#pcMoreDays{flex:1 1 194px;width:auto;margin:0;height:34px;font-size:12px}
+#pcBacktest{color:var(--green);border-color:#96c6b9}
+#pcEvidence{color:#d1e5e7;font-size:12px;line-height:1.5;margin-top:6px}
+#pcEvidence.pcCaution{color:#ffca93;font-weight:670}
+dialog.roomy:has(#btRoot){width:min(890px,96vw)}
+#btRoot{font-variant-numeric:tabular-nums}
+.btNav{margin-bottom:10px;flex-wrap:wrap}
+.btSummary{background:#173543;color:white;border-radius:12px;padding:15px 19px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.btTag{font-size:13px;font-weight:600;color:#b3e9dc}
+#btResult{color:#fff;letter-spacing:0;font-size:13px;line-height:1.3;margin:0;border-radius:7px;padding:4px 9px;background:#2d515d}
+.btFacts,.btMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:9px}
+.btFacts strong,.btMetrics strong{display:block;font-size:24px;letter-spacing:-.65px}
+.btFacts span,.btMetrics span{display:block;color:#d3e3e5;font-size:12px;line-height:1.25;margin-top:3px}
+.btMetrics{padding:12px 0;border-top:1px solid var(--line);margin-top:13px}
+.btMetrics strong{font-size:18px}
+.btMetrics span{color:var(--mid)}
+#btRoot .btNote{margin:7px 0 13px}
+.btDays button{font-size:13px;flex:1;height:34px}
+.btDays label,.btForm label{max-width:100%;min-width:0}
+.btDays select{width:100%;margin:4px 0;max-width:100%}
+.btReason{margin:13px 0 10px;line-height:1.35;font-size:15px}
+#btDetail .btReason p{margin:4px 0;font-size:13px}
+.btLegend{margin:15px 0 8px;align-items:center;gap:6px 17px;font-size:12px}
+.btLegend b{margin-right:auto}
+.btLegend strong{color:var(--bad)}
+.btLegend span{white-space:nowrap}
+.btLegend span:before{content:"";display:inline-block;width:15px;height:3px;background:#00695d;border-radius:3px;vertical-align:middle;margin-right:6px}
+.btLegend span:last-child:before{background:#c65317}
+.btChart{display:block;width:100%;height:clamp(92px,14vh,148px);background:repeating-linear-gradient(to top,#e3ece9 0 1px,transparent 1px 25%),#f5f9f8}
+.btAxis{font-size:11px;color:var(--mid);margin:4px 0 6px}
+.btFlags{background:#eef3f1;padding:8px 11px;border-radius:6px;font-size:12px;font-weight:600;line-height:1.4}
+.btScroll{overflow:auto}
+.btScroll td{white-space:nowrap}
+.btProgress{min-height:240px;display:grid;align-content:center;text-align:center}
+#btRoot pre{margin:8px 0}
+#btRoot .btForm .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#btRoot .btForm .wide{margin-top:14px}
+@media(max-width:625px){
+ dialog.roomy:has(#btRoot){padding:14px}
+ dialog.roomy:has(#btRoot) h2{font-size:18px}
+ .btNav .seg button,.btDays button{font-size:12px;padding:0 7px}
+ .btSummary{padding:12px}
+ .btFacts,.btMetrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .btFacts strong{font-size:21px}
+ .btLegend b{width:100%}
+ .btReason{font-size:14px}
+ .btDays button{white-space:normal;height:40px}
+ .btTag,#btResult{font-size:12px}
+ #btRoot .btForm .fields{grid-template-columns:1fr}
+ .pcChecks button,#pcMoreDays{flex:auto}
+}

@@ -4,19 +4,25 @@
 
 Parcel Shift is a free, MIT-licensed simulator for warehouses and courier networks. Test an equipment quote against changes to the route and the order of work. Follow individual shipments in 3D to see where they waited and which deadlines changed. Run offline in a browser or with Node.js.
 
-**[Test 24 shifts](https://walternrg.github.io/parcel-shift/?v=0.18.0#space)** · [Try Before you buy](https://walternrg.github.io/parcel-shift/?v=0.18.0#buy) · [Compare cart routes](https://walternrg.github.io/parcel-shift/#cart) · [Download the source](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip) · [Use local data](docs/SHIFT-INPUT15.md) · [Contribute](CONTRIBUTING.md)
+**[Check recorded shifts](https://walternrg.github.io/parcel-shift/?v=0.19.0#backtest)** · [Test 24 shifts](https://walternrg.github.io/parcel-shift/?v=0.19.0#space) · [Try Before you buy](https://walternrg.github.io/parcel-shift/?v=0.19.0#buy) · [Compare cart routes](https://walternrg.github.io/parcel-shift/#cart) · [Download the source](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip) · [Use local data](docs/SHIFT-INPUT15.md) · [Contribute](CONTRIBUTING.md)
 
-[![An operator moving two cartons to a shipping bay on a roller platform cart](docs/cart.png)](https://walternrg.github.io/parcel-shift/?v=0.18.0#buy)
+[![An operator moving two cartons to a shipping bay on a roller platform cart](docs/cart.png)](https://walternrg.github.io/parcel-shift/?v=0.19.0#buy)
+
+## Would the model have caught last week's overflow?
+
+[Replay three synthetic shifts](https://walternrg.github.io/parcel-shift/?v=0.19.0#backtest). On the first shift both runs deliver all 2,000 parcels on time. A quarter second of extra intake work per item changes the peak queue from 134 to **162**. With 150 places, the model misses almost ten minutes of overflow. The other two shifts show the effects of slow loading and a longer stoppage.
+
+In **Cart → Before you buy → Check recorded shifts**, compare a fixed operating plan with anonymous arrival, intake and unloading records. Set error limits first. The report flags missed and false overflows, incorrect delivery predictions and missing observations. [Run a local backtest](docs/BACKTEST19.md) with up to 100 shifts and 250,000 arrivals. The test covers the current operation. A proposed change still needs evidence from a pilot.
 
 ## Can a warehouse hit every deadline and still run out of room?
 
-[Compare two fixed plans on 24 shifts](https://walternrg.github.io/parcel-shift/?v=0.18.0#space). Both deliver all 48,000 synthetic parcels on time. On shift 5 the plan without new equipment needs **155 places outside intake**. Only 150 are available. It spends just over six minutes above the limit.
+[Compare two fixed plans on 24 shifts](https://walternrg.github.io/parcel-shift/?v=0.19.0#space). Both deliver all 48,000 synthetic parcels on time. On shift 5 the plan without new equipment needs **155 places outside intake**. Only 150 are available. It spends just over six minutes above the limit.
 
 Select **Test with 155 spaces**. If those five places are already available, the equipment adds $28,750 over 250 shifts without recovering a single deadline. Change the extra pickup time from 3 to 3.25 seconds and even the equipped plan needs 164 places at peak. [See how to test your own shifts](docs/SPACE18.md) with up to 24 local CSVs, one per shift.
 
 ## When does a $25,000 upgrade pay off?
 
-In **[Before you buy](https://walternrg.github.io/parcel-shift/?v=0.18.0#buy)**, a warehouse moves a cart drop-off from 12 m to 5 m away. The equipment quote halves loading and unloading time. Try **Off**, **+3 s** and **+4 s** to see what happens when a worker can pick the earliest deadline first.
+In **[Before you buy](https://walternrg.github.io/parcel-shift/?v=0.19.0#buy)**, a warehouse moves a cart drop-off from 12 m to 5 m away. The equipment quote halves loading and unloading time. Try **Off**, **+3 s** and **+4 s** to see what happens when a worker can pick the earliest deadline first.
 
 | Picking rule on the 5 m route | On time without upgrade | On time with upgrade | Peak waiting without upgrade | Cost of adding equipment over 250 shifts |
 |---|---:|---:|---:|---:|

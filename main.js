@@ -9,6 +9,8 @@ module.exports=Object.freeze({
   manifest:require('./kit/manifest.js'),
   international:require('./kit/international.js'),
   outsideQueue:require('./kit/outside-queue.js'),
+  backtest:require('./kit/backtest.js'),
+  replayInput:require('./kit/replay-input.js'),
   spaceStudy:require('./kit/space-study.js'),
   purchase:require('./kit/purchase.js'),
   purchaseCost:require('./kit/purchase-cost.js'),

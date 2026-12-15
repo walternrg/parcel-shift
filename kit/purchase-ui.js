@@ -132,9 +132,11 @@
         ' Time the extra work needed to reach each item during your busiest wave.':
         noDue?'Try a smaller pickup delay only if your staff can reach the right item in that time. Measure the peak queue outside intake.':
         'Confirm travel, loading and unloading times with a working cart. Check clearance and congestion during the busiest wave.';
+      state.headline=headline;
       html('purchase',`<div class="card pcTop">
         <div class="pcHeadline">
           <div class="pcEyebrow">${money(c.price)} equipment quote · ${num(c.shifts)} shifts</div>
+          <div id="pcEvidence" role="status">Scenario only · No recorded baseline checked</div>
           <h2 id="pcVerdict" aria-live="polite">${headline}</h2><p id="pcFinding">${message}</p>
           <p id="pcTrade" class="${x?.lost?'pcWarn':''}">${trade}</p>
           ${service?'<p class="pcWarn">'+service+'</p>':''}
@@ -154,7 +156,8 @@
           <table aria-label="Costs and shift outcomes"><thead><tr><th scope="col">Plan</th><th>On time</th><th class="pcWide">Late</th><th>Open</th><th>Outside<br>limit ${num(c.space)}</th><th>Cost over<br>${num(c.shifts)} shifts</th></tr></thead>
           <tbody id="pcRows">${ids.map(row).join('')}</tbody></table>
           <p class="fine">Open items are unfinished at cutoff. The outside limit always applies. Costs assume ${money(c.routeCost)} for the route, ${money(c.perShift)} per equipment shift, ${money(c.lateCost)} per late item and ${money(c.unfinishedCost)} per unfinished item.</p>
-          <button id="pcMoreDays">Check peak space across shifts ↗</button>
+          <div class="pcChecks"><button id="pcBacktest">Check recorded shifts ↗</button>
+          <button id="pcMoreDays">Check peak space across shifts ↗</button></div>
         </div></div>
         <div class="card pcReason"><div><h3>Can one cart finish?</h3><p id="pcBound">${bound}</p></div>
           <div><h3>Waiting for staging space</h3><p id="pcBlock">Dispatch positions spend <b>${minutes(m.keep.blockedMs)} min</b> blocked now, <b>${minutes(m.equipment.blockedMs)} min</b> with equipment alone and <b>${minutes(m.route.blockedMs)} min</b> with the route alone. Time is summed across ${p.staff[3]} positions.</p></div>
@@ -184,6 +187,7 @@
         run(state.data,{...state.options,queue:extra===null?undefined:{...state.queueSettings,extra}});
         $('pcDue'+i)?.focus();
       })));
+      on('pcBacktest',()=>backtest());
       on('pcMoreDays',()=>space());
       on('pcWhy',explain);
       for(const [key,a,b] of pairs)on('pcPair'+key,()=>attempt(()=>select(a,b)));
@@ -257,7 +261,21 @@
     function space(demo=false){
       return ShiftSpaceUI.open(api,{...state.options,decision:state.report.decision},names,money,demo);
     }
-    return {opening,clear,edit,explain,space,summary:()=>state.report};
+    function backtest(demo=false){
+      const current=state;
+      return ShiftBacktestUI.open(api,current.options,demo,report=>{
+        if(state!==current)return;
+        current.evidence=report;
+        const failed=report?.status==='mismatch',missing=report?.status==='incomplete';
+        const label=failed?'Baseline outside limits':missing?'Incomplete baseline':
+          report?'Baseline within sample limits':'No recorded baseline checked';
+        txt('pcEvidence','Scenario only · '+label+(report?' · '+report.checks+' shift'+(report.checks===1?'':'s'):''));
+        $('pcEvidence').classList.toggle('pcCaution',failed||missing);
+        txt('pcVerdict',failed?'Model missed recorded events':missing?'Baseline needs more evidence':current.headline);
+      });
+    }
+    return {opening,clear,edit,explain,space,backtest,summary:()=>state.evidence?
+      {...state.report,baselineCheck:state.evidence}:state.report};
   }
   root.ShiftPurchaseUI=Object.freeze({create});
 })(globalThis);

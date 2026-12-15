@@ -843,11 +843,65 @@ dialog.roomy .ctTrace h3{margin:0 0 8px}
  .sqPlot svg{height:63px}
  #sqSetup .fields{grid-template-columns:1fr}
 }
+/* Recorded-shift comparison and evidence status on the quote. */
+.pcChecks,.btButtons,.btDays,.btLegend{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-start}
+.pcChecks{align-items:center;margin:12px 0 2px}
+.pcChecks button,#pcMoreDays{flex:1 1 194px;width:auto;margin:0;height:34px;font-size:12px}
+#pcBacktest{color:var(--green);border-color:#96c6b9}
+#pcEvidence{color:#d1e5e7;font-size:12px;line-height:1.5;margin-top:6px}
+#pcEvidence.pcCaution{color:#ffca93;font-weight:670}
+dialog.roomy:has(#btRoot){width:min(890px,96vw)}
+#btRoot{font-variant-numeric:tabular-nums}
+.btNav{margin-bottom:10px;flex-wrap:wrap}
+.btSummary{background:#173543;color:white;border-radius:12px;padding:15px 19px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.btTag{font-size:13px;font-weight:600;color:#b3e9dc}
+#btResult{color:#fff;letter-spacing:0;font-size:13px;line-height:1.3;margin:0;border-radius:7px;padding:4px 9px;background:#2d515d}
+.btFacts,.btMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:9px}
+.btFacts strong,.btMetrics strong{display:block;font-size:24px;letter-spacing:-.65px}
+.btFacts span,.btMetrics span{display:block;color:#d3e3e5;font-size:12px;line-height:1.25;margin-top:3px}
+.btMetrics{padding:12px 0;border-top:1px solid var(--line);margin-top:13px}
+.btMetrics strong{font-size:18px}
+.btMetrics span{color:var(--mid)}
+#btRoot .btNote{margin:7px 0 13px}
+.btDays button{font-size:13px;flex:1;height:34px}
+.btDays label,.btForm label{max-width:100%;min-width:0}
+.btDays select{width:100%;margin:4px 0;max-width:100%}
+.btReason{margin:13px 0 10px;line-height:1.35;font-size:15px}
+#btDetail .btReason p{margin:4px 0;font-size:13px}
+.btLegend{margin:15px 0 8px;align-items:center;gap:6px 17px;font-size:12px}
+.btLegend b{margin-right:auto}
+.btLegend strong{color:var(--bad)}
+.btLegend span{white-space:nowrap}
+.btLegend span:before{content:"";display:inline-block;width:15px;height:3px;background:#00695d;border-radius:3px;vertical-align:middle;margin-right:6px}
+.btLegend span:last-child:before{background:#c65317}
+.btChart{display:block;width:100%;height:clamp(92px,14vh,148px);background:repeating-linear-gradient(to top,#e3ece9 0 1px,transparent 1px 25%),#f5f9f8}
+.btAxis{font-size:11px;color:var(--mid);margin:4px 0 6px}
+.btFlags{background:#eef3f1;padding:8px 11px;border-radius:6px;font-size:12px;font-weight:600;line-height:1.4}
+.btScroll{overflow:auto}
+.btScroll td{white-space:nowrap}
+.btProgress{min-height:240px;display:grid;align-content:center;text-align:center}
+#btRoot pre{margin:8px 0}
+#btRoot .btForm .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#btRoot .btForm .wide{margin-top:14px}
+@media(max-width:625px){
+ dialog.roomy:has(#btRoot){padding:14px}
+ dialog.roomy:has(#btRoot) h2{font-size:18px}
+ .btNav .seg button,.btDays button{font-size:12px;padding:0 7px}
+ .btSummary{padding:12px}
+ .btFacts,.btMetrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .btFacts strong{font-size:21px}
+ .btLegend b{width:100%}
+ .btReason{font-size:14px}
+ .btDays button{white-space:normal;height:40px}
+ .btTag,#btResult{font-size:12px}
+ #btRoot .btForm .fields{grid-template-columns:1fr}
+ .pcChecks button,#pcMoreDays{flex:auto}
+}
 </style>
 </head>
 <body>
 <header><div class="wrap line">
-  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.18</small></div>
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.19</small></div>
   <nav class="line seg" aria-label="Workspaces"><button id="shiftTab">Shift</button><button id="cartTab">Cart</button><button id="rcTab">Recovery</button><button id="machineTab">Machine</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
   <div class="line" id="ctLinks" hidden><button class="plain" id="ctHelp">Guide</button><button id="ctExport">Save data</button></div>
   <div class="line" id="scLinks" hidden><button id="scHelp" class="plain">Guide</button><button id="scExport">Save data</button></div>
@@ -16660,6 +16714,567 @@ A001,0,600,8,620,400,320,0</pre>
 })(globalThis);
 
 ;
+// Match independent observations to the complete intake manifest. A missing
+// observation row is an import failure, never evidence of unfinished work.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./shift-input.js'));
+  else root.ShiftReplayInput=make(root.ShiftInput);
+})(globalThis,function(I){
+  'use strict';
+  const manifestHeader='shift,'+I.header,observationHeader='shift,ref,intake_s,bay_s';
+  const code=/^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/;
+  const seconds=/^(?:[0-9]+(?:\.[0-9]{1,3})?|\.[0-9]{1,3})$/;
+  const maxRows=250000,maxShifts=100,maxPerShift=100000;
+  const unquote=s=>s.length>=2&&s[0]==='"'&&s.at(-1)==='"'?s.slice(1,-1):s;
+
+  function read(csv,header,label){
+    if(typeof csv!=='string')throw TypeError('Supply the '+label+' CSV as text.');
+    const text=csv.charCodeAt(0)===0xfeff?csv.slice(1):csv;
+    if(text.length>48000000)throw RangeError('Limit each CSV to 48,000,000 characters.');
+    if(/[^\x20-\x7e\r\n]/.test(text))throw Error('Use printable ASCII in the '+label+' CSV.');
+    const lines=text.split(/\r\n|\n|\r/,maxRows+3);
+    if(lines.at(-1)==='')lines.pop();
+    if(!lines.length||lines[0].split(',',10).map(unquote).join(',')!==header)
+      throw Error('Use the '+label+' header '+header+'.');
+    if(lines.length>maxRows+1)throw RangeError('Limit each CSV to 250,000 records.');
+    return lines;
+  }
+  function checkShift(value,where){
+    if(typeof value!=='string'||!code.test(value))
+      throw Error(where+' needs a 1–40 character anonymous shift code starting with a letter or digit. Use letters, digits, underscores or hyphens.');
+  }
+  function arrivals(text,minutes){
+    const lines=read(text,manifestHeader,'manifest'),groups=new Map();
+    if(lines.length===1)throw RangeError('Supply at least one manifest row.');
+    for(let i=1;i<lines.length;i++){
+      const line=lines[i],comma=line.indexOf(',');
+      if(comma<0||comma===line.length-1)throw Error('Manifest line '+(i+1)+' needs nine columns.');
+      const shift=unquote(line.slice(0,comma));
+      checkShift(shift,'Manifest line '+(i+1));
+      if(!groups.has(shift)){
+        if(groups.size>=maxShifts)throw RangeError('Supply at most 100 shifts.');
+        groups.set(shift,{input:[I.header],numbers:[]});
+      }
+      const group=groups.get(shift);
+      if(group.numbers.length>=maxPerShift)throw RangeError('Limit each shift to 100,000 rows.');
+      group.input.push(line.slice(comma+1));
+      group.numbers.push(i+1);
+    }
+    // Keep the existing precision, dimensional checks and stable sequence for
+    // ties. Remap a subfile error to its original line even if days interleave.
+    for(const [shift,{input,numbers}] of groups){
+      let rows;
+      try{rows=I.parse(input.join('\n'),minutes);}
+      catch(e){
+        throw Error(e.message.replace(/^Shift line (\d+)/,(_,n)=>'Manifest line '+numbers[Number(n)-2]));
+      }
+      const positions=new Map(rows.map((row,j)=>[row.ref,j]));
+      groups.set(shift,{shift,rows,positions,actual:Array(rows.length)});
+    }
+    return groups;
+  }
+  function manifest(csv,minutes=480){
+    return Array.from(arrivals(csv,minutes).values(),({shift,rows})=>({shift,rows}));
+  }
+  function timestamp(s,at,end,where){
+    if(s===''||s==='UNKNOWN')return 'UNKNOWN';
+    if(s==='OPEN')return null;
+    const ms=Math.round(Number(s)*1000);
+    if(!seconds.test(s)||!Number.isSafeInteger(ms)||ms<at||ms>end)
+      throw RangeError(where+' needs seconds from arrival through cutoff (up to three decimals), OPEN or UNKNOWN.');
+    return ms;
+  }
+  function parse(manifestCsv,observationsCsv,minutes=480){
+    const groups=arrivals(manifestCsv,minutes),end=minutes*60000;
+    const lines=read(observationsCsv,observationHeader,'observations');
+    for(let i=1;i<lines.length;i++){
+      const cells=lines[i].split(',',5),where='Observation line '+(i+1);
+      if(cells.length!==4)throw Error(where+' needs exactly four columns.');
+      const [shift,ref,a,b]=cells.map(unquote);
+      const day=groups.get(shift),j=day?.positions.get(ref);
+      if(j===undefined)throw Error(where+' has an unknown shift or reference.');
+      if(day.actual[j])throw Error(where+' repeats a shift and reference.');
+      const at=day.rows[j].at;
+      const intake=timestamp(a,at,end,where+' intake'),bay=timestamp(b,at,end,where+' bay');
+      if(typeof bay==='number'&&(intake===null||typeof intake==='number'&&bay<intake))
+        throw Error(where+' cannot reach the bay before intake or with intake still OPEN.');
+      day.actual[j]={ref,intake,bay};
+    }
+    const results=[];
+    for(const {shift,rows,actual} of groups.values()){
+      if(actual.includes(undefined))throw Error('Missing observation rows. Supply one row per manifest item, including unknown outcomes.');
+      results.push({shift,rows,actual});
+    }
+    return results;
+  }
+  function templates(days,minutes=480){
+    if(!Array.isArray(days)||!days.length||days.length>maxShifts)
+      throw RangeError('Supply 1–100 shifts.');
+    const manifest=[manifestHeader],observations=[observationHeader],seen=new Set();
+    let count=0;
+    for(const day of days){
+      const {shift,rows}=day||{};
+      checkShift(shift,'Each shift');
+      if(seen.has(shift))throw Error('Duplicate shift in the template.');
+      seen.add(shift);
+      if(!Array.isArray(rows)||!rows.length||rows.length>maxPerShift)throw RangeError('Supply 1–100,000 rows per shift.');
+      count+=rows.length;
+      if(count>maxRows)throw RangeError('Limit each CSV to 250,000 records.');
+      const input=I.stringify(rows,minutes).split('\n');
+      rows.forEach((row,i)=>{
+        manifest.push(shift+','+input[i+1]);
+        observations.push(shift+','+row.ref+',UNKNOWN,UNKNOWN');
+      });
+    }
+    return {manifest:manifest.join('\n')+'\n',observations:observations.join('\n')+'\n'};
+  }
+  return Object.freeze({manifestHeader,observationHeader,manifest,parse,templates});
+});
+
+;
+// Compare outside queues at the union of exact event times. Equal daily
+// peaks or equal chart bars can conceal an overflow at a different instant.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make();
+  else root.ShiftReplayQueue=make();
+})(globalThis,function(){
+  'use strict';
+  const bins=96,ascending=(a,b)=>a-b;
+  const profile=()=>({peak:0,peakAt:0,overMs:0,series:Array(bins).fill(0)});
+
+  function compare(run,actual,space){
+    const {plan,rows,items,summary}=run?.floor||{};
+    if(!Number.isSafeInteger(space)||space<0)
+      throw RangeError('Use a nonnegative whole number of outside waiting spaces.');
+    if(!Number.isInteger(plan?.minutes)||plan.minutes<1||plan.minutes>1440||!summary||
+       !Array.isArray(rows)||!rows.length||!Array.isArray(items)||items.length!==rows.length||
+       !Array.isArray(actual)||actual.length!==rows.length)
+      throw TypeError('Supply a complete floor ledger and one observation per arrival.');
+
+    const end=plan.minutes*60000,width=end/bins,predicted=[],recorded=[];
+    let unknown=false;
+    for(let j=0;j<rows.length;j++){
+      const row=rows[j],item=items[j],observation=actual[j],at=row?.at;
+      if(!Number.isInteger(at)||at<0||at>end||(j&&at<rows[j-1].at)||
+         !Array.isArray(item?.visits)||item.ref!==row.ref||observation?.ref!==row.ref)
+        throw Error('Check arrival order and matching intake references.');
+      const v=item.visits[0];
+      if(item.visits.length){
+        if(v?.station!=='intake'||!Number.isInteger(v.entered)||v.entered<at||v.entered>end)
+          throw Error('Invalid admission in the intake ledger.');
+        predicted.push(v.entered);
+      }
+      const t=observation.intake;
+      if(t==='UNKNOWN')unknown=true;
+      else if(t!==null){
+        if(!Number.isInteger(t)||t<at||t>end)throw Error('Invalid observed intake time.');
+        recorded.push(t);
+      }
+    }
+    // A known open item waits through cutoff. An unknown admission time
+    // prevents reconstructing the actual queue, even if delivery was seen.
+    if(unknown)return null;
+
+    predicted.sort(ascending);recorded.sort(ascending);
+    const model=profile(),observed=profile();
+    const result={model,observed,maxUnder:0,maxUnderAt:null,maxOver:0,maxOverAt:null,
+      missedOverMs:0,missedOverflow:false,missedOverflowAt:null,
+      falseOverMs:0,falseOverflow:false,falseOverflowAt:null};
+    function interval(side,waiting,t,until){
+      if(waiting>side.peak){side.peak=waiting;side.peakAt=t;}
+      if(waiting>space)side.overMs+=until-t;
+      if(!waiting)return;
+      // [t,until) plus a final snapshot at the exact cutoff.
+      const first=Math.min(bins-1,Math.floor(t/width));
+      const last=Math.max(first,Math.floor((until-1)/width));
+      for(let i=first;i<=last;i++)if(side.series[i]<waiting)side.series[i]=waiting;
+    }
+
+    let arrived=0,p=0,r=0,t=0;
+    for(;;){
+      // Count all arrivals and admissions at t before measuring either side.
+      while(rows[arrived]?.at===t)arrived++;
+      while(predicted[p]===t)p++;
+      while(recorded[r]===t)r++;
+      const until=Math.min(rows[arrived]?.at??end,predicted[p]??end,recorded[r]??end);
+      const expected=arrived-p,seen=arrived-r;
+      interval(model,expected,t,until);
+      interval(observed,seen,t,until);
+      if(seen-expected>result.maxUnder){result.maxUnder=seen-expected;result.maxUnderAt=t;}
+      if(expected-seen>result.maxOver){result.maxOver=expected-seen;result.maxOverAt=t;}
+      if(seen>space&&expected<=space){
+        result.missedOverflow=true;
+        result.missedOverflowAt??=t;
+        result.missedOverMs+=until-t;
+      }else if(expected>space&&seen<=space){
+        result.falseOverflow=true;
+        result.falseOverflowAt??=t;
+        result.falseOverMs+=until-t;
+      }
+      if(t===end)break;
+      t=until;
+    }
+    if(model.peak!==summary.peakOutside||model.peakAt!==summary.peakAt||arrived-p!==summary.outside)
+      throw Error('Reconstructed intake queue disagrees with the shift summary.');
+    return result;
+  }
+  return Object.freeze({compare});
+});
+
+;
+// Backtest one operating plan on matched shifts. Observations are available
+// only to the scorer. The simulator sees arrivals and the fixed plan alone.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./cart.js'),require('./cart-check.js'),
+    require('./shift.js'),require('./replay-input.js'),require('./replay-queue.js'));
+  else root.ShiftBacktest=make(root.ShiftCart,root.ShiftCartCheck,root.ShiftCell,root.ShiftReplayInput,root.ShiftReplayQueue);
+})(globalThis,function(C,K,S,I,Q){
+  'use strict';
+  const defaults=Object.freeze({space:150,minShifts:3,maxWrongBps:50,maxP95s:120,maxQueueError:10});
+  const labels=Object.freeze({
+    missingIntake:'Missing intake times',missingBay:'Missing bay outcomes',noPairs:'No matched unload times',
+    moreShifts:'Too few shifts',missedOverflow:'Unpredicted overflow',falseOverflow:'False overflow alarm',
+    queueError:'Queue error above limit',wrong:'Outcome errors above limit',timing:'Bay time error above limit'
+  });
+  function example(){
+    const plan=C.example();plan.priority=true;plan.seconds[0]=11;
+    return {plan,cart:C.normalize({distance:5,pause:30,breakAt:240}),limits:{...defaults}};
+  }
+  function exact(x,expected){
+    if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).length!==expected.length||
+      expected.some(k=>!Object.hasOwn(x,k)))throw TypeError('Supply complete plan, cart and limit settings.');
+  }
+  function normalize(settings){
+    exact(settings,['plan','cart','limits']);
+    exact(settings.plan,Object.keys(C.example()));
+    exact(settings.cart,Object.keys(C.defaults));
+    exact(settings.limits,Object.keys(defaults));
+    const plan=S.normalize(settings.plan),cart=C.normalize(settings.cart),limits={...settings.limits};
+    if(cart.breakAt+cart.pause>plan.minutes)throw RangeError('Fit the cart break inside the shift.');
+    for(const [key,hi] of Object.entries({space:100000,minShifts:100,maxWrongBps:10000,maxP95s:86400,maxQueueError:100000})){
+      const x=limits[key];
+      if(!Number.isInteger(x)||x<(key==='minShifts'?1:0)||x>hi)throw RangeError('Check the '+key+' limit.');
+    }
+    return {plan,cart,limits};
+  }
+  function forecast(plan,rows,cart){
+    const r=C.run(plan,rows,cart);
+    if(!K.check(r).ok)throw Error('The predicted shift did not pass its ledger checks.');
+    return r;
+  }
+  const state=(t,due)=>t===null?2:t<=due?0:1;
+  function counts(){
+    return {items:0,scored:0,wrong:0,falseOnTime:0,falseMiss:0,falseComplete:0,falseOpen:0,
+      unknownIntake:0,unknownBay:0,modelOnTime:0,observedOnTime:0,paired:0};
+  }
+  function timing(errors,signed){
+    if(!errors.length)return {p95Ms:null,biasMs:null,maeMs:null};
+    errors.sort((a,b)=>a-b);
+    return {p95Ms:errors[Math.ceil(.95*errors.length)-1],biasMs:signed/errors.length,
+      maeMs:errors.reduce((a,b)=>a+b,0)/errors.length};
+  }
+  function score(run,actual,limits,inspect){
+    const {rows,items}=run.floor;
+    const queue=Q.compare(run,actual,limits.space);
+    const matrix=Array.from({length:3},()=>[0,0,0]);
+    const summary=counts(),errors=[],outliers=[],groups={standard:counts(),exceptions:counts()};
+    let signed=0,largest=null;
+    for(let j=0;j<rows.length;j++){
+      const {due,ref}=rows[j],{bay,intake}=actual[j],predicted=run.items[j].end;
+      const group=items[j].route==='exceptions'?groups.exceptions:groups.standard;
+      const inc=k=>{summary[k]++;group[k]++;};
+      inc('items');
+      if(intake==='UNKNOWN')inc('unknownIntake');
+      if(bay==='UNKNOWN'){inc('unknownBay');continue;}
+      const p=state(predicted,due),a=state(bay,due);
+      matrix[p][a]++;inc('scored');
+      if(p===0)inc('modelOnTime');
+      if(a===0)inc('observedOnTime');
+      if(p!==a){
+        inc('wrong');
+        if(p===0)inc('falseOnTime');
+        if(a===0)inc('falseMiss');
+        if(p===2)inc('falseOpen');
+        if(a===2)inc('falseComplete');
+        if(inspect&&outliers.length<8)outliers.push({ref,predicted,bay,due});
+      }
+      if(p!==2&&a!==2){
+        inc('paired');
+        const e=predicted-bay;
+        signed+=e;errors.push(Math.abs(e));
+        if(inspect&&(!largest||Math.abs(e)>Math.abs(largest.predicted-largest.bay)))largest={ref,predicted,bay,due};
+      }
+    }
+    if(summary.items!==summary.scored+summary.unknownBay||
+       summary.modelOnTime-summary.observedOnTime!==summary.falseOnTime-summary.falseMiss)
+      throw Error('Inconsistent matched outcomes.');
+    if(inspect)inspect({outliers,largest});
+    const gaps=[],failures=[],times=timing(errors,signed);
+    if(summary.unknownIntake)gaps.push('missingIntake');
+    if(summary.unknownBay)gaps.push('missingBay');
+    if(!summary.paired)gaps.push('noPairs');
+    if(queue?.missedOverflow)failures.push('missedOverflow');
+    if(queue?.falseOverflow)failures.push('falseOverflow');
+    if(queue&&Math.max(queue.maxUnder,queue.maxOver)>limits.maxQueueError)failures.push('queueError');
+    // Compare integer counts, before rounding a displayed percentage.
+    if(summary.wrong*10000>summary.scored*limits.maxWrongBps)failures.push('wrong');
+    if(times.p95Ms!==null&&times.p95Ms>limits.maxP95s*1000)failures.push('timing');
+    return {summary,matrix,groups,times,queue,failures,gaps,
+      groupedMass:run.floor.grouped,status:gaps.length?'incomplete':failures.length?'mismatch':'within'};
+  }
+  // Never pool away a bad day. Unknown outcome times stay out of both
+  // denominators, while the manifest total remains visible.
+  function finish(settings,days,source){
+    const total=counts(),matrix=Array.from({length:3},()=>[0,0,0]);
+    const gaps=new Set(),failures=new Set();
+    let missedOverMs=0,falseOverMs=0,queueDays=0;
+    if(days.length<settings.limits.minShifts)gaps.add('moreShifts');
+    for(const d of days){
+      for(const key of Object.keys(total))total[key]+=d.summary[key];
+      d.matrix.forEach((row,i)=>row.forEach((n,j)=>matrix[i][j]+=n));
+      d.gaps.forEach(k=>gaps.add(k));d.failures.forEach(k=>failures.add(k));
+      if(d.queue){queueDays++;missedOverMs+=d.queue.missedOverMs;falseOverMs+=d.queue.falseOverMs;}
+    }
+    return {version:1,source,settings,status:gaps.size?'incomplete':failures.size?'mismatch':'within',
+      gaps:[...gaps],failures:[...failures],total,matrix,checks:days.length,queueDays,missedOverMs,falseOverMs,days};
+  }
+  function* study(settings,manifest,observations,inspect){
+    const config=normalize(settings),{plan,cart,limits}=config;
+    const input=I.parse(manifest,observations,plan.minutes),days=[];
+    for(const {rows,actual,shift} of input){
+      const run=forecast(plan,rows,cart);
+      days.push(score(run,actual,limits,inspect?x=>inspect({shift,...x}):null));
+      yield {done:days.length,total:input.length};
+    }
+    return finish(config,days,'import');
+  }
+  // Planted discrepancies for demonstration. These are not measurements.
+  // Never use a demo to change the evidence state of a purchase.
+  function* rehearsal(inspect){
+    const config=example(),{plan,cart,limits}=config,days=[];
+    for(const [i,seed] of [5721,994001,994002].entries()){
+      const expected=forecast({...plan,seed},undefined,cart);
+      const p=structuredClone(plan),c={...cart};
+      if(i===0)p.seconds[0]+=.25;
+      if(i===1)c.load=c.unload=3.5;
+      if(i===2)p.outage.duration=40;
+      const other=forecast(p,expected.floor.rows,c);
+      const actual=other.items.map(({ref,end},j)=>({ref,intake:other.floor.items[j].visits[0]?.entered??null,bay:end}));
+      const day=score(expected,actual,limits,inspect?x=>inspect({shift:'Demo '+(i+1),...x}):null);
+      days.push({...day,seed});
+      yield {done:days.length,total:3};
+    }
+    return finish(config,days,'synthetic');
+  }
+  function exhaust(g){
+    for(;;){const step=g.next();if(step.done)return step.value;}
+  }
+  const run=(settings,manifest,observations)=>exhaust(study(settings,manifest,observations));
+  const demo=()=>exhaust(rehearsal());
+  return Object.freeze({defaults,labels,example,normalize,study,run,rehearsal,demo});
+});
+
+;
+// The synthetic exercise is isolated from the imported baseline. Only the
+// latter can attach an evidence result to the active equipment comparison.
+(function(root){
+  'use strict';
+  const B=ShiftBacktest,I=ShiftReplayInput;
+  const demoNames=['Slower intake','Slower loading','Longer stop'];
+  const demoNotes=[
+    'Intake took 11.25 s instead of 11 s per item. The same 2,000 deadlines were met, but the extra quarter second filled the waiting area.',
+    'Loading and unloading each took 3.5 s per trip instead of 2.5 s. The last 16 parcels were still open at cutoff.',
+    'Dispatch stopped for 40 minutes instead of 18. The model promised 125 parcels that did not make their deadlines.'
+  ];
+  const titles={incomplete:'Missing evidence',mismatch:'Outside limits',within:'Within limits'};
+  const units=v=>v===null?'—':v.toLocaleString('en-US');
+  const seconds=v=>v===null?'—':Number((v/1000).toFixed(3))+' s';
+  const elapsed=ms=>ms>=60000?Math.floor(ms/60000)+' min '+seconds(ms%60000):seconds(ms);
+  function open(api,options,demo,attach){
+    const {$,html,txt,esc,dialog,on,press,number,numeric,opt,attempt,download,time}=api;
+    const {plan,cart,cost,rows}=options;
+    const stamp=t=>t===null?'Open':time(t)+'.'+String(t%1000).padStart(3,'0');
+    const initial={...B.defaults,space:cost.space};
+    let generation=0;
+    dialog('Check the model against recorded shifts',`<div id="btRoot">
+      <div class="line btNav"><div class="line seg">
+        <button id="btDemo">Synthetic test</button><button id="btLocal">Use local data</button>
+      </div><button class="link" id="btSave" hidden>Save report</button></div>
+      <div id="btView"></div></div>`,true);
+    const anchor=$('btRoot');
+    const active=token=>token===generation&&$('modal').open&&$('btRoot')===anchor;
+    function reset(isDemo){
+      generation++;txt('error','');$('btSave').hidden=true;
+      press('btDemo',isDemo);press('btLocal',!isDemo);
+      $('modal').scrollTop=0;
+      return generation;
+    }
+    function settings(){
+      const limits={space:cost.space,minShifts:numeric('btMinimum'),maxP95s:numeric('btTime'),
+        maxWrongBps:Math.round(numeric('btPct')*100),maxQueueError:numeric('btError')};
+      if(limits.maxWrongBps/100!==numeric('btPct'))throw Error('Enter an error percentage to two decimal places.');
+      return B.normalize({plan,cart,limits});
+    }
+    function local(){
+      reset(false);
+      html('btView',`<div class="btForm"><h3>1. Confirm the current operation</h3>
+        <p>${plan.minutes} min · ${plan.staff.reduce((x,y)=>x+y,0)} floor staff + 1 cart operator · ${cart.distance} m each way · ${plan.priority?'Deadline order':'Arrival order'}<br>
+        ${plan.seconds[0]} s intake before bench handling · ${cart.load} / ${cart.unload} s per trip to load / unload · ${units(cost.space)} spaces outside intake</p>
+        <p class="fine">This uses the current plan from Before you buy. The synthetic test uses its own settings. Choose the floor and cart that handled these shifts. The equipment quote stays out of this test. Return to Shift or Cart to change the current plan. Set the outside limit in Edit quote &amp; costs.</p>
+        <h3>2. Set limits before opening the results</h3>
+        <div class="fields">
+          ${number('btMinimum','Minimum shifts',initial.minShifts,1,100)}
+          ${number('btPct','Wrong outcomes per shift (%)',initial.maxWrongBps/100,0,100,.01)}
+          ${number('btTime','95th percentile timing error (s)',initial.maxP95s,0,86400)}
+          ${number('btError','Largest queue error (items)',initial.maxQueueError,0,100000)}
+        </div>
+        <p class="fine">These example limits are editable. A missed overflow or false overflow alarm always fails. Missing observations prevent a pass. Use untouched shifts from the same operation.</p>
+        <div class="line btButtons"><button id="btConfig">Save settings</button>
+        <button id="btManifest">Arrival template</button><button id="btBlank">Blank observations</button></div>
+        <h3>3. Match two anonymous CSV files</h3>
+        <div class="fields"><label>Arrivals<input type="file" id="btInput" accept=".csv,text/csv"></label>
+        <label>Recorded outcomes<input type="file" id="btActual" accept=".csv,text/csv"></label></div>
+        <p class="fine">Use the same shift code and reference in both files. Include arrivals that never reached intake. Up to 100 shifts, 100,000 rows per shift and 250,000 total. Local processing only.</p>
+        <details><summary>File format and event definitions</summary>
+          <pre>${I.manifestHeader}
+D1,A01,0,600,8,620,400,320,0</pre>
+          <pre>${I.observationHeader}
+D1,A01,20.5,403.7</pre>
+          <p>Use elapsed seconds from the start of each shift. Arrival is entry to the outside queue. Intake is admission to the internal waiting area. Bay is the end of unloading. Enter OPEN for work still unfinished at cutoff. UNKNOWN or blank means the time is missing. Include every arrival, even if it never entered.</p>
+          <p>The two templates contain the open shift's anonymous rows. Use settings and arrivals with the command-line freeze tool for an exact input receipt before checking observed times.</p>
+        </details>
+        <button id="btCheck" class="dark wide">Check recorded shifts</button></div>`);
+      on('btConfig',()=>attempt(()=>download('baseline.json',JSON.stringify(settings(),null,2))));
+      const template=()=>I.templates([{shift:'D1',rows}],plan.minutes);
+      on('btManifest',()=>attempt(()=>download('arrivals.csv',template().manifest)));
+      on('btBlank',()=>attempt(()=>download('observations.csv',template().observations)));
+      on('btCheck',()=>execute(false));
+    }
+    async function execute(sample){
+      const token=reset(sample),localRows=[];
+      const record=entry=>localRows.push(entry);
+      try{
+        let g;
+        if(sample)g=B.rehearsal(record);
+        else{
+          attach(null);
+          const config=settings(),files=[$('btInput').files?.[0],$('btActual').files?.[0]];
+          if(files.some(f=>!f||f.size>48000003))throw Error('Choose both CSV files, up to 48 MB each.');
+          $('btCheck').disabled=true;
+          let csv;
+          try{csv=await Promise.all(files.map(f=>f.text()));}
+          catch{throw Error('Cannot read the selected CSV files.');}
+          if(!active(token))return;
+          g=B.study(config,csv[0],csv[1],record);
+        }
+        html('btView','<div class="btProgress"><h3 id="btStatus" aria-live="polite">Matching arrivals and outcomes…</h3><p>Close to cancel. A partial run cannot qualify.</p></div>');
+        for(;;){
+          await new Promise(resolve=>setTimeout(resolve,0));
+          if(!active(token))return;
+          const step=g.next();
+          if(!step.done){txt('btStatus','Checked '+step.value.done+' of '+step.value.total+' shifts');continue;}
+          const report=step.value;
+          render(report,localRows);
+          if(!sample)attach(report);
+          return;
+        }
+      }catch(err){
+        if(!active(token))return;
+        if($('btCheck'))$('btCheck').disabled=false;
+        else{
+          html('btView','<p>Check stopped. No partial results are shown.</p><button id="btAgain">Return to inputs</button>');
+          on('btAgain',local);
+        }
+        txt('error',err.message);
+      }
+    }
+    function render(r,inspect){
+      const demo=r.source==='synthetic',n=r.days.length,t=r.total,L=r.settings.limits;
+      const missed=r.days.filter(d=>d.queue?.missedOverflow).length;
+      const falseAlarms=r.days.filter(d=>d.queue?.falseOverflow).length;
+      const dayTitle=i=>demo?demoNames[i]:'Shift '+(i+1)+' · '+inspect[i].shift;
+      const explanation=demo?'Demonstration only. The comparison records come from three deliberately changed simulator runs.':
+        r.status==='incomplete'?'Resolve the evidence gaps before interpreting the result.':
+        r.status==='mismatch'?'Review these discrepancies before relying on the purchase estimate.':
+        'The baseline met the entered limits on this sample. The proposed machinery still needs independent evidence.';
+      const badge=demo?'Synthetic exercise':'Imported records';
+      const block=(key,v)=>`<div><strong>${v}</strong><span>${key}</span></div>`;
+      html('btView',`<div class="btSummary">
+        <div class="btTag">${badge} · ${n} ${n===1?'shift':'shifts'} · ${units(t.items)} arrivals</div>
+        <h3 id="btResult">${titles[r.status]}</h3>
+        <div class="btFacts">${block('Predicted on time, missed',units(t.falseOnTime))}${block('Predicted miss, on time',units(t.falseMiss))}
+        ${block('Shifts with missed overflow',r.queueDays?missed+' / '+r.queueDays:'—')}${block('Shifts with false alarms',r.queueDays?falseAlarms+' / '+r.queueDays:'—')}</div></div>
+        <p class="fine btNote">${explanation} ${r.gaps.length?r.gaps.map(k=>B.labels[k]).join(' · ')+'.':''}</p>
+        <div class="line btDays" id="btDays">${demo?r.days.map((_,i)=>`<button id="btDay${i}">${i+1}. ${demoNames[i]}</button>`).join(''):
+        `<label>Inspect shift<select id="btPick">${r.days.map((d,i)=>opt(String(i),dayTitle(i)+' · '+titles[d.status],i===0?'0':'')).join('')}</select></label>`}</div>
+        <div id="btDetail"></div>
+        <details><summary>Scoring rules and coverage</summary>
+          <p>${units(t.scored)} of ${units(t.items)} bay outcomes scored. ${units(t.paired)} paired unload times. ${units(t.unknownIntake)} unknown intake times and ${units(t.unknownBay)} unknown bay times. Queue comparisons cover ${r.queueDays} of ${n} shifts.</p>
+          <p>For each shift, at most ${L.maxWrongBps/100}% of matched outcomes can differ among on time, late and still open. The 95th percentile absolute error must be at most ${L.maxP95s} seconds on deliveries completed in both records. The largest simultaneous queue error must be at most ${L.maxQueueError} items. An overflow predicted on just one side always fails.</p>
+          <p>Minimum ${L.minShifts} shifts. A missing timestamp or a shift with no paired deliveries blocks a pass. Each shift has its own cutoff. The calculator cannot verify that observations are independent or that equipment will work as quoted.</p>
+          <p class="fine">The report includes settings, aggregate outcomes and queue profiles. It excludes reference codes and individual records. Keep operational results private.</p>
+        </details>`);
+      $('btSave').hidden=false;
+      on('btSave',()=>download('baseline-'+(demo?'demo':'report')+'.json',JSON.stringify(r,null,2)));
+      const select=i=>{
+        const d=r.days[i],s=d.summary,q=d.queue,x=inspect[i];
+        if(demo)r.days.forEach((_,j)=>press('btDay'+j,j===i));
+        else $('btPick').value=String(i);
+        const reasons=[...d.gaps,...d.failures].map(k=>B.labels[k]);
+        const finding=q?.missedOverflow&&!q.missedOverMs?'The model missed an overflow at the exact shift cutoff.':
+          q?.missedOverflow?'The model missed '+elapsed(q.missedOverMs)+' above the '+units(L.space)+'-item limit. First missed at '+stamp(q.missedOverflowAt)+'.':
+          q?.falseOverflow?'The model first signaled an overflow in error at '+stamp(q.falseOverflowAt)+'.':
+          !q?'Missing intake times prevent a queue comparison.':
+          s.falseOnTime?'Missed deadlines the model did not predict · '+units(s.falseOnTime)+'.':
+          s.wrong?'Delivery outcomes differed for '+units(s.wrong)+' of '+units(s.scored)+' matched items.':
+          !q.observed.overMs&&q.observed.peak<=L.space?'Both queues stayed within the space limit.':'Both records agree on when the queue exceeded the limit.';
+        const events=x.outliers.length?x.outliers:x.largest?[x.largest]:[];
+        const rows=events.map(o=>`<tr><th>${esc(o.ref)}</th><td>${stamp(o.due)}</td><td>${stamp(o.predicted)}</td><td>${stamp(o.bay)}</td></tr>`).join('');
+        const labels=['On time','Late','Open'];
+        const matrix=d.matrix.map((row,j)=>`<tr><th>${labels[j]}</th>${row.map((v,k)=>`<td class="${j!==k&&v?'ctBad':''}">${units(v)}</td>`).join('')}</tr>`).join('');
+        html('btDetail',`<div class="btReason"><b>${finding}</b>${demo?'<p>'+demoNotes[i]+'</p>':''}</div>
+          ${q?chart(q,L.space,r.settings.plan.minutes,demo):''}
+          <div class="btMetrics">
+          ${block('On time · model / '+(demo?'test':'record'),units(s.modelOnTime)+' / '+units(s.observedOnTime))}
+          ${block('Wrong outcomes',units(s.wrong)+' / '+units(s.scored))}
+          ${block('95th percentile error',seconds(d.times.p95Ms))}
+          ${block('Predicted done, still open',units(s.falseComplete))}</div>
+          <div class="btFlags">${reasons.length?reasons.join(' · '):'This shift meets the entered limits.'}</div>
+          <details><summary>Outcome matrix and individual examples</summary>
+          <p class="fine">Rows are model predictions. Columns are ${demo?'simulated test outcomes':'recorded outcomes'}. A wrong on-time prediction can also be a wrong completion.</p>
+          <table><thead><tr><th>Model</th><th>On time</th><th>Late</th><th>Open</th></tr></thead><tbody>${matrix}</tbody></table>
+          <p>${units(s.paired)} unloads in both records. Mean absolute error ${seconds(d.times.maeMs)}. Mean signed error ${seconds(d.times.biasMs)} (negative means early). Standard items had ${units(d.groups.standard.wrong)} errors among ${units(d.groups.standard.scored)} scored. Exceptions had ${units(d.groups.exceptions.wrong)} among ${units(d.groups.exceptions.scored)}.</p>
+          ${d.groupedMass?'<p>Conveyor cycles use grouped mass profiles on this manifest.</p>':''}
+          ${events.length?`<h3>${x.outliers.length?'First '+events.length+' outcome differences':'Largest timing error'}</h3>
+          <div class="btScroll"><table><thead><tr><th>Reference</th><th>Due</th><th>Model</th><th>${demo?'Test':'Record'}</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}
+          </details>`);
+      };
+      if(demo)r.days.forEach((_,i)=>on('btDay'+i,()=>select(i)));
+      else $('btPick').onchange=()=>select(Number($('btPick').value));
+      select(demo?0:Math.max(0,r.days.findIndex(d=>d.status!=='within')));
+    }
+    function chart(q,space,minutes,demo){
+      const a=q.model,b=q.observed,cap=Math.max(1,a.peak,b.peak,space)*1.09;
+      const y=x=>Math.round((1-x/cap)*1080)/10;
+      const path=s=>s.map((v,i)=>(i?'V':'M0 ')+y(v)+'H'+((i+1)*8)).join('');
+      const end=minutes*60000;
+      const label=demo?'Test':'Recorded';
+      return `<div class="btLegend"><b>Outside intake${b.peak>space?' · <strong>'+units(b.peak-space)+' over capacity</strong>':''}</b><span>Model · ${units(a.peak)} peak</span><span>${label} · ${units(b.peak)} peak</span></div>
+        <svg class="btChart" viewBox="0 0 768 108" preserveAspectRatio="none" role="img" aria-label="Model peak ${a.peak}, ${label} peak ${b.peak}, limit ${space}">
+        <path d="M0 ${y(space)}H768" stroke="#6b7980" stroke-dasharray="5 4"/>
+        <path d="${path(b.series)}V108H0Z" fill="#f28b4922"/>
+        <path d="${path(b.series)}" fill="none" stroke="#c65317" stroke-width="2.4" vector-effect="non-scaling-stroke"/>
+        <path d="${path(a.series)}" fill="none" stroke="#00695d" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>
+        <div class="line btAxis">${[0,1,2,3,4].map(i=>'<span>'+time(end*i/4).slice(0,5)+'</span>').join('')}</div>
+        <div class="fine">Dashed line at ${units(space)}. Peaks in 96 time intervals. Exact events drive the test. Largest undercount ${units(q.maxUnder)}, overcount ${units(q.maxOver)}.</div>`;
+    }
+    on('btDemo',()=>execute(true));on('btLocal',local);
+    return demo?execute(true):local();
+  }
+  root.ShiftBacktestUI=Object.freeze({open});
+})(globalThis);
+
+;
 // A purchase is only competitive against the cheapest alternative that fits.
 // All plan costs and the selectable pair of ledgers share one input.
 (function(root){
@@ -16794,9 +17409,11 @@ A001,0,600,8,620,400,320,0</pre>
         ' Time the extra work needed to reach each item during your busiest wave.':
         noDue?'Try a smaller pickup delay only if your staff can reach the right item in that time. Measure the peak queue outside intake.':
         'Confirm travel, loading and unloading times with a working cart. Check clearance and congestion during the busiest wave.';
+      state.headline=headline;
       html('purchase',`<div class="card pcTop">
         <div class="pcHeadline">
           <div class="pcEyebrow">${money(c.price)} equipment quote · ${num(c.shifts)} shifts</div>
+          <div id="pcEvidence" role="status">Scenario only · No recorded baseline checked</div>
           <h2 id="pcVerdict" aria-live="polite">${headline}</h2><p id="pcFinding">${message}</p>
           <p id="pcTrade" class="${x?.lost?'pcWarn':''}">${trade}</p>
           ${service?'<p class="pcWarn">'+service+'</p>':''}
@@ -16816,7 +17433,8 @@ A001,0,600,8,620,400,320,0</pre>
           <table aria-label="Costs and shift outcomes"><thead><tr><th scope="col">Plan</th><th>On time</th><th class="pcWide">Late</th><th>Open</th><th>Outside<br>limit ${num(c.space)}</th><th>Cost over<br>${num(c.shifts)} shifts</th></tr></thead>
           <tbody id="pcRows">${ids.map(row).join('')}</tbody></table>
           <p class="fine">Open items are unfinished at cutoff. The outside limit always applies. Costs assume ${money(c.routeCost)} for the route, ${money(c.perShift)} per equipment shift, ${money(c.lateCost)} per late item and ${money(c.unfinishedCost)} per unfinished item.</p>
-          <button id="pcMoreDays">Check peak space across shifts ↗</button>
+          <div class="pcChecks"><button id="pcBacktest">Check recorded shifts ↗</button>
+          <button id="pcMoreDays">Check peak space across shifts ↗</button></div>
         </div></div>
         <div class="card pcReason"><div><h3>Can one cart finish?</h3><p id="pcBound">${bound}</p></div>
           <div><h3>Waiting for staging space</h3><p id="pcBlock">Dispatch positions spend <b>${minutes(m.keep.blockedMs)} min</b> blocked now, <b>${minutes(m.equipment.blockedMs)} min</b> with equipment alone and <b>${minutes(m.route.blockedMs)} min</b> with the route alone. Time is summed across ${p.staff[3]} positions.</p></div>
@@ -16846,6 +17464,7 @@ A001,0,600,8,620,400,320,0</pre>
         run(state.data,{...state.options,queue:extra===null?undefined:{...state.queueSettings,extra}});
         $('pcDue'+i)?.focus();
       })));
+      on('pcBacktest',()=>backtest());
       on('pcMoreDays',()=>space());
       on('pcWhy',explain);
       for(const [key,a,b] of pairs)on('pcPair'+key,()=>attempt(()=>select(a,b)));
@@ -16919,7 +17538,21 @@ A001,0,600,8,620,400,320,0</pre>
     function space(demo=false){
       return ShiftSpaceUI.open(api,{...state.options,decision:state.report.decision},names,money,demo);
     }
-    return {opening,clear,edit,explain,space,summary:()=>state.report};
+    function backtest(demo=false){
+      const current=state;
+      return ShiftBacktestUI.open(api,current.options,demo,report=>{
+        if(state!==current)return;
+        current.evidence=report;
+        const failed=report?.status==='mismatch',missing=report?.status==='incomplete';
+        const label=failed?'Baseline outside limits':missing?'Incomplete baseline':
+          report?'Baseline within sample limits':'No recorded baseline checked';
+        txt('pcEvidence','Scenario only · '+label+(report?' · '+report.checks+' shift'+(report.checks===1?'':'s'):''));
+        $('pcEvidence').classList.toggle('pcCaution',failed||missing);
+        txt('pcVerdict',failed?'Model missed recorded events':missing?'Baseline needs more evidence':current.headline);
+      });
+    }
+    return {opening,clear,edit,explain,space,backtest,summary:()=>state.evidence?
+      {...state.report,baselineCheck:state.evidence}:state.report};
   }
   root.ShiftPurchaseUI=Object.freeze({create});
 })(globalThis);
@@ -17249,6 +17882,7 @@ A01,0,240,12,620,380,320,0</pre>
     return {visible(value,input){
       active=value;
       if(!active){pause();return;}
+      if(input?.preset==='backtest'){buyDemo();purchase.backtest(true);return;}
       if(input?.preset==='space'){buyDemo();purchase.space(true);return;}
       if(input?.preset==='buy'){buyDemo();return;}
       if(input?.preset==='queue'){
@@ -17937,6 +18571,7 @@ A01,0,240,12,620,380,320,0</pre>
   function navigate(){
     const hash=window.location?.hash;
     close();
+    if(hash==='#backtest'){workspace(false,false,false,false,true,{preset:'backtest'});return;}
     if(hash==='#space'){workspace(false,false,false,false,true,{preset:'space'});return;}
     if(hash==='#buy'){workspace(false,false,false,false,true,{preset:'buy'});return;}
     if(hash==='#queue'){workspace(false,false,false,false,true,{preset:'queue'});return;}

@@ -673,6 +673,7 @@
   function navigate(){
     const hash=window.location?.hash;
     close();
+    if(hash==='#backtest'){workspace(false,false,false,false,true,{preset:'backtest'});return;}
     if(hash==='#space'){workspace(false,false,false,false,true,{preset:'space'});return;}
     if(hash==='#buy'){workspace(false,false,false,false,true,{preset:'buy'});return;}
     if(hash==='#queue'){workspace(false,false,false,false,true,{preset:'queue'});return;}
