@@ -2,9 +2,9 @@
   'use strict';
   const S=ShiftCell,I=ShiftInput,R=ShiftCellReplay;
   const ids=['intake','transfer','exceptions','dispatch'];
-  const table=(head,rows)=>'<div class="overflow"><table class="ledger"><thead><tr>'+
+  const table=(head,rows)=>'<div class="overflow"><table class="ledger'+(head.length>2?' scLedger scCols'+head.length:'')+'"><thead><tr>'+
     head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+
-    rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    rows.map(r=>'<tr>'+r.map((v,i)=>'<td data-col="'+head[i]+'">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   const example=p=>ShiftExamples.presets.find(x=>x.id===p.id);
   const people=p=>p.staff.reduce((a,b)=>a+b,0);
   const reason=k=>({review:'Marked for review',short:'Too short',long:'Too long',wide:'Too wide',tall:'Height / length',overweight:'Above 50 kg',
@@ -76,7 +76,15 @@
       const bounds=ids.map((id,i)=>{
         const task=Math.round(a.plan.seconds[i]*1000);
         const demand=i===1?a.summary.offered-a.summary.exceptions:i===2?a.summary.exceptions:a.summary.offered;
-        const limit=a.plan.staff[i]?Math.floor(cap(a,i)/a.stations[i].servers/task)*a.stations[i].servers:Infinity;
+        let limit=a.plan.staff[i]?Math.floor(cap(a,i)/a.stations[i].servers/task)*a.stations[i].servers:Infinity;
+        if(a.plan.benchHandling&&(i===0||i===3)){
+          // Upper bound for mixed work. Give the shortest jobs first access
+          // to all available labor and ignore release times and blocking.
+          const fast=Math.min(a.summary.exceptions,limit);
+          const half=Math.round(a.plan.seconds[1]*1000)/2;
+          const longer=task+(i===0?Math.floor(half):Math.ceil(half));
+          limit=Math.min(limit,fast+Math.floor((cap(a,i)-fast*task)/longer));
+        }
         return {i,limit,demand};
       }).sort((x,y)=>(x.limit-x.demand)-(y.limit-y.demand));
       const {i,limit,demand}=bounds[0];
@@ -235,7 +243,7 @@
       on('scFind',()=>attempt(()=>trace($('scRef').value.trim())));
       $('scRef').onkeydown=e=>{if(e.key==='Enter')$('scFind').click();};
       jump.forEach(({v,k},i)=>on('scGo'+i,()=>{
-        close();seek(index[k].midpoint(v));floor(k);view(v.station);
+        close();seek(index[k].midpoint(v));floor(k);view(v.station);$('scWorld').scrollIntoView?.({block:'center'});
       }));
     }
     function stress(){
@@ -322,7 +330,7 @@ A02,15,1800,13.5,640,410,260,1</pre>
     });
     return {
       drive(config){
-        const p=plan().automated?plan():S.defaults('parcel');
+        const p=plan().automated?plan():{...S.defaults('parcel'),minutes:plan().minutes,volume:plan().volume,outage:{...plan().outage}};
         edit(p,config);
       },
       visible(on){

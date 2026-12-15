@@ -30,6 +30,7 @@ test('The bundled planner compares, replays, imports and exports a checked shift
   assert.match(text('scTag'),/kg.*m\/s/);
   click('scTag');
   assert.match(el('scRef').value,/^PK-/);
+  assert.match(el('body').innerHTML,/data-col="Replay"/);
   click('close');
 
   // The outage vanishes only on the no-stop trial. Selecting a plan or
@@ -134,6 +135,8 @@ test('The bundled planner compares, replays, imports and exports a checked shift
   for(let i=0;i<8&&tasks.length;i++)tasks.shift()();
   assert.equal(tasks.length,0);
   assert.ok(!el('scStressSave').disabled,text('error'));
+  assert.match(el('scShocks').innerHTML,/data-col="Trial peak outside"/);
+  assert.match(el('scShocks').innerHTML,/data-col="Trial unfinished"/);
   const data=await save('scStressSave','shift-stress.json');
   assert.doesNotMatch(data,/DEMO-/);
   const summary=JSON.parse(data);
