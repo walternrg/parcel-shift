@@ -117,10 +117,12 @@
       if(s.line.jam||['overload','support','width','stall'].includes(first.end))break;
     }
     if(out.selected!==null){
-      const cases=interior(s),challenge={tested:0,originalMisses:0,misses:0,recovered:0,regressed:0,first:null,worst:null};
+      const cases=interior(s),challenge={settingsKey:JSON.stringify(s),timings:[],tested:0,originalMisses:0,misses:0,recovered:0,regressed:0,first:null,worst:null};
       for(const conditions of cases){
         const before=inspect(s,conditions,s.line.speed,2),after=inspect(s,conditions,out.selected,2);
         const failed=!!before.reasons.length,miss=!!after.reasons.length;
+        // Keep successful timing witnesses for the two-carton shift model.
+        if(!miss)challenge.timings.push({conditions,speed:after.speed,step:after.step,duration:after.duration,margin:after.margin});
         challenge.tested++;
         if(failed)challenge.originalMisses++;
         if(miss){challenge.first??={before,after};challenge.misses++;}

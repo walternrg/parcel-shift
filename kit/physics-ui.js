@@ -15,6 +15,11 @@
   function create(api,player){
     const {$,html,txt,on,press,dialog,close,download,number,numeric,opt,attempt,show}=api;
     let report=ShiftPhysicsExample,active=null,token=0;
+    const cell=ShiftTransferUI.create(api,m=>{close();select('Inspect',m);});
+    function capacity(){
+      player.pause();
+      attempt(()=>cell.open(report));
+    }
     const send=()=>download('roller-study.json',JSON.stringify(report,null,2));
     function open(){
       html('phPanel',`<div class="line"><h2>Stop test</h2><button class="link" id="phEdit">Edit loads ↗</button></div>
@@ -22,7 +27,9 @@
         <div id="phLoads"></div>
         <div id="phEvent" aria-live="polite"></div>
         <div id="phChoice"></div>
+        <button class="dark" id="phCapacity">Test a full shift ↗</button>
         <div class="line phFoot"><button id="phEvidence" class="link">Physics checks ↗</button><button id="phSave" class="link">Save study ↓</button></div>`);
+      on('phCapacity',capacity);
       on('phEdit',edit);on('phEvidence',evidence);on('phSave',send);
       for(const id of ['Original','Control','Proposed'])on('ph'+id,()=>select(id));
       select('Original');
@@ -186,7 +193,7 @@
         }
       }catch(e){if(current())txt('error',e.message);}
     }
-    return {open,frame};
+    return {open,frame,capacity};
   }
   root.ShiftPhysicsUI=Object.freeze({create});
 })(globalThis);

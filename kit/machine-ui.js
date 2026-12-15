@@ -159,16 +159,16 @@
         '<p class="fine">Drag to orbit, pinch or scroll to zoom, and use Home to reset the camera. Export includes the complete run and its inputs. Changing presets resets the clock.</p>',true);
     }
     function save(){download('roller-line.json',JSON.stringify({version:run.pair?2:1,stepMs:2,...run}));}
-    function physics(){
+    function physics(force){
       pause();
-      const enter=!run.pair;
+      const enter=force===true||!run.pair;
       for(const id of ['mcPanel','mcNetwork','mcShift','mcSpecs','mcHelp','mcAssumptions'])api.show(id,!enter);
       api.show('phPanel',enter);api.show('phGauge',enter);
       txt('mcPhysics',enter?'Standard setup':'Mixed loads ↗');
       txt('mcTitle',enter?'Mixed carton test':'Powered roller conveyor');
       txt('mcSubtitle',enter?'4.8 m powered line · 40 rollers · Crosses mark the centers of mass':'4.8 m line · 4 independent drives · 40 rollers · 2 cartons');
       if(enter){
-        prior=run;
+        if(!run.pair)prior=run;
         lab??=ShiftPhysicsUI.create(api,{mount,pause,get:()=>run,view});
         lab.open();
       }else{mount(prior);prior=null;view('Overview');}
@@ -193,7 +193,7 @@
     on('mcCompare',compare);on('mcNetwork',network);on('mcSpecs',specs);on('mcAssumptions',specs);on('mcHelp',help);
     $('mcWorld').addEventListener('keyup',e=>{if(e.key==='Home')view('Overview');});
     load({});view('Overview');
-    return {physics,settings:()=>({...run.config}),visible(value){active=value;if(!value)playing=false;clock();if(value)paint();}};
+    return {physics,capacity:()=>lab.capacity(),settings:()=>({...run.config}),visible(value){active=value;if(!value)playing=false;clock();if(value)paint();}};
   }
   root.ShiftMachineUI=Object.freeze({create});
 })(globalThis);
