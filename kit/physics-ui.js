@@ -16,9 +16,9 @@
     const {$,html,txt,on,press,dialog,close,download,number,numeric,opt,attempt,show}=api;
     let report=ShiftPhysicsExample,active=null,token=0;
     const cell=ShiftTransferUI.create(api,m=>{close();select('Inspect',m);});
-    function capacity(){
+    function capacity(unload){
       player.pause();
-      attempt(()=>cell.open(report));
+      attempt(()=>cell.open(report,unload===true));
     }
     const send=()=>download('roller-study.json',JSON.stringify(report,null,2));
     function open(){

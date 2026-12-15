@@ -55,7 +55,7 @@
     const f=r.frames.at(-1);
     return {conditions:c,speed,step,end:x.end,duration:x.duration,lead:x.followMargin===null?null:x.margin,follow:x.followMargin,
       margin,peakNormal:x.peakNormal,minSupport:x.minSupport,residual,contactGain,solverLimitSteps:x.solverLimitSteps,
-      finalSpeeds:f.boxes.map(o=>o.v),reasons};
+      finalSpeeds:f.boxes.map(o=>o.v),parked:x.end==='complete'?f.boxes.map(o=>o.x):null,reasons};
   }
   // Always test the exact setting, followed by lower 0.05 m/s increments.
   // A rejected speed needs one counterexample. A selection must pass the
@@ -117,11 +117,14 @@
       if(s.line.jam||['overload','support','width','stall'].includes(first.end))break;
     }
     if(out.selected!==null){
-      const cases=interior(s),challenge={settingsKey:JSON.stringify(s),timings:[],tested:0,originalMisses:0,misses:0,recovered:0,regressed:0,first:null,worst:null};
+      const cases=interior(s),challenge={settingsKey:JSON.stringify(s),timings:[],parked:[],tested:0,originalMisses:0,misses:0,recovered:0,regressed:0,first:null,worst:null};
       for(const conditions of cases){
         const before=inspect(s,conditions,s.line.speed,2),after=inspect(s,conditions,out.selected,2);
         const failed=!!before.reasons.length,miss=!!after.reasons.length;
         // Keep successful timing witnesses for the two-carton shift model.
+        // Minimum clearance may occur at the waiting boundary. Transfer
+        // geometry needs actual final centers, not that earlier minimum.
+        if(!miss)challenge.parked.push(after.parked);
         if(!miss)challenge.timings.push({conditions,speed:after.speed,step:after.step,duration:after.duration,margin:after.margin});
         challenge.tested++;
         if(failed)challenge.originalMisses++;

@@ -30,6 +30,8 @@ module.exports=Object.freeze({
   shiftExamples:require('./kit/shift-examples.js'),
   shiftStress:require('./kit/shift-stress.js'),
   shiftReplay:require('./kit/shift-replay.js'),
+  unload:require('./kit/unload.js'),
+  unloadCheck:require('./kit/unload-check.js'),
   transfer:require('./kit/cell.js'),
   transferInput:require('./kit/cell-input.js'),
   transferCheck:require('./kit/cell-check.js'),

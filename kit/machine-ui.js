@@ -193,7 +193,7 @@
     on('mcCompare',compare);on('mcNetwork',network);on('mcSpecs',specs);on('mcAssumptions',specs);on('mcHelp',help);
     $('mcWorld').addEventListener('keyup',e=>{if(e.key==='Home')view('Overview');});
     load({});view('Overview');
-    return {physics,capacity:()=>lab.capacity(),settings:()=>({...run.config}),visible(value){active=value;if(!value)playing=false;clock();if(value)paint();}};
+    return {physics,capacity:unload=>lab.capacity(unload),settings:()=>({...run.config}),visible(value){active=value;if(!value)playing=false;clock();if(value)paint();}};
   }
   root.ShiftMachineUI=Object.freeze({create});
 })(globalThis);

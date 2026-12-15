@@ -34,6 +34,8 @@
     const {$,txt,on,html,dialog,change,esc,numeric,number,readFile,download,attempt,num,opt}=api;
     let screen=I.sample(),hold=I.sample(9,24),sample=true,p=C.example(),report,r,extended;
     let day=0,offset=0,key='slow',trial=0;
+    const transfer=ShiftUnloadUI.create(api,home);
+    function unload(){attempt(()=>transfer.open(report,r,screen,hold,extended));}
     const send=(name,data)=>download(name+'.json',JSON.stringify(data,null,2));
     function compute(study,plan,a,b,synthetic){
       const next=C.study(study,plan,a,b);
@@ -51,11 +53,12 @@
       }
       home();
     }
-    function open(study){
+    function open(study,direct=false){
       if(study.status!=='passed'){
         dialog('No shift forecast','<p>The mixed-load study found no qualifying speed. Close this window and check the cartons, stop reserve or obstruction before scheduling the station.</p>');return;
       }
       if(report!==study)compute(study,p,screen,hold,sample);else home();
+      if(direct)unload();
     }
     function home(){
       const s=r.stress,t=r.timing,slow=s.test.filter(x=>x.key==='slow'),n=hold.length*3;
@@ -69,6 +72,7 @@
         <div class="line tcMeta"><span>${label}${sample?' · 2,000 parcels/day':''} · ${screen.length} screening days + ${hold.length} test days · ${t.speed.toFixed(2)} m/s</span>
         <button class="link" id="tcEdit">Change shift ↗</button></div>
         ${header}
+        <div class="line ulCall"><b>Can the unloader meet its target?</b><button id="tcUnload" class="link">Test the transfer ↗</button></div>
         <div class="line"><h3>Test scenarios meeting all three limits</h3><button class="link" id="tcWhy">See calculations ↗</button></div>
         <div class="tcStats">${[['Current','before',clock(p.baseline)],['Fixed','fixed',clock(r.stop)],['When clear','flexible','From '+clock(s.trigger)]].map(([name,k,sub],i)=>
           `<div style="--series:${colors[i]}"><span>${name}</span><strong>${counts(k)}<small> / ${n}</small></strong>${sub}</div>`).join('')}</div>
@@ -83,6 +87,7 @@
         <div class="line tcFoot"><button id="tcLedger" class="link">Save shift ledger ↓</button><button id="tcSave" class="link">Save study ↓</button>
         <button id="tcTimes" class="link">Replay physical cycles ↗</button></div>
         <p class="fine">One powered station handles two cartons per cycle. The queue shows required space even after overflow. Deadlines apply at discharge. Loading, unloading and reset are assumptions. No field calibration.</p></div>`,true);
+      on('tcUnload',unload);
       if(extended)on('tcFailures',failures);
       on('tcWhy',details);on('tcTimes',cycles);on('tcEdit',edit);
       on('tcSave',()=>send('station-study',r));
@@ -106,7 +111,7 @@
       const {first,replay,second,probes}=ShiftTransferChallenge;
       const picks=first.failures.flatMap(x=>x.misses),x=picks[trial];
       dialog('What broke on the longer run?',`<div class="phDoc tc">
-        <div class="line"><button class="link" id="tcBack">← Shift study</button><button class="link" id="tcProof">Save challenge ↓</button></div>
+        <div class="line"><button class="link" id="tcBack">← Shift study</button><button id="tcCheckUnload" class="link">Test unload physics ↗</button><button class="link" id="tcProof">Save challenge ↓</button></div>
         <p>Keep the same transfer speed, arrival pattern generator and stop rule from ${clock(first.trigger)}. Each day gets six tests across two cycle models and three arrival times. A day fails if any one misses a target.</p>
         ${table(['Synthetic block','Unload / pair','Failed days','Failed tests','Peak','Late¹'],[first,replay,second].map((a,i)=>[
           ['1,000 new days','Same days','Next 1,000 days'][i],sec(a.unload),a.failures.length,num(a.runs-a.passed),num(a.peak),num(a.late)]))}
@@ -123,7 +128,7 @@
         return line(d,adjusted,x.key,stop,2*i,sec(a.unload));
       }),x.key);
       change('tcMiss',()=>{trial=numeric('tcMiss');failures();});
-      on('tcProof',()=>send('station-challenge',ShiftTransferChallenge));on('tcBack',home);
+      on('tcCheckUnload',unload);on('tcProof',()=>send('station-challenge',ShiftTransferChallenge));on('tcBack',home);
       on('tcDayFile',()=>download('original-arrivals.csv',I.csv([raw])));
     }
     function details(){

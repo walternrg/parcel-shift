@@ -683,7 +683,11 @@
     if(hash==='#queue'){workspace(false,false,false,false,true,{preset:'queue'});return;}
     if(hash==='#cart'){workspace(false,false,false,false,true);return;}
     if(hash==='#shift'){workspace(false,false,false,true);return;}
-    if(hash==='#physics'||hash==='#cell'){workspace(false,false,true);machine.physics(true);if(hash==='#cell')machine.capacity();return;}
+    if(['#physics','#cell','#unload'].includes(hash)){
+      workspace(false,false,true);machine.physics(true);
+      if(hash!=='#physics')machine.capacity(hash==='#unload');
+      return;
+    }
     if(hash==='#machine'){workspace(false,false,true);return;}
     if(!hash||['#recovery','#motion','#globe','#decision','#target'].includes(hash)){
       workspace(false,true);

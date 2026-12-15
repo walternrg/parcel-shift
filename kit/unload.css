@@ -1,0 +1,34 @@
+.ul .line,.tc .ulCall{flex-wrap:wrap;gap:5px}
+.tc .ulCall{margin:10px 0 0;border-radius:8px;background:#eaf4f1;padding:5px 12px;color:#0f5854}
+.ul .link{height:30px;padding:2px 0;font-size:13px}
+.ulTop{color:var(--mid);font-size:12px;margin:-6px 0 8px}
+.ulChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ul .ulCard{border:1px solid #cadae0;display:grid;grid-template-columns:auto 1fr;gap:0 10px;height:auto;padding:11px 15px;text-align:left;justify-items:start;background:#f9fbfb;color:var(--ink);line-height:1.3}
+.ul .ulCard[aria-pressed=true]{box-shadow:inset 0 0 0 1px #1f8277;border-color:#1f8277;background:#ebf7f4}
+.ulCard span{grid-column:span 2;font-size:12px;color:var(--mid)}
+.ulCard strong{font-size:25px;letter-spacing:-1px;line-height:1.2}
+.ulCard small{font-size:12px;font-weight:600;color:var(--green);white-space:normal}
+.ulCard .ulMiss{color:var(--bad)}
+.ulInfo{padding:10px 2px 6px;color:var(--mid);font-size:12px}
+.ulInfo b{color:var(--ink)}
+#ulView{background:#f2f6f6;border-radius:11px}
+#ulView svg{margin:auto;display:block;width:100%;max-height:min(33svh,320px);aspect-ratio:5/2}
+.ulControls{align-items:center;display:grid;grid-template-columns:76px 1fr auto auto;gap:13px;margin:9px 0;font-size:12px}
+#ulSeek{height:22px;cursor:pointer;padding:0}
+#ulReason{font-size:13px;margin:12px 0}
+#ulReason b{text-transform:none}
+.ulBudget{border-radius:10px;padding:10px 15px;background:#193c4c;color:#fff}
+.ulBudget span{display:block;color:#c1dce0;font-size:12px;margin:4px 0 0}
+.ulBudget b{font-size:18px;letter-spacing:-.4px;color:#a8efe0}
+.ulFoot{margin-top:5px}
+.ul .fine{color:var(--mid);margin:6px 0}
+.ul .ledger td,.ul .ledger th{text-align:right}
+.ul .ledger td:first-child,.ul .ledger th:first-child{text-align:left}
+@media(max-width:650px){
+  .ul .ulCard{display:flex;flex-direction:column;align-items:flex-start;padding:10px 9px;gap:3px;white-space:normal}
+  .ulCard strong{font-size:21px}.ulCard small,.ulCard span{font-size:11px}
+  .ulChoices{gap:7px}.ul .ulTop span{order:3;width:100%}.ul .link{font-size:12px}
+  .ulControls{grid-template-columns:74px 1fr;gap:4px 10px}.ulControls span{grid-column:1/2;white-space:nowrap;font-size:11px}
+  .ulControls .link{justify-self:end}.ulInfo{font-size:11px}
+  .ul .ledger th,.ul .ledger td{font-size:11px;padding:6px 4px}
+}
