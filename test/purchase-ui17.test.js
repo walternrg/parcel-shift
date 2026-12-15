@@ -1,0 +1,84 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {page,upload}=require('./browser9.js');
+const P=require('../kit/purchase.js');
+const demo={offer:{kind:'handling',target:1.25},queue:{extra:3}};
+
+test('Before you buy compares both orders, keeps each pair traceable and rechecks space and price changes',
+  {timeout:180000},async()=>{
+  const h=page(false,{location:{hash:'#buy'}}),{el,click}=h;
+  const text=k=>el(k).textContent,contents=()=>text('purchase').replace(/\s+/g,' ');
+  const save=async()=>{
+    click('ctExport');click('pcSave');
+    assert.equal(h.filenames.at(-1),'purchase-summary.json');
+    const data=JSON.parse(await h.downloads.at(-1).text());
+    click('close');return data;
+  };
+  assert.equal(text('ctTitle'),'Before you buy');
+  assert.match(contents(),/Equipment costs \$28,750 more/);
+  assert.match(contents(),/arrival order only, the equipment costs \$11,250 less/);
+  assert.match(contents(),/8 plans checked/);
+  assert.match(contents(),/\$54,750 in one-time queue setup costs/);
+  assert.match(text('pcSelected'),/0 gained .* 0 lost/);
+  assert.equal(el('pcDue2').getAttribute('aria-pressed'),'true');
+  const {demand,...report}=await save();
+  assert.match(demand,/Synthetic/);
+  assert.deepEqual(report,P.run(demo));
+  click('pcPairQueue');
+  assert.match(text('pcSelected'),/132 gained .* 0 lost/);
+  assert.match(text('ctScore'),/1,868.*2,000/);
+  click('pcTrace');assert.match(text('body'),/Gained \(132\)/);
+  click('ctJumptrial');click('ctFinish');
+  assert.equal(text('ctDone'),'2,000');
+  click('pcVol2050');
+  assert.match(contents(),/at least 174 waiting spaces/);
+  click('pcRequire');
+  assert.match(contents(),/No plan meets both limits/);
+  const packed=await save();
+  assert.equal(packed.decision.advantage,null);
+  assert.equal(packed.metrics.dueRoute.peakOutside,188);
+  click('pcVol2000');click('pcRequire');
+  click('pcDue3');
+  assert.match(contents(),/Equipment costs \$11,250 less/);
+  assert.match(contents(),/Every deadline-order plan exceeds 150 spaces/);
+  assert.match(text('pcSelected'),/80 gained .* 0 lost/);
+  click('pcWhy');assert.match(text('body'),/173 shifts/);click('close');
+  click('ctEdit');
+  el('pcSetup').value='10.001';click('pcApply');
+  assert.match(text('error'),/two decimals/);
+  assert.match(contents(),/\$11,250 less/);
+  el('pcSetup').value='30000';el('pcExtra').value='3';click('pcApply');
+  assert.ok(!el('modal').open,text('error'));
+  assert.match(contents(),/\$24,750 more/);
+  assert.match(text('pcSelected'),/52 lost/);
+  assert.match(contents(),/52 newly missed/);
+  const mixed=await save();
+  assert.deepEqual([mixed.decision.alternative,mixed.decision.purchase],['dueRoute','both']);
+  click('pcDue0');assert.match(contents(),/4 plans checked/);
+  click('ctEdit');assert.equal(el('pcSetup').value,'30000');
+  assert.ok(el('pcSetup').disabled);click('close');
+  click('ctBuy');assert.equal(text('ctTitle'),'Dispatch to bay');
+  assert.ok(el('purchase').hidden);
+  assert.match(text('ctScore'),/942.*1,868/);
+});
+
+test('Local arrivals stay private, excluded loads cannot be mistaken for zero-cost service and Cart is restored',
+  {timeout:90000},async()=>{
+  const h=page(false,{location:{hash:'#cart'}}),{click,el}=h;
+  click('ctDemand');
+  await upload(h,'ctCsv',new Blob(['ref,arrival_s,due_s,kg,length_mm,width_mm,height_mm,review\nSecret-A,0,200,15,1680,600,500,1\n']));
+  click('ctTrial');click('ctBuy');
+  assert.match(el('purchase').textContent,/delivers nothing/);
+  assert.equal(h.find('pcVol2050'),null);
+  assert.match(el('purchase').textContent,/Items set aside 1/);
+  click('pcDue2');click('pcTry1');click('ctExport');click('pcSave');
+  const raw=await h.downloads.at(-1).text();
+  assert.doesNotMatch(raw,/Secret-A|"ref"|"rows"/);
+  const r=JSON.parse(raw);
+  assert.equal(r.cart.distance,5);
+  assert.equal(r.checks,8);
+  for(const v of Object.values(r.metrics))assert.deepEqual([v.special,v.unfinished,v.delivered],[1,1,0]);
+  click('close');click('ctBuy');
+  assert.equal(el('ctTrial').getAttribute('aria-pressed'),'true');
+  click('ctMiss');assert.equal(el('ctSearch').value,'Secret-A');
+});

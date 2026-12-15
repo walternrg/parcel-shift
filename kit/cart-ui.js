@@ -76,23 +76,34 @@
       side=k;press('ctBase',k==='base');press('ctTrial',k==='trial');
       disable('ctFull',!current().summary.peakStaged);paint();
     }
-    const policyName=k=>source.policy?(k==='base'?'Arrival':'Earliest due'):(k==='base'?'Current':'Trial');
+    const purchase=ShiftPurchaseUI.create(api,display,center);
+    const policyName=k=>source.buy?source.buy[k]:source.policy?(k==='base'?'Arrival':'Earliest due'):(k==='base'?'Current':'Trial');
     function compareView(){
       const {base:a,trial:b,gained,lost}=result,A=a.summary,B=b.summary;
       const people=totalPeople(a.floor.plan),p=a.plan,q=b.plan;
       const delta=B.onTime-A.onTime,policy=!!source.policy;
+      const buy=!!source.buy;
+      show('purchase',buy);
+      for(const id of ['ctModes','ctChoices','ctPresets','ctDemand','ctField'])show(id,!buy);
+      txt('ctTitle',buy?'Before you buy':'Dispatch to bay');
+      txt('ctBuy',buy?'Back to Cart':'Before you buy');
+      txt('ctEdit',buy?'Edit quote & costs':'Edit transfer');
       press('ctOrder',policy);press('ctLayout',!policy);
       txt('ctVariable',policy?'Extra time per pickup':'Trial distance');
       const route=x=>x.distance+' m · '+x.batch+' max';
       txt('ctSource',source.label+' · '+num(A.offered)+' items · '+people+' on floor + 1 cart operator');
       txt('ctBase',policy?'Arrival order':'Current · '+p.distance+' m');txt('ctTrial',policy?'Earliest due':'Trial · '+q.distance+' m');
+      if(buy){
+        txt('ctBase',source.buy.base+' · '+p.distance+' m');
+        txt('ctTrial',source.buy.trial+' · '+q.distance+' m');
+      }
       txt('ctCheck','Both checked');
       html('ctScore',`<div><small>${policyName("base")}</small>${num(A.onTime)}</div><span>→</span><div><small>${policyName("trial")}</small>${num(B.onTime)}</div><b class="${delta<0?'ctBad':''}">${sign(delta)}</b>`);
       txt('ctEffect',num(gained.length)+' newly on time · '+num(lost.length)+' newly missed. '+(B.unfinished?num(B.unfinished)+' still unfinished at cutoff.':num(B.late)+' arrived late. Every item reached the bay.'));
       $('ctEffect').classList.toggle('ctWarn',lost.length>0);
       const metrics=[
         ['One way · items per trip',r=>route(r.plan)],
-        ...(policy?[['Base intake time',r=>r.floor.plan.seconds[0]+' s']]:[]),
+        ...(policy||buy?[['Base intake time',r=>r.floor.plan.seconds[0]+' s']]:[]),
         ['Delivered late',r=>num(r.summary.late)],['Unfinished',r=>num(r.summary.unfinished)],
         ['Peak outside intake',r=>num(r.floor.summary.peakOutside)],
         ['Dispatch time held',r=>span(r.floor.stations[3].blockedMs)],
@@ -105,7 +116,7 @@
         compute(source,p,{...q,distance:d},'trial',true,timing))));
       txt('ctBreak',p.pause?'Remove break':'Test 30 min break');
       txt('ctConditions',p.spaces+' staging spaces · '+p.speed+' m/s cap · '+(p.pause?p.pause+' min off after '+time(p.breakAt*60000):'continuous coverage')+
-        (timing?' · '+timing:'')+'. '+(policy?'Earliest due adds '+source.extra+' s at intake for every item. Cart staging stays in arrival order.':
+        (timing?' · '+timing:'')+'. '+(buy?'Delivery is timed at the end of unloading. Deadline order affects upstream queues only. The cart takes staged items in order.':policy?'Earliest due adds '+source.extra+' s at intake for every item. Cart staging stays in arrival order.':
           (source.plan.priority?'Earliest due first. ':'Arrival order. ')+'Distance changes the trial only.'));
       firstMiss=null;
       b.floor.rows.forEach((r,j)=>{if(miss(b,j)&&(firstMiss===null||r.due<b.floor.rows[firstMiss].due))firstMiss=j;});
@@ -113,7 +124,7 @@
       const totals=[['On time','onTime'],['Late','late'],['On the cart','riding'],['Staged','staged'],['Upstream','upstream'],['Set aside','special']];
       html('ctTotals',totals.map(([label,key])=>`<div><span>${label}</span><b>${num(A[key])} → ${num(B[key])}</b></div>`).join(''));
       const note=Object.entries(B.reasons).map(([k,v])=>num(v)+' '+why[k].toLowerCase()).join(', ');
-      txt('ctFinding',(policy?'Arrival order → earliest due. All ':'Current → trial. All ')+num(A.offered)+' arrivals are counted. '+
+      txt('ctFinding',(buy?source.buy.base+' → '+source.buy.trial+'. All ':policy?'Arrival order → earliest due. All ':'Current → trial. All ')+num(A.offered)+' arrivals are counted. '+
         (B.special?'Trial loads set aside remain unfinished. '+note+'. ':'')+
         'The trial reached '+num(B.peakStaged)+' staged and '+num(b.floor.summary.peakOutside)+' waiting outside intake. Held time sums delays across all dispatch positions.'+
         (a.floor.grouped?' Conveyor travel uses 5 kg groups. Cart travel uses each actual payload.':''));
@@ -123,6 +134,10 @@
       for(const r of [comparison.base,comparison.trial]){
         const c=K.check(r);if(!c.ok)throw Error(c.errors[0]);
       }
+      purchase.clear();
+      display(data,comparison,k,keep,tag);
+    }
+    function display(data,comparison,k='base',keep=false,tag=''){
       pause();lastTrip='';timing=tag;result=comparison;
       source={...data,rows:comparison.base.floor.rows};
       index={base:R.create(result.base),trial:R.create(result.trial)};
@@ -243,12 +258,13 @@ A01,0,240,12,620,380,320,0</pre>
       readFile('ctObservations',32768,data=>fit(data,false));
     }
     function save(){
-      dialog('Save transfer results',`<p>Only the summary omits individual references. Keep arrival lists and detailed results private.</p>
-        ${btn('ctSaveSummary','Summary · JSON','dark')}${btn('ctChanges','All deadlines · CSV')}${btn('ctManifest','Arrivals · CSV')}
+      dialog('Save transfer results',`<p>Summaries omit individual references. Keep arrival lists and detailed results private.</p>
+        ${source.buy?btn('pcSave','All plans & costs · JSON','dark'):''}${btn('ctSaveSummary','Summary · JSON','dark')}${btn('ctChanges','All deadlines · CSV')}${btn('ctManifest','Arrivals · CSV')}
         ${btn('ctPlan','Current floor settings · JSON')}${btn('ctTrialPlan','Trial floor settings · JSON')}${btn('ctSettings','Current cart settings · JSON')}${btn('ctOther','Trial cart settings · JSON')}${btn('ctFullReport','Both complete ledgers · JSON')}`);
       const json=(file,obj)=>download('cart-'+file+'.json',JSON.stringify(obj));
+      if(source.buy)on('pcSave',()=>download('purchase-summary.json',JSON.stringify({...purchase.summary(),demand:source.label},null,2)));
       on('ctSaveSummary',()=>json('summary',{version:1,demand:source.label,timing,staff:totalPeople(source.plan)+1,
-        comparison:source.policy?'queue':'routes',current:{plan:result.base.plan,floor:result.base.floor.plan,summary:result.base.summary},
+        comparison:source.buy|| (source.policy?'queue':'routes'),current:{plan:result.base.plan,floor:result.base.floor.plan,summary:result.base.summary},
         trial:{plan:result.trial.plan,floor:result.trial.floor.plan,summary:result.trial.summary},
         gained:result.gained.length,lost:result.lost.length}));
       on('ctChanges',()=>download('cart-changes.csv',C.changes(result)));
@@ -271,8 +287,23 @@ A01,0,240,12,620,380,320,0</pre>
     for(const k of views)on('ct'+k,()=>view(k));
     on('ctPlus',()=>scene.zoom(1.2));on('ctMinus',()=>scene.zoom(1/1.2));
     $('ctWorld').addEventListener('keyup',e=>{if(e.key==='Home')view('Overview');});
-    on('ctEdit',edit);on('ctDemand',demand);on('ctField',field);
-    on('ctHelp',help);on('ctExplain',help);on('ctExport',save);
+    function buyDemo(){
+      const data=setup(),cart={...C.defaults,distance:12,breakAt:240,pause:30};
+      purchase.opening({...data,syntheticDemo:true,before:{data,p:cart,q:{distance:5}}},{plan:data.plan,cart,offer:{kind:'handling',target:1.25},queue:{extra:3}});
+    }
+    on('ctBuy',()=>attempt(()=>{
+      if(source.buy){
+        const {data,p,q,side,tag}=source.before;
+        compute(data,p,q,side,false,tag);
+      }else{
+        const {floor,plan:cart}=current();
+        const distance=cart.distance!==result.trial.plan.distance?result.trial.plan.distance:undefined;
+        const before={data:source,p:result.base.plan,q:result.trial.plan,side,tag:timing};
+        purchase.opening({label:source.label,plan:floor.plan,before},{plan:floor.plan,rows:floor.rows,cart,offer:{distance}});
+      }
+    }));
+    on('ctEdit',()=>source.buy?purchase.edit():edit());on('ctDemand',demand);on('ctField',field);
+    on('ctHelp',()=>source.buy?purchase.explain():help());on('ctExplain',help);on('ctExport',save);
     on('ctMiss',()=>trace(firstMiss));
     on('ctTrace',()=>trace(Math.max(0,result.base.items.findIndex(x=>x.ref===(result.lost[0]||result.gained[0])))));
     on('ctOrder',()=>attempt(()=>{
@@ -291,6 +322,7 @@ A01,0,240,12,620,380,320,0</pre>
     return {visible(value,input){
       active=value;
       if(!active){pause();return;}
+      if(input?.preset==='buy'){buyDemo();return;}
       if(input?.preset==='queue'){
         const p={distance:5,breakAt:240,pause:30};
         compute({...setup(),policy:true,extra:0},p,p);

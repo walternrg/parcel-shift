@@ -1,12 +1,28 @@
 # Parcel Shift
 
-**Can you meet more shipping deadlines with the people and equipment you already have?**
+**Would a faster machine actually get more orders out on time?**
 
-Parcel Shift is a free, MIT-licensed warehouse and courier simulator. Compare two plans on the same work. Follow one item from intake through dispatch, find the queue that held it up, and see whose deadline changed. Run locally in a browser or with Node.js.
+Parcel Shift is a free, MIT-licensed simulator for warehouses and courier networks. Test an equipment quote against changes to the route and the order of work. Follow individual shipments in 3D to see where they waited and which deadlines changed. Run offline in a browser or with Node.js.
 
-**[Try a 2,000-item shift](https://walternrg.github.io/parcel-shift/#queue)** · [Compare cart routes](https://walternrg.github.io/parcel-shift/#cart) · [Download the source](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip) · [Use local data](docs/SHIFT-INPUT15.md) · [Contribute](CONTRIBUTING.md)
+**[Try Before you buy](https://walternrg.github.io/parcel-shift/?v=0.17.0#buy)** · [Compare cart routes](https://walternrg.github.io/parcel-shift/#cart) · [Download the source](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip) · [Use local data](docs/SHIFT-INPUT15.md) · [Contribute](CONTRIBUTING.md)
 
-[![An operator moving two cartons to a shipping bay on a roller platform cart](docs/cart.png)](https://walternrg.github.io/parcel-shift/#cart)
+[![An operator moving two cartons to a shipping bay on a roller platform cart](docs/cart.png)](https://walternrg.github.io/parcel-shift/?v=0.17.0#buy)
+
+## When does a $25,000 upgrade pay off?
+
+In **[Before you buy](https://walternrg.github.io/parcel-shift/?v=0.17.0#buy)**, a warehouse moves a cart drop-off from 12 m to 5 m away. The equipment quote halves loading and unloading time. Try **Off**, **+3 s** and **+4 s** to see what happens when a worker can pick the earliest deadline first.
+
+| Picking rule on the 5 m route | On time without upgrade | On time with upgrade | Peak waiting without upgrade | Cost of adding equipment over 250 shifts |
+|---|---:|---:|---:|---:|
+| Arrival order | 1,868 | 1,948 | 76 | $11,250 less |
+| By deadline, 3 s extra | 2,000 | 2,000 | 134 | $28,750 more |
+| By deadline, 4 s extra | 1,917 | 1,944 | 238 | Both exceed the 150-item limit |
+
+The [eight-plan study](docs/PURCHASE-STUDY17.md) compares the cheapest feasible option with and without equipment. Each option can keep the old route or use the new one. Each sees the same 2,000 synthetic arrivals, staff and cutoffs. The illustration assumes a $2,000 route change, free queue setup and no additional queue operating expense. **Edit quote & costs** lets you replace these assumptions. Use **Compare in 3D** to inspect the deliveries behind the totals.
+
+**Try 2,050 items and select Require all deadlines.** At +3 s, the short route meets all 2,050 deadlines with or without equipment. It needs 188 waiting spaces without the upgrade and 174 with it. No plan meets both requirements with only 150 spaces. The comparison leaves the price verdict blank.
+
+To test your operation, open **Cart → Choose shift**, load an anonymous CSV and choose **Before you buy**. Data stays in the browser. Check queue access, travel time, peak waiting space and delivery costs on site before making a purchase. To repeat the comparison across 24 additional synthetic shifts, run `node tools/queue-purchase-study.js`.
 
 ## What does one second per item cost?
 

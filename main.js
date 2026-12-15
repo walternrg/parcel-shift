@@ -8,6 +8,8 @@ module.exports=Object.freeze({
   recovery:require('./kit/recovery.js'),
   manifest:require('./kit/manifest.js'),
   international:require('./kit/international.js'),
+  purchase:require('./kit/purchase.js'),
+  purchaseCost:require('./kit/purchase-cost.js'),
   cart:require('./kit/cart.js'),
   cartMotion:require('./kit/cart-motion.js'),
   cartCheck:require('./kit/cart-check.js'),

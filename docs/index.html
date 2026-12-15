@@ -705,11 +705,101 @@ dialog.roomy .ctTrace h3{margin:0 0 8px}
 #ctScore small{line-height:1.2}
 #ctVariable{font-size:13px}
 @media(max-width:370px){.ctMode button{font-size:11px;padding-inline:2px}.ctActions button{font-size:12px}}
+/* Equipment quote, space constraints and paired shift selection. */
+.pcTop{display:grid;grid-template-columns:minmax(355px,36%) minmax(0,1fr)}
+.pcHeadline{background:#173543;padding:22px;color:white;display:flex;align-items:flex-start;flex-direction:column;justify-content:center}
+.pcEyebrow{font-size:13px;color:#afe5d6;font-weight:550}
+#pcVerdict{font-size:clamp(26px,2.3vw,37px);letter-spacing:-.045em;line-height:1.08;max-width:22ch;margin:10px 0;overflow-wrap:anywhere}
+#pcFinding,.pcExamples .fine{color:#e0edea}
+#pcWhy{padding:0;color:#b5e9d6;margin-top:3px}
+#pcWhy:hover{background:transparent;text-decoration:underline}
+.pcExamples{margin-top:12px;padding-top:13px;border-top:1px solid #ffffff30;width:100%}
+.pcExamples .line{gap:5px;margin-top:7px;justify-content:flex-start}
+.pcExamples button{flex:1;line-height:1.3;white-space:normal;height:auto;min-height:36px;background:#244956;border:1px solid #507178;color:white;font-size:12px;padding:7px}
+.pcExamples button[aria-pressed=true],.pcExamples button:hover:enabled{background:#eff9f6;color:#143f40;border-color:#9ad5c9}
+.pcTable{padding:19px 21px;min-width:0}
+.pcTable .line span{color:var(--green);font-size:12px;font-weight:600}
+.pcTable .sub{margin-top:4px}
+.pcTable table{margin:9px 0}
+.pcTable th,.pcTable td{padding:8px 6px;vertical-align:middle;line-height:1.23}
+.pcTable tbody th{color:var(--ink);font-size:13px}
+.pcTable small{display:block;font-size:11px;font-weight:550;padding-top:2px}
+.pcTable .pcBest{background:#e7f5ef;color:#036454}
+.pcBest th:first-child,.pcBest small{color:#036454}
+.pcBar{height:4px;background:#dce7e3;border-radius:3px;overflow:hidden;margin-top:4px}
+.pcBar i{display:block;height:100%;background:#819995}
+.pcBest i{background:var(--green)}
+.pcReason{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;padding:15px 19px;gap:24px}
+.pcReason>div+div{border-left:1px solid var(--line);padding-left:24px}
+.pcReason p{margin-top:4px}
+.pcReason b{color:var(--ink)}
+.pcReplay{margin:20px 0 12px;flex-wrap:wrap}
+.pcReplay p{font-size:12px;margin-top:4px}
+.pcPairs{gap:6px;flex-wrap:wrap}
+#cartCell .actions{flex-wrap:wrap}
+#cartCell .actions button{padding-inline:10px}
+@media(max-width:1080px){
+ .pcTop{grid-template-columns:minmax(330px,38%) minmax(0,1fr)}
+ .pcTable,.pcHeadline{padding:16px}
+ .pcTable th,.pcTable td{padding:8px 3px}
+ .pcTable td,.pcTable tbody th{font-size:12px}
+ #cartCell .actions button{font-size:12px;padding-inline:7px}
+}
+@media(max-width:900px){
+ .pcTop{grid-template-columns:1fr}
+ #pcVerdict{max-width:none}
+ .pcExamples{margin-top:6px;padding-top:10px}
+ .pcHeadline{padding:16px 18px}
+ .pcPairs{width:100%}
+ .pcPairs button{flex:auto;font-size:12px;padding-inline:6px}
+ .pcReason{grid-template-columns:1fr;gap:10px;padding:14px}
+ .pcReason>div+div{border-left:none;padding:10px 0 0;border-top:1px solid var(--line)}
+}
+@media(max-width:600px){
+ .pcTable,.pcHeadline{padding:14px}
+ .pcTable .line span{font-size:11px}
+ .pcTable table{table-layout:fixed}
+ .pcTable th,.pcTable td{font-size:11px}
+ .pcTable th:last-child{width:20%}
+ .pcTable small{font-size:10px}
+ .pcTable tbody th,.pcTable td{font-size:12px}
+ .pcExamples button{padding:6px 5px;font-size:11px}
+ .pcWide{display:none}
+ #cartCell .actions button{padding-inline:4px}
+ .pcTop h2{font-size:17px}
+}
+@media(max-width:455px){
+ #cartCell .actions button{flex:1 1 46%}
+ .pcTable{padding:12px 8px}
+ .pcTable th,.pcTable td,.pcTable tbody th{font-size:11px;padding-inline:2px}
+ .pcTable th:last-child{width:23%}
+ .pcPairs button{flex:1 1 42%}
+ .pcExamples button{font-size:11px}
+}
+.pcHeadline p{font-size:13px;line-height:1.48;color:#e0edea;overflow-wrap:anywhere}
+#pcTrade,#pcChange,.pcHeadline .pcWarn{margin-top:9px}
+.pcHeadline #pcChange{color:#b4ebcf;font-weight:600}
+.pcHeadline .pcWarn{color:#ffcf9d;font-weight:650}
+.pcHeadline #pcAssumption{font-size:12px;margin-top:7px}
+.pcTable th,.pcTable td{overflow-wrap:anywhere}
+.pcTable th:first-child{width:29%}
+.pcTable .line{flex-wrap:wrap}
+.pcScroll{overflow-x:auto}
+.pcScroll table{min-width:520px}
+#pcSelected{overflow-wrap:anywhere}
+.pcPairs{justify-content:flex-start}
+.pcReplay>div{min-width:0}
+@media(max-width:600px){.pcTable th:first-child{width:28%}.pcTable th:nth-child(4){width:14%}}
+@media(max-width:430px){.pcHeadline{padding:15px}.pcTable .line span{font-size:10px}.pcHeadline p{font-size:12px}}
+.pcLimits{margin:10px 0}
+.pcLimits button{font-size:12px;height:30px}
+#pcRequire{border-radius:9px}
+@media(max-width:500px){.pcLimits{justify-content:flex-start}.pcLimits button{padding-inline:8px;font-size:11px}}
 </style>
 </head>
 <body>
 <header><div class="wrap line">
-  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.16</small></div>
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.17</small></div>
   <nav class="line seg" aria-label="Workspaces"><button id="shiftTab">Shift</button><button id="cartTab">Cart</button><button id="rcTab">Recovery</button><button id="machineTab">Machine</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
   <div class="line" id="ctLinks" hidden><button class="plain" id="ctHelp">Guide</button><button id="ctExport">Save data</button></div>
   <div class="line" id="scLinks" hidden><button id="scHelp" class="plain">Guide</button><button id="scExport">Save data</button></div>
@@ -792,9 +882,10 @@ dialog.roomy .ctTrace h3{margin:0 0 8px}
 </main>
 <main class="wrap" id="cartCell" hidden>
   <div class="line heading">
-    <div class="title"><h1>Dispatch to bay</h1><div class="sub" id="ctSource"></div></div>
-    <div class="line actions"><button id="ctDemand">Choose shift</button><button id="ctField">Check real times</button><button id="ctEdit" class="dark">Edit transfer</button></div>
+    <div class="title"><h1 id="ctTitle">Dispatch to bay</h1><div class="sub" id="ctSource"></div></div>
+    <div class="line actions"><button id="ctBuy" class="orange">Before you buy</button><button id="ctDemand">Choose shift</button><button id="ctField">Check real times</button><button id="ctEdit" class="dark">Edit transfer</button></div>
   </div>
+  <section id="purchase" aria-label="Equipment comparison" hidden></section>
   <div class="ctGrid">
     <section class="card ctFloor">
       <div class="line ctToolbar">
@@ -826,12 +917,12 @@ dialog.roomy .ctTrace h3{margin:0 0 8px}
       </div>
     </section>
     <aside class="card ctCompare">
-      <div class="line seg ctMode"><button id="ctLayout">Compare routes</button><button id="ctOrder">Compare queue order</button></div>
+      <div class="line seg ctMode" id="ctModes"><button id="ctLayout">Compare routes</button><button id="ctOrder">Compare queue order</button></div>
       <div class="line"><h2>On time at the bay</h2><small id="ctCheck">Checking</small></div>
       <div id="ctScore"></div>
       <div id="ctEffect"></div>
       <div id="ctStats"></div>
-      <div class="line"><h3 id="ctVariable">Trial distance</h3><button id="ctBreak" class="link">Test a break</button></div>
+      <div class="line" id="ctChoices"><h3 id="ctVariable">Trial distance</h3><button id="ctBreak" class="link">Test a break</button></div>
       <div class="line" id="ctPresets"></div>
       <div id="ctConditions" class="fine"></div>
       <div class="line ctActions"><button id="ctTrace">Trace items</button><button id="ctMiss" class="orange">First trial miss ↗</button></div>
@@ -15934,6 +16025,535 @@ A02,15,1800,13.5,640,410,260,1</pre>
 });
 
 ;
+// Compare the same demand across layout, equipment and optional queue changes.
+// Money is in integer cents. No clock time is credited as a wage cut.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make();
+  else root.ShiftPurchaseCost=make();
+})(globalThis,function(){
+  'use strict';
+  const defaults=Object.freeze({price:2500000,routeCost:200000,perShift:1500,
+    lateCost:200,unfinishedCost:500,shifts:250,space:150});
+  // Exact ties keep the first option, preferring the current policy, then route.
+  const choices=[
+    {id:'keep',buy:false,move:false},{id:'route',buy:false,move:true},
+    {id:'equipment',buy:true,move:false},{id:'both',buy:true,move:true}
+  ];
+  const queueChoices=[...choices,...choices.map(({id,buy,move})=>({
+    id:'due'+id[0].toUpperCase()+id.slice(1),buy,move,due:true
+  }))];
+  const fields=['onTime','late','unfinished','peakOutside'];
+  const record=x=>Object.prototype.toString.call(x)==='[object Object]';
+  const count=x=>Number.isSafeInteger(x)&&x>=0;
+
+  function normalize(cost={}){
+    if(!record(cost)||Reflect.ownKeys(cost).some(k=>k!=='requireAll'&&!Object.hasOwn(defaults,k)))
+      throw TypeError('Use only the supported cost, shift and space settings.');
+    const result={};
+    if(Object.hasOwn(cost,'requireAll')){
+      if(typeof cost.requireAll!=='boolean')throw TypeError('Choose whether every deadline is required.');
+      result.requireAll=cost.requireAll;
+    }
+    for(const key of Object.keys(defaults)){
+      const value=Object.hasOwn(cost,key)?cost[key]:defaults[key];
+      if(!count(value)||key==='shifts'&&value===0)
+        throw RangeError(key==='shifts'?'Use a positive whole number of shifts.':
+          key==='space'?'Enter a nonnegative whole number of outside spaces.':
+          'Enter '+key+' as nonnegative whole cents.');
+      result[key]=value;
+    }
+    return result;
+  }
+  function normalizeQueue(queue){
+    if(!record(queue)||!Object.hasOwn(queue,'extra')||
+       Reflect.ownKeys(queue).some(k=>!['extra','setup','perShift'].includes(k)))
+      throw TypeError('Supply extra pickup time and optional setup and per-shift costs.');
+    const {extra}=queue;
+    if(!Number.isFinite(extra)||extra<0||extra>3600||Math.round(extra*1000)/1000!==extra)
+      throw RangeError('Use 0–3,600 extra seconds per pickup, up to three decimals.');
+    const setup=Object.hasOwn(queue,'setup')?queue.setup:0;
+    const perShift=Object.hasOwn(queue,'perShift')?queue.perShift:0;
+    if(!count(setup)||!count(perShift))throw RangeError('Enter queue costs as nonnegative whole cents.');
+    return {extra,setup,perShift};
+  }
+
+  // BigInt keeps products and division exact, then each output is checked
+  // before returning a plain JSON number.
+  function cents(value){
+    const n=Number(value);
+    if(!Number.isSafeInteger(n))throw RangeError('Cost exceeds the exact cent range. Check prices and number of shifts.');
+    return n;
+  }
+  function breakEven(a,b){
+    const premium=b.upfront-a.upfront,benefit=a.recurring-b.recurring;
+    // A lower initial price with a higher cost per shift cannot stay ahead.
+    if(benefit<0)return null;
+    if(premium<=0)return 0;
+    if(!benefit)return null;
+    return Number((BigInt(premium)+BigInt(benefit)-1n)/BigInt(benefit));
+  }
+  function rank(metrics,cost,options,queue){
+    const c=normalize(cost),plans={};
+    if(!record(metrics)||Reflect.ownKeys(metrics).length!==options.length||!options.every(({id})=>Object.hasOwn(metrics,id)))
+      throw TypeError('Supply exactly these plans: '+options.map(x=>x.id).join(', ')+'.');
+    let offered,alternative=null,purchase=null;
+    for(const {id,buy,move,due} of options){
+      const m=metrics[id];
+      if(!record(m)||!fields.every(k=>Object.hasOwn(m,k)&&count(m[k])))
+        throw RangeError('Use whole nonnegative counts for '+id+'.');
+      const units=m.onTime+m.late+m.unfinished;
+      if(!count(units)||m.peakOutside>units||offered!==undefined&&offered!==units)
+        throw RangeError('Check outside queues and equal arrival totals across all plans.');
+      offered=units;
+      const upfront=cents(BigInt(buy?c.price:0)+BigInt(move?c.routeCost:0)+BigInt(due?queue.setup:0));
+      const recurring=cents(BigInt(buy?c.perShift:0)+BigInt(due?queue.perShift:0)+BigInt(m.late)*BigInt(c.lateCost)+
+        BigInt(m.unfinished)*BigInt(c.unfinishedCost));
+      const total=cents(BigInt(upfront)+BigInt(recurring)*BigInt(c.shifts));
+      plans[id]={upfront,recurring,total,savings:id==='keep'?0:plans.keep.total-total,fits:m.peakOutside<=c.space&&(!c.requireAll||m.onTime===units)};
+      if(!plans[id].fits)continue;
+      const leader=plans[buy?purchase:alternative];
+      if(!leader||total<leader.total||total===leader.total&&upfront<leader.upfront){
+        if(buy)purchase=id;else alternative=id;
+      }
+    }
+    // A tie between the two eligible leaders favors no purchase.
+    const result={plans,best:alternative??purchase,alternative,purchase,maxPrice:null,advantage:null,payback:null};
+    if(alternative&&purchase){
+      const a=plans[alternative],b=plans[purchase];
+      result.advantage=a.total-b.total;
+      result.maxPrice=cents(BigInt(c.price)+BigInt(result.advantage));
+      result.payback=breakEven(a,b);
+      if(result.advantage>0)result.best=purchase;
+    }
+    return result;
+  }
+  function evaluate(metrics,cost={}){
+    return rank(metrics,cost,choices);
+  }
+  function evaluateQueue(metrics,cost,queue){
+    return rank(metrics,cost,queueChoices,normalizeQueue(queue));
+  }
+  return Object.freeze({defaults,normalize,normalizeQueue,evaluate,evaluateQueue});
+});
+
+;
+// Compare an equipment quote against the same operation with route and queue changes.
+// Keep just one shift ledger at a time. A single byte per item preserves exact
+// outcome pairs without retaining any references in the exported report.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./cart.js'),require('./cart-check.js'),require('./cart-motion.js'),require('./purchase-cost.js'),require('./shift.js'));
+  else root.ShiftPurchase=make(root.ShiftCart,root.ShiftCartCheck,root.ShiftCartMotion,root.ShiftPurchaseCost,root.ShiftCell);
+})(globalThis,function(C,K,M,E,S){
+  'use strict';
+  const ids=Object.freeze(['keep','route','equipment','both']);
+  const dueIds=Object.freeze(['dueKeep','dueRoute','dueEquipment','dueBoth']);
+  const allIds=Object.freeze([...ids,...dueIds]);
+  const tasks=Object.freeze({intake:0,exceptions:2,dispatch:3,handling:-1});
+  const defaults=Object.freeze({kind:'dispatch',target:10,distance:5});
+  function fields(o,keys){
+    if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).some(k=>!keys.includes(k)))
+      throw RangeError('Check the purchase comparison fields.');
+  }
+  function normalize(options={}){
+    fields(options,['plan','rows','offer','cart','cost','queue']);
+    const plan=S.normalize(options.plan===undefined?C.example():options.plan);
+    if(options.cart!==undefined)fields(options.cart,Object.keys(C.defaults));
+    const pause=options.cart?.pause??(plan.minutes>30?30:0);
+    const cart=C.normalize({pause,breakAt:Math.max(0,Math.min(Math.floor(plan.minutes/2),plan.minutes-pause)),...options.cart});
+    if(cart.breakAt+cart.pause>plan.minutes)throw RangeError('Planned break must fit within the shift.');
+    const proposal=options.offer===undefined?{}:options.offer;
+    fields(proposal,Object.keys(defaults));
+    const offer={...defaults,...proposal};
+    const {kind,target,distance}=offer;
+    if(typeof kind!=='string'||!Object.hasOwn(tasks,kind))throw RangeError('Choose an equipment task.');
+    if(kind!=='dispatch'&&!Object.hasOwn(proposal,'target'))throw RangeError('Enter the proposed task time.');
+    if(!Number.isFinite(distance)||distance<3||distance>40||Math.round(distance*1000)/1000!==distance)
+      throw RangeError('Use a proposed route of 3–40 m with up to three decimal places.');
+    if(!Number.isFinite(target)||Math.round(target*1000)/1000!==target||
+       (kind==='handling'?target<1||target>120:target<.1||target>3600))
+      throw RangeError(kind==='handling'?'Use 1–120 seconds for each transfer, up to three decimals.':'Use 0.1–3,600 seconds per task, up to three decimals.');
+    const config={plan,cart,offer,cost:E.normalize(options.cost)};
+    if(options.queue!==undefined){
+      if(plan.priority)throw RangeError('This shift already uses deadline order. Start from arrival order to test both policies.');
+      const queue=E.normalizeQueue(options.queue);
+      const longest=Math.max(plan.seconds[0],kind==='intake'?target:0);
+      if(Math.round(longest*1000)+Math.round(queue.extra*1000)>3600000)
+        throw RangeError('Intake including the added pick time must fit within 3,600 seconds.');
+      config.queue=queue;
+    }
+    return config;
+  }
+  function scenario(config,id){
+    const due=dueIds.indexOf(id);
+    if(due>=0&&config.queue)id=ids[due];
+    if(!ids.includes(id))throw RangeError('Unknown purchase option.');
+    const plan={...config.plan,seconds:config.plan.seconds.slice()},cart={...config.cart};
+    const {kind,distance,target}=config.offer;
+    if(id==='route'||id==='both')cart.distance=distance;
+    if(id==='equipment'||id==='both'){
+      if(kind==='handling')cart.load=cart.unload=target;
+      else plan.seconds[tasks[kind]]=target;
+    }
+    // A quoted intake time replaces the base task only. Charge the same
+    // retrieval penalty under either equipment choice, exactly once.
+    if(due>=0){
+      plan.priority=true;
+      plan.seconds[0]=(Math.round(plan.seconds[0]*1000)+Math.round(config.queue.extra*1000))/1000;
+    }
+    return {plan,cart};
+  }
+  function checked(config,id,rows){
+    const {plan,cart}=scenario(config,id);
+    const result=C.run(plan,rows,cart);
+    const verify=K.check(result);
+    if(!verify.ok)throw Error('Failed to check '+id+' · '+verify.errors[0]);
+    return result;
+  }
+  // Empty travel in both directions is optimistic. Added mass cannot improve
+  // acceleration or braking in this model. The last delivery needs no return.
+  function lowerBound(cart,count,legs){
+    const empty=M.run(cart,0);
+    if(!empty.ok)return null;
+    const ms=v=>Math.round(1000*v);
+    const trips=Math.ceil(count/cart.batch);
+    // At exact millisecond boundaries the motion solver can round a
+    // theoretically equal empty trip one tick above an actual loaded trip.
+    const outbound=legs.reduce((v,t)=>Math.min(v,t.arrive-t.depart),empty.duration);
+    const first=ms(cart.load)+outbound+ms(cart.unload);
+    const cycle=first+2*ms(cart.turn)+empty.duration;
+    return {trips,cycleMs:cycle,minimumMs:(trips-1)*cycle+first};
+  }
+  const state=(r,j)=>r.items[j].end===null?2:r.items[j].end<=r.floor.rows[j].due?0:1;
+  function measure(r){
+    const {onTime,late,unfinished,offered,special,delivered,trips}=r.summary;
+    const {peakOutside,peakAt}=r.floor.summary;
+    return {onTime,late,unfinished,offered,special,delivered,trips,peakOutside,peakAt,
+      blockedMs:r.floor.stations[3].blockedMs,bound:lowerBound(r.plan,offered,r.trips)};
+  }
+  function difference(a,b){
+    let gained=0,lost=0;
+    if(a.length!==b.length)throw Error('Demand changed during comparison.');
+    for(let i=0;i<a.length;i++){
+      if(a[i]===0&&b[i]!==0)lost++;
+      if(a[i]!==0&&b[i]===0)gained++;
+    }
+    return {gained,lost,same:a.length-gained-lost};
+  }
+  // Advance once per complete option so a browser can yield between large runs.
+  function* study(options={}){
+    const config=normalize(options),metrics={},states={};
+    let rows=options.rows,checks=0;
+    for(const id of config.queue?allIds:ids){
+      const r=checked(config,id,rows);
+      if(!checks)rows=r.floor.rows;
+      const values=new Uint8Array(rows.length);
+      for(let j=0;j<rows.length;j++){
+        if(r.items[j].ref!==rows[j].ref||r.floor.rows[j].due!==rows[j].due)
+          throw Error('Item identity or deadline changed during comparison.');
+        values[j]=state(r,j);
+      }
+      states[id]=values;
+      const {gained,lost}=difference(states.keep,values);
+      metrics[id]={...measure(r),gained,lost};
+      if(metrics[id].onTime!==metrics.keep.onTime+gained-lost)throw Error('Paired deadline counts did not balance.');
+      yield {id,checks:++checks};
+    }
+    const original=E.evaluate(Object.fromEntries(ids.map(id=>[id,metrics[id]])),config.cost);
+    const decision=config.queue?E.evaluateQueue(metrics,config.cost,config.queue):original;
+    const {alternative,purchase}=decision;
+    const comparison=alternative&&purchase?difference(states[alternative],states[purchase]):null;
+    const report={version:config.queue?2:1,...config,metrics,decision,comparison,checks};
+    if(config.queue){
+      report.original=original;
+      // A common setup charge shifts every due-order option equally. Compare
+      // the best fitting one to the best original plan, including equipment.
+      const due=dueIds.filter(id=>decision.plans[id].fits);
+      const minTotal=due.reduce((v,id)=>Math.min(v,decision.plans[id].total),Infinity);
+      report.queueSetupLimit=due.length&&original.best?
+        original.plans[original.best].total-(minTotal-config.queue.setup):null;
+    }
+    return report;
+  }
+  function run(options){
+    const g=study(options);
+    for(;;){const step=g.next();if(step.done)return step.value;}
+  }
+  // Only retain the full ledgers when following a specific pair in 3D.
+  function pair(options,from='keep',to='equipment'){
+    const config=normalize(options);
+    const base=checked(config,from,options?.rows),trial=checked(config,to,base.floor.rows);
+    const gained=[],lost=[];
+    base.items.forEach((item,j)=>{
+      if(item.ref!==trial.items[j].ref||base.floor.rows[j].due!==trial.floor.rows[j].due)throw Error('Mismatched shipments.');
+      const before=state(base,j)===0,after=state(trial,j)===0;
+      if(before!==after)(after?gained:lost).push(item.ref);
+    });
+    return {base,trial,gained,lost};
+  }
+  return Object.freeze({tasks,ids,dueIds,allIds,defaults,normalize,scenario,study,run,pair});
+});
+
+;
+// A purchase is only competitive against the cheapest alternative that fits.
+// All plan costs and the selectable pair of ledgers share one input.
+(function(root){
+  'use strict';
+  const P=ShiftPurchase;
+  const names={keep:'Current',route:'Route only',equipment:'Equipment only',both:'Route + equipment',
+    dueKeep:'Deadline order',dueRoute:'Route + deadline order',dueEquipment:'Equipment + deadline order',dueBoth:'Route + equipment + deadline order'};
+  const short={keep:'Current',route:'Route',equipment:'Equipment',both:'Both',
+    dueKeep:'By due',dueRoute:'Route · due',dueEquipment:'Equip · due',dueBoth:'Both · due'};
+  const tasks={dispatch:'Dispatch',handling:'Load and unload',intake:'Intake',exceptions:'Exception work'};
+  const trials=[['dispatch',10,'Dispatch · 10 s'],['handling',1.25,'Transfer · 1.25 s'],['handling',1.5,'Transfer · 1.5 s']];
+  const money=c=>{const n=Math.abs(c);return (c<0?'−':'')+'$'+Math.floor(n/100).toLocaleString('en-US')+(n%100?'.'+String(n%100).padStart(2,'0'):'');};
+  const minutes=t=>(t/60000).toFixed(1);
+  function create(api,display,center){
+    const {$,on,txt,html,show,press,dialog,close,number,numeric,num,opt,btn,attempt}=api;
+    let state,sequence=0;
+    const gap=v=>v===null?'no comparison':v===0?'a tie':money(Math.abs(v))+(v>0?' less':' more');
+    function pairs({decision:d,queue}){
+      const result=[];
+      function add(key,a,b,label){
+        if(a&&b&&a!==b&&!result.some(([,x,y])=>x===a&&y===b))result.push([key,a,b,label]);
+      }
+      add('Best',d.alternative,d.purchase,'Cost comparison');
+      add('Change','keep',d.best,'Current vs lowest cost');
+      add('Route','keep','route','Route only');
+      add('Quote','keep','equipment','Equipment only');
+      if(queue)add('Queue','route','dueRoute','Queue on new route');
+      add('Both','route','both','Upgrade on new route');
+      return result;
+    }
+    function opening(data,options){
+      const {plan,rows,cart}=options;
+      const distance=options.offer?.distance??(cart.distance>5?5:3);
+      run(data,{plan,rows,cart,offer:{...options.offer,distance},queue:options.queue});
+    }
+    function clear(){sequence++;state=null;show('purchase',false);}
+    function run(data,options){
+      const config=P.normalize(options);
+      const token=++sequence;
+      const g=P.study(options);
+      const big=(options.rows?.length??config.plan.volume)>5000;
+      const count=config.queue?8:4;
+      if(big)dialog('Testing '+count+' plans','<p id="pcProgress">Checking the current layout…</p><p class="fine">Close to cancel. Each run uses the same shipments.</p>');
+      const progress=big?$('pcProgress'):null;
+      function step(){
+        if(sequence!==token||big&&(!$('modal').open||$('pcProgress')!==progress))return;
+        const part=g.next();
+        if(!part.done){
+          if(big){
+            txt('pcProgress',part.value.checks+' of '+count+' ledgers checked.');
+            setTimeout(()=>attempt(step),0);
+          }else step();
+          return;
+        }
+        const report=part.value;
+        const optionsForPair={...config,rows:options.rows};
+        const choices=pairs(report),[,from,to]=choices[0];
+        const pair=P.pair(optionsForPair,from,to);
+        state={data,report,pairs:choices,options:{...config,rows:pair.base.floor.rows},
+          queueSettings:config.queue??state?.queueSettings??{extra:3,setup:0,perShift:0}};
+        close();show('purchase',true);render();
+        select(from,to,pair);
+      }
+      step();
+    }
+    function select(from,to,ready){
+      const {data,options,report}=state;
+      const paired=ready||P.pair(options,from,to);
+      for(const [id,r] of [[from,paired.base],[to,paired.trial]]){
+        if(['onTime','late','unfinished'].some(k=>report.metrics[id][k]!==r.summary[k]))throw Error('Replay disagrees with the purchase check.');
+      }
+      display({...data,plan:options.plan,policy:false,buy:{base:short[from],trial:short[to]}},paired);
+      for(const [key,a,b] of state.pairs)press('pcPair'+key,a===from&&b===to);
+      const {gained,lost}=paired;
+      txt('pcTrace',lost.length?'Trace '+num(lost.length)+' lost ↗':gained.length?'Trace '+num(gained.length)+' gained ↗':'Trace items ↗');
+      txt('pcSelected',names[from]+' → '+names[to]+' · '+num(gained.length)+' gained · '+num(lost.length)+' lost');
+      if(!ready)center();
+    }
+    function render(){
+      const {report:r}=state;
+      const {decision:d,metrics:m,cost:c,plan:p,cart,offer:o,queue,original,comparison:x}=r;
+      const task=tasks[o.kind],handling=o.kind==='handling';
+      const current=handling?(cart.load===cart.unload?cart.load:cart.load+' / '+cart.unload):p.seconds[P.tasks[o.kind]];
+      const caption=task+' '+current+' → '+o.target+' s'+(handling?' each':'')+' · Route '+cart.distance+' → '+o.distance+' m';
+      const ids=Object.keys(m),best=m[d.best];
+      const noService=best&&!best.delivered;
+      const perfect=ids.filter(id=>m[id].onTime===m[id].offered);
+      const minSpace=Math.min(...perfect.map(id=>m[id].peakOutside));
+      const blocked=perfect.length&&minSpace>c.space;
+      const headline=!best?(c.requireAll?'No plan meets both limits':'No plan fits the space limit'):noService?'Lowest cost delivers nothing':
+        !d.alternative?'Only equipment plans qualify':!d.purchase?'Only plans without equipment qualify':
+        d.advantage===0?'Same cost at this price':'Equipment costs '+gap(d.advantage);
+      const message=!best?(c.requireAll&&!perfect.length?'Every plan misses at least one deadline. Try a different shift or layout.':
+        'No qualifying comparison. Check waiting space or try a different layout.'):
+        names[d.best]+' costs '+money(d.plans[d.best].total)+' over '+num(c.shifts)+' shifts. '+
+        num(best.onTime)+' of '+num(best.offered)+' reach the bay on time per shift. Peak outside intake is '+num(best.peakOutside)+'.';
+      const trade=x?(x.gained===0&&x.lost===0?'The lowest-cost plans with and without equipment meet exactly the same deadlines.':
+        names[d.alternative]+' → '+names[d.purchase]+'. '+num(x.gained)+' newly on time and '+num(x.lost)+' newly missed.'):
+        'A price comparison requires a qualifying plan on each side.';
+      const noDue=queue&&P.dueIds.every(id=>m[id].peakOutside>c.space);
+      const change=blocked?'Plans meeting every deadline need at least '+num(minSpace)+' waiting spaces. You allowed '+num(c.space)+'.':
+        queue?(noDue?'Every deadline-order plan exceeds '+num(c.space)+' spaces. The smallest peak is '+
+        num(Math.min(...P.dueIds.map(id=>m[id].peakOutside)))+'.':
+        original.advantage===null?'Arrival order alone leaves no comparable pair.':
+        'With arrival order only, the equipment '+(original.advantage===0?'breaks even':'costs '+gap(original.advantage))+'.'):'';
+      const service=best&&(best.lost||best.special||noService)?
+        'Check service before choosing. Current deadlines lost '+num(best.lost)+'. Items set aside '+num(best.special)+'.':'';
+      const controls=p.priority?'<p class="fine">This floor already uses deadline order. Select an arrival-order floor to compare both policies.</p>':
+        `<div class="pcExamples"><div class="fine">Extra time to pick by deadline</div>
+          <div class="line">${[null,1,3,4].map((s,i)=>`<button id="pcDue${i}" aria-pressed="${s===null?!queue:s===queue?.extra}">${s===null?'Off':'+'+s+' s'}</button>`).join('')}</div>
+          <p id="pcAssumption">${queue?'Testing +'+queue.extra+' s per item, '+money(queue.setup)+' setup and '+money(queue.perShift)+' per shift.':'Only arrival order is included.'}</p></div>`;
+      const volumes=[2000,2050,2100];
+      const volumeControls=state.data.syntheticDemo?volumes.map(v=>`<button id="pcVol${v}" aria-pressed="${p.volume===v}">${num(v)}</button>`).join(''):'';
+      const row=id=>{
+        const v=m[id],q=d.plans[id];
+        return `<tr class="${id===d.best?'pcBest':''}">
+          <th scope="row">${names[id]}${id===d.best?'<small>Lowest cost</small>':''}</th>
+          <td><strong>${num(v.onTime)}</strong>${c.requireAll&&v.onTime<v.offered?'<small class="ctBad">Misses</small>':''}<div class="pcBar"><i style="width:${100*v.onTime/v.offered}%"></i></div></td>
+          <td class="pcWide">${num(v.late)}</td><td>${num(v.unfinished)}</td>
+          <td class="${v.peakOutside>c.space?'ctBad':''}">${num(v.peakOutside)}${v.peakOutside>c.space?'<small>Over limit</small>':''}</td>
+          <td>${money(q.total)}</td></tr>`;
+      };
+      const a=m.keep.bound,b=m.route.bound;
+      const bound=a&&b?`<b>${num(a.trips)} trips minimum</b> · Even with full batches and empty-cart speed, the current route needs ${minutes(a.minimumMs)} min and the alternative needs ${minutes(b.minimumMs)} min. The shift lasts ${p.minutes} min. This assumes current equipment and skips breaks and waiting.`:
+        'The empty cart cannot complete this route with these settings. Check the motion assumptions.';
+      const {pairs}=state;
+      const limit=r.queueSetupLimit;
+      const sensitivity=blocked?'Check whether the floor can safely hold '+num(minSpace)+' waiting items. A higher limit here does not create physical space.':
+        queue&&limit!=null?
+        (limit<0?'Even with free setup, deadline order costs more.':
+        'At '+money(queue.perShift)+' per shift, the best deadline-order plan ties the best arrival-order plan at '+money(limit)+' in one-time queue setup costs.')+
+        ' Time the extra work needed to reach each item during your busiest wave.':
+        noDue?'Try a smaller pickup delay only if your staff can reach the right item in that time. Measure the peak queue outside intake.':
+        'Confirm travel, loading and unloading times with a working cart. Check clearance and congestion during the busiest wave.';
+      html('purchase',`<div class="card pcTop">
+        <div class="pcHeadline">
+          <div class="pcEyebrow">${money(c.price)} equipment quote · ${num(c.shifts)} shifts</div>
+          <h2 id="pcVerdict" aria-live="polite">${headline}</h2><p id="pcFinding">${message}</p>
+          <p id="pcTrade" class="${x?.lost?'pcWarn':''}">${trade}</p>
+          ${service?'<p class="pcWarn">'+service+'</p>':''}
+          ${change?'<p id="pcChange">'+change+'</p>':''}
+          <button class="link" id="pcWhy">See costs and break-even price ↗</button>
+          ${controls}
+          <div class="pcExamples"><div class="fine">Test another task at the same price</div>
+          <div class="line">${trials.map((t,i)=>`<button id="pcTry${i}" aria-pressed="${o.kind===t[0]&&o.target===t[1]}">${t[2]}</button>`).join('')}</div></div>
+        </div>
+        <div class="pcTable">
+          <div class="line"><h2>${num(m.keep.offered)} items per shift</h2><span>${r.checks} plans checked</span></div>
+          <div class="line pcLimits">
+            ${volumeControls?'<div class="line seg" role="group" aria-label="Synthetic shift volume">'+volumeControls+'</div>':''}
+            <button id="pcRequire" aria-pressed="${!!c.requireAll}">${c.requireAll?'✓ All deadlines required':'Require all deadlines'}</button>
+          </div>
+          <div class="sub" id="pcCaption">${caption}</div>
+          <table aria-label="Costs and shift outcomes"><thead><tr><th scope="col">Plan</th><th>On time</th><th class="pcWide">Late</th><th>Open</th><th>Outside<br>limit ${num(c.space)}</th><th>Cost over<br>${num(c.shifts)} shifts</th></tr></thead>
+          <tbody id="pcRows">${ids.map(row).join('')}</tbody></table>
+          <p class="fine">Open items are unfinished at cutoff. The outside limit always applies. Costs assume ${money(c.routeCost)} for the route, ${money(c.perShift)} per equipment shift, ${money(c.lateCost)} per late item and ${money(c.unfinishedCost)} per unfinished item.</p>
+        </div></div>
+        <div class="card pcReason"><div><h3>Can one cart finish?</h3><p id="pcBound">${bound}</p></div>
+          <div><h3>Waiting for staging space</h3><p id="pcBlock">Dispatch positions spend <b>${minutes(m.keep.blockedMs)} min</b> blocked now, <b>${minutes(m.equipment.blockedMs)} min</b> with equipment alone and <b>${minutes(m.route.blockedMs)} min</b> with the route alone. Time is summed across ${p.staff[3]} positions.</p></div>
+          <div><h3>What to check on site</h3><p id="pcSensitivity">${sensitivity}</p></div></div>
+        <div class="line pcReplay"><div><h2>Compare in 3D</h2><p id="pcSelected"></p></div>
+          <div class="line pcPairs">${pairs.map(([key,,,label])=>`<button id="pcPair${key}">${label}</button>`).join('')}<button id="pcTrace" class="dark">Trace items ↗</button></div>
+        </div>`);
+      on('pcRequire',()=>attempt(()=>{
+        run(state.data,{...state.options,cost:{...c,requireAll:!c.requireAll}});
+        $('pcRequire')?.focus();
+      }));
+      if(state.data.syntheticDemo)for(const volume of volumes)on('pcVol'+volume,()=>attempt(()=>{
+        if(p.volume===volume)return;
+        // Only the bundled demo may regenerate arrivals. Never scale an import.
+        const plan={...p,volume},before=state.data.before;
+        const data={...state.data,plan,before:{...before,data:{...before.data,plan}}};
+        run(data,{...state.options,plan,rows:undefined});
+        $('pcVol'+volume)?.focus();
+      }));
+      trials.forEach(([kind,target],i)=>on('pcTry'+i,()=>attempt(()=>{
+        if(o.kind===kind&&o.target===target)return;
+        run(state.data,{...state.options,offer:{...o,kind,target}});
+        $('pcTry'+i)?.focus();
+      })));
+      if(!p.priority)[null,1,3,4].forEach((extra,i)=>on('pcDue'+i,()=>attempt(()=>{
+        if((queue?.extra??null)===extra)return;
+        run(state.data,{...state.options,queue:extra===null?undefined:{...state.queueSettings,extra}});
+        $('pcDue'+i)?.focus();
+      })));
+      on('pcWhy',explain);
+      for(const [key,a,b] of pairs)on('pcPair'+key,()=>attempt(()=>select(a,b)));
+      on('pcTrace',()=>$('ctTrace').click());
+    }
+    function explain(){
+      const {decision:d,cost:c,metrics:m,comparison:x,cart,plan,offer,queue}=state.report;
+      const breakdown=id=>{
+        const v=m[id],q=d.plans[id];
+        return `<tr><td>${names[id]}</td><td>${money(q.upfront)}</td><td>${num(v.late)}</td><td>${num(v.unfinished)}</td><td>${money(q.recurring)}</td><td>${money(q.total)}</td></tr>`;
+      };
+      dialog('What the quote has to beat',`<p>Each plan pays for its installation once, then repeats the same shift ${num(c.shifts)} times. Prices are USD assumptions. Replace the examples with measured costs, task times and usable space.</p>
+        <div class="pcScroll"><table><thead><tr><th>Plan</th><th>Up front</th><th>Late</th><th>Open</th><th>Per shift</th><th>Total</th></tr></thead>
+        <tbody>${Object.keys(m).map(breakdown).join('')}</tbody></table></div>
+        <p>Installation includes ${money(c.price)} for the equipment or ${money(c.routeCost)} to move the route, combined when both change. Each shift adds ${money(c.perShift)} if equipped, ${money(c.lateCost)} for each delivered late, and ${money(c.unfinishedCost)} for each still open. Each item has one outcome.</p>
+        ${queue?`<p>Deadline order adds ${money(queue.setup)} once, ${money(queue.perShift)} per shift and ${queue.extra} s per item at intake, even after an intake upgrade. Upstream staff must have access to the earliest due item. Cart staging stays in arrival order.</p>`:''}
+        ${x?`<h3>${names[d.alternative]} → ${names[d.purchase]}</h3>
+        <p>${num(x.gained)} newly on time and ${num(x.lost)} newly missed in one shift. The change in cost per shift is ${money(d.plans[d.purchase].recurring-d.plans[d.alternative].recurring)}. ${d.maxPrice<0?'No nonnegative purchase price breaks even in this period.':'The break-even installed price is '+money(d.maxPrice)+'.'} A tie favors no purchase. ${d.payback===null?'The purchase does not stay ahead over time.':d.payback===0?'No extra upfront spend.':'Payback at the quoted price takes '+num(d.payback)+' shifts for this pair.'}</p>`:'<p>There is no comparison within the selected limits. Check the peak outside queue and missed deadlines before valuing an upgrade.</p>'}
+        <h3>What stays fixed</h3>
+        <p>Same deadlines, ${plan.staff.reduce((a,b)=>a+b,0)} floor staff, one dedicated cart operator, ${cart.spaces} staging slots and ${cart.pause} min off. The quote replaces ${tasks[offer.kind].toLowerCase()} time only. ${plan.benchHandling?'Extra bench handling on regular items stays in both models.':''} No one is removed from payroll.</p>
+        <p>For the route check, the fastest possible loaded travel is bounded by the empty trip. Include loading, travel and unloading on every trip. Add a return and two turns except on the last one. Actual loads, waiting, exceptions and breaks can increase time. Passing this check cannot guarantee completion.</p>
+        <p class="fine">${c.requireAll?'Only plans meeting every deadline qualify.':'The cost ranking allows newly missed deadlines. Shift planner protections apply to its own search.'} The outside space limit filters results after the run. It does not reroute arrivals. The calculation omits financing, taxes, resale and costs outside the inputs. Test actual clearance, timing, demand and operating costs before committing funds.</p>`,true);
+    }
+    function edit(){
+      const {offer:o,cost:c,plan,cart}=state.report;
+      const amount=(key,label,value=c[key])=>number('pc'+key,label,value/100,0,100000000,.01);
+      const q=state.queueSettings;
+      const option=([kind,name])=>opt(kind,name+' · '+(kind==='handling'?cart.load+' / '+cart.unload:plan.seconds[P.tasks[kind]])+' s now',o.kind);
+      dialog('Test an equipment quote',`<p>Replace the example prices and cycle times with your own estimates. Only the selected task changes. Staff, downtime and all arrivals stay the same.</p>
+        <div class="fields"><label>Task<select id="pcKind">${Object.entries(tasks).map(option).join('')}</select></label>
+          ${number('pcTarget','Quoted time (s)',o.target,.1,3600,.001)}</div>
+        <div class="fine" id="pcTaskNote"></div>
+        <h3>Installed and operating costs · USD</h3>
+        <div class="fields">${amount('price','Installed equipment')}${amount('perShift','Extra cost per shift')}
+          ${number('pcDistance','Alternative route (m) · now '+cart.distance,o.distance,3,40,.001)}${amount('routeCost','One-time route change')}</div>
+        ${plan.priority?'':`<h3>Test a change in queue order</h3>
+        <div class="fields"><label>Upstream queues<select id="pcQueue">${opt('off','Arrival order only',state.report.queue?'on':'off')}${opt('on','Compare both orders',state.report.queue?'on':'off')}</select></label>
+          ${number('pcExtra','Added seconds per pickup',q.extra,0,3600,.001)}</div>
+        <div class="fields">${amount('Setup','Queue setup',q.setup)}${amount('Running','Queue cost per shift',q.perShift)}</div>
+        <p class="fine">Apply these costs only to deadline order. Include training, queue access and software where needed.</p>`}
+        <h3>What does a missed cutoff cost?</h3>
+        <div class="fields">${amount('lateCost','Per late delivery')}${amount('unfinishedCost','Per unfinished item')}
+          ${number('pcShifts','Repeated shifts',c.shifts,1,1000000)}${number('pcSpace','Outside waiting spaces',c.space,0,100000)}</div>
+        <p class="fine">Late and unfinished are separate outcomes. Outside space counts units, independent of internal buffers. Setting a limit screens out plans that exceed it.</p>
+        ${btn('pcApply','Compare plans','dark')}`,true);
+      function hint(){
+        const handling=$('pcKind').value==='handling';
+        txt('pcTaskNote',handling?'Seconds for each end of a trip. Both loading and unloading take this time per batch.':'Seconds per item at this task. Keep any separate bench handling allowance outside the quote.');
+        $('pcTarget').min=handling?1:.1;$('pcTarget').max=handling?120:3600;
+      }
+      hint();$('pcKind').onchange=hint;
+      if(!plan.priority){
+        const toggle=()=>{for(const id of ['pcExtra','pcSetup','pcRunning'])$(id).disabled=$('pcQueue').value!=='on';};
+        $('pcQueue').onchange=toggle;toggle();
+      }
+      on('pcApply',()=>attempt(()=>{
+        const cost={...c,shifts:numeric('pcShifts'),space:numeric('pcSpace')};
+        if(cost.shifts>1000000||cost.space>100000)throw Error('Use at most 1,000,000 shifts and 100,000 outside spaces.');
+        function dollars(key){
+          const v=numeric('pc'+key),cents=Math.round(100*v);
+          if(v<0||v>100000000||cents/100!==v)throw Error('Use amounts from $0 to $100,000,000 with at most two decimals.');
+          return cents;
+        }
+        for(const key of ['price','perShift','routeCost','lateCost','unfinishedCost'])cost[key]=dollars(key);
+        const queue=!plan.priority&&$('pcQueue').value==='on'?
+          {extra:numeric('pcExtra'),setup:dollars('Setup'),perShift:dollars('Running')}:undefined;
+        const offer={kind:$('pcKind').value,target:numeric('pcTarget'),distance:numeric('pcDistance')};
+        run(state.data,{...state.options,offer,cost,queue});
+      }));
+    }
+    return {opening,clear,edit,explain,summary:()=>state.report};
+  }
+  root.ShiftPurchaseUI=Object.freeze({create});
+})(globalThis);
+
+;
 (function(root){
   'use strict';
   const C=ShiftCart,R=ShiftCartReplay,K=ShiftCartCheck,F=ShiftCartField;
@@ -16012,23 +16632,34 @@ A02,15,1800,13.5,640,410,260,1</pre>
       side=k;press('ctBase',k==='base');press('ctTrial',k==='trial');
       disable('ctFull',!current().summary.peakStaged);paint();
     }
-    const policyName=k=>source.policy?(k==='base'?'Arrival':'Earliest due'):(k==='base'?'Current':'Trial');
+    const purchase=ShiftPurchaseUI.create(api,display,center);
+    const policyName=k=>source.buy?source.buy[k]:source.policy?(k==='base'?'Arrival':'Earliest due'):(k==='base'?'Current':'Trial');
     function compareView(){
       const {base:a,trial:b,gained,lost}=result,A=a.summary,B=b.summary;
       const people=totalPeople(a.floor.plan),p=a.plan,q=b.plan;
       const delta=B.onTime-A.onTime,policy=!!source.policy;
+      const buy=!!source.buy;
+      show('purchase',buy);
+      for(const id of ['ctModes','ctChoices','ctPresets','ctDemand','ctField'])show(id,!buy);
+      txt('ctTitle',buy?'Before you buy':'Dispatch to bay');
+      txt('ctBuy',buy?'Back to Cart':'Before you buy');
+      txt('ctEdit',buy?'Edit quote & costs':'Edit transfer');
       press('ctOrder',policy);press('ctLayout',!policy);
       txt('ctVariable',policy?'Extra time per pickup':'Trial distance');
       const route=x=>x.distance+' m · '+x.batch+' max';
       txt('ctSource',source.label+' · '+num(A.offered)+' items · '+people+' on floor + 1 cart operator');
       txt('ctBase',policy?'Arrival order':'Current · '+p.distance+' m');txt('ctTrial',policy?'Earliest due':'Trial · '+q.distance+' m');
+      if(buy){
+        txt('ctBase',source.buy.base+' · '+p.distance+' m');
+        txt('ctTrial',source.buy.trial+' · '+q.distance+' m');
+      }
       txt('ctCheck','Both checked');
       html('ctScore',`<div><small>${policyName("base")}</small>${num(A.onTime)}</div><span>→</span><div><small>${policyName("trial")}</small>${num(B.onTime)}</div><b class="${delta<0?'ctBad':''}">${sign(delta)}</b>`);
       txt('ctEffect',num(gained.length)+' newly on time · '+num(lost.length)+' newly missed. '+(B.unfinished?num(B.unfinished)+' still unfinished at cutoff.':num(B.late)+' arrived late. Every item reached the bay.'));
       $('ctEffect').classList.toggle('ctWarn',lost.length>0);
       const metrics=[
         ['One way · items per trip',r=>route(r.plan)],
-        ...(policy?[['Base intake time',r=>r.floor.plan.seconds[0]+' s']]:[]),
+        ...(policy||buy?[['Base intake time',r=>r.floor.plan.seconds[0]+' s']]:[]),
         ['Delivered late',r=>num(r.summary.late)],['Unfinished',r=>num(r.summary.unfinished)],
         ['Peak outside intake',r=>num(r.floor.summary.peakOutside)],
         ['Dispatch time held',r=>span(r.floor.stations[3].blockedMs)],
@@ -16041,7 +16672,7 @@ A02,15,1800,13.5,640,410,260,1</pre>
         compute(source,p,{...q,distance:d},'trial',true,timing))));
       txt('ctBreak',p.pause?'Remove break':'Test 30 min break');
       txt('ctConditions',p.spaces+' staging spaces · '+p.speed+' m/s cap · '+(p.pause?p.pause+' min off after '+time(p.breakAt*60000):'continuous coverage')+
-        (timing?' · '+timing:'')+'. '+(policy?'Earliest due adds '+source.extra+' s at intake for every item. Cart staging stays in arrival order.':
+        (timing?' · '+timing:'')+'. '+(buy?'Delivery is timed at the end of unloading. Deadline order affects upstream queues only. The cart takes staged items in order.':policy?'Earliest due adds '+source.extra+' s at intake for every item. Cart staging stays in arrival order.':
           (source.plan.priority?'Earliest due first. ':'Arrival order. ')+'Distance changes the trial only.'));
       firstMiss=null;
       b.floor.rows.forEach((r,j)=>{if(miss(b,j)&&(firstMiss===null||r.due<b.floor.rows[firstMiss].due))firstMiss=j;});
@@ -16049,7 +16680,7 @@ A02,15,1800,13.5,640,410,260,1</pre>
       const totals=[['On time','onTime'],['Late','late'],['On the cart','riding'],['Staged','staged'],['Upstream','upstream'],['Set aside','special']];
       html('ctTotals',totals.map(([label,key])=>`<div><span>${label}</span><b>${num(A[key])} → ${num(B[key])}</b></div>`).join(''));
       const note=Object.entries(B.reasons).map(([k,v])=>num(v)+' '+why[k].toLowerCase()).join(', ');
-      txt('ctFinding',(policy?'Arrival order → earliest due. All ':'Current → trial. All ')+num(A.offered)+' arrivals are counted. '+
+      txt('ctFinding',(buy?source.buy.base+' → '+source.buy.trial+'. All ':policy?'Arrival order → earliest due. All ':'Current → trial. All ')+num(A.offered)+' arrivals are counted. '+
         (B.special?'Trial loads set aside remain unfinished. '+note+'. ':'')+
         'The trial reached '+num(B.peakStaged)+' staged and '+num(b.floor.summary.peakOutside)+' waiting outside intake. Held time sums delays across all dispatch positions.'+
         (a.floor.grouped?' Conveyor travel uses 5 kg groups. Cart travel uses each actual payload.':''));
@@ -16059,6 +16690,10 @@ A02,15,1800,13.5,640,410,260,1</pre>
       for(const r of [comparison.base,comparison.trial]){
         const c=K.check(r);if(!c.ok)throw Error(c.errors[0]);
       }
+      purchase.clear();
+      display(data,comparison,k,keep,tag);
+    }
+    function display(data,comparison,k='base',keep=false,tag=''){
       pause();lastTrip='';timing=tag;result=comparison;
       source={...data,rows:comparison.base.floor.rows};
       index={base:R.create(result.base),trial:R.create(result.trial)};
@@ -16179,12 +16814,13 @@ A01,0,240,12,620,380,320,0</pre>
       readFile('ctObservations',32768,data=>fit(data,false));
     }
     function save(){
-      dialog('Save transfer results',`<p>Only the summary omits individual references. Keep arrival lists and detailed results private.</p>
-        ${btn('ctSaveSummary','Summary · JSON','dark')}${btn('ctChanges','All deadlines · CSV')}${btn('ctManifest','Arrivals · CSV')}
+      dialog('Save transfer results',`<p>Summaries omit individual references. Keep arrival lists and detailed results private.</p>
+        ${source.buy?btn('pcSave','All plans & costs · JSON','dark'):''}${btn('ctSaveSummary','Summary · JSON','dark')}${btn('ctChanges','All deadlines · CSV')}${btn('ctManifest','Arrivals · CSV')}
         ${btn('ctPlan','Current floor settings · JSON')}${btn('ctTrialPlan','Trial floor settings · JSON')}${btn('ctSettings','Current cart settings · JSON')}${btn('ctOther','Trial cart settings · JSON')}${btn('ctFullReport','Both complete ledgers · JSON')}`);
       const json=(file,obj)=>download('cart-'+file+'.json',JSON.stringify(obj));
+      if(source.buy)on('pcSave',()=>download('purchase-summary.json',JSON.stringify({...purchase.summary(),demand:source.label},null,2)));
       on('ctSaveSummary',()=>json('summary',{version:1,demand:source.label,timing,staff:totalPeople(source.plan)+1,
-        comparison:source.policy?'queue':'routes',current:{plan:result.base.plan,floor:result.base.floor.plan,summary:result.base.summary},
+        comparison:source.buy|| (source.policy?'queue':'routes'),current:{plan:result.base.plan,floor:result.base.floor.plan,summary:result.base.summary},
         trial:{plan:result.trial.plan,floor:result.trial.floor.plan,summary:result.trial.summary},
         gained:result.gained.length,lost:result.lost.length}));
       on('ctChanges',()=>download('cart-changes.csv',C.changes(result)));
@@ -16207,8 +16843,23 @@ A01,0,240,12,620,380,320,0</pre>
     for(const k of views)on('ct'+k,()=>view(k));
     on('ctPlus',()=>scene.zoom(1.2));on('ctMinus',()=>scene.zoom(1/1.2));
     $('ctWorld').addEventListener('keyup',e=>{if(e.key==='Home')view('Overview');});
-    on('ctEdit',edit);on('ctDemand',demand);on('ctField',field);
-    on('ctHelp',help);on('ctExplain',help);on('ctExport',save);
+    function buyDemo(){
+      const data=setup(),cart={...C.defaults,distance:12,breakAt:240,pause:30};
+      purchase.opening({...data,syntheticDemo:true,before:{data,p:cart,q:{distance:5}}},{plan:data.plan,cart,offer:{kind:'handling',target:1.25},queue:{extra:3}});
+    }
+    on('ctBuy',()=>attempt(()=>{
+      if(source.buy){
+        const {data,p,q,side,tag}=source.before;
+        compute(data,p,q,side,false,tag);
+      }else{
+        const {floor,plan:cart}=current();
+        const distance=cart.distance!==result.trial.plan.distance?result.trial.plan.distance:undefined;
+        const before={data:source,p:result.base.plan,q:result.trial.plan,side,tag:timing};
+        purchase.opening({label:source.label,plan:floor.plan,before},{plan:floor.plan,rows:floor.rows,cart,offer:{distance}});
+      }
+    }));
+    on('ctEdit',()=>source.buy?purchase.edit():edit());on('ctDemand',demand);on('ctField',field);
+    on('ctHelp',()=>source.buy?purchase.explain():help());on('ctExplain',help);on('ctExport',save);
     on('ctMiss',()=>trace(firstMiss));
     on('ctTrace',()=>trace(Math.max(0,result.base.items.findIndex(x=>x.ref===(result.lost[0]||result.gained[0])))));
     on('ctOrder',()=>attempt(()=>{
@@ -16227,6 +16878,7 @@ A01,0,240,12,620,380,320,0</pre>
     return {visible(value,input){
       active=value;
       if(!active){pause();return;}
+      if(input?.preset==='buy'){buyDemo();return;}
       if(input?.preset==='queue'){
         const p={distance:5,breakAt:240,pause:30};
         compute({...setup(),policy:true,extra:0},p,p);
@@ -16913,6 +17565,7 @@ A01,0,240,12,620,380,320,0</pre>
   function navigate(){
     const hash=window.location?.hash;
     close();
+    if(hash==='#buy'){workspace(false,false,false,false,true,{preset:'buy'});return;}
     if(hash==='#queue'){workspace(false,false,false,false,true,{preset:'queue'});return;}
     if(hash==='#cart'){workspace(false,false,false,false,true);return;}
     if(hash==='#shift'){workspace(false,false,false,true);return;}

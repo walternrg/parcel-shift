@@ -1,0 +1,90 @@
+/* Equipment quote, space constraints and paired shift selection. */
+.pcTop{display:grid;grid-template-columns:minmax(355px,36%) minmax(0,1fr)}
+.pcHeadline{background:#173543;padding:22px;color:white;display:flex;align-items:flex-start;flex-direction:column;justify-content:center}
+.pcEyebrow{font-size:13px;color:#afe5d6;font-weight:550}
+#pcVerdict{font-size:clamp(26px,2.3vw,37px);letter-spacing:-.045em;line-height:1.08;max-width:22ch;margin:10px 0;overflow-wrap:anywhere}
+#pcFinding,.pcExamples .fine{color:#e0edea}
+#pcWhy{padding:0;color:#b5e9d6;margin-top:3px}
+#pcWhy:hover{background:transparent;text-decoration:underline}
+.pcExamples{margin-top:12px;padding-top:13px;border-top:1px solid #ffffff30;width:100%}
+.pcExamples .line{gap:5px;margin-top:7px;justify-content:flex-start}
+.pcExamples button{flex:1;line-height:1.3;white-space:normal;height:auto;min-height:36px;background:#244956;border:1px solid #507178;color:white;font-size:12px;padding:7px}
+.pcExamples button[aria-pressed=true],.pcExamples button:hover:enabled{background:#eff9f6;color:#143f40;border-color:#9ad5c9}
+.pcTable{padding:19px 21px;min-width:0}
+.pcTable .line span{color:var(--green);font-size:12px;font-weight:600}
+.pcTable .sub{margin-top:4px}
+.pcTable table{margin:9px 0}
+.pcTable th,.pcTable td{padding:8px 6px;vertical-align:middle;line-height:1.23}
+.pcTable tbody th{color:var(--ink);font-size:13px}
+.pcTable small{display:block;font-size:11px;font-weight:550;padding-top:2px}
+.pcTable .pcBest{background:#e7f5ef;color:#036454}
+.pcBest th:first-child,.pcBest small{color:#036454}
+.pcBar{height:4px;background:#dce7e3;border-radius:3px;overflow:hidden;margin-top:4px}
+.pcBar i{display:block;height:100%;background:#819995}
+.pcBest i{background:var(--green)}
+.pcReason{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;padding:15px 19px;gap:24px}
+.pcReason>div+div{border-left:1px solid var(--line);padding-left:24px}
+.pcReason p{margin-top:4px}
+.pcReason b{color:var(--ink)}
+.pcReplay{margin:20px 0 12px;flex-wrap:wrap}
+.pcReplay p{font-size:12px;margin-top:4px}
+.pcPairs{gap:6px;flex-wrap:wrap}
+#cartCell .actions{flex-wrap:wrap}
+#cartCell .actions button{padding-inline:10px}
+@media(max-width:1080px){
+ .pcTop{grid-template-columns:minmax(330px,38%) minmax(0,1fr)}
+ .pcTable,.pcHeadline{padding:16px}
+ .pcTable th,.pcTable td{padding:8px 3px}
+ .pcTable td,.pcTable tbody th{font-size:12px}
+ #cartCell .actions button{font-size:12px;padding-inline:7px}
+}
+@media(max-width:900px){
+ .pcTop{grid-template-columns:1fr}
+ #pcVerdict{max-width:none}
+ .pcExamples{margin-top:6px;padding-top:10px}
+ .pcHeadline{padding:16px 18px}
+ .pcPairs{width:100%}
+ .pcPairs button{flex:auto;font-size:12px;padding-inline:6px}
+ .pcReason{grid-template-columns:1fr;gap:10px;padding:14px}
+ .pcReason>div+div{border-left:none;padding:10px 0 0;border-top:1px solid var(--line)}
+}
+@media(max-width:600px){
+ .pcTable,.pcHeadline{padding:14px}
+ .pcTable .line span{font-size:11px}
+ .pcTable table{table-layout:fixed}
+ .pcTable th,.pcTable td{font-size:11px}
+ .pcTable th:last-child{width:20%}
+ .pcTable small{font-size:10px}
+ .pcTable tbody th,.pcTable td{font-size:12px}
+ .pcExamples button{padding:6px 5px;font-size:11px}
+ .pcWide{display:none}
+ #cartCell .actions button{padding-inline:4px}
+ .pcTop h2{font-size:17px}
+}
+@media(max-width:455px){
+ #cartCell .actions button{flex:1 1 46%}
+ .pcTable{padding:12px 8px}
+ .pcTable th,.pcTable td,.pcTable tbody th{font-size:11px;padding-inline:2px}
+ .pcTable th:last-child{width:23%}
+ .pcPairs button{flex:1 1 42%}
+ .pcExamples button{font-size:11px}
+}
+.pcHeadline p{font-size:13px;line-height:1.48;color:#e0edea;overflow-wrap:anywhere}
+#pcTrade,#pcChange,.pcHeadline .pcWarn{margin-top:9px}
+.pcHeadline #pcChange{color:#b4ebcf;font-weight:600}
+.pcHeadline .pcWarn{color:#ffcf9d;font-weight:650}
+.pcHeadline #pcAssumption{font-size:12px;margin-top:7px}
+.pcTable th,.pcTable td{overflow-wrap:anywhere}
+.pcTable th:first-child{width:29%}
+.pcTable .line{flex-wrap:wrap}
+.pcScroll{overflow-x:auto}
+.pcScroll table{min-width:520px}
+#pcSelected{overflow-wrap:anywhere}
+.pcPairs{justify-content:flex-start}
+.pcReplay>div{min-width:0}
+@media(max-width:600px){.pcTable th:first-child{width:28%}.pcTable th:nth-child(4){width:14%}}
+@media(max-width:430px){.pcHeadline{padding:15px}.pcTable .line span{font-size:10px}.pcHeadline p{font-size:12px}}
+.pcLimits{margin:10px 0}
+.pcLimits button{font-size:12px;height:30px}
+#pcRequire{border-radius:9px}
+@media(max-width:500px){.pcLimits{justify-content:flex-start}.pcLimits button{padding-inline:8px;font-size:11px}}
