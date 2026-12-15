@@ -86,7 +86,11 @@
     const p=s.trial.purchase;
     const {cart,plan}=P.scenario({...p,offer:{...p.offer,target:c.target}},d.id);
     plan.outage={...plan.outage,start:c.start,duration:c.duration};
-    const r=C.run(plan,rows,{...cart,breakAt:start},scope);
+    return checked(plan,rows,{...cart,breakAt:start},scope,observe);
+  }
+  function checked(plan,rows,cart,scope,observe){
+    const start=cart.breakAt;
+    const r=C.run(plan,rows,cart,scope);
     if(!K.check(r).ok||r.summary.offered!==rows.length||!r.rest||r.rest.end-r.rest.start!==cart.pause*60000||
        r.rest.start<start*60000||rows.some((row,j)=>r.items[j].ref!==row.ref||!sameDemand(row,r.floor.rows[j])||r.floor.rows[j].ref!==row.ref))
       throw Error('Search stopped because a checked ledger failed to reconcile.');
@@ -221,11 +225,16 @@
     }
     return {duration,target,checks,cases,passed:cases.every(z=>!z.first)};
   }
-  function* study(settings,days,other){
-    const s=normalize(settings),list=choices(s),conditions=scenarios(s),seen=new Set(),manifests=[];
-    const first=sample(days,s.trial.purchase.plan,seen,manifests);
-    const second=other===undefined?null:sample(other,s.trial.purchase.plan,seen,manifests);
+  function batches(plan,days,other){
+    const seen=new Set(),manifests=[];
+    const first=sample(days,plan,seen,manifests);
+    const second=other===undefined?null:sample(other,plan,seen,manifests);
     if(second&&!!first.seeds!==!!second.seeds)throw Error('Keep local and synthetic samples separate.');
+    return [first,second];
+  }
+  function* study(settings,days,other){
+    const s=normalize(settings),list=choices(s),conditions=scenarios(s);
+    const [first,second]=batches(s.trial.purchase.plan,days,other);
     const selection=yield* search(s,list,conditions,first,false);
     const best=selection.qualified[0]??null;
     const repeat=best!==null&&second?yield* search(s,[list[best]],conditions,second,true):null;
@@ -242,5 +251,5 @@
   const seeds=(start,n)=>Array.from({length:n},(_,i)=>({seed:start+i}));
   const samples=()=>[seeds(996001,6),seeds(999101,24)];
   const demo=()=>run(example(),...samples());
-  return Object.freeze({example,normalize,bell,study,run,samples,demo});
+  return Object.freeze({example,normalize,bell,study,run,samples,demo,checked,batches});
 });

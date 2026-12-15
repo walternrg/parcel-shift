@@ -322,6 +322,7 @@ A01,0,240,12,620,380,320,0</pre>
     return {visible(value,input){
       active=value;
       if(!active){pause();return;}
+      if(input?.preset==='continuity'){buyDemo(true);purchase.continuity(true);return;}
       if(input?.preset==='search'){buyDemo(true);purchase.search(true);return;}
       if(input?.preset==='risk'){buyDemo(true);purchase.risk(true);return;}
       if(input?.preset==='backtest'){buyDemo();purchase.backtest(true);return;}

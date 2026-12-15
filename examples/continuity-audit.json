@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "studyHash": "8532387e8572f70a893337af1f0c7c53538b26f3c35c3b641300556917852dc8",
+  "index": 32,
+  "firstSeed": 810023001,
+  "shifts": 1000,
+  "arrivals": 2000000,
+  "checks": 2000,
+  "failed": 1,
+  "cases": [
+    {
+      "start": 184,
+      "duration": 35,
+      "lag": 0,
+      "failed": 1,
+      "serviceMisses": 0,
+      "overflow": 1,
+      "breakMisses": 0,
+      "maxOpen": 0,
+      "worst": {
+        "seed": 810023700,
+        "peak": 173,
+        "onTime": 1983
+      },
+      "lowest": {
+        "seed": 810023589,
+        "peak": 146,
+        "onTime": 1964
+      },
+      "p50": 145,
+      "p95": 156,
+      "p99": 161
+    },
+    {
+      "start": 191,
+      "duration": 35,
+      "lag": 0,
+      "failed": 0,
+      "serviceMisses": 0,
+      "overflow": 0,
+      "breakMisses": 0,
+      "maxOpen": 0,
+      "worst": {
+        "seed": 810023661,
+        "peak": 152,
+        "onTime": 1978
+      },
+      "lowest": {
+        "seed": 810023589,
+        "peak": 114,
+        "onTime": 1964
+      },
+      "p50": 115,
+      "p95": 126,
+      "p99": 133
+    }
+  ]
+}

@@ -18,7 +18,7 @@
     let generation=0,report;
     dialog('Find a workable plan',`<div id="psRoot"><div class="line qrNav">
       <div class="line seg"><button id="psDemo">Example</button><button id="psSetup">Set up search</button></div>
-      <button id="psSave" class="link" hidden>Save report</button></div><div id="psBody"></div></div>`,true);
+      <div class="line"><button id="psSave" class="link" hidden>Save report</button><button id="psContinuity" class="dark">Test stop recovery ↗</button></div></div><div id="psBody"></div></div>`,true);
     const anchor=$('psRoot'),live=t=>generation===t&&$('modal').open&&$('psRoot')===anchor;
     function reset(example){
       generation++;report=null;txt('error','');$('psSave').hidden=true;$('modal').scrollTop=0;
@@ -226,6 +226,11 @@ D1,A01,0,600,8,620,400,320,0</pre>
       if(mode==='example')on('psAgain',()=>compute('example',D.example()));
       report=r;$('psSave').hidden=false;
     }
+    on('psContinuity',()=>{
+      const example=report===ShiftSearchExample;
+      generation++;
+      ShiftContinuityUI.open(api,options,money,example,evidence);
+    });
     on('psDemo',sample);on('psSetup',setup);
     on('psSave',()=>{if(report)download('plan-search.json',JSON.stringify(report,null,2));});
     if(demo)sample();else setup();
