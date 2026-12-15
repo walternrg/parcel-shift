@@ -268,7 +268,7 @@ D1,A01,0,600,8,620,400,320,0</pre>
         }).join('')}</tbody></table></div><p id="cnCaseInfo" aria-live="polite">Select a result to see the shift.</p></details>`;
       html('cnView',`<div class="cnHead ${!d||b?.first?'cnFail':''}">
         <span>${info}</span><h3>${title}</h3><div>${action}</div></div>
-        ${numbers}${warning}${replica}<section id="cnTrace" hidden></section>
+        ${numbers}${warning}${replica}<div class="apLaunch"><b>Can an earlier inbound appointment prevent overflow?</b><button id="cnFix">Test a fix ↗</button></div><section id="cnTrace" hidden></section>
         <div class="cnGrid ${b?'':'cnSolo'}">${chart}${plan}</div>${parts}
         ${extra}${screen}
         <details><summary>Assumptions and reproducibility</summary>
@@ -277,6 +277,7 @@ D1,A01,0,600,8,620,400,320,0</pre>
         <p>${s.routes.map(o=>o.distance+' m at '+money(o.setup)).join(' · ')}. Each waiting place moved costs ${money(s.moveCost)}. No new staff or machines. A place holds one parcel. Verify aisle clearance, route length, staging, signal availability and the feasibility of moving places on the floor. ${evidenceText}</p>
         <p>Absolute counts refer to the tested arrivals. Reusing a check sample for tuning makes it exploratory. Use new days for a revised plan. Synthetic prices and outcomes cannot establish site performance.</p>
         ${mode==='example'?'<button id="cnRerun">Recompute the full example</button>':''}</details>`);
+      on('cnFix',()=>{const config=audit?null:{base:s,index:d?.index??0};stop();ShiftAppointmentUI.open(api,money,config);});
       for(const z of a.list)on('cnCase'+z.index,()=>{
         const x=z.first||z.high;
         txt('cnCaseInfo',z.distance+' m · '+z.exceptions+' from exceptions · '+z.staging+' from staging · '+

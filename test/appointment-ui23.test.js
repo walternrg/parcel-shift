@@ -1,0 +1,96 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {page}=require('./browser9.js'),I=require('../kit/replay-input.js'),A=require('../kit/appointment.js');
+const demo=require('../examples/appointment.json'),proof=require('../examples/appointment-proof.json');
+const extra=require('../examples/appointment-extended.json');
+test('Recovery links to the two overflow cases and a late supplier can invalidate the plan',async()=>{
+  const h=page(false,{location:{hash:'#continuity'}}),{el,click}=h;
+  click('cnFix');
+  assert.match(el('apView').textContent,/25 minutes earlier/);
+  assert.match(el('apView').textContent,/23,664/);
+  assert.match(el('apView').textContent,/158 of 1,000/);
+  assert.match(el('apChart').innerHTML,/peak 186 before and 72 after/);
+  click('apCase1');
+  assert.match(el('apChart').innerHTML,/peak 173 before and 71 after/);
+  assert.match(el('apChart').textContent,/47.74 s/);
+  click('apCase2');
+  el('apDelay').value=10;el('apDelay').oninput();
+  assert.match(el('apOutcome').textContent,/Failed · Outside capacity/);
+  assert.match(el('apChart').innerHTML,/peak 226 before and 180 after/);
+  click('apSave');assert.deepEqual(JSON.parse(await h.downloads.at(-1).text()),{...demo,proof});
+  click('apRepair');
+  assert.match(el('apView').textContent,/35 minutes earlier/);
+  assert.equal(el('apDelay').value,'10');
+  assert.match(el('apChart').innerHTML,/peak 226 before and 126 after/);
+  click('apSave');
+  const {comparisons,...r}=JSON.parse(await h.downloads.at(-1).text());
+  assert.deepEqual(r,extra);
+  assert.equal(comparisons[2].after.peak,126);
+  assert.equal(h.find('apRepair'),null);
+  const pending=click('apRerun');click('apCancel');await pending;
+  assert.ok(el('apSave').hidden&&h.find('apFirstFile'));
+});
+test('Local appointment checks require confirmation and keep examples and identifiers out of the report',async()=>{
+  const h=page(false,{location:{hash:'#appointment'}}),{el,click}=h;
+  click('apEdit');
+  assert.ok(el('apSave').hidden);
+  click('apFiles');assert.match(el('apError').textContent,/Confirm supplier/);
+  el('apConfirm').checked=true;
+  el('apFirst').value=el('apLast').value=200;
+  const file=(id,t)=>new Blob([I.manifestHeader+'\nPrivate-'+id+',Private-X,'+t+',600,8,620,400,320,0\n']);
+  el('apFirstFile').files=[file('A',0)];el('apSecondFile').files=[file('B',1)];
+  await click('apFiles');
+  assert.equal(el('error').textContent,'');
+  assert.match(el('apView').textContent,/Keep the current arrival times/);
+  assert.equal(h.find('apDelay'),null);
+  click('apCase1');click('apSave');
+  const body=await h.downloads.at(-1).text();
+  assert.doesNotMatch(body,/Private-|"rows"|"ref"|810023700|"proof"/);
+  const r=JSON.parse(body);
+  assert.equal(r.status,'passed');assert.equal(r.lead,0);
+  assert.equal(r.check.tested,7);
+});
+test('Published reports reproduce the frozen grids, baseline failures, and strictly separated checks',()=>{
+  const old=new Set();
+  for(const [r,s,groups] of [[demo,A.example(),A.samples()],[extra,A.extendedExample(),A.extendedSamples()]]){
+    assert.deepEqual(r.settings,A.normalize(s));
+    assert.equal(r.status,'passed');assert.equal(r.check.tested,23664);
+    assert.equal(r.check.failedShifts.length,0);
+    assert.deepEqual(r.selection.seeds,groups[0].map(x=>x.seed));
+    assert.deepEqual(r.check.seeds,groups[1].map(x=>x.seed));
+    r.selection.seeds.forEach(x=>old.add(x));
+    for(const seed of r.check.seeds){assert(!old.has(seed));old.add(seed);}
+    assert.equal(r.check.maxOpen,0);
+    assert.equal(r.check.byStart.reduce((n,x)=>n+x.failed,0),0);
+    assert.equal(r.check.byStart.length,83);
+  }
+  assert.equal(proof.lead,demo.lead);
+  assert.deepEqual(proof.early.cases.map(x=>x.failed),[18,0,0]);
+  assert.deepEqual(proof.repeat.cases.map(x=>x.failed),[1,0,0,0,0,0]);
+  assert.equal(proof.fresh.failedShifts+proof.interior.failedShifts,0);
+  assert.equal(proof.alternative.validation.cases[0].failed,158);
+  assert.equal(proof.beyond.cases[0].worst.peak,180);
+});
+
+test('A rejected local appointment stays rejected, with no synthetic fallback',async()=>{
+  const h=page(false,{location:{hash:'#appointment'}}),{el,click}=h;
+  click('apExtra');click('apEdit');
+  assert.equal(el('apMax').value,'35');
+  el('apMax').value=el('apSlip').value=0;
+  el('apFirst').value=el('apLast').value=200;
+  const file=(id,due)=>new Blob([I.manifestHeader+'\nPrivate-'+id+',Private-X,0,'+due+',8,620,400,320,0\n']);
+  el('apFirstFile').files=[file('A',600)];el('apSecondFile').files=[file('B',0)];
+  await click('apFiles');
+  assert.match(el('apView').textContent,/Reject this appointment · 1 shift failed/);
+  assert.match(el('apView').textContent,/Deadlines/);
+  click('apEdit');
+  el('apFirstFile').files=[file('C',0)];
+  await click('apFiles');
+  assert.match(el('apView').textContent,/No tested appointment/);
+  assert.equal(h.find('apCompare'),null);
+  click('apSave');
+  const r=JSON.parse(await h.downloads.at(-1).text());
+  assert.equal(r.status,'no-fit');
+  assert.equal(r.comparison,null);
+  assert.equal(r.proof,undefined);
+});

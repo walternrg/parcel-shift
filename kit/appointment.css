@@ -1,0 +1,66 @@
+/* One comparison, with identical axes and the same limit for both waves. */
+dialog.roomy:has(#apRoot){width:min(1000px,96vw);padding:18px 24px}
+#apRoot{font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
+#apRoot .cnHead h3{color:white;font-size:clamp(19px,2.4vw,26px);letter-spacing:-.65px;line-height:1.18;margin:4px 0 6px}
+#apRoot .cnHead{background:#123849}
+#apRoot .cnFail{background:#673821}
+#apRoot h3{font-size:16px;margin:13px 0 5px}
+#apRoot p{font-size:13px;margin:7px 0}
+#apRoot .fine{color:#506570;font-size:12px;line-height:1.44;margin-top:6px}
+#apRoot details{padding-top:7px;margin-top:9px}
+#apRoot .fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+#apRoot label{min-width:0}
+#apRoot pre{overflow:auto;font-size:11px;padding:8px;background:#f2f7f6}
+#apRoot input[type=file]{width:100%}
+#apRoot input[type=checkbox]{width:16px;height:16px;flex:none}
+#apRoot select{max-width:100%}
+#apRoot .apConsent{display:flex;flex-direction:row;align-items:center;gap:9px;background:#fff5e9;color:#693207;padding:10px;border-radius:8px}
+#apError{color:#8b3514;font-weight:600}
+.apLaunch,.apBar,.apDelay{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.apLaunch{background:#e9f5f1;padding:8px 14px;margin-bottom:12px;border-radius:9px;color:#144d49}
+.apLaunch button{color:#114c48;border-color:#97c9ba}
+#apCompare{padding:12px 15px;border-radius:12px;border:1px solid #c5d8d9;margin:9px 0}
+.apBar b{font-size:16px;letter-spacing:-.4px}
+.apBar .seg button{height:29px;font-size:12px}
+.apGrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,1fr);gap:18px;align-items:center;margin:9px 0}
+.apPlot svg{width:100%;height:108px;background:linear-gradient(#f6f9fa,#fff);display:block;margin-top:6px}
+.apPlot path:not(:first-child){fill:none;vector-effect:non-scaling-stroke;stroke-width:2;stroke-linejoin:round}
+.apPlot .apLimit{stroke:#64737e;stroke-dasharray:4 4;stroke-width:1.3!important}
+.apBefore{stroke:#c35422}
+.apAfter{stroke:#007d73}
+.apKey{display:flex;align-items:center;gap:8px 16px;font-size:11px;font-weight:550}
+.apKey span:before{content:"";display:inline-block;margin-right:5px;vertical-align:middle;width:14px;border-top:3px solid #c35422}
+.apKey span:nth-child(2):before{border-color:#007d73}
+.apKey span:last-child:before{border-top:1.5px dashed #64737e}
+.apGrid table{margin:0;width:100%;font-size:12px}
+.apGrid th,.apGrid td{font-size:12px;text-align:right;padding:6px 2px;white-space:nowrap}
+.apGrid td:first-child,.apGrid th:first-child{text-align:left}
+.apGrid td:nth-child(3){color:#00665f;font-weight:640}
+.apGrid tr:last-child td{border-bottom:0}
+.apDelay{margin:5px 0 9px;font-size:12px}
+.apDelay output{font-weight:620;min-width:135px;text-align:right}
+#apDelay{min-width:90px;flex:1;height:18px;cursor:pointer;padding:0;accent-color:#09766d}
+.apTests section,.apNote,.apOk{background:#edf6f3;color:#124e47;border-radius:8px;padding:9px 13px;font-size:12px}
+.apTests .apNote,.apNote{background:#fff3e3;color:#713309}
+#apRoot .apTests p{font-size:12px;margin:4px 0 0}
+@media(max-width:750px){
+ dialog.roomy:has(#apRoot){padding:14px}
+ .apGrid,.apTests .cnPair{grid-template-columns:1fr;gap:5px}
+ #apCompare{padding:10px}
+ #apRoot .fields{grid-template-columns:1fr 1fr}
+ .apBar .seg{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:auto}
+ .apBar .seg button{padding:3px;white-space:normal;height:auto;min-height:37px;font-size:11px}
+ .apDelay label{width:100%}
+ .apPlot svg{height:88px}
+ #apRoot .cnMetrics strong{font-size:19px}
+}
+
+#apRepair{margin:3px 0 3px 8px;height:27px;font-size:12px}
+@media(max-width:510px){
+ #apRoot .cnNav .seg{width:100%;display:flex}
+ #apRoot .cnNav .seg button{flex:1;padding-inline:2px;font-size:11px}
+ #apRoot .cnNav .seg button:last-child{flex:1.15}
+ #apRoot .apKey{gap:6px}
+ #apRoot .apKey span:before{width:10px}
+ #apRoot .apGrid td,#apRoot .apGrid th{font-size:11px}
+}

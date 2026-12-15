@@ -262,6 +262,7 @@
     function space(demo=false){
       return ShiftSpaceUI.open(api,{...state.options,decision:state.report.decision},names,money,demo);
     }
+    function appointment(){return ShiftAppointmentUI.open(api,money);}
     function continuity(demo=false){
       return ShiftContinuityUI.open(api,state.options,money,demo,state.evidence?.status);
     }
@@ -284,7 +285,7 @@
         txt('pcVerdict',failed?'Model missed recorded events':missing?'Baseline needs more evidence':current.headline);
       });
     }
-    return {opening,clear,edit,explain,space,backtest,risk,search,continuity,summary:()=>state.evidence?
+    return {opening,clear,edit,explain,space,backtest,risk,search,continuity,appointment,summary:()=>state.evidence?
       {...state.report,baselineCheck:state.evidence}:state.report};
   }
   root.ShiftPurchaseUI=Object.freeze({create});

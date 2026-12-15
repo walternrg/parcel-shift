@@ -4,6 +4,7 @@ const {preset,presets,normalize,station}=require('./kit/config.js');
 const {check}=require('./kit/check.js');
 module.exports=Object.freeze({
   Model,reproduce,check,preset,presets,normalize,station,
+  appointment:require('./kit/appointment.js'),
   continuity:require('./kit/continuity.js'),
   planSearch:require('./kit/plan-search.js'),
   target:require('./kit/target.js'),
