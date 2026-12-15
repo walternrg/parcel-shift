@@ -65,6 +65,18 @@
     if(!benefit)return null;
     return Number((BigInt(premium)+BigInt(benefit)-1n)/BigInt(benefit));
   }
+  function fixedCharges({buy,move,due},c,queue){
+    const upfront=cents(BigInt(buy?c.price:0)+BigInt(move?c.routeCost:0)+BigInt(due?queue.setup:0));
+    const recurring=cents(BigInt(buy?c.perShift:0)+BigInt(due?queue.perShift:0));
+    return {upfront,recurring};
+  }
+  // A fixed pair study need not price any other layout.
+  function charges(id,cost,queue){
+    const q=queue===undefined?undefined:normalizeQueue(queue);
+    const option=(q?queueChoices:choices).find(o=>o.id===id);
+    if(!option)throw RangeError('Unknown purchase option.');
+    return fixedCharges(option,normalize(cost),q);
+  }
   function rank(metrics,cost,options,queue){
     const c=normalize(cost),plans={};
     if(!record(metrics)||Reflect.ownKeys(metrics).length!==options.length||!options.every(({id})=>Object.hasOwn(metrics,id)))
@@ -78,8 +90,8 @@
       if(!count(units)||m.peakOutside>units||offered!==undefined&&offered!==units)
         throw RangeError('Check outside queues and equal arrival totals across all plans.');
       offered=units;
-      const upfront=cents(BigInt(buy?c.price:0)+BigInt(move?c.routeCost:0)+BigInt(due?queue.setup:0));
-      const recurring=cents(BigInt(buy?c.perShift:0)+BigInt(due?queue.perShift:0)+BigInt(m.late)*BigInt(c.lateCost)+
+      const fixed=fixedCharges({buy,move,due},c,queue),upfront=fixed.upfront;
+      const recurring=cents(BigInt(fixed.recurring)+BigInt(m.late)*BigInt(c.lateCost)+
         BigInt(m.unfinished)*BigInt(c.unfinishedCost));
       const total=cents(BigInt(upfront)+BigInt(recurring)*BigInt(c.shifts));
       plans[id]={upfront,recurring,total,savings:id==='keep'?0:plans.keep.total-total,fits:m.peakOutside<=c.space&&(!c.requireAll||m.onTime===units)};
@@ -106,5 +118,5 @@
   function evaluateQueue(metrics,cost,queue){
     return rank(metrics,cost,queueChoices,normalizeQueue(queue));
   }
-  return Object.freeze({defaults,normalize,normalizeQueue,evaluate,evaluateQueue});
+  return Object.freeze({defaults,normalize,normalizeQueue,charges,evaluate,evaluateQueue});
 });

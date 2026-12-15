@@ -1,0 +1,66 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {page,upload}=require('./browser9.js');
+const I=require('../kit/shift-input.js');
+
+test('Fixed plans compare local manifests, hide stale reports and discard cancelled work',{timeout:180000},async()=>{
+  const h=page(false,{location:{hash:'#cart'}}),{el,click}=h;
+  const text=id=>el(id).textContent;
+  const csv=n=>new Blob([I.header+'\n'+Array.from({length:n},(_,i)=>'Private-'+i+',0,600,8,620,400,320,0\n').join('')]);
+  click('ctDemand');await upload(h,'ctCsv',csv(2));
+  assert.ok(!el('modal').open,text('error'));
+  click('ctBuy');
+  await click('pcMoreDays');
+  assert.match(text('sqBody'),/Both plans fit/);
+  assert.ok(!h.find('sqDay1'));
+  const input=el('sqFiles');
+  input.files=[csv(1),csv(4)];
+  await input.onchange();
+  assert.match(text('sqBody'),/2\/2/);
+  click('sqDay0');
+  assert.match(text('sqCharts'),/Shift 1 .*1 item/);
+  click('sqDay1');
+  assert.match(text('sqCharts'),/Shift 2 .*4 items/);
+  click('sqEdit');el('sqSpace').value=1.1;await click('sqApply');
+  assert.match(text('error'),/whole spaces/);
+  el('sqSpace').value=0;el('sqA').value='route';el('sqB').value='both';await click('sqApply');
+  assert.ok(h.find('sqReset'));
+  click('sqSave');
+  const raw=await h.downloads.at(-1).text(),r=JSON.parse(raw);
+  assert.doesNotMatch(raw,/Private-|"ref"|"rows"/);
+  assert.deepEqual([r.source,r.inputMode,r.alternative,r.purchase,r.config.cost.space,r.checks,r.offered],
+    ['manifest','files','route','both',0,4,5]);
+  input.files=[csv(4),new Blob(['Private-Invalid'])];
+  await input.onchange();
+  assert.match(text('error'),/Shift 2/);
+  assert.doesNotMatch(text('error'),/Private-/);
+  assert.ok(!h.find('sqSave'));
+  const slow=click('sqSample');
+  await click('sqCurrent');await slow;
+  assert.match(text('sqBody'),/Open shift/);
+  assert.ok(!h.find('sqDay1'));
+  click('close');
+  click('ctEdit');assert.equal(el('pcSpace').value,'150');
+});
+
+test('The space example opens the fixed-pair test and closing it cancels remaining shifts',{timeout:180000},async()=>{
+  const h=page(false,{location:{hash:'#space'}});
+  assert.equal(h.el('sqSample').getAttribute('aria-pressed'),'true');
+  assert.match(h.el('sqBody').textContent,/Route \+ deadline order/);
+  h.click('close');
+  await new Promise(resolve=>setTimeout(resolve,15));
+  assert.ok(!h.el('modal').open&&!h.find('sqSave'));
+  const pending=h.click('pcMoreDays');
+  await h.click('sqCurrent');
+  await pending;
+  assert.match(h.el('sqBody').textContent,/\$28,750 more/);
+  h.click('sqEdit');
+  h.el('sqExtra').value=3.25;
+  await h.click('sqApply');
+  assert.match(h.el('sqBody').textContent,/12 more spaces/);
+  assert.match(h.el('sqBody').textContent,/paused/);
+  await h.click('sqFit');
+  assert.match(h.el('sqBody').textContent,/\$28,750 more/);
+  h.click('close');
+  assert.equal(h.el('pcDue2').getAttribute('aria-pressed'),'true');
+});

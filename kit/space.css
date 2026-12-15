@@ -1,0 +1,48 @@
+#pcMoreDays{margin-top:12px;width:100%;height:38px;color:#0d504a;background:#edf8f4;border-color:#c4dfd6;white-space:normal}
+#pcMoreDays:hover{background:#d8efe7}
+.sqActions{flex-wrap:wrap;justify-content:flex-start}
+.sqActions button{flex:1}
+#sqSetup,.sqProgress{background:#eef4f3;border-radius:12px;padding:14px;margin-top:12px}
+.sqProgress progress{width:100%;accent-color:var(--green)}
+.sqVerdict{background:#133c41;color:#fff;padding:17px 20px;border-radius:12px;margin:14px 0}
+.sqMeta{color:#c6e8de;font-size:12px}
+#sqVerdict{font-size:clamp(20px,3.4vw,27px);margin:6px 0;letter-spacing:-.65px;line-height:1.15}
+.sqVerdict p{color:white;margin:3px 0 0;line-height:1.35}
+.sqVerdict button{margin:10px 6px 0 0;height:31px;color:var(--ink)}
+.sqOverflow .sqMeta{color:#ffcb9e}
+.sqOverflow button:first-of-type{background:#ffd6ad;border-color:#ffd6ad}
+.sqOverflow button:first-of-type:hover{background:#ffdfbe}
+.sqComparison{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#sqBody table{margin:6px 0}
+#sqBody td,#sqBody th{padding:7px 5px}
+#sqBody th:first-child{text-align:left}
+#sqBody td{font-weight:550}
+.sqInspect{margin-top:14px;padding-top:7px;border-top:1px solid var(--line)}
+#sqShifts{display:grid;gap:3px;grid-template-columns:repeat(auto-fit,minmax(27px,1fr));margin:4px 0 7px}
+#sqShifts button{height:30px;border:1px solid #bcdad4;background:#eff8f5;color:#095c51;padding:0 2px;font-size:12px;border-radius:6px}
+#sqShifts .sqOver{color:#913708;border-color:#dc8756;background:#ffebdb}
+#sqShifts button[aria-pressed=true]{color:#fff;background:#006458;border-color:#006458}
+#sqShifts .sqOver[aria-pressed=true]{background:#b24919;border-color:#b24919}
+#sqShifts button:hover{box-shadow:inset 0 0 0 1px currentColor}
+.sqPlot{padding:11px 0 8px}
+.sqPlot .line{font-size:13px;line-height:1.25}
+.sqPlot .fine{font-size:11px;align-items:flex-start;text-align:center}
+.sqPlot svg{display:block;background:#f3f6f4;border-bottom:1px solid #b9c9c8;width:100%;height:72px;margin:5px 0 4px}
+#sqCharts>.fine:last-child{margin-top:5px}
+@media(max-width:830px){#sqShifts{grid-template-columns:repeat(12,minmax(0,1fr))}}
+@media(max-width:630px){
+ .sqActions{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ .sqActions button{font-size:12px;padding:0 5px}
+ .sqVerdict{padding:14px;margin:12px 0}
+ .sqMeta,.sqComparison{font-size:12px}
+ .sqVerdict p{font-size:13px}
+ #sqBody td,#sqBody th{padding:6px 2px;font-size:11px}
+ #sqBody th{font-weight:600}
+ #sqShifts{gap:3px;grid-template-columns:repeat(8,minmax(0,1fr))}
+ #sqShifts button{height:32px}
+ .sqInspect strong{font-size:13px}
+ .sqPlot .line{font-size:12px;flex-wrap:wrap;gap:4px}
+ .sqPlot .fine{font-size:10px;flex-wrap:nowrap}
+ .sqPlot svg{height:63px}
+ #sqSetup .fields{grid-template-columns:1fr}
+}

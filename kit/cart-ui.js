@@ -322,6 +322,7 @@ A01,0,240,12,620,380,320,0</pre>
     return {visible(value,input){
       active=value;
       if(!active){pause();return;}
+      if(input?.preset==='space'){buyDemo();purchase.space(true);return;}
       if(input?.preset==='buy'){buyDemo();return;}
       if(input?.preset==='queue'){
         const p={distance:5,breakAt:240,pause:30};

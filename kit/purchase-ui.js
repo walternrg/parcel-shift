@@ -154,6 +154,7 @@
           <table aria-label="Costs and shift outcomes"><thead><tr><th scope="col">Plan</th><th>On time</th><th class="pcWide">Late</th><th>Open</th><th>Outside<br>limit ${num(c.space)}</th><th>Cost over<br>${num(c.shifts)} shifts</th></tr></thead>
           <tbody id="pcRows">${ids.map(row).join('')}</tbody></table>
           <p class="fine">Open items are unfinished at cutoff. The outside limit always applies. Costs assume ${money(c.routeCost)} for the route, ${money(c.perShift)} per equipment shift, ${money(c.lateCost)} per late item and ${money(c.unfinishedCost)} per unfinished item.</p>
+          <button id="pcMoreDays">Check peak space across shifts ↗</button>
         </div></div>
         <div class="card pcReason"><div><h3>Can one cart finish?</h3><p id="pcBound">${bound}</p></div>
           <div><h3>Waiting for staging space</h3><p id="pcBlock">Dispatch positions spend <b>${minutes(m.keep.blockedMs)} min</b> blocked now, <b>${minutes(m.equipment.blockedMs)} min</b> with equipment alone and <b>${minutes(m.route.blockedMs)} min</b> with the route alone. Time is summed across ${p.staff[3]} positions.</p></div>
@@ -183,6 +184,7 @@
         run(state.data,{...state.options,queue:extra===null?undefined:{...state.queueSettings,extra}});
         $('pcDue'+i)?.focus();
       })));
+      on('pcMoreDays',()=>space());
       on('pcWhy',explain);
       for(const [key,a,b] of pairs)on('pcPair'+key,()=>attempt(()=>select(a,b)));
       on('pcTrace',()=>$('ctTrace').click());
@@ -252,7 +254,10 @@
         run(state.data,{...state.options,offer,cost,queue});
       }));
     }
-    return {opening,clear,edit,explain,summary:()=>state.report};
+    function space(demo=false){
+      return ShiftSpaceUI.open(api,{...state.options,decision:state.report.decision},names,money,demo);
+    }
+    return {opening,clear,edit,explain,space,summary:()=>state.report};
   }
   root.ShiftPurchaseUI=Object.freeze({create});
 })(globalThis);

@@ -87,5 +87,5 @@
     return lines.join('\n')+'\n';
   }
 
-  return Object.freeze({parse,validate,stringify});
+  return Object.freeze({header,parse,validate,stringify});
 });

@@ -795,11 +795,59 @@ dialog.roomy .ctTrace h3{margin:0 0 8px}
 .pcLimits button{font-size:12px;height:30px}
 #pcRequire{border-radius:9px}
 @media(max-width:500px){.pcLimits{justify-content:flex-start}.pcLimits button{padding-inline:8px;font-size:11px}}
+#pcMoreDays{margin-top:12px;width:100%;height:38px;color:#0d504a;background:#edf8f4;border-color:#c4dfd6;white-space:normal}
+#pcMoreDays:hover{background:#d8efe7}
+.sqActions{flex-wrap:wrap;justify-content:flex-start}
+.sqActions button{flex:1}
+#sqSetup,.sqProgress{background:#eef4f3;border-radius:12px;padding:14px;margin-top:12px}
+.sqProgress progress{width:100%;accent-color:var(--green)}
+.sqVerdict{background:#133c41;color:#fff;padding:17px 20px;border-radius:12px;margin:14px 0}
+.sqMeta{color:#c6e8de;font-size:12px}
+#sqVerdict{font-size:clamp(20px,3.4vw,27px);margin:6px 0;letter-spacing:-.65px;line-height:1.15}
+.sqVerdict p{color:white;margin:3px 0 0;line-height:1.35}
+.sqVerdict button{margin:10px 6px 0 0;height:31px;color:var(--ink)}
+.sqOverflow .sqMeta{color:#ffcb9e}
+.sqOverflow button:first-of-type{background:#ffd6ad;border-color:#ffd6ad}
+.sqOverflow button:first-of-type:hover{background:#ffdfbe}
+.sqComparison{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#sqBody table{margin:6px 0}
+#sqBody td,#sqBody th{padding:7px 5px}
+#sqBody th:first-child{text-align:left}
+#sqBody td{font-weight:550}
+.sqInspect{margin-top:14px;padding-top:7px;border-top:1px solid var(--line)}
+#sqShifts{display:grid;gap:3px;grid-template-columns:repeat(auto-fit,minmax(27px,1fr));margin:4px 0 7px}
+#sqShifts button{height:30px;border:1px solid #bcdad4;background:#eff8f5;color:#095c51;padding:0 2px;font-size:12px;border-radius:6px}
+#sqShifts .sqOver{color:#913708;border-color:#dc8756;background:#ffebdb}
+#sqShifts button[aria-pressed=true]{color:#fff;background:#006458;border-color:#006458}
+#sqShifts .sqOver[aria-pressed=true]{background:#b24919;border-color:#b24919}
+#sqShifts button:hover{box-shadow:inset 0 0 0 1px currentColor}
+.sqPlot{padding:11px 0 8px}
+.sqPlot .line{font-size:13px;line-height:1.25}
+.sqPlot .fine{font-size:11px;align-items:flex-start;text-align:center}
+.sqPlot svg{display:block;background:#f3f6f4;border-bottom:1px solid #b9c9c8;width:100%;height:72px;margin:5px 0 4px}
+#sqCharts>.fine:last-child{margin-top:5px}
+@media(max-width:830px){#sqShifts{grid-template-columns:repeat(12,minmax(0,1fr))}}
+@media(max-width:630px){
+ .sqActions{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ .sqActions button{font-size:12px;padding:0 5px}
+ .sqVerdict{padding:14px;margin:12px 0}
+ .sqMeta,.sqComparison{font-size:12px}
+ .sqVerdict p{font-size:13px}
+ #sqBody td,#sqBody th{padding:6px 2px;font-size:11px}
+ #sqBody th{font-weight:600}
+ #sqShifts{gap:3px;grid-template-columns:repeat(8,minmax(0,1fr))}
+ #sqShifts button{height:32px}
+ .sqInspect strong{font-size:13px}
+ .sqPlot .line{font-size:12px;flex-wrap:wrap;gap:4px}
+ .sqPlot .fine{font-size:10px;flex-wrap:nowrap}
+ .sqPlot svg{height:63px}
+ #sqSetup .fields{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 <header><div class="wrap line">
-  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.17</small></div>
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.18</small></div>
   <nav class="line seg" aria-label="Workspaces"><button id="shiftTab">Shift</button><button id="cartTab">Cart</button><button id="rcTab">Recovery</button><button id="machineTab">Machine</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
   <div class="line" id="ctLinks" hidden><button class="plain" id="ctHelp">Guide</button><button id="ctExport">Save data</button></div>
   <div class="line" id="scLinks" hidden><button id="scHelp" class="plain">Guide</button><button id="scExport">Save data</button></div>
@@ -13514,7 +13562,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     return lines.join('\n')+'\n';
   }
 
-  return Object.freeze({parse,validate,stringify});
+  return Object.freeze({header,parse,validate,stringify});
 });
 
 ;
@@ -16092,6 +16140,18 @@ A02,15,1800,13.5,640,410,260,1</pre>
     if(!benefit)return null;
     return Number((BigInt(premium)+BigInt(benefit)-1n)/BigInt(benefit));
   }
+  function fixedCharges({buy,move,due},c,queue){
+    const upfront=cents(BigInt(buy?c.price:0)+BigInt(move?c.routeCost:0)+BigInt(due?queue.setup:0));
+    const recurring=cents(BigInt(buy?c.perShift:0)+BigInt(due?queue.perShift:0));
+    return {upfront,recurring};
+  }
+  // A fixed pair study need not price any other layout.
+  function charges(id,cost,queue){
+    const q=queue===undefined?undefined:normalizeQueue(queue);
+    const option=(q?queueChoices:choices).find(o=>o.id===id);
+    if(!option)throw RangeError('Unknown purchase option.');
+    return fixedCharges(option,normalize(cost),q);
+  }
   function rank(metrics,cost,options,queue){
     const c=normalize(cost),plans={};
     if(!record(metrics)||Reflect.ownKeys(metrics).length!==options.length||!options.every(({id})=>Object.hasOwn(metrics,id)))
@@ -16105,8 +16165,8 @@ A02,15,1800,13.5,640,410,260,1</pre>
       if(!count(units)||m.peakOutside>units||offered!==undefined&&offered!==units)
         throw RangeError('Check outside queues and equal arrival totals across all plans.');
       offered=units;
-      const upfront=cents(BigInt(buy?c.price:0)+BigInt(move?c.routeCost:0)+BigInt(due?queue.setup:0));
-      const recurring=cents(BigInt(buy?c.perShift:0)+BigInt(due?queue.perShift:0)+BigInt(m.late)*BigInt(c.lateCost)+
+      const fixed=fixedCharges({buy,move,due},c,queue),upfront=fixed.upfront;
+      const recurring=cents(BigInt(fixed.recurring)+BigInt(m.late)*BigInt(c.lateCost)+
         BigInt(m.unfinished)*BigInt(c.unfinishedCost));
       const total=cents(BigInt(upfront)+BigInt(recurring)*BigInt(c.shifts));
       plans[id]={upfront,recurring,total,savings:id==='keep'?0:plans.keep.total-total,fits:m.peakOutside<=c.space&&(!c.requireAll||m.onTime===units)};
@@ -16133,7 +16193,7 @@ A02,15,1800,13.5,640,410,260,1</pre>
   function evaluateQueue(metrics,cost,queue){
     return rank(metrics,cost,queueChoices,normalizeQueue(queue));
   }
-  return Object.freeze({defaults,normalize,normalizeQueue,evaluate,evaluateQueue});
+  return Object.freeze({defaults,normalize,normalizeQueue,charges,evaluate,evaluateQueue});
 });
 
 ;
@@ -16294,6 +16354,312 @@ A02,15,1800,13.5,640,410,260,1</pre>
 });
 
 ;
+// Reconstruct the queue before intake. Only counts and elapsed times leave here.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make();
+  else root.ShiftOutsideQueue=make();
+})(globalThis,function(){
+  'use strict';
+  const bins=96;
+  function measure(cartRun,space){
+    if(!Number.isSafeInteger(space)||space<0)
+      throw RangeError('Use a nonnegative whole number of outside waiting spaces.');
+    const {plan,rows,items,summary}=cartRun?.floor||{};
+    if(!Number.isInteger(plan?.minutes)||plan.minutes<1||plan.minutes>1440||
+      !Array.isArray(rows)||!Array.isArray(items)||!rows.length||rows.length!==items.length||!summary)
+      throw TypeError('Expected a cart run with a complete floor ledger.');
+    const end=plan.minutes*60000,width=end/bins;
+    const events=new Map();
+    const change=(t,n)=>events.set(t,(events.get(t)||0)+n);
+    for(let j=0;j<rows.length;j++){
+      const row=rows[j],item=items[j],at=row?.at,v=item?.visits?.[0];
+      if(!Number.isInteger(at)||at<0||at>end||!Array.isArray(item?.visits)||item.ref!==row.ref||
+        item.visits.length&&(!v||v.station!=='intake'||!Number.isInteger(v.entered)||v.entered<at||v.entered>end))
+        throw Error('Invalid arrival or admission in the intake ledger.');
+      // Admission includes entry to an internal buffer, even if work starts later.
+      // An item without a visit remains outside through the end of the shift.
+      if(v?.entered===at)continue;
+      change(at,1);
+      if(v)change(v.entered,-1);
+    }
+
+    // The engine measures after all arrivals and admissions at this instant.
+    // Between events the queue is constant, including across bin boundaries.
+    const times=[...events.keys()].sort((a,b)=>a-b),series=Array(bins).fill(0);
+    let waiting=0,peak=0,peakAt=0,overMs=0,firstOver=null,lastOver=null;
+    for(let i=0;i<times.length;i++){
+      const t=times[i],until=times[i+1]??end;
+      waiting+=events.get(t);
+      if(waiting>peak){peak=waiting;peakAt=t;}
+      if(waiting>space){
+        firstOver??=t;
+        lastOver=until;
+        overMs+=until-t;
+      }
+      // Half-open bins, except that the last includes the cutoff snapshot.
+      // An arrival at the cutoff can set a new peak but adds no elapsed time.
+      const first=Math.min(bins-1,Math.floor(t/width));
+      const last=Math.max(first,Math.floor((until-1)/width));
+      for(let b=first;b<=last;b++)series[b]=Math.max(series[b],waiting);
+    }
+    if(peak!==summary.peakOutside||peakAt!==summary.peakAt||waiting!==summary.outside)
+      throw Error('Outside queue disagrees with the shift summary.');
+    return {peak,peakAt,overMs,firstOver,lastOver,excess:Math.max(0,peak-space),series};
+  }
+  return Object.freeze({measure});
+});
+
+;
+// Keep the two commitments fixed, even on days when one overflows.
+// Each manifest is processed once and discarded. Only aggregates survive.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./purchase.js'),require('./purchase-cost.js'),require('./outside-queue.js'));
+  else root.ShiftSpaceStudy=make(root.ShiftPurchase,root.ShiftPurchaseCost,root.ShiftOutsideQueue);
+})(globalThis,function(P,E,O){
+  'use strict';
+  const alternatives=Object.freeze(['keep','route','dueKeep','dueRoute']);
+  const purchases=Object.freeze(['equipment','both','dueEquipment','dueBoth']);
+  function choices(queue){
+    const n=queue?4:2;
+    return {alternatives:alternatives.slice(0,n),purchases:purchases.slice(0,n)};
+  }
+  function seeds(exclude){
+    const a=[];
+    for(let n=993001;a.length<24;n++)if(n!==exclude)a.push(n);
+    return a;
+  }
+  function observe(r,space){
+    const {offered,onTime,late,unfinished,special}=r.summary;
+    return {...O.measure(r,space),offered,onTime,late,unfinished,special};
+  }
+  function summarize(days,key){
+    const s={peak:0,worst:0,overMs:0,excess:0,overDays:0,onTime:0,late:0,unfinished:0,special:0};
+    days.forEach((day,i)=>{
+      const r=day[key];
+      if(r.peak>s.peak){s.worst=i;s.peak=r.peak;s.excess=r.excess;}
+      if(r.excess)s.overDays++;
+      for(const k of ['overMs','onTime','late','unfinished','special'])s[k]+=r[k];
+    });
+    return s;
+  }
+  function create(settings,alternative,purchase){
+    if(settings?.rows!==undefined)throw Error('Pass each manifest to add() separately.');
+    const config=P.normalize(settings),{cost,plan}=config;
+    const options=choices(config.queue);
+    if(!options.alternatives.includes(alternative)||!options.purchases.includes(purchase))
+      throw RangeError('Select one plan without the purchase and one with it.');
+    const days=[],seen=new Set();
+    function record(rows,seed){
+      if(days.length>=24)throw RangeError('Compare up to 24 shifts at a time.');
+      if(days.length&&!!days[0].seed!==!!seed)throw Error('Keep generated and local shifts in separate reports.');
+      const {base,trial,gained,lost}=P.pair({...config,plan:seed?{...plan,seed}:plan,rows},alternative,purchase);
+      const a=observe(base,cost.space),b=observe(trial,cost.space);
+      if(a.offered!==b.offered||a.onTime+gained.length-lost.length!==b.onTime)
+        throw Error('Paired deadlines did not balance.');
+      days.push({seed,base:a,trial:b,gained:gained.length,lost:lost.length});
+    }
+    function sample(seed){
+      if(!Number.isInteger(seed)||seed<1||seed>1000000000||seed===plan.seed||seen.has(seed))
+        throw RangeError('Use a new seed for each additional shift.');
+      record(undefined,seed);seen.add(seed);
+    }
+    function add(rows){
+      if(!Array.isArray(rows))throw TypeError('Choose a shift manifest.');
+      record(rows,null);
+    }
+    function report(){
+      if(!days.length)throw RangeError('Supply at least one shift.');
+      const base=summarize(days,'base'),trial=summarize(days,'trial');
+      const total=fn=>days.reduce((n,x)=>n+fn(x),0);
+      const needed=Math.max(base.peak,trial.peak);
+      const serviceBlocked=!!cost.requireAll&&base.late+base.unfinished+trial.late+trial.unfinished>0;
+      const bothFit=needed<=cost.space&&!serviceBlocked;
+      const jointDays=total(x=>Number(!x.base.excess&&!x.trial.excess));
+      // No annualization or exclusion of bad days. Apply the specified
+      // horizon to an equally weighted mix, rounding each plan once to cents.
+      const n=BigInt(days.length);
+      function projection(id,r){
+        const {upfront,recurring}=E.charges(id,cost,config.queue);
+        const shiftSum=n*BigInt(recurring)+BigInt(cost.lateCost)*BigInt(r.late)+BigInt(cost.unfinishedCost)*BigInt(r.unfinished);
+        const value=Number(BigInt(upfront)+(shiftSum*BigInt(cost.shifts)+n/2n)/n);
+        if(!Number.isSafeInteger(value))throw RangeError('Cost exceeds the exact cent range.');
+        return value;
+      }
+      let projectionCents=null;
+      if(bothFit){
+        const a=projection(alternative,base),b=projection(purchase,trial);
+        projectionCents={base:a,trial:b,advantage:a-b};
+      }
+      return structuredClone({version:1,config,alternative,purchase,source:days[0].seed?'synthetic':'manifest',
+        days,checks:2*days.length,offered:total(x=>x.base.offered),gained:total(x=>x.gained),lost:total(x=>x.lost),
+        base,trial,needed,jointDays,serviceBlocked,projectionCents});
+    }
+    return Object.freeze({add,sample,report});
+  }
+  return Object.freeze({create,choices,seeds});
+});
+
+;
+// A fixed pair across several full shifts. Reuse the equipment and queue
+// assumptions, with a separate outside limit for sensitivity checks.
+(function(root){
+  'use strict';
+  const S=ShiftSpaceStudy;
+  function open(api,settings,names,money,demo=false){
+    const {$,on,txt,html,num,time,dialog,numeric,number,opt,download,esc}=api;
+    const {plan,cart,cost,offer,queue,rows}=settings;
+    const cfg={plan,cart,cost,offer,queue};
+    const choices=S.choices(queue);
+    let {alternative:a,purchase:b}=settings.decision;
+    a??='keep';b??='equipment';
+    let space=cost.space,extra=queue?.extra,mode=demo?'sample':'current',files=[],generation=0;
+    const titles={current:'Open shift',sample:'Synthetic shifts',files:'Local CSVs'};
+    function duration(ms){
+      if(!ms)return '0 s';
+      if(ms<1000)return ms+' ms';
+      return (ms>=60000?Math.floor(ms/60000)+' min ':'')+Number(((ms%60000)/1000).toFixed(3))+' s';
+    }
+    const stamp=t=>time(t)+'.'+String(t%1000).padStart(3,'0');
+    const wait=()=>new Promise(resolve=>setTimeout(resolve,0));
+    dialog('Will both plans fit every shift?',`<div id="sqRoot">
+      <div class="line sqActions">
+        <button id="sqCurrent">Open shift</button><button id="sqSample">24 synthetic shifts</button>
+        <button id="sqLocal">Choose CSVs…</button>
+        <input type="file" id="sqFiles" multiple accept=".csv,text/csv" hidden>
+        <button id="sqEdit" class="link">Change test</button>
+      </div>
+      <div id="sqSetup" hidden></div><div id="sqBody" aria-live="polite"></div>
+      <details id="sqInfo"><summary>How to test local shifts</summary>
+      <p>Choose up to 24 CSVs, one per shift, with anonymous rows in arrival order. Each file uses time from shift start and covers the same ${num(plan.minutes)} minutes. Count only waiting places outside intake. The ${num(plan.buffers[0])} internal waiting places are separate.</p>
+      <pre>${ShiftInput.header}
+A001,0,600,8,620,400,320,0</pre>
+      <p>Times are seconds, dimensions are millimetres and review is 0 or 1. Each file may contain up to 100,000 items. Use shifts you did not use to select the two plans. Local files stay in this browser. The report omits names and shipment records.</p>
+      <p>The space test counts all arrivals. Overflow does not turn freight away. It flags a layout that would need somewhere else to wait. The cost comparison requires both plans to fit on every shift and respects the deadline requirement in your quote. Each shift has equal weight, even when volumes differ. Any cost to create extra waiting space is excluded.</p>
+      <p>Each chart shows the peak in each of 96 intervals. Time above the limit comes from individual arrival and admission events and can include several separate periods. The shift clock starts at zero.</p></details></div>`,true);
+    const anchor=$('sqRoot');
+    const live=token=>generation===token&&$('modal').open&&$('sqRoot')===anchor;
+    const message=err=>txt('error',err.message);
+    const pairLabel=()=>names[a]+'  /  '+names[b];
+    function edit(){
+      const select=(id,title,items,current)=>`<label>${title}<select id="${id}">${items.map(k=>opt(k,names[k],current)).join('')}</select></label>`;
+      html('sqSetup',`<div class="fields">${select('sqA','Without the purchase',choices.alternatives,a)}
+        ${select('sqB','With the purchase',choices.purchases,b)}
+        ${number('sqSpace','Spaces outside intake',space,0,100000)}
+        ${queue?number('sqExtra','Extra seconds per deadline pick',extra,0,3600,.001):''}</div>
+        <p class="fine">These test settings leave the original quote unchanged. Close this window to change the quote or add a queue policy.</p>
+        <div class="line"><button id="sqCancel">Cancel</button><button id="sqApply" class="dark">Test these plans</button></div>`);
+      $('sqSetup').hidden=false;
+      on('sqCancel',()=>{$('sqSetup').hidden=true;txt('error','');});
+      on('sqApply',()=>{
+        try{
+          const limit=numeric('sqSpace'),pick=queue?numeric('sqExtra'):undefined;
+          if(!Number.isInteger(limit)||limit<0||limit>100000)throw RangeError('Use 0–100,000 whole spaces.');
+          ShiftPurchase.normalize({...cfg,queue:queue?{...queue,extra:pick}:undefined});
+          a=$('sqA').value;b=$('sqB').value;space=limit;extra=pick;
+          return run();
+        }catch(err){message(err);}
+      });
+    }
+    async function run(){
+      const token=++generation;
+      txt('error','');$('sqSetup').hidden=true;
+      for(const [k,id] of [['current','sqCurrent'],['sample','sqSample'],['files','sqLocal']])api.press(id,mode===k);
+      const seeds=S.seeds(plan.seed),n=mode==='files'?files.length:mode==='sample'?seeds.length:1;
+      html('sqBody',`<div class="sqProgress"><strong>${esc(pairLabel())}</strong>
+        <p id="sqStatus">Checking both plans…</p><progress id="sqMeter" max="${n}" value="0"></progress>
+        <p class="fine">Close to cancel. Each shift uses the same shipments for both plans.</p></div>`);
+      try{
+        const study=S.create({...cfg,cost:{...cost,space},queue:queue?{...queue,extra}:undefined},a,b);
+        for(let i=0;i<n;i++){
+          txt('sqStatus',titles[mode]+' · '+(i+1)+' of '+n);
+          await wait();
+          if(!live(token))return;
+          if(mode==='sample')study.sample(seeds[i]);
+          else if(mode==='current')study.add(rows);
+          else{
+            const f=files[i];
+            let data;
+            try{
+              if(f.size>16000000)throw Error('size');
+              data=await f.text();
+            }catch{throw Error('Cannot read shift '+(i+1)+'. Choose a CSV of up to 16 MB.');}
+            if(!live(token))return;
+            let manifest;
+            try{manifest=ShiftInput.parse(data,plan.minutes);}
+            catch(err){throw Error('Shift '+(i+1)+' · '+err.message);}
+            study.add(manifest);
+          }
+          $('sqMeter').value=i+1;
+        }
+        if(live(token))render(study.report());
+      }catch(err){
+        if(!live(token))return;
+        html('sqBody','<p>Test stopped. No partial results are shown.</p>');message(err);
+      }
+    }
+    function graph(x,ceiling,label){
+      const y=v=>100-100*v/ceiling;
+      const bars=x.series.map((v,i)=>v?`<rect x="${i*10}" y="${y(v)}" width="8" height="${100-y(v)}" fill="${v>space?'#bb4818':'#237e75'}"><title>${time(i*plan.minutes*625)} · ${num(v)} waiting</title></rect>`:'').join('');
+      const peak=x.peak?num(x.peak)+' at '+stamp(x.peakAt):'0';
+      return `<div class="sqPlot"><div class="line"><strong>${esc(label)}</strong><span>Peak ${peak}</span></div>
+        <svg viewBox="0 0 960 100" preserveAspectRatio="none" role="img" aria-label="${esc(label)}. Peak ${peak}. ${duration(x.overMs)} above the limit.">
+          ${bars}<path d="M0 ${y(space)} H960" stroke="#923f20" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div class="line fine"><span>Start</span><span class="${x.excess?'ctBad':''}">${x.excess?'First over at '+stamp(x.firstOver)+' · '+duration(x.overMs)+' total over':'Within limit'}</span><span>${time(plan.minutes*60000).slice(0,5)}</span></div></div>`;
+    }
+    function render(r){
+      const {days,base:x,trial:y,projectionCents:v,needed}=r,n=days.length;
+      const more=needed-space;
+      const title=r.serviceBlocked?'A required deadline was missed':more>0?num(more)+' more '+(more===1?'space':'spaces')+' needed to compare':'Both plans fit '+(n===1?'this shift':'all '+n+' shifts');
+      const delta=v?.advantage;
+      const costText=r.serviceBlocked?'No projection. Both plans must meet every deadline.'+(more>0?' Space is also short by '+num(more)+'.':''):!v?'Cost comparison paused. At least one plan runs out of waiting space.':
+        (delta===0?'Both plans cost the same.':'The purchase plan costs '+money(Math.abs(delta))+(delta>0?' less.':' more.'))+
+        ' Over '+num(cost.shifts)+' shifts at this mix, totals are '+money(v.base)+' without and '+money(v.trial)+' with the purchase.';
+      const row=(k,x)=>`<tr><th scope="row">${k}</th><td>${num(x.onTime)}</td><td>${num(x.late)}</td><td>${num(x.unfinished)}</td><td>${num(x.peak)}</td><td class="${x.overDays?'ctBad':''}">${n-x.overDays}/${n}</td></tr>`;
+      const pickup=queue&&(a.startsWith('due')||b.startsWith('due'))?' · +'+extra+' s per deadline pick':'';
+      const source=mode==='current'?'Open shift':mode==='files'?n+' local CSV'+(n>1?'s':''):n+' synthetic shifts';
+      html('sqBody',`<section class="sqVerdict ${more>0?'sqOverflow':''}">
+        <div class="sqMeta">${source} · ${num(r.offered)} ${r.offered===1?'item':'items'} · ${num(space)} outside spaces${pickup}${cost.requireAll?' · All deadlines required':''}</div>
+        <h3 id="sqVerdict">${title}</h3><p id="sqFinding">${costText}</p>
+        ${more>0?'<button id="sqFit">Test with '+num(needed)+' spaces</button>':''}
+        ${space!==cost.space?'<button id="sqReset">Restore '+num(cost.space)+' spaces</button>':''}
+        ${space>cost.space?'<p class="fine">Extra space is a what-if. Its cost is excluded.</p>':''}</section>
+        <div class="sqComparison"><strong>Without</strong> · ${esc(names[a])} &nbsp; <strong>With</strong> · ${esc(names[b])}</div>
+        <table aria-label="Outcomes across all shifts"><thead><tr><th>Purchase</th><th>On time</th><th>Late</th><th>Open</th><th>Peak</th><th>Fit space</th></tr></thead>
+          <tbody id="sqTotals">${row('Without',x)}${row('With',y)}</tbody></table>
+        <div class="fine" id="sqChanges">${num(r.gained)} gained · ${num(r.lost)} newly missed · Space fits both on ${r.jointDays}/${n} shifts. Open items remain unfinished.</div>
+        <div class="line sqInspect"><strong>Waiting outside intake</strong><button id="sqSave" class="link">Save results · JSON</button></div>
+        <div id="sqShifts">${days.map((d,i)=>`<button id="sqDay${i}" class="${d.base.excess||d.trial.excess?'sqOver':''}" aria-label="Shift ${i+1}, peaks ${d.base.peak} and ${d.trial.peak}${d.base.excess||d.trial.excess?', over limit':''}">${i+1}</button>`).join('')}</div>
+        <div id="sqCharts"></div>`);
+      if(more>0)on('sqFit',()=>{space=needed;return run();});
+      if(space!==cost.space)on('sqReset',()=>{space=cost.space;return run();});
+      on('sqSave',()=>download('space-study.json',JSON.stringify({...r,inputMode:mode},null,2)));
+      function inspect(i){
+        days.forEach((_,j)=>api.press('sqDay'+j,i===j));
+        const d=days[i],ceiling=Math.max(1,space,d.base.peak,d.trial.peak)*1.08;
+        html('sqCharts',`<div class="fine" id="sqLabel">Shift ${i+1}${d.seed?' · seed '+d.seed:''} · ${num(d.base.offered)} ${d.base.offered===1?'item':'items'} · ${num(d.gained)} gained · ${num(d.lost)} newly missed</div>
+          ${graph(d.base,ceiling,'Without purchase')}${graph(d.trial,ceiling,'With purchase')}
+          <div class="fine">Dashed line at ${num(space)} items. Orange marks peaks above it. Each bar covers ${plan.minutes%96===0?plan.minutes/96+' min':plan.minutes*0.625+' s'}. Duration uses exact events.</div>`);
+      }
+      days.forEach((_,i)=>on('sqDay'+i,()=>inspect(i)));
+      inspect(x.peak>=y.peak?x.worst:y.worst);
+    }
+    on('sqCurrent',()=>{mode='current';return run();});
+    on('sqSample',()=>{mode='sample';return run();});
+    on('sqEdit',edit);
+    on('sqLocal',()=>{$('sqFiles').value='';$('sqFiles').click();});
+    $('sqFiles').onchange=()=>{
+      const next=Array.from($('sqFiles').files||[]);
+      if(!next.length)return;
+      if(next.length>24){txt('error','Choose up to 24 shifts.');return;}
+      files=next;mode='files';return run();
+    };
+    return run();
+  }
+  root.ShiftSpaceUI=Object.freeze({open});
+})(globalThis);
+
+;
 // A purchase is only competitive against the cheapest alternative that fits.
 // All plan costs and the selectable pair of ledgers share one input.
 (function(root){
@@ -16450,6 +16816,7 @@ A02,15,1800,13.5,640,410,260,1</pre>
           <table aria-label="Costs and shift outcomes"><thead><tr><th scope="col">Plan</th><th>On time</th><th class="pcWide">Late</th><th>Open</th><th>Outside<br>limit ${num(c.space)}</th><th>Cost over<br>${num(c.shifts)} shifts</th></tr></thead>
           <tbody id="pcRows">${ids.map(row).join('')}</tbody></table>
           <p class="fine">Open items are unfinished at cutoff. The outside limit always applies. Costs assume ${money(c.routeCost)} for the route, ${money(c.perShift)} per equipment shift, ${money(c.lateCost)} per late item and ${money(c.unfinishedCost)} per unfinished item.</p>
+          <button id="pcMoreDays">Check peak space across shifts ↗</button>
         </div></div>
         <div class="card pcReason"><div><h3>Can one cart finish?</h3><p id="pcBound">${bound}</p></div>
           <div><h3>Waiting for staging space</h3><p id="pcBlock">Dispatch positions spend <b>${minutes(m.keep.blockedMs)} min</b> blocked now, <b>${minutes(m.equipment.blockedMs)} min</b> with equipment alone and <b>${minutes(m.route.blockedMs)} min</b> with the route alone. Time is summed across ${p.staff[3]} positions.</p></div>
@@ -16479,6 +16846,7 @@ A02,15,1800,13.5,640,410,260,1</pre>
         run(state.data,{...state.options,queue:extra===null?undefined:{...state.queueSettings,extra}});
         $('pcDue'+i)?.focus();
       })));
+      on('pcMoreDays',()=>space());
       on('pcWhy',explain);
       for(const [key,a,b] of pairs)on('pcPair'+key,()=>attempt(()=>select(a,b)));
       on('pcTrace',()=>$('ctTrace').click());
@@ -16548,7 +16916,10 @@ A02,15,1800,13.5,640,410,260,1</pre>
         run(state.data,{...state.options,offer,cost,queue});
       }));
     }
-    return {opening,clear,edit,explain,summary:()=>state.report};
+    function space(demo=false){
+      return ShiftSpaceUI.open(api,{...state.options,decision:state.report.decision},names,money,demo);
+    }
+    return {opening,clear,edit,explain,space,summary:()=>state.report};
   }
   root.ShiftPurchaseUI=Object.freeze({create});
 })(globalThis);
@@ -16878,6 +17249,7 @@ A01,0,240,12,620,380,320,0</pre>
     return {visible(value,input){
       active=value;
       if(!active){pause();return;}
+      if(input?.preset==='space'){buyDemo();purchase.space(true);return;}
       if(input?.preset==='buy'){buyDemo();return;}
       if(input?.preset==='queue'){
         const p={distance:5,breakAt:240,pause:30};
@@ -17565,6 +17937,7 @@ A01,0,240,12,620,380,320,0</pre>
   function navigate(){
     const hash=window.location?.hash;
     close();
+    if(hash==='#space'){workspace(false,false,false,false,true,{preset:'space'});return;}
     if(hash==='#buy'){workspace(false,false,false,false,true,{preset:'buy'});return;}
     if(hash==='#queue'){workspace(false,false,false,false,true,{preset:'queue'});return;}
     if(hash==='#cart'){workspace(false,false,false,false,true);return;}
