@@ -14,3 +14,4 @@ private/
 !/examples/observed-training.csv
 !/examples/observed-demo.csv
 !/examples/pilot-observations.csv
+!/examples/shift-manifest.csv

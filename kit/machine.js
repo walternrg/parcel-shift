@@ -59,22 +59,30 @@
     return {count,loads,peak,stable:true};
   }
   function simulate(settings={},step=STEP){
+    return runLine(settings,step,false);
+  }
+  // One isolated transfer from rest. The same contacts, drive limits and
+  // obstruction apply, but no following load is introduced or commanded.
+  function simulateOne(settings={},step=STEP){
+    return runLine(settings,step,true);
+  }
+  function runLine(settings,step,single){
     if(step!==1&&step!==2&&step!==4)throw RangeError('Use a 1, 2 or 4 ms step.');
     const c=setup(settings),d=drive(c),dt=step/1000;
     const zones=Array.from({length:4},()=>({travel:0,v:0,eye:false,mode:'idle',load:0,force:0}));
-    const boxes=[1,2].map((id,i)=>({id,x:-.83-1.2*i,l:c.length,w:c.width,h:c.height,
+    const boxes=(single?[1]:[1,2]).map((id,i)=>({id,x:-.83-1.2*i,l:c.length,w:c.width,h:c.height,
       mass:c.mass,a:0,v:0,rollers:0,peak:0,slip:0}));
     const [a,b]=boxes,events=[],frames=[];
     const front=o=>o.x+o.l/2,tail=o=>o.x-o.l/2;
     let followerOnlyMs=0,ms=0,peakLoad=0,peakNormal=0,peakPower=0,peakForce=0,peakSpeed=0,slip=0,impact=0,
-      impulse=0,closest=Infinity,brakeAt=null,entry=null,blocked=false,dispatched=false,
+      impulse=0,closest=single?null:Infinity,brakeAt=null,entry=null,blocked=false,dispatched=false,
       at2=null,at3=null,at4=null,released=false,arrived=null,end='',message='',limit='ramp';
     const note=(code,text)=>events.push({ms,code,text});
     function stop(code,reason){end=code;message=reason;note(code,reason);}
     function contacts(){
       const s=boxes.map(support);
       for(const [i,z] of zones.entries()){
-        z.load=(s[0].loads[i]+s[1].loads[i])/G;
+        z.load=(s[0].loads[i]+(b?s[1].loads[i]:0))/G;
         z.eye=boxes.some(o=>tail(o)<=eye(i)&&front(o)>=eye(i));
         peakLoad=Math.max(peakLoad,z.load);
       }
@@ -83,7 +91,7 @@
         o.direct=[4,14,24,34].some(j=>centers[j]>=tail(o)&&centers[j]<=front(o));
         peakNormal=Math.max(peakNormal,o.peak);
       });
-      closest=Math.min(closest,tail(a)-front(b));
+      if(b)closest=Math.min(closest,tail(a)-front(b));
       return s;
     }
     function save(){
@@ -113,20 +121,23 @@
       // Controller reads the previous completed sample. Downstream drives
       // start before contact. The follower may advance one zone at a time.
       const now=ms-step;
-      if(!dispatched&&tail(a)>=.04){dispatched=true;note('follow','Zone 2 clear. Second carton released.');}
-      if(!released&&tail(a)>1.24){released=true;note('clear','Zone 3 clear. Second carton can advance.');}
+      if(b&&!dispatched&&tail(a)>=.04){dispatched=true;note('follow','Zone 2 clear. Second carton released.');}
+      if(b&&!released&&tail(a)>1.24){released=true;note('clear','Zone 3 clear. Second carton can advance.');}
       if(entry===null&&front(a)>=eye(2)){entry=now;note('eye3','Lead carton breaks beam 3.');}
       if(at4===null&&front(a)>=eye(3)){at4=now;note('eye4','Beam 4 requests a stop.');}
       if(dispatched&&at2===null&&front(b)>=eye(1)){at2=now;if(!released)note('wait','Second carton waits for zone 3.');}
-      if(at3===null&&front(b)>=eye(2)){at3=now;note('brake3','Beam 3 requests the final stop.');}
+      if(b&&at3===null&&front(b)>=eye(2)){at3=now;note('brake3','Beam 3 requests the final stop.');}
       if(!blocked&&entry!==null&&tail(a)<=eye(2)&&now-entry>=1000*(a.l/d.speed+.9)){
         blocked=true;note('beamTimeout','Beam 3 remains covered. Stop all drives.');
       }
       const brakeA=at4!==null&&now-at4>=c.delay;
       if(brakeA&&brakeAt===null){brakeAt=front(a);note('brake','Zone 4 begins braking.');}
       const brakeB=(!released&&at2!==null&&now-at2>=c.delay)||(at3!==null&&now-at3>=c.delay);
-      const command=[dispatched&&tail(b)<-1.16&&!brakeB,!dispatched||(!brakeB&&tail(b)<.04),
-        !released||!brakeB,entry!==null&&!brakeA];
+      // In isolation the first zone stays idle. Release zones 2 and 3
+      // once the tail has cleared each seam by the same 40 mm buffer.
+      const command=single?[false,tail(a)<.04,tail(a)<=1.24,entry!==null&&!brakeA]:
+        [dispatched&&tail(b)<-1.16&&!brakeB,!dispatched||(!brakeB&&tail(b)<.04),
+          !released||!brakeB,entry!==null&&!brakeA];
       const old=boxes.map(o=>o.v),joints=[],motors=[];
       for(const [i,z] of zones.entries()){
         const run=!blocked&&command[i];
@@ -142,7 +153,7 @@
       // Projected impulse solver. The torque servo, Coulomb contact and
       // resistance act simultaneously. Clamping total impulse per step
       // prevents repeated iterations from inventing extra traction.
-      const drag=[0,0];
+      const drag=single?[0]:[0,0];
       for(let iteration=0;iteration<128;iteration++){
         let delta=0;
         for(const m of motors){
@@ -183,7 +194,7 @@
         if(!impact){impact=.5*a.mass*a.v*a.v;impulse=a.mass*a.v;note('impact','Carton hits the obstruction in zone 3.');}
         a.x=STOP-a.l/2;a.v=0;a.a=0;
       }
-      if(front(b)>=tail(a)){
+      if(b&&front(b)>=tail(a)){
         const overlap=front(b)-tail(a);
         if(c.jam&&front(a)>=STOP-1e-9){b.x-=overlap;b.v=0;}
         else{
@@ -198,14 +209,17 @@
         motors.some(m=>Math.abs(m.J)>=m.cap*dt*.999)?'torque':
         zones.some(z=>z.mode==='brake')?'braking':zones.some(z=>z.mode==='run'&&z.v<d.speed-.001)?'ramp':'speed';
       if(!end){
-        if(front(a)>=2.4||front(b)>=1.2||(!released&&front(b)>=0))
+        if(front(a)>=2.4||(b&&(front(b)>=1.2||(!released&&front(b)>=0))))
           stop('overrun','A carton crossed its reserved boundary before stopping.');
         else if(peakLoad>50+1e-6||peakNormal>350+1e-6)stop('load','A support load exceeded the reference limit.');
         else if(supportNow.some(s=>!s.stable))stop('unstable','The support polygon no longer contains the load resultant.');
         else if(blocked&&zones.every(quiet)&&boxes.every(quiet))stop('blocked','Beam 3 timeout. Line stopped for inspection.');
         else if(brakeA&&quiet(a)&&arrived===null){arrived=ms;note('park','Lead carton stopped in zone 4.');}
-        else if(arrived!==null&&at3!==null&&quiet(b)&&zones.every(quiet)){
+        else if(b&&arrived!==null&&at3!==null&&quiet(b)&&zones.every(quiet)){
           limit='hold';stop('complete','Both cartons stopped inside their assigned zones.');
+        }
+        if(single&&!end&&arrived!==null&&quiet(a)&&zones.every(quiet)){
+          limit='hold';stop('complete','Carton stopped in zone 4.');
         }
       }
       if(!end&&ms>=60000)stop('timeout','Cycle incomplete at the 60 s observation limit.');
@@ -222,5 +236,5 @@
     }
     return {config:c,drive:d,summary,events,frames,sample};
   }
-  return Object.freeze({simulate,setup,drive,defaults,gears,support});
+  return Object.freeze({simulate,simulateOne,setup,drive,defaults,gears,support});
 });

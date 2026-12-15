@@ -78,9 +78,12 @@ test('station edits carry over to both comparison and a new shift with the same 
   field(h,'seconds',s.seconds=6.5);
   field(h,'capacity',s.capacity=24);
   field(h,'servers',s.servers=3);
-  field(h,'machine','yes');s.machine=true;
-  h.click('undo');assert.equal(h.el('machine').value,'no');
-  h.click('redo');assert.equal(h.el('machine').value,'yes');
+  field(h,'stationMachine','yes');s.machine=true;
+  h.click('machineTab');assert(!h.el('machine').hidden);
+  h.click('floorTab');assert(h.el('machine').hidden);
+  assert.equal(h.el('stationMachine').value,'yes');
+  h.click('undo');assert.equal(h.el('stationMachine').value,'no');
+  h.click('redo');assert.equal(h.el('stationMachine').value,'yes');
   h.click('evaluate');
   assert(!h.el('compare').hidden);
   h.click('seeReference');h.click('seeVariant');h.click('back');

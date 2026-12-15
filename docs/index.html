@@ -495,12 +495,80 @@ dialog.roomy input[type=range]{accent-color:#00786d}
 @media(max-width:985px){header>.wrap{height:auto;flex-wrap:wrap;gap:7px;padding:7px 0}header .seg{order:3;width:100%;overflow-x:auto}header .seg button{flex:auto}.rcFoot{flex-wrap:wrap}#mcLayout{grid-template-columns:1fr}#mcStage{height:53vw;min-height:265px}#mcCases{display:flex;flex-wrap:wrap}#mcCases button{flex:1;padding:0 8px}}
 @media(max-width:610px){.mcBar{padding:9px 8px 0;gap:4px}.mcBar .compact{gap:0}.mcBar button{padding:0 6px;font-size:11px}#mcPlayback{grid-template-columns:65px 30px 1fr auto 52px;gap:5px}#mcPlayback button,#mcPlayback select{padding:0 3px;font-size:12px}#mcTime{min-width:51px;font-size:12px}#mcStage{height:65vw;min-height:225px}#mcPart{left:9px;bottom:9px;font-size:10px}#mcCases{display:grid}#mcZones{grid-template-columns:1fr 1fr}#mcZones span{font-size:11px}#mcZones>div{display:flex;align-items:center;justify-content:space-between;gap:2px;flex-wrap:wrap}#mcConsole .mcReadouts{font-size:11px;gap:5px}#mcConsole .mcReadouts b{font-size:14px}#mcModeBox b{overflow-wrap:anywhere}#mcChartCard{padding:13px}#mcPlotNote{font-size:10px}.mcEvent{font-size:13px;margin:8px 0}#machine h1{font-size:24px}#machine .sub{font-size:11px}.rcFoot{gap:4px}#rcLimits{margin-left:0}}
 #rcFitBand{background:#dcece7;padding:6px 13px;margin:0 0 12px;color:#155449;font-size:13px;border-radius:8px;flex-wrap:wrap}
+/* Operations planner */
+#shiftCell{padding-bottom:30px}
+#shiftCell .actions select{height:38px}
+.scGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(390px,30vw,460px);gap:15px;align-items:start}
+.scToolbar,.scPanel{padding:12px 16px}
+.scToolbar{flex-wrap:wrap}
+#scLive{font-weight:550}
+#scStage{position:relative;isolation:isolate;background:radial-gradient(#ccdcd9 1px,transparent 1.3px) center/18px 18px,linear-gradient(white,#edf2f0);height:clamp(302px,min(36vw,calc(100svh - 468px)),610px)}
+#scWorld{filter:drop-shadow(0 9px 6px #1d374023)}
+#scTag{position:absolute;bottom:12px;left:14px;background:#183648f2;color:white;border:none;font:550 11px ui-monospace,monospace;height:28px}
+#scTag:hover{background:#006d60}
+#scStations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line)}
+#scStations button{display:grid;gap:4px;padding:11px 12px;justify-content:stretch;text-align:left;white-space:normal;font-size:12px;height:auto;border:none;border-radius:0}
+#scStations button+button{border-left:1px solid var(--line)}
+#scStations button b{min-height:15px;overflow-wrap:anywhere;font-weight:650}
+#scStations span{color:var(--green);font-size:12px}
+#scStations small{font-weight:450;font-size:11px;color:var(--mid)}
+#scStations .scDown span,.scLoss{color:#a93c1c!important}
+#scStations .scDown{box-shadow:inset 0 3px #dd532a}
+#scStations .scHeld span{color:#995509}
+#scStations span::before{content:'';display:inline-block;background:currentColor;width:6px;height:6px;border-radius:50%;margin:0 5px 1px 0}
+.scPlayback{flex-wrap:wrap}
+#scClock{font-size:17px;font-weight:630;letter-spacing:-.4px}
+#scPlay{min-width:78px}
+.scLegend{justify-content:flex-end;font-size:11px;color:var(--mid);gap:13px;margin:15px 0 6px}
+.scLegend b{margin-right:auto;color:var(--ink);font-size:12px}
+.scLegend span:before{content:'';display:inline-block;vertical-align:middle;width:12px;height:3px;background:#607a91;margin-right:4px}
+.scLegend span:nth-of-type(2):before{background:#008473}
+.scLegend span:last-child:before{height:9px;background:#ffd9bf}
+#scPlot{position:relative;margin:0 7px;background:linear-gradient(transparent 96%,#e4ece9 96%) 0 0/100% 33.33%}
+#scGraph svg{display:block;width:100%;height:64px}
+#scCursor{position:absolute;top:0;bottom:0;width:1.5px;background:#132e3e}
+#scSeek{height:19px;display:block;margin:0 0 3px;accent-color:var(--ink);cursor:ew-resize;padding:0}
+.scDecision{display:grid;gap:12px;padding:19px;align-content:start}
+#scChecked{font-size:11px;color:#006a5a;background:#e5f4ed;border-radius:8px;padding:5px 8px;font-weight:600}
+#scScore{display:flex;align-items:flex-end;gap:14px;font-weight:650;font-size:clamp(31px,2.7vw,43px);line-height:1;letter-spacing:-.055em}
+#scScore small{display:block;font-size:12px;font-weight:500;color:var(--mid);letter-spacing:0;margin-bottom:6px}
+#scScore>div:nth-of-type(2){color:var(--green)}
+#scScore>span{font-size:23px;color:#8da09f;align-self:center;padding-top:15px}
+#scScore>b{margin-left:auto;color:var(--green);font-size:18px;padding-bottom:3px;letter-spacing:-.4px}
+#scChange{font-size:14px;font-weight:600;line-height:1.45;background:#edf4f2;padding:11px 13px;border-radius:9px}
+#scStats>div{display:grid;grid-template-columns:1fr 75px 75px;text-align:right;padding:6px 0;font-size:13px;border-bottom:1px solid #e9efed}
+#scStats>div span:first-child{text-align:left;color:var(--mid)}
+#scOptions{display:grid;gap:5px;margin-top:-8px}
+#scOptions>*{display:grid;width:100%;grid-template-columns:minmax(0,1fr) 52px 43px 30px;gap:5px;text-align:right;align-items:center;padding:0 9px;font-size:11px;color:var(--mid)}
+#scOptions>button{height:auto;min-height:37px;color:var(--ink);font-size:12px;padding-block:7px;font-weight:500;white-space:normal}
+#scOptions>:first-child{padding-block:3px}
+#scOptions>button[aria-pressed=true]{color:#05574d;font-weight:640}
+#scOptions span:first-child{text-align:left;line-height:1.3}
+.scDo button{flex:1;height:39px}
+.scDetails{margin-top:15px;padding:15px 19px}
+#scFinding{margin:6px 0 10px;color:var(--ink)}
+#scHandling{margin:10px 0 8px;padding:11px 13px;background:#f0f5f4;border-radius:9px;font-size:13px;line-height:1.4;flex-wrap:wrap}
+#scHandlingNote{flex:1 1 260px}
+#scLimits{padding-top:6px}
+.scInputs{display:grid;grid-template-columns:1.5fr repeat(3,1fr);align-items:center;gap:6px 12px;font-size:13px}
+.scInputs label{font-size:0}
+.scInputs label input{margin:0;font-size:13px}
+.scCheck{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:13px;color:var(--ink)}
+.scCheck input{flex:none;width:17px;height:17px;margin:0;accent-color:var(--green)}
+.scSearch{margin:14px 0 8px}
+@media(max-width:1360px){header .seg button{padding-inline:10px}}
+@media(max-width:1140px){header .seg button{padding-inline:6px;font-size:12px}.scGrid{gap:10px;grid-template-columns:minmax(0,1fr) 362px}.scDecision{padding:14px;gap:10px}.scPanel,.scToolbar{padding:10px}#scStations button{padding:10px 7px}}
+@media(max-width:1020px){header>.wrap{height:auto;flex-wrap:wrap;gap:8px;padding:8px 0}header .seg{width:100%;order:3;overflow:auto}header .seg button{flex:auto}.scGrid{grid-template-columns:1fr 1fr}.scGrid>section,.scDecision{grid-column:1/-1}#scStage{height:46vw}.scDecision{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:center}.scDecision>*{grid-column:1}.scDecision>:nth-child(n+5){grid-column:2}#scOptions{grid-row:2/4}.scDecision>:nth-child(5){grid-row:1}#scProtect{grid-row:4}.scDo{grid-row:5;grid-column:1/-1!important}}
+@media(max-width:760px){.scDecision{display:flex;flex-direction:column;align-items:stretch}.scGrid{display:flex;flex-direction:column;gap:12px}.scGrid>.card{width:100%}#shiftCell .heading{flex-direction:column;align-items:stretch;gap:10px}#scStage{height:55vw;min-height:235px}#scScore{font-size:35px}#scScore>b{font-size:19px}#scLive{font-size:11px}#scStats>div{grid-template-columns:1fr 80px 80px}.scDetails{padding:12px}}
+@media(max-width:560px){#shiftCell .actions{gap:5px;display:flex;flex-wrap:wrap}#shiftCell .actions select{flex:1;min-width:125px;font-size:12px}#shiftCell .actions button{height:38px;font-size:12px;padding:0 7px}#scLive{order:3;flex-basis:100%;text-align:center}.scToolbar{padding-bottom:2px}#scStations{grid-template-columns:1fr 1fr}#scStations button{gap:3px;grid-template-columns:1fr 1fr;padding:9px;border-bottom:1px solid var(--line)}#scStations b{grid-column:1/-1}#scStations span,#scStations small{font-size:10px}#scStations small{text-align:right}.scPlayback>.line{flex:auto}.scPlayback>.compact button{flex:auto}#scTag{bottom:5px;left:7px;height:22px;font-size:10px}.scInputs{grid-template-columns:1.2fr .7fr .9fr .75fr;font-size:11px;gap:7px 4px}.scInputs label input{padding:0 4px}.scLegend{gap:6px;font-size:10px}.scLegend b{font-size:11px}#scScore{gap:9px}.scDetails h2{font-size:16px}}
+@media(max-width:870px){#machine .heading{flex-wrap:wrap}#machine .actions{flex-wrap:wrap}#machine .actions button{flex:auto}}
 </style>
 </head>
 <body>
 <header><div class="wrap line">
-  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.14</small></div>
-  <nav class="line seg" aria-label="Workspaces"><button id="rcTab">Recovery</button><button id="machineTab">Machine</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.15</small></div>
+  <nav class="line seg" aria-label="Workspaces"><button id="shiftTab">Shift</button><button id="rcTab">Recovery</button><button id="machineTab">Machine</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="line" id="scLinks" hidden><button id="scHelp" class="plain">Guide</button><button id="scExport">Save data</button></div>
   <div class="line" id="mcLinks" hidden><button id="mcHelp" class="plain">Guide</button><button id="mcExport">Save run</button></div>
   <div class="line" id="rcLinks" hidden><button id="rcGuide" class="plain">Guide</button><button id="rcOpen">Open data</button></div>
   <div class="line" id="parcelLinks"><button id="guide" class="plain">Guide</button><button id="files">Open / save</button></div>
@@ -578,10 +646,57 @@ dialog.roomy input[type=range]{accent-color:#00786d}
   </section>
   <div class="line footer"><span id="rcDisclosure">Synthetic scenario · No live dispatch</span><button class="link" id="rcBench">100,000-parcel network ↗</button><button class="plain" id="rcAbout">Model assumptions</button></div>
 </main>
+<main id="shiftCell" class="wrap" hidden>
+  <div class="line heading">
+    <div class="title"><h1>Shift planner</h1><div class="sub" id="scSub"></div></div>
+    <div class="line actions"><select id="scPreset" aria-label="Warehouse operation"></select><button id="scEdit" class="dark">Edit shift</button><button id="scImport">Import CSV</button></div>
+  </div>
+  <div class="scGrid">
+    <section class="card">
+      <div class="line scToolbar">
+        <div class="line seg"><button id="scBase">Current</button><button id="scTrial">Trial</button></div>
+        <div id="scLive" class="fine"></div>
+        <div class="line compact"><button id="scMinus" aria-label="Zoom out">−</button><button id="scPlus" aria-label="Zoom in">+</button><button id="scFit">Fit</button></div>
+      </div>
+      <div id="scStage">
+        <canvas id="scWorld" tabindex="0" aria-label="Illustrative 3D workstations. Drag to orbit, pinch or scroll to zoom. Select a station below for a close-up."></canvas>
+        <button class="scTag" id="scTag"></button>
+      </div>
+      <div id="scStations"></div>
+      <div class="scPanel">
+        <div class="line scPlayback">
+          <div class="line"><button id="scPlay" class="dark">▶ Play</button><select id="scRate" aria-label="Playback speed"><option value="1">1×</option><option value="30">30×</option><option value="300">300×</option><option value="1800">1,800×</option></select><strong id="scClock"></strong></div>
+          <div class="line compact"><button id="scStart">Start</button><button id="scStop">Stop event</button><button id="scPeak">Peak backlog</button><button id="scEnd">End</button></div>
+        </div>
+        <div class="line scLegend"><b>Unfinished work</b><span>Current</span><span>Trial</span><span>Current stop</span></div>
+        <div id="scPlot"><div id="scGraph"></div><span id="scCursor"></span></div>
+        <input id="scSeek" aria-label="Elapsed shift time" type="range" min="0" max="28800000" step="1" value="0">
+        <div class="line fine"><span id="scPressure"></span><span id="scDuration"></span></div>
+      </div>
+    </section>
+    <aside class="card scDecision">
+      <div class="line"><h2>On time by cutoff</h2><span id="scChecked"></span></div>
+      <div id="scScore"></div>
+      <div id="scChange"></div>
+      <div id="scStats"></div>
+      <div class="line"><h3>Compare changes</h3><button class="link" id="scBest">Best eligible</button></div>
+      <div id="scOptions"></div>
+      <div id="scProtect" class="fine"></div>
+      <div class="line scDo"><button id="scTrace">Trace an item</button><button class="orange" id="scStress">Stress test ↗</button></div>
+    </aside>
+  </div>
+  <section class="card scDetails">
+    <div class="line"><h2>Where work backs up</h2><button class="link" id="scRoutes">Check routing ↗</button></div>
+    <p class="sub" id="scFinding"></p>
+    <div id="scTable"></div>
+    <div class="line" id="scHandling"><span id="scHandlingNote"></span><button id="scCharge"></button></div>
+    <p id="scLimits" class="fine"></p>
+  </section>
+</main>
 <main id="machine" class="wrap" hidden>
   <div class="line heading">
     <div class="title"><h1>Powered roller conveyor</h1><p class="sub">4.8 m line · 4 independent drives · 40 rollers · 2 cartons</p></div>
-    <div class="line actions"><button id="mcSpecs">Parts &amp; ratings</button><button id="mcNetwork" class="dark">Test Madrid network ↗</button></div>
+    <div class="line actions"><button id="mcSpecs">Parts &amp; ratings</button><button id="mcShift">Test a shift ↗</button><button id="mcNetwork" class="dark">Test Madrid network ↗</button></div>
   </div>
   <div id="mcLayout">
     <section id="mcModel" class="card">
@@ -12168,22 +12283,30 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     return {count,loads,peak,stable:true};
   }
   function simulate(settings={},step=STEP){
+    return runLine(settings,step,false);
+  }
+  // One isolated transfer from rest. The same contacts, drive limits and
+  // obstruction apply, but no following load is introduced or commanded.
+  function simulateOne(settings={},step=STEP){
+    return runLine(settings,step,true);
+  }
+  function runLine(settings,step,single){
     if(step!==1&&step!==2&&step!==4)throw RangeError('Use a 1, 2 or 4 ms step.');
     const c=setup(settings),d=drive(c),dt=step/1000;
     const zones=Array.from({length:4},()=>({travel:0,v:0,eye:false,mode:'idle',load:0,force:0}));
-    const boxes=[1,2].map((id,i)=>({id,x:-.83-1.2*i,l:c.length,w:c.width,h:c.height,
+    const boxes=(single?[1]:[1,2]).map((id,i)=>({id,x:-.83-1.2*i,l:c.length,w:c.width,h:c.height,
       mass:c.mass,a:0,v:0,rollers:0,peak:0,slip:0}));
     const [a,b]=boxes,events=[],frames=[];
     const front=o=>o.x+o.l/2,tail=o=>o.x-o.l/2;
     let followerOnlyMs=0,ms=0,peakLoad=0,peakNormal=0,peakPower=0,peakForce=0,peakSpeed=0,slip=0,impact=0,
-      impulse=0,closest=Infinity,brakeAt=null,entry=null,blocked=false,dispatched=false,
+      impulse=0,closest=single?null:Infinity,brakeAt=null,entry=null,blocked=false,dispatched=false,
       at2=null,at3=null,at4=null,released=false,arrived=null,end='',message='',limit='ramp';
     const note=(code,text)=>events.push({ms,code,text});
     function stop(code,reason){end=code;message=reason;note(code,reason);}
     function contacts(){
       const s=boxes.map(support);
       for(const [i,z] of zones.entries()){
-        z.load=(s[0].loads[i]+s[1].loads[i])/G;
+        z.load=(s[0].loads[i]+(b?s[1].loads[i]:0))/G;
         z.eye=boxes.some(o=>tail(o)<=eye(i)&&front(o)>=eye(i));
         peakLoad=Math.max(peakLoad,z.load);
       }
@@ -12192,7 +12315,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         o.direct=[4,14,24,34].some(j=>centers[j]>=tail(o)&&centers[j]<=front(o));
         peakNormal=Math.max(peakNormal,o.peak);
       });
-      closest=Math.min(closest,tail(a)-front(b));
+      if(b)closest=Math.min(closest,tail(a)-front(b));
       return s;
     }
     function save(){
@@ -12222,20 +12345,23 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       // Controller reads the previous completed sample. Downstream drives
       // start before contact. The follower may advance one zone at a time.
       const now=ms-step;
-      if(!dispatched&&tail(a)>=.04){dispatched=true;note('follow','Zone 2 clear. Second carton released.');}
-      if(!released&&tail(a)>1.24){released=true;note('clear','Zone 3 clear. Second carton can advance.');}
+      if(b&&!dispatched&&tail(a)>=.04){dispatched=true;note('follow','Zone 2 clear. Second carton released.');}
+      if(b&&!released&&tail(a)>1.24){released=true;note('clear','Zone 3 clear. Second carton can advance.');}
       if(entry===null&&front(a)>=eye(2)){entry=now;note('eye3','Lead carton breaks beam 3.');}
       if(at4===null&&front(a)>=eye(3)){at4=now;note('eye4','Beam 4 requests a stop.');}
       if(dispatched&&at2===null&&front(b)>=eye(1)){at2=now;if(!released)note('wait','Second carton waits for zone 3.');}
-      if(at3===null&&front(b)>=eye(2)){at3=now;note('brake3','Beam 3 requests the final stop.');}
+      if(b&&at3===null&&front(b)>=eye(2)){at3=now;note('brake3','Beam 3 requests the final stop.');}
       if(!blocked&&entry!==null&&tail(a)<=eye(2)&&now-entry>=1000*(a.l/d.speed+.9)){
         blocked=true;note('beamTimeout','Beam 3 remains covered. Stop all drives.');
       }
       const brakeA=at4!==null&&now-at4>=c.delay;
       if(brakeA&&brakeAt===null){brakeAt=front(a);note('brake','Zone 4 begins braking.');}
       const brakeB=(!released&&at2!==null&&now-at2>=c.delay)||(at3!==null&&now-at3>=c.delay);
-      const command=[dispatched&&tail(b)<-1.16&&!brakeB,!dispatched||(!brakeB&&tail(b)<.04),
-        !released||!brakeB,entry!==null&&!brakeA];
+      // In isolation the first zone stays idle. Release zones 2 and 3
+      // once the tail has cleared each seam by the same 40 mm buffer.
+      const command=single?[false,tail(a)<.04,tail(a)<=1.24,entry!==null&&!brakeA]:
+        [dispatched&&tail(b)<-1.16&&!brakeB,!dispatched||(!brakeB&&tail(b)<.04),
+          !released||!brakeB,entry!==null&&!brakeA];
       const old=boxes.map(o=>o.v),joints=[],motors=[];
       for(const [i,z] of zones.entries()){
         const run=!blocked&&command[i];
@@ -12251,7 +12377,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       // Projected impulse solver. The torque servo, Coulomb contact and
       // resistance act simultaneously. Clamping total impulse per step
       // prevents repeated iterations from inventing extra traction.
-      const drag=[0,0];
+      const drag=single?[0]:[0,0];
       for(let iteration=0;iteration<128;iteration++){
         let delta=0;
         for(const m of motors){
@@ -12292,7 +12418,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         if(!impact){impact=.5*a.mass*a.v*a.v;impulse=a.mass*a.v;note('impact','Carton hits the obstruction in zone 3.');}
         a.x=STOP-a.l/2;a.v=0;a.a=0;
       }
-      if(front(b)>=tail(a)){
+      if(b&&front(b)>=tail(a)){
         const overlap=front(b)-tail(a);
         if(c.jam&&front(a)>=STOP-1e-9){b.x-=overlap;b.v=0;}
         else{
@@ -12307,14 +12433,17 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         motors.some(m=>Math.abs(m.J)>=m.cap*dt*.999)?'torque':
         zones.some(z=>z.mode==='brake')?'braking':zones.some(z=>z.mode==='run'&&z.v<d.speed-.001)?'ramp':'speed';
       if(!end){
-        if(front(a)>=2.4||front(b)>=1.2||(!released&&front(b)>=0))
+        if(front(a)>=2.4||(b&&(front(b)>=1.2||(!released&&front(b)>=0))))
           stop('overrun','A carton crossed its reserved boundary before stopping.');
         else if(peakLoad>50+1e-6||peakNormal>350+1e-6)stop('load','A support load exceeded the reference limit.');
         else if(supportNow.some(s=>!s.stable))stop('unstable','The support polygon no longer contains the load resultant.');
         else if(blocked&&zones.every(quiet)&&boxes.every(quiet))stop('blocked','Beam 3 timeout. Line stopped for inspection.');
         else if(brakeA&&quiet(a)&&arrived===null){arrived=ms;note('park','Lead carton stopped in zone 4.');}
-        else if(arrived!==null&&at3!==null&&quiet(b)&&zones.every(quiet)){
+        else if(b&&arrived!==null&&at3!==null&&quiet(b)&&zones.every(quiet)){
           limit='hold';stop('complete','Both cartons stopped inside their assigned zones.');
+        }
+        if(single&&!end&&arrived!==null&&quiet(a)&&zones.every(quiet)){
+          limit='hold';stop('complete','Carton stopped in zone 4.');
         }
       }
       if(!end&&ms>=60000)stop('timeout','Cycle incomplete at the 60 s observation limit.');
@@ -12331,7 +12460,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     }
     return {config:c,drive:d,summary,events,frames,sample};
   }
-  return Object.freeze({simulate,setup,drive,defaults,gears,support});
+  return Object.freeze({simulate,simulateOne,setup,drive,defaults,gears,support});
 });
 
 ;
@@ -12594,8 +12723,9 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       }
     }
   }
-  function base(g){
-    pad(g);frame(g);cabinet(g);
+  function base(g){pad(g);line(g);}
+  function line(g){
+    frame(g);cabinet(g);
     stations.forEach((start,i)=>{
       for(let j=0;j<10;j++){
         const x=start+middle(j);
@@ -12706,7 +12836,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     }
   }
   function create(canvas){return scene.createCustom(canvas,{base,moving,cameras});}
-  return Object.freeze({create});
+  return Object.freeze({create,line,moving,carton});
 });
 
 ;
@@ -12885,9 +13015,1597 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     on('mcCompare',compare);on('mcNetwork',network);on('mcSpecs',specs);on('mcAssumptions',specs);on('mcHelp',help);
     $('mcWorld').addEventListener('keyup',e=>{if(e.key==='Home')view('Overview');});
     load({});view('Overview');
-    return {visible(value){active=value;if(!value)playing=false;clock();if(value)paint();}};
+    return {settings:()=>({...run.config}),visible(value){active=value;if(!value)playing=false;clock();if(value)paint();}};
   }
   root.ShiftMachineUI=Object.freeze({create});
+})(globalThis);
+
+;
+// Synthetic demand only. A change to the exception mix leaves each unit's
+// identity, arrival and service promise intact for paired comparisons.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make();
+  else root.ShiftExamples=make();
+})(globalThis,function(){
+  'use strict';
+  // Station order throughout: intake, transfer, exceptions, dispatch.
+  // At a powered transfer the time allowance covers loading and unloading.
+  const presets=[
+    {id:'parcel',name:'Parcel cross-dock',automated:true,
+      description:'Three trailer loads feed one roller line. Outbound scanning pauses during the busiest unload.',
+      minutes:480,volume:2000,seed:5721,staff:[2,0,1,1],seconds:[8,5,68,16],buffers:[160,42,24,36],
+      labels:['Receive and scan','Roller transfer','Resolve exceptions','Scan to route'],
+      outage:{station:'dispatch',start:200,duration:18},reviewPct:11,bulkyPct:3},
+    {id:'orders',name:'Order fulfillment',automated:false,
+      description:'Packing pauses as a batch of orders arrives. Priority orders need to catch an early carrier pickup.',
+      minutes:420,volume:860,seed:9312,staff:[3,2,1,1],seconds:[62,51,105,19],buffers:[140,30,12,36],
+      labels:['Pick order','Pack order','Fix packing issue','Label and ship'],
+      outage:{station:'transfer',start:152,duration:16},reviewPct:9,bulkyPct:3},
+    {id:'returns',name:'Returns inspection',automated:false,
+      description:'Store returns arrive in cages. A pause at the grading desk delays damaged goods ahead of the next restock wave.',
+      minutes:360,volume:510,seed:3184,staff:[1,2,1,1],seconds:[25,66,138,21],buffers:[92,22,18,32],
+      labels:['Check in','Inspect item','Grade damage','Route to stock'],
+      outage:{station:'exceptions',start:172,duration:24},reviewPct:24,bulkyPct:6},
+    {id:'wholesale',name:'Wholesale cases',automated:true,
+      description:'Heavy cases move in store batches. A conveyor stop coincides with a bulk delivery before the afternoon truck.',
+      minutes:540,volume:1750,seed:8456,staff:[2,0,1,2],seconds:[18,9,112,25],buffers:[130,36,16,28],
+      labels:['Count cases','Powered rollers','Check special loads','Stage for truck'],
+      outage:{station:'transfer',start:255,duration:22},reviewPct:5,bulkyPct:7}
+  ];
+  for(const p of presets){
+    for(const key of ['staff','seconds','buffers','labels','outage'])Object.freeze(p[key]);
+    Object.freeze(p);
+  }
+  Object.freeze(presets);
+
+  // Each wave specifies a cumulative share of units, release interval and
+  // two promised cutoffs. All five numbers are percentages. Time fractions
+  // scale with the shift. A narrow interval inside a wave models the burst.
+  const waves={
+    parcel:[[22,0,12,20,35],[36,12,26,35,52],[48,32,41,52,70],
+      [65,41,46,59,76],[81,53,66,76,88],[100,68,83,90,100]],
+    orders:[[18,0,7,22,38],[32,12,23,35,56],[58,35,39,51,70],
+      [73,45,56,70,86],[88,59,70,81,100],[100,73,84,94,100]],
+    returns:[[16,0,9,28,42],[35,16,26,42,60],[47,35,44,58,72],
+      [71,46,52,66,85],[87,61,70,81,97],[100,73,83,93,100]],
+    wholesale:[[24,0,13,23,39],[38,19,31,42,59],[53,34,45,56,72],
+      [73,46,52,63,84],[90,61,75,88,100],[100,78,86,95,100]]
+  };
+  // Five ordinary profiles per operation. Fields are kg, length, width and
+  // height in metres. Cumulative weights vary the share of heavy cases.
+  const stock={
+    parcel:{prefix:'PK',weights:[32,62,86,96,100],sizes:[
+      [3,.60,.32,.19],[7,.60,.38,.26],[12,.62,.40,.32],[19,.65,.44,.35],[36,.69,.48,.38]]},
+    orders:{prefix:'OR',weights:[26,60,82,95,100],sizes:[
+      [.4,.25,.17,.10],[1.8,.32,.24,.14],[3.6,.40,.29,.22],[6.4,.48,.36,.26],[11,.56,.42,.31]]},
+    returns:{prefix:'RT',weights:[22,48,73,92,100],sizes:[
+      [.8,.27,.19,.12],[2.3,.36,.26,.17],[4.5,.43,.31,.24],[7,.51,.38,.28],[14,.57,.45,.33]]},
+    wholesale:{prefix:'CS',weights:[12,32,62,87,100],sizes:[
+      [8,.60,.40,.25],[15,.62,.42,.28],[23,.64,.46,.33],[34,.68,.50,.38],[45,.72,.56,.44]]}
+  };
+  // Powered special-handling cohort: too wide, over mass, or too short
+  // for this roller pitch. Manual special loads go directly to review.
+  const special=[[14,.68,.65,.40],[54,.72,.54,.42],[4,.42,.35,.24]];
+  const manual=[[9,.78,.63,.34],[15,.92,.66,.36]];
+
+  function randomStream(seed){
+    let state=seed;
+    return ()=>{
+      state=(state+0x6d2b79f5)>>>0;
+      let a=Math.imul(state^(state>>>15),state|1);
+      a^=a+Math.imul(a^(a>>>7),a|61);
+      return ((a^(a>>>14))>>>0)/4294967296;
+    };
+  }
+  function generate(id,options={}){
+    const p=presets.find(item=>item.id===id);
+    if(!p)throw RangeError('Choose a shift example.');
+    if(!options||typeof options!=='object'||Array.isArray(options))throw TypeError('Expected shift example settings.');
+    const {minutes=p.minutes,volume=p.volume,seed=p.seed,reviewPct=p.reviewPct,bulkyPct=p.bulkyPct}=options;
+    if(!Number.isInteger(minutes)||minutes<30||minutes>1440)throw RangeError('Use 30–1,440 whole minutes.');
+    if(!Number.isInteger(volume)||volume<1||volume>100000)throw RangeError('Use 1–100,000 whole units.');
+    if(!Number.isInteger(seed)||seed<1||seed>1e9)throw RangeError('Use a whole seed from 1 to 1,000,000,000.');
+    if(!Number.isFinite(reviewPct)||!Number.isFinite(bulkyPct)||reviewPct<0||bulkyPct<0||reviewPct+bulkyPct>100)
+      throw RangeError('Review and bulky percentages must be nonnegative and total at most 100.');
+
+    const random=randomStream(seed),rows=[],span=minutes*60000/100;
+    const {prefix,weights,sizes}=stock[id],other=p.automated?special:manual;
+    // Rank a shuffled set once. Round cumulative counts to avoid assigning a
+    // vanishingly small cohort twice when percentages sum to 100.
+    const ranks=Uint32Array.from({length:volume},(_,i)=>i);
+    for(let i=volume-1;i>0;i--){
+      const j=Math.floor(random()*(i+1)),v=ranks[i];
+      ranks[i]=ranks[j];ranks[j]=v;
+    }
+    const bulky=Math.round(volume*bulkyPct/100),flagged=Math.round(volume*(bulkyPct+reviewPct)/100);
+    for(const [share,from,to,early,late] of waves[id]){
+      const stop=Math.round(volume*share/100);
+      while(rows.length<stop){
+        const i=rows.length,rank=ranks[i],offLine=rank<bulky;
+        const at=Math.floor((from+random()*(to-from))*span),due=(random()<.35?early:late)*span;
+        const draw=random(),profile=offLine?other[Math.floor(draw*other.length)]:sizes[weights.findIndex(w=>draw*100<w)];
+        const [mass,length,width,height]=profile;
+        const ref=prefix+'-'+String(i+1).padStart(6,'0');
+        rows.push({ref,at,due,mass,length,width,height,review:offLine?!p.automated:rank<flagged});
+      }
+    }
+    return rows.sort((a,b)=>a.at-b.at);
+  }
+  return Object.freeze({presets,generate});
+});
+
+;
+// One private warehouse shift. Keep anonymous references and file order intact.
+// Physical eligibility belongs to routing, so even off-line freight is counted.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make();
+  else root.ShiftInput=make();
+})(globalThis,function(){
+  'use strict';
+  const header='ref,arrival_s,due_s,kg,length_mm,width_mm,height_mm,review';
+  const fields=['ref','at','due','mass','length','width','height','review'];
+  const refPattern=/^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/;
+  const decimal=/^(?:[0-9]+(?:\.[0-9]{1,3})?|\.[0-9]{1,3})$/;
+  const whole=/^[0-9]+$/;
+  const unquote=s=>s.length>=2&&s[0]==='"'&&s.at(-1)==='"'?s.slice(1,-1):s;
+  const cells=line=>line.split(',',9).map(unquote);
+  const milli=n=>Math.round(n*1000);
+  // Compare after reversing the conversion. For example 1.001 * 1000 in
+  // binary floating point can be slightly less than the integer 1001.
+  const measure=(n,max)=>Number.isFinite(n)&&n>=.001&&n<=max&&milli(n)/1000===n;
+
+  function decode(line,where){
+    const parts=cells(line);
+    if(parts.length!==8)throw Error(where+' needs exactly eight columns.');
+    const [ref,arrival,deadline,kg,l,w,h,flag]=parts;
+    if(!decimal.test(arrival)||!decimal.test(deadline)||!decimal.test(kg))
+      throw Error(where+' needs unsigned seconds and kg with up to three decimal places.');
+    if(!whole.test(l)||!whole.test(w)||!whole.test(h))
+      throw Error(where+' needs whole millimetres for all three dimensions.');
+    if(flag!=='0'&&flag!=='1')throw Error(where+' needs review set to 0 or 1.');
+    return {ref,at:milli(Number(arrival)),due:milli(Number(deadline)),mass:Number(kg),
+      length:Number(l)/1000,width:Number(w)/1000,height:Number(h)/1000,review:flag==='1'};
+  }
+
+  function check(input,minutes,csv){
+    if(!Number.isInteger(minutes)||minutes<1||minutes>1440)
+      throw RangeError('Use a whole shift length from 1 to 1,440 minutes.');
+    if(!Array.isArray(input)||input.length<1||input.length>100000)
+      throw RangeError('Supply 1–100,000 shift rows.');
+    const rows=[],seen=new Set(),end=minutes*60000;
+    let last=0;
+    for(let i=0;i<input.length;i++){
+      const where=csv?'Shift line '+(i+2):'Shift row '+(i+1);
+      const r=csv?decode(input[i],where):input[i];
+      if(!csv&&(!r||typeof r!=='object'||Array.isArray(r)||
+        Object.keys(r).length!==fields.length||!fields.every(key=>Object.hasOwn(r,key))))
+        throw TypeError(where+' needs exactly the eight shift fields.');
+      const {ref,at,due,mass,length,width,height,review}=r;
+      if(typeof ref!=='string'||!refPattern.test(ref))
+        throw Error(where+' needs an anonymous reference of 1–40 letters, digits, underscores or hyphens starting with a letter or digit.');
+      if(seen.has(ref))throw Error(where+' repeats a reference.');
+      if(!Number.isSafeInteger(at)||at<0||at>end)
+        throw RangeError(where+(csv?' needs arrival_s within the shift.':' needs an arrival within the shift in whole milliseconds.'));
+      if(at<last)throw RangeError(where+' arrives before the previous row. Sort by arrival time.');
+      if(!Number.isSafeInteger(due)||due<at||due>end)
+        throw RangeError(where+' needs a deadline from arrival through shift end'+(csv?' in due_s.':' in whole milliseconds.'));
+      if(!measure(mass,1000000))
+        throw RangeError(where+' needs 0.001–1,000,000 kg in whole grams.');
+      if(!measure(length,1000)||!measure(width,1000)||!measure(height,1000))
+        throw RangeError(where+' needs each dimension from 1 to 1,000,000 mm in whole millimetres.');
+      if(typeof review!=='boolean')throw TypeError(where+' needs a boolean review flag.');
+      seen.add(ref);
+      last=at;
+      rows.push({ref,at,due,mass,length,width,height,review});
+    }
+    return rows;
+  }
+
+  function parse(csv,minutes=480){
+    if(typeof csv!=='string')throw TypeError('Supply a shift CSV string.');
+    const text=csv.charCodeAt(0)===0xfeff?csv.slice(1):csv;
+    if(text.length>16000000)throw RangeError('Limit the shift CSV to 16,000,000 characters.');
+    if(/[^\x20-\x7e\r\n]/.test(text))throw Error('Use printable ASCII in the shift CSV.');
+    // Retain one surplus row after an optional final newline to detect overflow.
+    const lines=text.split(/\r\n|\n|\r/,100003);
+    if(lines.at(-1)==='')lines.pop();
+    if(!lines.length||cells(lines.shift()).join(',')!==header)
+      throw Error('Use the shift header '+header+'.');
+    return check(lines,minutes,true);
+  }
+  function validate(rows,minutes=480){
+    return check(rows,minutes,false);
+  }
+  function stringify(rows,minutes=480){
+    const lines=[header];
+    for(const r of validate(rows,minutes)){
+      lines.push([r.ref,r.at/1000,r.due/1000,r.mass,milli(r.length),milli(r.width),milli(r.height),Number(r.review)].join(','));
+    }
+    return lines.join('\n')+'\n';
+  }
+
+  return Object.freeze({parse,validate,stringify});
+});
+
+;
+// One finite shift, with persistent outside demand, blocking after service,
+// original references and stopping times. Time in the event loop is integer ms.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./shift-input.js'),require('./shift-examples.js'),require('./machine.js'));
+  else root.ShiftCell=make(root.ShiftInput,root.ShiftExamples,root.ShiftMachine);
+})(globalThis,function(I,E,M){
+  'use strict';
+  const ids=['intake','transfer','exceptions','dispatch'],minute=60000;
+  const assert=(ok,msg)=>{if(!ok)throw RangeError(msg);};
+  const integer=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
+  const ms=s=>Math.round(s*1000);
+  function defaults(id='parcel'){
+    const p=E.presets.find(p=>p.id===id);
+    assert(p,'Choose a shift template.');
+    const {automated,minutes,volume,seed,staff,seconds,buffers,outage,reviewPct,bulkyPct}=p;
+    return {id,automated,minutes,volume,seed,staff:staff.slice(),seconds:seconds.slice(),buffers:buffers.slice(),
+      outage:{...outage},reviewPct,bulkyPct,gear:18,speed:.78,mu:.35,resistance:.06,accel:1.2,delay:40,
+      priority:false,protect:true,benchHandling:false};
+  }
+  function normalize(p){
+    assert(p&&typeof p==='object'&&!Array.isArray(p),'Expected shift settings.');
+    const sample=defaults(p.id);
+    if(!Object.hasOwn(p,'benchHandling'))p={...p,benchHandling:false};
+    assert(typeof p.benchHandling==='boolean'&&(!p.benchHandling||p.automated),'Bench handling requires an automatic line.');
+    assert(Object.keys(p).every(k=>Object.hasOwn(sample,k))&&Object.keys(sample).every(k=>Object.hasOwn(p,k)),'Check shift fields.');
+    assert(integer(p.minutes,30,1440)&&integer(p.volume,1,100000)&&integer(p.seed,1,1e9),'Use 30–1440 minutes, 1–100000 units and a whole seed from 1 through 1000000000.');
+    assert(['automated','priority','protect'].every(k=>typeof p[k]==='boolean'),'Check line and priority settings.');
+    assert(integer(p.reviewPct,0,100)&&integer(p.bulkyPct,0,100)&&p.reviewPct+p.bulkyPct<=100,'Review and bulky shares must be whole percentages totaling at most 100%.');
+    for(const k of ['staff','seconds','buffers'])assert(Array.isArray(p[k])&&p[k].length===4,'Use four station entries.');
+    for(let i=0;i<4;i++){
+      assert(i===1&&p.automated?p.staff[i]===0:integer(p.staff[i],1,4),'Use 1–4 people at each staffed station and zero for the automatic line.');
+      assert(integer(p.buffers[i],0,200),'Use 0–200 waiting spaces per station.');
+      const v=p.seconds[i];
+      assert(Number.isFinite(v)&&v>=(i===1&&p.automated?0:.1)&&v<=3600&&ms(v)/1000===v,'Use service times in seconds up to 3600, with up to three decimal places. Manual tasks take at least 0.1 s.');
+    }
+    const o=p.outage;
+    assert(o&&Object.keys(o).length===3&&ids.includes(o.station)&&integer(o.start,0,p.minutes)&&integer(o.duration,0,p.minutes-o.start),'The stop must fit inside the shift. Use whole minutes.');
+    M.setup(drive(p));
+    return {...p,staff:p.staff.slice(),seconds:p.seconds.slice(),buffers:p.buffers.slice(),outage:{...o}};
+  }
+  const drive=p=>({gear:p.gear,speed:p.speed,mu:p.mu,resistance:p.resistance,accel:p.accel,delay:p.delay});
+  function screen(r,p){
+    if(r.review)return 'review';
+    if(!p.automated)return '';
+    if(r.mass>50)return 'overweight';
+    if(r.width>.58)return 'wide';
+    if(r.length<.6)return 'short';
+    if(r.length>.72)return 'long';
+    if(3*ms(r.height)>2*ms(r.length))return 'tall';
+    if(r.mass<1||r.width<.15||r.height<.1)return 'outside-model';
+    return '';
+  }
+  // Keep exact simulation affordable on CSVs with thousands of distinct SKUs.
+  // Screen the original dimensions first. Group ONLY the cycle-time estimate.
+  function prepare(p,input){
+    const rows=I.validate(input===undefined?E.generate(p.id,p):input,p.minutes);
+    const reasons=rows.map(r=>screen(r,p)),profiles=new Map(),keys=[];
+    function key(r){return [r.mass,r.length,r.width,r.height].join('/');}
+    let grouped=false;
+    if(p.automated){
+      const unique=new Set();
+      for(let i=0;i<rows.length;i++)if(!reasons[i]){
+        unique.add(key(rows[i]));
+        if(unique.size>12){grouped=true;break;}
+      }
+      rows.forEach((r,i)=>{
+        if(reasons[i])return;
+        const {mass,length,width,height}=r;
+        const physical=grouped?{mass:Math.ceil(mass/5)*5,length:.6,width:.38,height:.32}:{mass,length,width,height};
+        const k=key(physical);keys[i]=k;
+        if(!profiles.has(k)){
+          const clip=M.simulateOne({...physical,...drive(p)});
+          profiles.set(k,clip);
+        }
+        const clip=profiles.get(k);
+        if(clip.summary.end!=='complete')reasons[i]='line-'+clip.summary.end;
+      });
+    }
+    return {rows,grouped,profiles,keys,reasons};
+  }
+  // Binary heap for large arrival bursts. Ties preserve manifest order.
+  function queue(earlier){
+    const a=[];
+    return {get length(){return a.length;},
+      add(j){
+        let i=a.length;
+        while(i>0){
+          const p=(i-1)>>1;
+          if(!earlier(j,a[p]))break;
+          a[i]=a[p];i=p;
+        }
+        a[i]=j;
+      },
+      take(){
+        const first=a[0],last=a.pop();
+        if(a.length){
+          let k=0;
+          while(2*k+1<a.length){
+            let c=2*k+1;
+            if(c+1<a.length&&earlier(a[c+1],a[c]))c++;
+            if(!earlier(a[c],last))break;
+            a[k]=a[c];k=c;
+          }
+          a[k]=last;
+        }
+        return first;
+      }
+    };
+  }
+  const stopWindow=p=>({id:p.outage.station,a:p.outage.start*minute,b:(p.outage.start+p.outage.duration)*minute});
+  const overlap=(a,b,w)=>Math.max(0,Math.min(b,w.b)-Math.max(a,w.a));
+  function simulate(plan,prepared){
+    const {rows,profiles,keys,reasons,grouped}=prepared;
+    const end=plan.minutes*minute,w=stopWindow(plan);
+    const items=rows.map((r,j)=>({ref:r.ref,route:reasons[j]?'exceptions':'transfer',reason:reasons[j],end:null,visits:[]}));
+    const visit=j=>items[j].visits.at(-1);
+    const priority=(a,b)=>plan.priority?rows[a].due-rows[b].due:0;
+    const outside=queue((a,b)=>(priority(a,b)||a-b)<0);
+    const states=ids.map((id,i)=>{
+      const servers=plan.staff[i]||1;
+      return {id,i,slots:Array(servers).fill(null),queue:queue((a,b)=>(priority(a,b)||visit(a).entered-visit(b).entered||a-b)<0),
+        stats:{id,servers,peakWaiting:0,entered:0,started:0,finished:0,released:0,working:0,waiting:0,blocked:0,
+          busyMs:0,blockedMs:0,waitMs:0,downMs:id===w.id?w.b-w.a:0}};
+    });
+    const down=s=>s.id===w.id&&now>=w.a&&now<w.b;
+    let next=0,now=0,peakOutside=0,peakAt=0,peakOpen=0,peakOpenAt=0,completed=0,onTime=0;
+    const room=s=>s.queue.length<plan.buffers[s.i]||(!down(s)&&s.slots.includes(null));
+    function start(s){
+      if(down(s))return;
+      for(let k=0;k<s.slots.length&&s.queue.length;k++)if(!s.slots[k]){
+        const j=s.queue.take(),v=visit(j);v.start=now;v.slot=k;
+        let finishAt=now+v.work;
+        if(s.id===w.id&&now<w.a&&finishAt>w.a)finishAt+=w.b-w.a;
+        s.slots[k]={j,v,finishAt};s.stats.started++;
+      }
+    }
+    function enter(s,j){
+      let work=ms(plan.seconds[s.i]);
+      if(plan.automated&&!reasons[j]){
+        // Alternate model: pre-stage and clear at staffed benches. These
+        // operations can overlap another unit's motor travel in the buffers.
+        // Never charge those same milliseconds to the line as well.
+        const allowance=plan.benchHandling?ms(plan.seconds[1]):0;
+        if(s.i===0)work+=Math.floor(allowance/2);
+        if(s.i===1)work+=profiles.get(keys[j]).summary.duration-allowance;
+        if(s.i===3)work+=Math.ceil(allowance/2);
+      }
+      const v={station:s.id,entered:now,start:null,finish:null,left:null,slot:null,work};
+      items[j].visits.push(v);s.stats.entered++;
+      s.queue.add(j);start(s);
+    }
+    function release(s,k){
+      const {j,v}=s.slots[k];
+      s.slots[k]=null;v.left=now;s.stats.released++;
+      if(s.i===3){
+        items[j].end=now;completed++;if(now<=rows[j].due)onTime++;
+      }else enter(states[s.i===0?(items[j].reason?2:1):3],j);
+    }
+    // Downstream first at a common timestamp. A full queue retains completed
+    // work in its existing server seat until the downstream handoff succeeds.
+    function move(sources){
+      while(true){
+        let chosen=null,index,origin;
+        for(const s of sources){
+          for(let k=0;k<s.slots.length;k++){
+            const q=s.slots[k];
+            if(!q||q.v.finish===null)continue;
+            if(!room(states[s.i===0?(items[q.j].reason?2:1):3]))continue;
+            if(!chosen||(priority(q.j,chosen.j)||q.v.finish-chosen.v.finish||q.j-chosen.j)<0){
+              chosen=q;origin=s;index=k;
+            }
+          }
+        }
+        if(!chosen)break;
+        release(origin,index);
+      }
+    }
+    for(;;){
+      while(next<rows.length&&rows[next].at===now)outside.add(next++);
+      for(const s of states){
+        for(let k=0;k<s.slots.length;k++){
+          const q=s.slots[k];
+          if(q&&q.finishAt===now){
+            q.v.finish=now;s.stats.finished++;
+            if(s.i===3)release(s,k);
+          }
+        }
+      }
+      start(states[3]);
+      move([states[1],states[2]]);
+      start(states[1]);start(states[2]);move([states[0]]);start(states[0]);
+      while(outside.length&&room(states[0]))enter(states[0],outside.take());
+      if(outside.length>peakOutside){peakOutside=outside.length;peakAt=now;}
+      if(next-completed>peakOpen){peakOpen=next-completed;peakOpenAt=now;}
+      for(const s of states)s.stats.peakWaiting=Math.max(s.stats.peakWaiting,s.queue.length);
+      if(now===end)break;
+      let t=rows[next]?.at??end;
+      if(w.b>now)t=Math.min(t,w.b);
+      for(const s of states)for(const slot of s.slots)if(slot&&slot.finishAt>now)t=Math.min(t,slot.finishAt);
+      now=Math.min(end,t);
+    }
+    const breakdown={},flow=[];
+    for(let j=0;j<items.length;j++){
+      const item=items[j];
+      if(item.reason)breakdown[item.reason]=(breakdown[item.reason]||0)+1;
+      if(item.end!==null)flow.push(item.end-rows[j].at);
+      for(const v of item.visits){
+        const s=states[ids.indexOf(v.station)].stats;
+        s.waitMs+=(v.start??end)-v.entered;
+        if(v.start===null){s.waiting++;continue;}
+        if(v.finish===null)s.working++;
+        s.busyMs+=(v.finish??end)-v.start-(s.id===w.id?overlap(v.start,v.finish??end,w):0);
+        if(v.finish!==null){
+          s.blockedMs+=(v.left??end)-v.finish;
+          if(v.left===null)s.blocked++;
+        }
+      }
+    }
+    flow.sort((a,b)=>a-b);
+    const stations=states.map(s=>s.stats);
+    const summary={offered:rows.length,completed,onTime,late:completed-onTime,unfinished:rows.length-completed,
+      outside:outside.length,peakOutside,peakAt,peakOpen,peakOpenAt,exceptions:Object.values(breakdown).reduce((a,b)=>a+b,0),
+      p95:flow.length?flow[Math.ceil(flow.length*.95)-1]:null,breakdown};
+    assert(stations.reduce((n,s)=>n+s.waiting+s.working+s.blocked,summary.outside)===summary.unfinished,'Inconsistent shift inventory.');
+    const result={plan,rows,items,summary,stations,grouped,profiles:[...profiles.values()].map(x=>({config:x.config,summary:x.summary}))};
+    Object.defineProperty(result,'clip',{value:j=>profiles.get(keys[j])});
+    return result;
+  }
+  function run(plan=defaults(),rows){
+    const p=normalize(plan);return simulate(p,prepare(p,rows));
+  }
+  const timely=(r,j)=>r.items[j].end!==null&&r.items[j].end<=r.rows[j].due;
+  function diff(a,b){
+    const gained=[],lost=[];
+    for(let j=0;j<a.items.length;j++){
+      const first=timely(a,j),second=timely(b,j);
+      if(first!==second)(first?lost:gained).push(a.items[j].ref);
+    }
+    return {gained,lost};
+  }
+  function* study(plan=defaults(),input,requested){
+    const p=normalize(plan),d=prepare(p,input),base=simulate(p,d);
+    const labels=E.presets.find(x=>x.id===p.id).labels;
+    const cases=[{id:'base',label:'Current plan',plan:p}];
+    // No new staff or equipment. Test one full-shift reassignment at a time.
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+      if(i===j||p.staff[i]<2||!p.staff[j]||p.staff[j]>=4)continue;
+      const staff=p.staff.slice();staff[i]--;staff[j]++;
+      cases.push({id:'move'+i+j,label:labels[i]+' → '+labels[j],from:i,to:j,plan:{...p,staff}});
+    }
+    cases.push({id:'order',label:p.priority?'Arrival order':'Earliest deadline first',plan:{...p,priority:!p.priority}});
+    if(p.outage.duration)cases.push({id:'uptime',label:'No stop · reference',plan:{...p,outage:{...p.outage,duration:0}}});
+    const options=[];
+    let choice;
+    for(const cfg of cases){
+      const current=cfg.id==='base'?base:simulate(cfg.plan,d);
+      const {gained,lost}=diff(base,current);
+      const row={...cfg,summary:current.summary,gained:gained.length,lost:lost.length,
+        eligible:cfg.id!=='uptime'&&(!p.protect||!lost.length)};
+      options.push(row);
+      if(row.eligible&&(!choice||row.summary.onTime>choice.summary.onTime||
+         (row.summary.onTime===choice.summary.onTime&&row.summary.completed>choice.summary.completed)))choice=row;
+      yield {done:options.length,total:cases.length};
+    }
+    if(requested!==undefined){
+      choice=options.find(x=>x.id===requested);assert(choice,'Unknown comparison.');
+    }
+    const trial=choice.id==='base'?base:simulate(choice.plan,d);
+    return {base,trial,choice,options,...diff(base,trial)};
+  }
+  function compare(plan,rows,which){
+    const g=study(plan,rows,which);
+    for(;;){const step=g.next();if(step.done)return step.value;}
+  }
+  function changes({base,trial}){
+    const lines=['ref,arrival_s,due_s,route,reason,current_end_s,trial_end_s,current_status,trial_status,change'];
+    const outcome=(r,j)=>timely(r,j)?'on_time':r.items[j].end===null?'unfinished':'late';
+    const end=v=>v===null?'':v/1000;
+    base.rows.forEach((r,j)=>{
+      const x=base.items[j],y=trial.items[j];
+      lines.push([r.ref,r.at/1000,r.due/1000,x.route,x.reason,end(x.end),end(y.end),outcome(base,j),outcome(trial,j),
+        timely(base,j)===timely(trial,j)?'same':timely(base,j)?'lost':'gained'].join(','));
+    });
+    return lines.join('\n')+'\n';
+  }
+  return Object.freeze({defaults,normalize,run,study,compare,changes,screen});
+});
+
+;
+// Reconcile a saved shift from its rows and visits. This module can run
+// offline without the scheduler, the motion solver or the CSV importer.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make();
+  else root.ShiftCellCheck=make();
+})(globalThis,function(){
+  'use strict';
+
+  const ids=['intake','transfer','exceptions','dispatch'];
+  const whole=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
+  const four=a=>Array.isArray(a)&&a.length===4;
+  const measure=(n,max)=>Number.isFinite(n)&&n>0&&n<=max&&Math.round(n*1000)/1000===n;
+  class Violation extends Error{}
+  function expect(ok,message){
+    if(!ok)throw new Violation(message);
+  }
+
+  // Intervals are half open. An unreleased place extends one tick past
+  // cutoff so even units arriving at the final millisecond count. Use
+  // numeric events to keep a 100,000-unit audit compact. Low four bits
+  // hold a counter index and a direction (0 release, 1 acquire).
+  const waiting=0,ready=1,stopped=2,seat=3;
+  function interval(events,begin,end,counter=0){
+    if(begin<end)events.push(16*begin+2*counter+1,16*end+2*counter);
+  }
+  function sweep(events,visit){
+    const counts=Array(seat+4).fill(0);
+    events.sort((a,b)=>a-b);
+    for(let i=0;i<events.length;){
+      const time=Math.floor(events[i]/16);
+      // Inspect the net state after all simultaneous handoffs.
+      while(i<events.length&&events[i]<16*(time+1)){
+        const code=events[i++]%16;
+        counts[Math.floor(code/2)]+=code%2?1:-1;
+      }
+      visit(time,counts);
+    }
+  }
+  function peak(events){
+    let high=0,at=0;
+    sweep(events,(time,[used])=>{
+      if(used>high){high=used;at=time;}
+    });
+    return [high,at];
+  }
+  function capacity(s){
+    const t=s.totals;
+    sweep(s.events,(_,counts)=>{
+      let free=false;
+      for(let k=0;k<t.servers;k++){
+        expect(counts[seat+k]<=1,t.id+' service position double-booked.');
+        if(!counts[seat+k]&&!counts[stopped])free=true;
+      }
+      const queued=counts[waiting];
+      t.peakWaiting=Math.max(t.peakWaiting,queued);
+      expect(queued<=s.buffer,t.id+' waiting buffer exceeded.');
+      expect(!free||!queued,t.id+' idle with waiting work.');
+      expect(!counts[ready]||(!free&&queued===s.buffer),t.id+' available during a delayed handoff.');
+    });
+  }
+  function station(plan,id,i,end){
+    const powered=plan.automated&&i===1,n=powered?1:plan.staff[i],buffer=plan.buffers[i];
+    expect(whole(n,1,4)&&(!powered||plan.staff[i]===0)&&whole(buffer,0,200),
+      'Invalid staffing or buffer size.');
+    const seconds=plan.seconds[i],work=Math.round(seconds*1000);
+    expect(Number.isFinite(seconds)&&whole(work,powered?0:100,3600000)&&work/1000===seconds,
+      'Invalid service time.');
+    const stop=plan.outage,events=[];
+    const from=stop.station===id?stop.start*60000:end;
+    const to=stop.station===id?(stop.start+stop.duration)*60000:end;
+    interval(events,from,to,stopped);
+    const totals={id,servers:n,entered:0,started:0,finished:0,released:0,
+      peakWaiting:0,waiting:0,working:0,blocked:0,busyMs:0,blockedMs:0,waitMs:0,downMs:to-from};
+    return {powered,work,from,to,buffer,totals,events};
+  }
+  function checkVisit(v,s,destination,end,where,cycle,extra){
+    const {work,entered,start,finish,left,slot}=v;
+    const {from,to,totals:t}=s;
+    expect(work===s.work+extra+(s.powered?cycle:0)&&work>0,where+'invalid service budget.');
+    expect(start===null||whole(start,entered,end),where+'service starts outside the visit.');
+    interval(s.events,entered,start??end+1,waiting);
+    t.entered++;
+    t.waitMs+=(start??end)-entered;
+    if(start===null){
+      expect(slot===null&&finish===null&&left===null,where+'waiting work has a seat or outcome.');
+      t.waiting++;
+      return;
+    }
+    expect(whole(slot,0,t.servers-1),where+'unknown service position.');
+    expect(start<from||start>=to,where+'service starts during a stop.');
+    t.started++;
+    interval(s.events,start,left??end+1,seat+slot);
+    // Work excludes the overlap with downtime. A unit may finish exactly
+    // when the outage starts, then leave while the station is stopped.
+    const until=finish??end;
+    const paused=Math.max(0,Math.min(until,to)-Math.max(start,from));
+    const served=until-start-paused;
+    if(finish===null){
+      expect(left===null&&served<work,where+'unfinished service should have completed.');
+      t.working++;
+    }else{
+      expect(whole(finish,start+1,end)&&served===work&&!(from<finish&&finish<=to),
+        where+'service clock disagrees with work and downtime.');
+      t.finished++;
+      if(left===null)t.blocked++;
+      else{
+        expect(whole(left,finish,end),where+'release precedes completion or exceeds cutoff.');
+        t.released++;
+      }
+      if(destination)interval(destination.events,finish,left??end+1,ready);
+      t.blockedMs+=(left??end)-finish;
+    }
+    t.busyMs+=served;
+  }
+
+  // Match the original measurements against the physical screen BEFORE
+  // looking up an exact or grouped estimate for the powered cycle.
+  const key=r=>[r.mass,r.length,r.width,r.height].join('/');
+  function routing({plan,profiles,grouped}){
+    expect(typeof grouped==='boolean'&&Array.isArray(profiles)&&profiles.length<=12,'Invalid line profiles.');
+    const cycles=new Map(),used=new Set(),sizes=new Set();
+    for(const {config:c,summary:s} of profiles){
+      expect(['mass','length','width','height'].every(k=>Number.isFinite(c[k]))&&
+        !cycles.has(key(c))&&c.jam===false&&
+        ['gear','speed','mu','resistance','accel','delay'].every(k=>Number.isFinite(c[k])&&c[k]===plan[k])&&
+        ['complete','stall','overrun','load','unstable','blocked','timeout'].includes(s.end)&&
+        whole(s.duration,s.end==='complete'?1:0,60000),'Invalid or inconsistent line profile.');
+      cycles.set(key(c),s);
+    }
+    function inspect(row,item,where){
+      const {mass,length:l,width:w,height:h}=row;
+      let reason='',cycle=0;
+      if(row.review)reason='review';
+      else if(plan.automated){
+        if(mass>50)reason='overweight';
+        else if(w>.58)reason='wide';
+        else if(l<.6)reason='short';
+        else if(l>.72)reason='long';
+        else if(3*Math.round(1000*h)>2*Math.round(1000*l))reason='tall';
+        else if(mass<1||w<.15||h<.1)reason='outside-model';
+        else{
+          const exact=key(row);
+          if(sizes.size<=12)sizes.add(exact);
+          const k=grouped?key({mass:5*Math.ceil(mass/5),length:.6,width:.38,height:.32}):exact;
+          const profile=cycles.get(k);
+          expect(profile,where+'missing powered line profile.');
+          used.add(k);
+          if(profile.end==='complete')cycle=profile.duration;
+          else reason='line-'+profile.end;
+        }
+      }
+      expect(item.route===(reason?'exceptions':'transfer')&&item.reason===reason,where+'invalid route or reason.');
+      return cycle;
+    }
+    function finish(){
+      expect(used.size===cycles.size&&grouped===(sizes.size>12),'Unexpected profile or grouping.');
+    }
+    return {inspect,finish};
+  }
+
+  function audit(report){
+    const {plan,rows,items,summary,stations}=report||{};
+    expect(whole(plan?.minutes,30,1440)&&typeof plan.automated==='boolean'&&
+      four(plan.staff)&&four(plan.buffers)&&four(plan.seconds),'Invalid shift settings.');
+    expect(plan.benchHandling===undefined||plan.benchHandling===false||
+      (plan.benchHandling===true&&plan.automated),'Invalid handling setting.');
+    const end=plan.minutes*60000,stop=plan.outage;
+    expect(ids.includes(stop?.station)&&whole(stop.start,0,plan.minutes)&&whole(stop.duration,0,plan.minutes-stop.start),
+      'Invalid station stop.');
+    expect(Array.isArray(rows)&&whole(rows.length,1,100000)&&Array.isArray(items)&&items.length===rows.length,
+      'Expected exactly one result per manifest row.');
+    expect(four(stations)&&summary,'Missing station or shift totals.');
+    const areas=ids.map((id,i)=>station(plan,id,i,end));
+    const counts={offered:rows.length,completed:0,onTime:0,late:0,unfinished:0,outside:0,exceptions:0};
+    const seen=new Set(),route=routing(report),reasons=new Map(),outside=[],open=[],durations=[];
+    let previous=0;
+    for(let i=0;i<rows.length;i++){
+      const row=rows[i],item=items[i],where='Row '+(i+1)+', ';
+      expect(typeof row?.ref==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/.test(row.ref)&&
+        !seen.has(row.ref)&&row.ref===item?.ref,where+'missing, duplicate or reordered reference.');
+      seen.add(row.ref);
+      expect(whole(row.at,previous,end)&&whole(row.due,row.at,end)&&typeof row.review==='boolean'&&
+        measure(row.mass,1000000)&&measure(row.length,1000)&&measure(row.width,1000)&&measure(row.height,1000),
+        where+'invalid arrival, promise or measurements.');
+      previous=row.at;
+      const cycle=route.inspect(row,item,where);
+      if(item.reason){
+        counts.exceptions++;
+        reasons.set(item.reason,(reasons.get(item.reason)||0)+1);
+      }
+      const visits=item.visits,path=[areas[0],areas[item.route==='transfer'?1:2],areas[3]];
+      expect(Array.isArray(visits)&&visits.length<=3,where+'invalid visit list.');
+      for(let j=0;j<visits.length;j++){
+        const v=visits[j];
+        expect(v?.station===path[j].totals.id&&whole(v.entered,row.at,end)&&
+          (!j||visits[j-1].left===v.entered),where+'invalid path or custody gap.');
+        const allowance=cycle&&plan.benchHandling?areas[1].work:0;
+        const load=allowance>>1;
+        checkVisit(v,path[j],path[j+1],end,where,cycle,[load,-allowance,allowance-load][j]);
+        if(j<2)expect((v.left!==null)===(j+1<visits.length),where+'unaccounted station release.');
+        else expect(v.left===v.finish,where+'dispatch completion must release the unit.');
+      }
+      const exit=visits.length===3?visits[2].left:null;
+      expect(item.end===exit,where+'dispatch outcome disagrees with visits.');
+      if(!visits.length)counts.outside++;
+      const admitted=visits.length?visits[0].entered:end+1;
+      interval(areas[0].events,row.at,admitted,ready);
+      interval(outside,row.at,admitted);
+      interval(open,row.at,exit??end+1);
+      if(exit===null)counts.unfinished++;
+      else{
+        counts.completed++;
+        if(exit<=row.due)counts.onTime++;
+        else counts.late++;
+        durations.push(exit-row.at);
+      }
+    }
+    route.finish();
+    [counts.peakOutside,counts.peakAt]=peak(outside);
+    [counts.peakOpen,counts.peakOpenAt]=peak(open);
+    durations.sort((a,b)=>a-b);
+    counts.p95=durations[Math.ceil(durations.length*.95)-1]??null;
+    for(const [key,value] of Object.entries(counts))
+      expect(summary[key]===value,'Incorrect shift total for '+key+'.');
+    const breakdown=summary.breakdown;
+    expect(breakdown&&typeof breakdown==='object'&&!Array.isArray(breakdown)&&
+      Object.keys(breakdown).length===reasons.size&&[...reasons].every(([k,n])=>breakdown[k]===n),
+      'Incorrect exception breakdown.');
+    for(const [i,s] of areas.entries()){
+      capacity(s);
+      const t=s.totals;
+      for(const [key,value] of Object.entries(t))
+        expect(stations[i]?.[key]===value,'Incorrect '+t.id+' total for '+key+'.');
+    }
+  }
+  function check(report){
+    try{audit(report);return {ok:true,errors:[]};}
+    catch(e){
+      // Never include raw CSV cells, identifiers or runtime error messages.
+      return {ok:false,errors:[e instanceof Violation?e.message:'Unreadable shift records.']};
+    }
+  }
+  return Object.freeze({check});
+});
+
+;
+// Fixed-plan sensitivity checks. Never choose a new winner after seeing a shock.
+// Each step returns aggregate results after checking both underlying visit logs.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./shift.js'),require('./shift-check.js'));
+  else root.ShiftCellStress=make(root.ShiftCell,root.ShiftCellCheck);
+})(globalThis,function(S,K){
+  'use strict';
+  const cases=[
+    ['manual','Manual times +20%',p=>({...p,seconds:p.seconds.map((s,i)=>
+      p.automated&&!p.benchHandling&&i===1?s:Math.min(3600,Math.round(s*1200)/1000))})],
+    ['outage','Double stop',p=>({...p,outage:{...p.outage,
+      duration:Math.min(2*p.outage.duration,p.minutes-p.outage.start)}})],
+    ['buffers','Half the waiting space',p=>({...p,buffers:p.buffers.map(n=>Math.floor(n/2))})],
+    ['review','Review every 10th transfer',p=>p]
+  ];
+  const fields=['ref','at','due','mass','length','width','height','review'];
+  function checked(run){
+    if(!K.check(run).ok)throw Error('The independent shift check failed.');
+    return run;
+  }
+  function initial(result){
+    const base=checked(result?.base),trial=checked(result?.trial);
+    if(base.plan.minutes!==trial.plan.minutes||base.rows.length!==trial.rows.length||
+      (base.rows!==trial.rows&&base.rows.some((r,i)=>fields.some(k=>r[k]!==trial.rows[i][k]))))
+      throw Error('The two plans must use identical arrivals and deadlines.');
+    // Copy inputs once. Edits to the open workspace between yields must not
+    // change which plans, promises or review positions the next case uses.
+    const plans=[S.normalize(base.plan),S.normalize(trial.plan)];
+    const rows=base.rows.map(r=>({...r}));
+    let eligible=0;
+    const review=rows.map((r,i)=>base.items[i].route==='transfer'&&++eligible%10===0?
+      {...r,review:true}:r);
+    return {plans,rows,review};
+  }
+  function pair(id,label,change,plans,rows){
+    const [base,trial]=plans.map(p=>checked(S.run(change(p),rows)));
+    let gained=0,lost=0;
+    for(let i=0;i<rows.length;i++){
+      const a=base.items[i],b=trial.items[i],{ref,due}=rows[i];
+      if(a.ref!==ref||b.ref!==ref)throw Error('The two runs must keep the original arrival order.');
+      const before=a.end!==null&&a.end<=due,after=b.end!==null&&b.end<=due;
+      if(!before&&after)gained++;
+      if(before&&!after)lost++;
+    }
+    return {id,label,base:base.summary,trial:trial.summary,gained,lost};
+  }
+  function* stress(result){
+    const {plans,rows,review}=initial(result);
+    for(const [id,label,change] of cases)yield pair(id,label,change,plans,id==='review'?review:rows);
+  }
+  return Object.freeze({stress});
+});
+
+;
+// Random access to a finished ledger. Every interval is half-open, so the
+// same reference never occupies both sides of a handoff at the same time.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make();
+  else root.ShiftCellReplay=make();
+})(globalThis,function(){
+  'use strict';
+  const order=(a,b)=>a-b;
+  function count(a,t,start=x=>x){
+    let l=0,h=a.length;
+    while(l<h){
+      const c=(l+h)>>>1;
+      if(start(a[c])<=t)l=c+1;else h=c;
+    }
+    return l;
+  }
+  function create(run){
+    const {plan:p,rows,items}=run,end=p.minutes*60000;
+    const w=p.outage,a=w.start*60000,b=a+w.duration*60000;
+    const arrivals=rows.map(r=>r.at),done=[],timely=[];
+    const desks=run.stations.map(({id,servers})=>({id,servers,entered:[],start:[],slots:Array.from({length:servers},()=>[])}));
+    const byId=Object.fromEntries(desks.map(x=>[x.id,x]));
+    const midpoint=v=>{
+      if(v.start===null)return v.entered;
+      const mid=v.start+Math.floor(v.work / 2);
+      return Math.min(end,mid+(v.station===w.station&&v.start<a&&mid>=a?b-a:0));
+    };
+    let best=Infinity,focus=0;
+    const target=(w.duration?a:end*.4)-15000;
+    items.forEach(({visits,end:exit},j)=>{
+      if(exit!==null){done.push(exit);if(exit<=rows[j].due)timely.push(exit);}
+      for(const v of visits){
+        const desk=byId[v.station];desk.entered.push(v.entered);
+        if(v.start===null)continue;
+        desk.start.push(v.start);desk.slots[v.slot].push({v,j});
+        const at=midpoint(v),score=(v.station==='transfer'?0:end*2)+Math.abs(at-target);
+        if(score<best){best=score;focus=at;}
+      }
+    });
+    done.sort(order);timely.sort(order);
+    for(const d of desks){
+      d.entered.sort(order);d.start.sort(order);
+      for(const slot of d.slots)slot.sort((x,y)=>x.v.start-y.v.start);
+    }
+    function totals(t){
+      const arrived=count(arrivals,t),completed=count(done,t);
+      return {arrived,completed,onTime:count(timely,t),open:arrived-completed,outside:arrived-count(desks[0].entered,t)};
+    }
+    function sample(t){
+      if(!Number.isInteger(t)||t<0||t>end)throw RangeError('Time outside shift.');
+      let machine=null;
+      const stations=desks.map(({id,servers,slots,entered,start})=>{
+        const down=id===w.station&&a<=t&&t<b;
+        const s={id,servers,active:0,held:0,waiting:count(entered,t)-count(start,t),down,progress:[],pieces:[],refs:[]};
+        for(const slot of slots){
+          const x=slot[count(slot,t,q=>q.v.start)-1];
+          if(!x||x.v.left!==null&&t>=x.v.left){
+            s.progress.push(null);s.pieces.push(null);s.refs.push(null);continue;
+          }
+          const {v,j}=x,held=v.finish!==null&&t>=v.finish;
+          const paused=id===w.station?Math.max(0,Math.min(t,b)-Math.max(v.start,a)):0;
+          const elapsed=Math.min(v.work,t-v.start-paused);
+          s.active++;if(held)s.held++;
+          s.progress.push(elapsed/v.work);s.pieces.push(rows[j]);s.refs.push(rows[j].ref);
+          if(id==='transfer'&&p.automated){
+            const clip=run.clip(j);
+            const motion=Math.max(0,Math.min(clip.summary.duration,elapsed-Math.floor((v.work-clip.summary.duration)/2)));
+            machine=clip.sample(motion);
+          }
+        }
+        return s;
+      });
+      return {automated:p.automated,machine,stations,...totals(t)};
+    }
+    return {sample,totals,midpoint,focus,end};
+  }
+  return Object.freeze({create});
+});
+
+;
+/* Cutaway of a staffed workcell, metres. Each occupied bench illustrates one
+ * service interval. Only the roller line samples continuous mechanical motion. */
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./hub-scene.js'),require('./machine-scene.js'));
+  else root.ShiftCellScene=make(root.ShiftHubScene,root.ShiftMachineScene);
+})(globalThis,function(scene,machine){
+  'use strict';
+  const {min,max,PI,cos,sin,hypot,sqrt}=Math,sides=[-1,1];
+  const white=0xf9fcfc,ivory=0xf3f5f1,blue=0x264658,dark=0x132c3c,sea=0x008a89,mint=0x48f5bd,
+    steel=0x98aab4,zinc=0xc6d2d8,silver=0xe0e9eb,lead=0x536a7a,orange=0xff7229,
+    rubber=0x263442,yellow=0xffb332,teal=0x087575,red=0xff4932,azure=0x3179bf,green=0x209779;
+  const positions=[
+    {x:-4.6,y:0,step:1.1,order:[3,2,1,0],trim:azure,vest:0xfcb237},
+    {x:0,y:0,step:1.2,order:[1,2,0,3],trim:sea,vest:0xd5e747},
+    {x:0,y:2.56,step:1.1,order:[1,2,0,3],trim:0xef8346,vest:0x4baadd},
+    {x:4.6,y:0,step:1.1,order:[0,1,2,3],trim:green,vest:0xc8da33}
+  ];
+  const idle={boxes:[],zones:Array.from({length:4},()=>({eye:false,travel:0,mode:'idle'}))};
+  const clamp=t=>min(1,max(0,t));
+  const ease=t=>.5-.5*cos(PI*clamp(t));
+  function floor(g){
+    const {tile,box,local}=g;
+    tile(0,1.32,0,14.76,6.28,0xc7d2d7);
+    const rim=[[7.38,-1.82],[7.38,4.46],[-7.38,4.46],[-7.38,-1.82]];
+    rim.forEach((p,i)=>{
+      const q=rim[(i+1)%4];
+      g.face([...p,-.061],[...q,-.061],[...q,0],[...p,0],0xc7d2d7);
+      g.face([...p,-.202],[...q,-.202],[...q,-.061],[...p,-.061],0x839ba9);
+    });
+    for(let i=-3;i<=3;i++)tile(i*2.2,1.32,.001,.007,6.27,0xaabdc3);
+    for(const y of [-1.4,.48,2.86])tile(0,y,.001,14.75,.007,0xaabdc3);
+    tile(0,-.88,.002,14.05,.047,white);
+    for(let i=-25;i<=25;i++)tile(i*.271,-.88,.003,.125,.049,yellow);
+    for(const x of [-6.28,-4.17,-2.07,0,2.07,4.17,6.28]){
+      tile(x,-1.36,.003,.52,.066,white);
+      for(const s of sides)local(x+.263,-1.36,0,-s*.62,()=>tile(-.13,0,.003,.26,.061,white));
+    }
+    // Keep a clear cross-aisle between the manual lanes.
+    for(const y of [1.103,2.044])tile(0,y,.002,14.05,.035,white);
+    for(let i=-9;i<=9;i++)tile(i*.74,1.58,.001,.39,.029,white);
+    for(const s of sides){
+      tile(s*7.01,.114,.002,.04,2.02,white);
+      tile(s*5.13,3.05,.002,3.69,1.75,0xb5c6cd);
+      for(const x of [3.27,6.98])tile(s*x,3.05,.003,.036,1.77,white);
+      for(const y of [2.17,3.93])tile(s*5.125,y,.003,3.74,.037,white);
+    }
+    // Rear wall, continuous upper glazing and two dock doors.
+    box(0,4.377,1.387,14.68,.107,2.774,0xc8d6de);
+    box(0,4.297,.203,14.65,.078,.405,steel);
+    box(0,4.294,2.723,14.69,.182,.134,blue);
+    for(let i=-12;i<=12;i++)box(i*.58,4.308,1.503,.029,.054,2.24,0xb3c4cb);
+    for(const x of [-7.24,-3.29,3.29,7.24]){
+      box(x,4.231,1.357,.181,.21,2.7,blue);
+      box(x,4.124,1.387,.085,.023,2.644,lead);
+      box(x,4.206,.318,.216,.286,.636,yellow);
+    }
+    box(0,4.226,2.21,6.44,.135,.707,blue);
+    for(let i=-4;i<=4;i++){
+      box(i*.703,4.15,2.21,.665,.027,.586,0x98bfd0);
+      box(i*.703,4.136,2.044,.665,.009,.225,0x80acbe);
+    }
+    box(0,4.162,1.874,6.417,.193,.048,white);
+    box(0,4.244,1.71,6.43,.078,.087,orange);
+    for(const s of sides){
+      const x=s*5.264;
+      box(x,4.169,1.22,3.132,.146,2.44,lead);
+      box(x,4.092,1.202,2.918,.049,2.312,zinc);
+      for(let i=1;i<13;i++)box(x,4.061,.174*i,2.9,.018,.018,steel);
+      for(const d of sides){
+        box(x+d*1.48,4.04,1.191,.104,.144,2.383,blue);
+        box(x+d*.757,4.017,1.565,.786,.084,.272,lead);
+        box(x+d*.757,3.97,1.565,.71,.017,.195,0x83afbf);
+        const u=x+d*1.66;
+        g.upright(u,3.829,.02,.74,.079,yellow,10);
+        g.upright(u,3.829,.516,.08,.08,rubber,10);
+        box(u,3.829,.021,.252,.238,.042,lead);
+      }
+      box(x,4.068,2.42,3.22,.28,.219,blue);
+      box(x,3.921,2.421,3.057,.023,.065,s<0?azure:green);
+      box(x,4.019,.067,2.978,.134,.105,dark);
+    }
+  }
+  // Empty carts and nesting totes stay on their marked pads. None represents
+  // a waiting parcel or contributes to the service counts.
+  function equipment(g){
+    const {local,box,tube,tile}=g;
+    for(const x of [-6.299,-5.29,-4.281]){
+      local(x,2.996,0,(x+5.29)*.061,()=>{
+        for(const a of sides)for(const b of sides){
+          const u=a*.324,v=b*.41;
+          tube([u-.032,v,.081],[u+.032,v,.081],.079,rubber,9);
+          box(u,v,.166,.066,.054,.11,steel);
+          box(u,v,.936,.031,.032,1.468,lead);
+        }
+        box(0,0,.233,.731,.901,.079,azure);
+        box(0,0,.267,.689,.869,.027,zinc);
+        box(0,.41,1.651,.68,.034,.045,lead);
+        for(const s of sides){
+          box(s*.324,0,1.651,.036,.844,.045,lead);
+          for(let i=1;i<5;i++)box(s*.324,(i-2.5)*.159,.93,.012,.012,1.396,steel);
+          for(let i=0;i<6;i++)box(s*.324,0,.396+i*.225,.016,.824,.014,steel);
+        }
+        for(let i=0;i<5;i++)box(0,.416,.522+i*.236,.658,.026,.034,steel);
+        box(0,0,.902,.679,.861,.044,zinc);
+        tile(0,0,.925,.649,.832,white);
+        box(0,-.422,.916,.667,.036,.051,azure);
+      });
+    }
+    for(const x of [4.406,5.819]){
+      for(const y of [2.542,2.969,3.397])box(x,y,.061,1.183,.114,.119,0xb68556);
+      for(let i=-3;i<=3;i++)box(x+.166*i,2.969,.14,.148,1.01,.04,0xeac087);
+      for(const s of sides)for(let j=0;j<(x>5?4:3);j++){
+        const u=x+s*.288,z=.16+j*.294;
+        const c=j%2?0x0c9686:0x26a995;
+        box(u,2.973,z+.036,.496,.821,.072,c);
+        for(const b of sides){
+          box(u+b*.235,2.973,z+.162,.033,.82,.261,c);
+          box(u,2.973+b*.393,z+.162,.497,.033,.261,c);
+          box(u,2.973+b*.41,z+.272,.522,.052,.044,teal);
+          box(u+b*.249,2.973,z+.272,.038,.844,.044,teal);
+        }
+        box(u,2.56,z+.183,.176,.015,.064,dark);
+        box(u,2.554,z+.097,.228,.011,.056,ivory);
+      }
+    }
+  }
+  function desk(g,station,j){
+    const {box,tile,tube}=g,{step,trim}=positions[station];
+    const L=step-.005;
+    for(const s of sides){
+      const x=s*(step/2-.061);
+      for(const d of sides){
+        const y=d*.274;
+        box(x,y,.357,.054,.061,.688,blue);
+        box(x,y,.024,.097,.094,.048,lead);
+      }
+      box(x,0,.202,.047,.581,.066,blue);
+    }
+    box(0,.253,.211,L-.052,.055,.071,steel);
+    box(0,0,.697,L,.632,.099,lead);
+    box(0,-.321,.685,L,.037,.129,trim);
+    box(0,0,.756,L,.712,.062,zinc);
+    box(0,0,.7935,L,.695,.013,station===0?lead:station===1?0x8295a4:ivory);
+    box(0,-.339,.712,L,.022,.013,white);
+    box(-.32,-.344,.667,.205,.016,.044,blue);
+    if(station===0){
+      // Flush scale head with recessed display and a fixed reader mast.
+      tile(0,0,.8001,.965,.681,silver);
+      box(.244,-.358,.647,.274,.072,.123,dark);
+      box(.227,-.399,.647,.184,.011,.065,teal);
+      for(let i=0;i<4;i++)box(.179+.033*i,-.406,.647,.019,.006,.029,mint);
+      box(.341,-.397,.643,.03,.009,.031,yellow);
+      box(-.511,.256,1.119,.047,.057,.639,blue);
+      box(-.483,.132,1.452,.098,.355,.077,blue);
+      box(-.455,-.003,1.41,.145,.114,.102,teal);
+      box(-.453,-.005,1.354,.106,.089,.017,mint);
+    }else if(station===2){
+      // Terminal on an offset support. The screen faces the operator.
+      box(-.507,.128,1.082,.039,.061,.564,lead);
+      box(-.426,.13,1.419,.201,.056,.21,blue);
+      box(-.426,.165,1.419,.179,.018,.186,teal);
+      for(let i=0;i<3;i++)box(-.436,.175,1.474-i*.055,.123,.006,.021,mint);
+      for(let i=0;i<5;i++)box(-.424,.097,1.448-i*.018,.109,.01,.008,lead);
+      box(.502,-.097,.868,.068,.256,.136,lead);
+      box(.502,-.097,.943,.066,.24,.027,zinc);
+      tile(.502,-.072,.958,.05,.133,white);
+    }else if(station===3){
+      box(.501,.179,.854,.065,.207,.108,green);
+      tube([.472,.155,.951],[.529,.155,.951],.082,0xe4bc72,12);
+      tube([.466,.155,.951],[.536,.155,.951],.031,steel,10);
+      box(.501,.232,.927,.059,.037,.141,green);
+      box(.501,-.133,.829,.067,.221,.058,lead);
+      tile(.501,-.133,.859,.048,.192,white);
+    }else{
+      for(const s of sides)box(0,s*.35,.816,L,.028,.032,steel);
+      for(let i=0;i<7;i++)tile(-.45+.15*i,0,.8001,.016,.604,silver);
+    }
+    if(j===0||j===3)box((j===0?-.425:.425),-.344,.678,.081,.016,.087,yellow);
+  }
+  const complexions=[0xb87a51,0xf1b689,0x875032,0xd7925f];
+  const tone=(st,j)=>complexions[(j+st*3)%4];
+  function body(g,st,j){
+    const {box,disc,tube,upright}=g;
+    const shirt=positions[st].vest,skin=tone(st,j);
+    // Feet stay planted on the mat. The shoulders pitch toward the work.
+    disc(0,.659,.007,.235,.192,0x314e5b,12);
+    for(const s of sides){
+      const y=.657+s*.048,x=.129*s;
+      box(x,y-.034,.069,.124,.249,.112,rubber);
+      box(x,y-.036,.022,.128,.255,.032,dark);
+      tube([x,y,.107],[x*.93,y-.041,.498],.071,blue,8,.085);
+      tube([x*.93,y-.041,.498],[x*.79,.665,.922],.093,dark,8,.113);
+      tube([x,y,.162],[x,y-.005,.2],.078,steel,8);
+    }
+    tube([0,.666,.87],[0,.658,1.028],.184,blue,10,.176);
+    tube([0,.657,.984],[0,.594,1.407],.185,shirt,12,.205);
+    for(const z of [1.07,1.166]){
+      const y=.657-(z-.984)*.148;
+      tube([0,y,z],[0,y-.006,z+.037],.199,ivory,12,.199);
+    }
+    for(const s of sides)tube([s*.088,.486,1.206],[s*.12,.442,1.408],.029,ivory,6);
+    box(0,.409,1.334,.018,.015,.141,blue);
+    box(.093,.427,1.287,.074,.021,.069,blue);
+    box(.093,.413,1.287,.053,.009,.038,silver);
+    upright(0,.566,1.385,.148,.077,skin,9);
+    tube([0,.517,1.459],[0,.542,1.655],.093,skin,10,.128);
+    box(0,.429,1.569,.209,.063,.052,dark);
+    box(0,.392,1.566,.151,.013,.029,0x558f9d);
+    upright(0,.521,1.634,.031,.159,white,12);
+    tube([0,.541,1.657],[0,.553,1.754],.14,ivory,12,.101);
+    box(0,.554,1.751,.055,.174,.016,white);
+  }
+  function arm(g,s,skin,palm){
+    const shoulder=[s*.182,.591,1.371];
+    const wrist=[palm[0]+.018*s,palm[1]+.081,palm[2]+.026];
+    // Two-link solution with an outward pole so the elbows clear the parcel.
+    const d=wrist.map((v,i)=>v-shoulder[i]),len=hypot(...d),axis=d.map(v=>v/len);
+    const pole=[s,.36,-.38+.59*clamp((palm[2]-1.15)/.25)],along=(.306**2-.291**2+len*len)/(2*len);
+    const dot=pole.reduce((sum,v,i)=>sum+v*axis[i],0);
+    const perp=pole.map((v,i)=>v-dot*axis[i]),k=sqrt(max(0,.306**2-along**2))/hypot(...perp);
+    const elbow=shoulder.map((v,i)=>v+perp[i]*k+along*axis[i]);
+    g.tube(shoulder,elbow,.082,blue,7,.063);
+    g.tube(elbow,wrist,.065,skin,7,.039);
+    g.tube(wrist,palm,.044,rubber,7,.05);
+  }
+  function task(g,st,j,progress,piece){
+    const skin=tone(st,j);
+    if(progress==null){
+      for(const s of sides)arm(g,s,skin,[s*.142,.291,1.041]);
+      return;
+    }
+    // Preserve dimensions where a box, label and hands can all fit this rig.
+    // Tiny mailers and loads beyond the drawing envelope use a proxy.
+    const fits=piece&&piece.length>=.24&&piece.length<=.92&&piece.width>=.15&&
+      piece.width<=.66&&piece.height>=.10&&piece.height<=.48;
+    const {length:l,width:w,height:h}=fits?piece:{length:.6,width:.38,height:.32};
+    const t=clamp(progress),sweep=ease((t-.17)/.66),press=sin(PI*t)**2;
+    const stroke=min(.202,.558-l/2,.12+.19*l);
+    const x=st===1?stroke*(2*sweep-1):0,y=max(0,.255-w/2),top=.8+h;
+    g.local(0,y,0,0,()=>machine.carton(g,{id:2+(st+j)%2,x,l,w,h}));
+    const grip=[min(.21,l*.316),y+w*.5+.05,top-min(.05,.22*h)];
+    if(st===1){
+      // Both gloves contact the rear face, sliding the box along the table.
+      for(const s of sides)arm(g,s,skin,[x+s*min(.147,.27*l),grip[1],grip[2]]);
+    }else{
+      arm(g,1,skin,grip);
+      if(st===0){
+        const u=l*(-.31+.22*sweep),v=y+.236*w,z=top+.201-.083*press;
+        arm(g,-1,skin,[u,v+.059,z]);
+        g.box(u,v+.034,z+.021,.092,.125,.064,dark);
+        g.box(u,v-.033,z+.009,.078,.017,.044,teal);
+        g.box(u,v-.043,z+.009,.056,.006,.023,mint);
+        if(t>.21&&t<.8)g.tile(u,v,top+.003,.009,min(.138,w*.35),0x48ffe1);
+      }else if(st===2){
+        const u=l*(-.176+.098*sin(PI*2*t)),z=top+.169-.071*press;
+        arm(g,-1,skin,[u,y+.128,z]);
+        g.box(u,y+.084,z+.012,.144,.147,.031,blue);
+        g.tile(u,y+.084,z+.029,.124,.124,mint);
+      }else{
+        // Touch down before the stroke, release after reaching the far end.
+        const lift=1-ease(t/.17)*ease((1-t)/.17);
+        const u=min(l,.67)*(-.316+.516*sweep),z=top+.054+.106*lift;
+        arm(g,-1,skin,[u,y+.134,z+.048]);
+        g.box(u,y+.062,z,.134,.087,.044,blue);
+        g.tube([u,y-.031,z],[u,y+.035,z],.053,orange,12);
+        g.tube([u,y-.035,z],[u,y+.038,z],.022,zinc,10);
+      }
+    }
+  }
+  function beacon(g,state,index,build){
+    const {x,y,step}=positions[index],side=index===3?1:-1;
+    const u=x+side*(step*2-.047),v=y+.457;
+    if(build){
+      g.box(u,y+.38,.698,.076,.206,.108,blue);
+      g.upright(u,v,.734,.078,.059,lead,8);
+      g.upright(u,v,.801,.736,.021,zinc,8);
+      g.upright(u,v,1.517,.324,.055,dark,10);
+      return;
+    }
+    // A single signal per area. A stopped area always overrides demand.
+    const lit=state.down?2:state.waiting>0?1:state.active>0?0:-1;
+    const colors=[mint,yellow,red],dim=[0x286863,0x986128,0x873f38];
+    for(let k=0;k<3;k++){
+      g.upright(u,v,1.539+.096*k,.086,.062,lit===k?colors[k]:dim[k],10);
+      if(lit===k)g.upright(u,v,1.563+.096*k,.038,.064,[0xb5ffed,0xffef98,0xff9984][k],10);
+    }
+  }
+  function station(g,pose,index,build){
+    const {step,x,y,order}=positions[index],state=pose.stations[index];
+    const n=min(4,state.servers);
+    beacon(g,state,index,build);
+    if(index===1&&pose.automated){
+      if(build)machine.line(g);
+      else machine.moving(g,pose.machine||idle);
+      return;
+    }
+    for(let j=0;j<4;j++){
+      const slot=order.indexOf(j),dx=x+(j-1.5)*step;
+      g.local(dx,y,0,0,()=>{
+        if(build){
+          desk(g,index,j);
+          g.tile(0,.666,.004,step-.102,.603,lead);
+          if(slot<n)body(g,index,j);
+        }else{
+          const t=slot<n?state.progress[slot]:null;
+          g.box(-.32,-.354,.667,.169,.006,.027,state.down?red:t!=null?mint:slot<n?yellow:steel);
+          if(slot<n)task(g,index,j,t,state.pieces?.[slot]);
+        }
+      });
+    }
+  }
+  function presets(canvas){
+    const aspect=canvas.clientWidth/(canvas.clientHeight||1)||2;
+    const wide=aspect>1.78;
+    // Fit both ends of the cell at phone widths, then use the wider desktop
+    // field of view to gain scale without cropping the front of the pad.
+    const ratio=min(2.45,max(1/.578,aspect));
+    return {
+      overview:{yaw:wide?-.124:-.245,pitch:wide?.508:.626,distance:25.9,
+        target:[-.203,1.145,.789],scale:ratio*25.9/16.974},
+      intake:{yaw:-.444,pitch:.453,distance:7.93,target:[-4.74,.132,.97],scale:2.384},
+      transfer:{yaw:-.282,pitch:.479,distance:7.8,target:[-.189,.024,.815],scale:2.339},
+      exceptions:{yaw:.248,pitch:.412,distance:7.55,target:[.141,2.699,.954],scale:2.454},
+      dispatch:{yaw:.448,pitch:.44,distance:7.9,target:[4.761,.143,.964],scale:2.416}
+    };
+  }
+  function create(canvas){
+    let layout,renderer,selected='overview',destroyed=false;
+    const cameras=presets(canvas);
+    function resize(){
+      const p=presets(canvas);
+      if(Math.abs(p.overview.scale-cameras.overview.scale)>.025||
+        p.overview.pitch!==cameras.overview.pitch){
+        Object.assign(cameras,p);
+        if(selected==='overview')renderer?.view(selected);
+      }
+    }
+    const watcher=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
+    watcher?.observe(canvas);
+    function draw(pose){
+      if(destroyed)return;
+      resize();
+      const key=[pose.automated,...pose.stations.map(s=>min(4,s.servers))].join('/');
+      if(key!==layout){
+        // Bake shelves, desks, operators and the line once per layout.
+        renderer?.destroy();
+        renderer=scene.createCustom(canvas,{
+          cameras,
+          base(g){
+            floor(g);equipment(g);
+            for(let i=0;i<4;i++)station(g,pose,i,true);
+          },
+          moving(g,frame){
+            for(let i=0;i<4;i++)station(g,frame,i,false);
+          }
+        });
+        renderer.view(selected);layout=key;
+      }
+      renderer.draw(pose);
+    }
+    function view(key='overview'){
+      if(!Object.hasOwn(presets(canvas),key))throw RangeError('Unknown workcell camera.');
+      selected=key;renderer?.view(key);
+    }
+    function destroy(){destroyed=true;watcher?.disconnect?.();renderer?.destroy();renderer=null;}
+    return {draw,view,zoom:k=>renderer?.zoom(k),turn:(x,y)=>renderer?.turn(x,y),
+      refresh:()=>{resize();renderer?.refresh();},destroy};
+  }
+  return Object.freeze({create});
+});
+
+;
+(function(root){
+  'use strict';
+  const S=ShiftCell,I=ShiftInput,R=ShiftCellReplay;
+  const ids=['intake','transfer','exceptions','dispatch'];
+  const table=(head,rows)=>'<div class="overflow"><table class="ledger"><thead><tr>'+
+    head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  const example=p=>ShiftExamples.presets.find(x=>x.id===p.id);
+  const people=p=>p.staff.reduce((a,b)=>a+b,0);
+  const reason=k=>({review:'Marked for review',short:'Too short',long:'Too long',wide:'Too wide',tall:'Height / length',overweight:'Above 50 kg',
+    'outside-model':'Outside model range'}[k]||k.replace('line-','Roller test · ')||'Standard');
+  const verify=r=>{const c=ShiftCellCheck.check(r);if(!c.ok)throw Error(c.errors[0]);};
+  function create(api){
+    const {$,on,change,txt,html,show,disable,press,esc,opt,num,time,span,sign,makeClock,dialog,close,attempt,number,numeric,btn,download,readFile}=api;
+    const scene=ShiftCellScene.create($('scWorld'));
+    let active=false,playing=false,now=0,result,source,camera='overview',side='base',index,best,stressRows;
+    const plan=()=>result.base.plan,labels=()=>example(plan()).labels,run=()=>result[side],duration=()=>index.base.end;
+    const clock=makeClock('scRate',()=>active&&playing,dt=>{
+      now=Math.min(duration(),now+dt);if(now===duration())playing=false;paint();
+    });
+    function paint(){
+      const f=index[side].sample(now);
+      scene.draw(f);
+      txt('scClock',time(now));
+      txt('scPlay',playing?'Ⅱ Pause':now===duration()?'Replay':'▶ Play');
+      $('scSeek').value=now;
+      $('scSeek').setAttribute('aria-valuetext',time(now));
+      $('scCursor').style.left=100*now/duration()+'%';
+      txt('scLive',num(f.arrived)+' arrived  ·  '+num(f.completed)+' finished');
+      txt('scPressure',num(f.open)+' unfinished  ·  '+num(f.outside)+' outside intake');
+      const i=ids.indexOf(camera),focus=i<0?1:i,ref=f.stations[focus].refs.find(Boolean);
+      const box=focus===1&&f.machine?.boxes[0];
+      const down=f.stations[focus].down;
+      txt('scTag',ref?ref+(box?'   ·   '+box.mass+' kg   ·   '+(down?'paused':box.v.toFixed(2)+' m/s'):down?'   ·   paused':'')+'   ↗':'');
+      show('scTag',!!ref);on('scTag',()=>trace(ref));
+      f.stations.forEach((s,j)=>{
+        const k='scStation'+j;
+        txt(k+'A',s.down?'Stopped':s.held?s.held+' held':s.active+' / '+s.servers+' active');
+        txt(k+'B',num(s.waiting)+' waiting');
+        $(k).className=s.down?'scDown':s.held?'scHeld':'';
+        press(k,s.id===camera);
+      });
+    }
+    function seek(t){
+      playing=false;now=Math.min(duration(),Math.max(0,Math.round(t)));clock(true);paint();
+    }
+    function view(k){
+      camera=k;scene.view(k);paint();
+    }
+    function floor(k){
+      side=k;press('scBase',k==='base');press('scTrial',k==='trial');
+      const o=run().plan.outage;
+      disable('scStop',!o.duration);$('scStop').title=labels()[ids.indexOf(o.station)]+' · '+o.duration+' min';
+      paint();
+    }
+    function graph(){
+      const max=Math.max(1,result.base.summary.peakOpen,result.trial.summary.peakOpen);
+      const o=plan().outage;
+      const line=(k,color)=>{
+        const coords=Array.from({length:501},(_,i)=>i+','+(66-62*index[k].totals(Math.round(duration()*i/500)).open/max).toFixed(2)).join(' ');
+        return `<polyline points="${coords}" fill="none" vector-effect="non-scaling-stroke" stroke="${color}" stroke-width="2"/>`;
+      };
+      html('scGraph',`<svg viewBox="0 0 500 68" preserveAspectRatio="none" role="img" aria-label="Peak unfinished work. Current ${result.base.summary.peakOpen}, trial ${result.trial.summary.peakOpen}.">
+        <rect x="${500*o.start/plan().minutes}" width="${500*o.duration/plan().minutes}" height="68" fill="#ffd9bf"/>
+        ${line('base','#607a91')}${line('trial','#008473')}</svg>`);
+    }
+    function detail(){
+      const {base:a,trial:b}=result;
+      const cap=(r,i)=>{const s=r.stations[i];return (duration()-s.downMs)*s.servers;};
+      const busy=(r,i)=>cap(r,i)?(r.stations[i].busyMs*100/cap(r,i)).toFixed(1)+'%':'—';
+      const pair=(i,value)=>value(a,i)+' → '+value(b,i);
+      const rows=labels().map((name,i)=>[
+        name,pair(i,(r,k)=>r.plan.staff[k]||'Auto'),pair(i,busy),pair(i,(r,k)=>r.stations[k].peakWaiting),
+        pair(i,(r,k)=>span(r.stations[k].blockedMs)),pair(i,(r,k)=>num(r.stations[k].released))]);
+      html('scTable',table(['Current → Trial','People','Busy while up','Peak queue','Time held','Handed off'],rows));
+      const bounds=ids.map((id,i)=>{
+        const task=Math.round(a.plan.seconds[i]*1000);
+        const demand=i===1?a.summary.offered-a.summary.exceptions:i===2?a.summary.exceptions:a.summary.offered;
+        const limit=a.plan.staff[i]?Math.floor(cap(a,i)/a.stations[i].servers/task)*a.stations[i].servers:Infinity;
+        return {i,limit,demand};
+      }).sort((x,y)=>(x.limit-x.demand)-(y.limit-y.demand));
+      const {i,limit,demand}=bounds[0];
+      const lead=limit<demand?labels()[i]+' can finish at most '+num(limit)+' of '+num(demand)+' units in the current plan, even with no idle time. ':'';
+      txt('scFinding',lead+(b.summary.peakOutside?'The trial still needs space outside intake for up to '+num(b.summary.peakOutside)+' waiting units at '+time(b.summary.peakAt)+'.':'The trial admits every arrival without waiting outside intake.'));
+      show('scHandling',a.plan.automated);
+      const staffed=a.plan.benchHandling;
+      const budget=Math.round(a.plan.seconds[1]*1000)*(a.summary.offered-a.summary.exceptions);
+      txt('scHandlingNote',(budget/60000).toFixed(1)+' min of handling for all standard loads. '+(staffed?'Split between intake and dispatch. Staged work can overlap other roller cycles.':'Reserved on the line only. No worker assigned to this task.'));
+      txt('scCharge',staffed?'Use line time only':'Assign to staff');
+      txt('scLimits','Time held sums finished work blocking a station. Workstations are illustrative. Queues are counted. Task times include assumed handling and travel. '+
+        (a.plan.automated?'One carton at a time from zone 2 to 4. ':'')+
+        (a.grouped?'Grouped roller estimates use 5 kg bands and a standard carton. ':'')+
+        'Check floor space, staffing, loads and equipment on site before use.');
+    }
+    function decision(){
+      const {choice:c,options,base,trial}=result,a=base.summary,b=trial.summary;
+      const gain=b.onTime-a.onTime;
+      html('scScore',`<div><small>Current</small>${num(a.onTime)}</div><span>→</span><div><small>Trial</small>${num(b.onTime)}</div><b class="${gain<0?'scLoss':''}">${sign(gain)}</b>`);
+      txt('scChange',c.id==='base'?(c.id===best?'Keep the current plan. No eligible change improves the result.':'Current plan selected.') :
+        c.from!==undefined?'Move one person for the shift. '+c.label+'.':c.id==='uptime'?'Reference only. The trial removes the stop.':'Use '+c.label.toLowerCase()+' in each queue.');
+      html('scStats',[
+        ['Finished late','late'],['Unfinished','unfinished'],['Peak outside intake','peakOutside'],['P95 time · finished only','p95']
+      ].map(([name,k])=>{
+        const fmt=v=>v===null?'—':k==='p95'?span(v):num(v);
+        return `<div><span>${name}</span><span>${fmt(a[k])}</span><b>${fmt(b[k])}</b></div>`;
+      }).join(''));
+      html('scOptions','<div><span>Trial</span><span>On time</span><span>Gained</span><span>Lost</span></div>'+
+        options.filter(o=>o.id!=='base').map(o=>`<button id="scOpt${o.id}" aria-pressed="${c.id===o.id}"><span>${esc(o.label)}</span><b>${num(o.summary.onTime)}</b><span>${num(o.gained)}</span><span class="${o.lost?'scLoss':''}">${num(o.lost)}</span></button>`).join(''));
+      for(const o of options)if(o.id!=='base')on('scOpt'+o.id,()=>choose(o.id));
+      txt('scProtect',(c.id==='uptime'?'Reference excluded from selection. ':!c.eligible?'Excluded from selection. ':c.id===best?'Best eligible plan. ':'Manual comparison. ')+
+        (plan().protect?'Any newly missed deadline rules out a change.':'New misses are allowed.')+' Same '+people(plan())+' people.');
+      $('scProtect').classList.toggle('scLoss',c.lost>0);
+      detail();graph();
+    }
+    function accept(comparison,rows){
+      verify(comparison.base);verify(comparison.trial);
+      result=comparison;source=rows;best=result.choice.id;stressRows=null;
+      index={base:R.create(result.base),trial:R.create(result.trial)};
+      const p=plan();
+      $('scPreset').value=p.id;
+      txt('scSub',(source?'Imported':'Synthetic')+'  ·  '+num(result.base.rows.length)+' items  ·  '+people(p)+' people  ·  '+p.minutes+' min  ·  '+p.outage.duration+' min stop'+(p.benchHandling?'  ·  Staffed handling':''));
+      txt('scDuration',time(duration()));
+      $('scSeek').max=duration();
+      html('scStations',labels().map((n,i)=>`<button id="scStation${i}"><b>${esc(n)}</b><span id="scStation${i}A"></span><small id="scStation${i}B"></small></button>`).join(''));
+      ids.forEach((id,i)=>on('scStation'+i,()=>view(camera===id?'overview':id)));
+      playing=false;clock(true);now=index.base.focus;camera='overview';scene.view(camera);
+      txt('scChecked','Ledger checked');decision();floor('base');
+    }
+    function solve(p,rows){
+      const steps=S.study(p,rows);
+      const next=()=>{
+        const st=steps.next();
+        if(st.done){accept(st.value,rows);close();return true;}
+        return st.value;
+      };
+      if(p.volume<=5000){while(next()!==true){}return;}
+      const first=next();
+      dialog('Comparing shifts','<p id="scBuilding"></p><p class="fine">Close to cancel. The previous comparison stays in place until both new ledgers pass their checks.</p>');
+      const node=$('scBuilding');
+      function step(status){
+        txt('scBuilding',status.done+' of '+status.total+' plans simulated');
+        setTimeout(()=>attempt(()=>{
+          if(!$('modal').open||$('scBuilding')!==node)return;
+          const n=next();if(n!==true)step(n);
+        }),0);
+      }
+      step(first);
+    }
+    function choose(id){
+      attempt(()=>{
+        const choice=result.options.find(o=>o.id===id),base=result.base;
+        const trial=id==='base'?base:S.run(choice.plan,base.rows);
+        verify(trial);
+        const gained=[],lost=[];
+        trial.items.forEach((x,j)=>{
+          const a=base.items[j].end,b=x.end,d=base.rows[j].due;
+          if((a!==null&&a<=d)!==(b!==null&&b<=d))(a!==null&&a<=d?lost:gained).push(x.ref);
+        });
+        result={...result,choice,trial,gained,lost};stressRows=null;
+        index.trial=R.create(trial);
+        playing=false;clock();decision();floor('trial');
+      });
+    }
+    function edit(p=plan(),config){
+      const machine=p.automated;
+      const field=(id,name,v,lo,hi,step)=>number('scF'+id,name,v,lo,hi,step);
+      const check=(id,name,v)=>`<label class="scCheck"><input id="scF${id}" type="checkbox" ${v?'checked':''}>${name}</label>`;
+      const d=config||p;
+      dialog(config?'Apply machine settings to a shift':'Edit shift',`
+        <p>${config?'Copies gear, speed, grip, resistance, ramp and delay. Each arrival supplies its own weight and dimensions. The two-carton jam stays in Machine. Use the scheduled stop below for downtime.':esc(example(p).description)+' This describes the original example.'}</p>
+        <div class="fields three">${field('mins','Shift minutes',p.minutes,30,1440)}
+          ${source?'<span class="sub">Using '+num(source.length)+' local rows. All deadlines must fit inside the shift.</span>':
+            field('volume','Items',p.volume,1,100000)+field('seed','Random seed',p.seed,1,1e9)+field('review','Review %',p.reviewPct,0,100)+field('bulky','Special loads %',p.bulkyPct,0,100)}</div>
+        <h3>Work per unit</h3><p class="fine">Enter seconds including travel. Waiting spaces exclude people or machine positions. At zero, the previous station must hold finished units until handoff. ${machine?'Roller seconds cover handling in addition to motor travel. The default charges that allowance to the line only.':''}</p>
+        <div class="scInputs"><b>Station</b><b>People</b><b>Seconds</b><b>Spaces</b>
+          ${example(p).labels.map((n,i)=>`<span>${esc(n)}</span>${machine&&i===1?'<span>Auto</span>':field('staff'+i,n+' people',p.staff[i],1,4)}
+            ${field('work'+i,n+' seconds',p.seconds[i],machine&&i===1?0:.1,3600,.001)}
+            ${field('wait'+i,n+' spaces',p.buffers[i],0,200)}`).join('')}</div>
+        ${machine?check('benchHandling','Split roller handling between intake and dispatch instead of the line',p.benchHandling):''}
+        <h3>Scheduled stop</h3><div class="fields three"><label>Station<select id="scFstation">${ids.map((id,i)=>opt(id,example(p).labels[i],p.outage.station)).join('')}</select></label>
+          ${field('start','Start minute',p.outage.start,0,1440)}${field('duration','Minutes down',p.outage.duration,0,1440)}</div>
+        ${check('priority','Serve the earliest deadline first in the current plan',p.priority)}
+        ${check('protect','Exclude changes that cause even one new miss',p.protect)}
+        ${machine?`<details ${config?'open':''}><summary>Powered line · drive and traction</summary><div class="fields three">
+          <label>Gear ratio<select id="scFgear">${[18,21,30].map(k=>opt(k,k+':1',d.gear)).join('')}</select></label>
+          ${field('speed','Request (m/s)',d.speed,.1,1,.01)}${field('mu','Grip coefficient',d.mu,.01,.9,.001)}
+          ${field('resistance','Rolling resistance',d.resistance,.005,.12,.001)}${field('accel','Ramp (m/s²)',d.accel,.2,3,.01)}${field('delay','Delay (ms)',d.delay,0,500)}</div></details>`:''}
+        ${btn('scApply','Compare this shift','dark')}${btn('scDefaults','Reset to synthetic example')}`,true);
+      const val=k=>numeric('scF'+k);
+      on('scApply',()=>attempt(()=>{
+        const q={...p,minutes:val('mins'),priority:$('scFpriority').checked,protect:$('scFprotect').checked,
+          staff:ids.map((_,i)=>i===1&&machine?0:val('staff'+i)),seconds:ids.map((_,i)=>val('work'+i)),buffers:ids.map((_,i)=>val('wait'+i)),
+          outage:{station:$('scFstation').value,start:val('start'),duration:val('duration')}};
+        if(!source)Object.assign(q,{volume:val('volume'),seed:val('seed'),reviewPct:val('review'),bulkyPct:val('bulky')});
+        if(machine)q.benchHandling=$('scFbenchHandling').checked;
+        if(machine)for(const k of ['gear','speed','mu','resistance','accel','delay'])q[k]=val(k);
+        solve(q,source);
+      }));
+      on('scDefaults',()=>solve(S.defaults(p.id)));
+    }
+    function route(){
+      const r=result.base,s=r.summary;
+      dialog('Where each item goes',`<p>After ${esc(labels()[0])}, each item takes one of two routes. Both finish at ${esc(labels()[3])}.</p>
+        ${table(['Route','Items'],[[labels()[1],num(s.offered-s.exceptions)],[labels()[2],num(s.exceptions)],...Object.entries(s.breakdown).map(([k,v])=>['↳ '+esc(reason(k)),num(v)])])}
+        <p>${r.plan.automated?'Review flags take priority. The illustrated line tests cartons of 1–50 kg, 600–720 mm long, 150–580 mm wide and at least 100 mm tall. Height cannot exceed two thirds of length. An unsuccessful simulated stop sends the item to review.':'A review flag sends the item to the alternate bench. All other items use the standard bench.'}</p>
+        ${r.grouped?'<p>More than 12 eligible profiles. Each item keeps its own dimensions for screening. The motor test uses mass rounded up to 5 kg bands and a 600 × 380 × 320 mm carton. Individual dynamics can differ.</p>':''}
+        <p class="fine">These limits define the simulation. Review assumes trained capacity and appropriate equipment for every special load. Confirm feasibility separately.</p>
+        ${s.exceptions?btn('scReviewExample','Trace the first review item'):''}`);
+      if(s.exceptions)on('scReviewExample',()=>trace(r.items.find(x=>x.reason).ref));
+    }
+    function trace(ref){
+      const {base,trial,gained,lost}=result;
+      const j=base.rows.findIndex(r=>r.ref===ref);
+      if(j<0)throw Error('No exact match. Check the reference and its capitalization.');
+      const r=base.rows[j],a=base.items[j],b=trial.items[j];
+      const resultText=x=>x.end===null?'Unfinished':(x.end<=r.due?'On time':'Late')+' · '+time(x.end);
+      const jump=[];
+      function path(x,k){
+        const elapsed=(t,u)=>t===null?'—':span((u??duration())-t);
+        return table(['Station','Entered','Start','Finished','Left','Wait','Held','Replay'],x.visits.map(v=>{
+          const i=jump.push({v,k})-1;
+          return [labels()[ids.indexOf(v.station)],...[v.entered,v.start,v.finish,v.left].map(t=>t===null?'—':time(t)),
+            elapsed(v.entered,v.start),elapsed(v.finish,v.left),`<button class="link" id="scGo${i}">View ↗</button>`];
+        }));
+      }
+      dialog('Trace an item',`<div class="line scSearch"><input type="text" id="scRef" value="${esc(ref)}" aria-label="Item reference"><button id="scFind" class="dark">Find</button></div>
+        <div class="line"><button id="scGained" class="link">Newly on time (${num(gained.length)})</button><button id="scLost" class="link">Newly missed (${num(lost.length)})</button></div>
+        <p>${r.mass} kg · ${[r.length,r.width,r.height].map(x=>Math.round(x*1000)).join(' × ')} mm · ${esc(reason(a.reason))}<br>Arrival <b>${time(r.at)}</b> · Due <b>${time(r.due)}</b></p>
+        <h3>Current · ${resultText(a)}</h3>${path(a,'base')}
+        <h3>Trial · ${resultText(b)}</h3>${path(b,'trial')}
+        <p class="fine">Time runs from shift start. A dash means the event has yet to happen at cutoff. Wait and hold include unfinished intervals. Before entry, the item waits outside intake. The floor shows occupied positions and queue counts. Save data includes every reference.</p>`,true);
+      disable('scGained',!gained.length);disable('scLost',!lost.length);
+      on('scGained',()=>trace(gained[(gained.indexOf(ref)+1)%gained.length]));
+      on('scLost',()=>trace(lost[(lost.indexOf(ref)+1)%lost.length]));
+      on('scFind',()=>attempt(()=>trace($('scRef').value.trim())));
+      $('scRef').onkeydown=e=>{if(e.key==='Enter')$('scFind').click();};
+      jump.forEach(({v,k},i)=>on('scGo'+i,()=>{
+        close();seek(index[k].midpoint(v));floor(k);view(v.station);
+      }));
+    }
+    function stress(){
+      const cached=stressRows;
+      dialog('Stress test the selected plan',`<p>${esc(result.choice.label)} · ${num(result.base.rows.length)} items. Keep both plans fixed. Change one condition at a time and check every deadline.</p>
+        <div id="scShocks"></div><p id="scStressNote" aria-live="polite">Running four comparisons…</p>
+        <p class="fine">Manual times cap at one hour. Stops end by cutoff. Half spaces round down. Extra review diverts every tenth standard item. Lost counts items on time in the stressed current plan that miss in the stressed trial.</p>
+        ${btn('scStressSave','Save stress results')}`,true);
+      const box=$('scShocks'),rows=cached||[],steps=ShiftCellStress.stress(result);
+      disable('scStressSave',true);
+      function next(){
+        if(!$('modal').open||$('scShocks')!==box)return;
+        if(!cached)rows.push(steps.next().value);
+        const present=[{label:'As planned',base:result.base.summary,trial:result.trial.summary,gained:result.gained.length,lost:result.lost.length},...rows];
+        html('scShocks',table(['Condition','Current on time','Trial on time','Gained','Lost','Trial unfinished','Trial peak outside'],
+          present.map(r=>[r.label,num(r.base.onTime),num(r.trial.onTime),num(r.gained),num(r.lost),num(r.trial.unfinished),num(r.trial.peakOutside)])));
+        if(rows.length<4){setTimeout(()=>attempt(next),0);return;}
+        stressRows=rows;
+        const worst=rows.reduce((a,b)=>a.trial.onTime<=b.trial.onTime?a:b);
+        txt('scStressNote','Lowest trial result under stress was '+num(worst.trial.onTime)+' on time with “'+worst.label+'”. '+rows.filter(r=>r.lost).length+' of 4 tests caused new misses compared with the same stressed current plan.');
+        disable('scStressSave',false);
+        on('scStressSave',()=>download('shift-stress.json',JSON.stringify({current:plan(),trial:result.trial.plan,demand:source?'csv':'synthetic',results:present},null,2)));
+      }
+      if(cached)next();else setTimeout(()=>attempt(next),0);
+    }
+    function files(){
+      dialog('Save shift data',`<p>Save a plan and its arrivals together to reproduce this shift. The change list and manifest contain your item references. All calculations stay in the browser.</p>
+        ${btn('scChanges','Deadline changes · CSV','dark')}${btn('scData','Arrivals and loads · CSV')}${btn('scPlan','Current settings · JSON')}${btn('scSaveTrial','Trial settings · JSON')}
+        ${btn('scReport','Both plans and checked event histories · JSON')}<p class="fine">Full histories can be large. Use the settings and CSV for a compact handoff.</p>`);
+      on('scChanges',()=>download('shift-changes.csv',S.changes(result)));
+      on('scData',()=>download('shift-arrivals.csv',I.stringify(result.base.rows,plan().minutes)));
+      on('scPlan',()=>download('shift-current.json',JSON.stringify(plan(),null,2)));
+      on('scSaveTrial',()=>download('shift-trial.json',JSON.stringify(result.trial.plan,null,2)));
+      on('scReport',()=>attempt(()=>download('shift-report.json',JSON.stringify({version:1,demand:source?'csv':'synthetic',...result}))));
+    }
+    function input(){
+      dialog('Use local data',`<p>Set shift length and station times first, or load settings below. Use anonymous references in arrival order. Enter seconds from shift start through ${num(plan().minutes*60)} seconds, kilograms, whole millimetres and 0 or 1 for review.</p>
+        <pre>ref,arrival_s,due_s,kg,length_mm,width_mm,height_mm,review
+A01,0,1200,7,600,380,320,0
+A02,15,1800,13.5,640,410,260,1</pre>
+        <label>Import up to 100,000 arrivals<input id="scCsv" type="file" accept=".csv,text/csv"></label>
+        ${btn('scSample','Download synthetic CSV example')}
+        <h3>Restore settings</h3><p>Settings replace the current plan and keep an imported list if it fits. Reload the arrivals CSV separately when restoring a saved shift.</p>
+        <label>Plan file<input id="scConfig" type="file" accept=".json,application/json"></label>
+        <p class="fine">Local processing only. Keep a separate copy of your inputs. Changing examples resets the shift.</p>`);
+      readFile('scCsv',16000000,data=>{
+        const rows=I.parse(data,plan().minutes);
+        solve({...plan(),volume:rows.length},rows);
+      });
+      readFile('scConfig',30000,data=>{
+        const p=S.normalize(JSON.parse(data));
+        if(source)p.volume=source.length;
+        solve(p,source);
+      });
+      on('scSample',()=>download('example-shift.csv',I.stringify(ShiftExamples.generate(plan().id,{...plan(),volume:32}),plan().minutes)));
+    }
+    function help(){
+      dialog('Run a warehouse comparison',`<h3>1 · Describe one shift</h3>
+        <p>Choose a warehouse operation, then Edit shift. Enter observed handling times, staffed positions and waiting spaces. Import CSV replaces generated arrivals, load sizes and deadlines. A single scheduled stop suspends work at one station.</p>
+        <h3>2 · Read the decision</h3><p>Each item needs intake, one of two middle stations, then dispatch. Dispatch by the individual deadline counts as on time. Assign to staff moves the line handling allowance to the intake and dispatch benches and reruns both plans. The selection compares full-shift moves of one trained person and a separate switch in queue order. It maximizes on-time items first, then completions. The no-stop case is a reference. Trial choices stay available for inspection even if excluded.</p>
+        <h3>3 · Follow a handoff</h3><p>Click a station for a close-up. Select Stop event, then switch Current and Trial. Both share a clock. Amber means a queue, red means a stop and mint means occupied. Held positions wait for the next station to open up. Click the item tag to see its history. The plot samples 501 points. Peak backlog jumps to the exact event.</p>
+        <h3>4 · Test the weak spots</h3><p>Stress test keeps the selected change fixed under four disruptions. Check peak waiting outside, new misses and unfinished work together. An outside queue has no modeled space limit. A ledger check reconciles item counts, capacity and timing against the visit history.</p>
+        <h3>Before acting</h3><p>Bench motion illustrates service. Transfers between desks use recorded handoff times with no carrying simulation. The roller line moves a single carton from zone 2 to 4. An interrupted cycle freezes and resumes its clock. Loading is an assumed allowance. Verify staffing, breaks, travel, storage space, load handling and equipment against site measurements. This tool cannot certify a design or predict injury risk.</p>`,true);
+    }
+    on('scPlay',()=>{if(now===duration())now=0;playing=!playing;clock(true);paint();});
+    on('scStart',()=>seek(0));on('scEnd',()=>seek(duration()));
+    on('scPeak',()=>seek(run().summary.peakOpenAt));
+    on('scStop',()=>seek(run().plan.outage.start*60000));
+    $('scSeek').oninput=()=>seek(Number($('scSeek').value));
+    on('scBase',()=>floor('base'));on('scTrial',()=>floor('trial'));
+    on('scFit',()=>view('overview'));on('scPlus',()=>scene.zoom(1.2));on('scMinus',()=>scene.zoom(1/1.2));
+    $('scWorld').addEventListener('keyup',e=>{if(e.key==='Home')view('overview');});
+    on('scCharge',()=>attempt(()=>solve({...plan(),benchHandling:!plan().benchHandling},source)));
+    on('scImport',input);on('scExport',files);on('scHelp',help);on('scEdit',()=>edit());
+    on('scBest',()=>choose(best));on('scStress',stress);on('scRoutes',route);
+    on('scTrace',()=>trace(result.lost[0]||result.gained[0]||result.base.rows[0].ref));
+    html('scPreset',ShiftExamples.presets.map(x=>opt(x.id,x.name,'parcel')).join(''));
+    change('scPreset',()=>{
+      const id=$('scPreset').value;
+      if(!source){solve(S.defaults(id));return;}
+      $('scPreset').value=plan().id;
+      dialog('Switch example?','<p>This replaces the local arrivals and settings with a synthetic example.</p>'+btn('scReplace','Load '+example({id}).name,'dark'));
+      on('scReplace',()=>solve(S.defaults(id)));
+    });
+    return {
+      drive(config){
+        const p=plan().automated?plan():S.defaults('parcel');
+        edit(p,config);
+      },
+      visible(on){
+        active=on;if(!active)playing=false;clock();
+        if(active){
+          if(!result)accept(S.compare(S.defaults()));
+          else{scene.refresh();paint();}
+        }
+      }
+    };
+  }
+  root.ShiftCellUI=Object.freeze({create});
 })(globalThis);
 
 ;
@@ -12913,7 +14631,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   const defaultId=c=>(c.stations.find(s=>s.type==='process'&&!s.machine)||c.stations.find(s=>s.type==='process')||c.stations[0]).id;
   const world=$('world'),scene=Scene.create(world);
   let m=new E.Model(C.preset('parcel')).advance(331000),mode='run',selection=defaultId(m.config);
-  let picking=false,wh,recovering=false,desk,testing=false,machine;
+  let picking=false,wh,recovering=false,desk,testing=false,machine,planning=false,planner;
   let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false;
   let draft,undo=[],redo=[],valid,pressed,viewMode='home',paths=true,tags=true,retro=false;
   let traffic=false,comp,refView=false,notice,epoch=0;
@@ -13104,7 +14822,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   on('play',()=>{if(m.now===m.end)return run(new E.Model(m.config));running=!running;floorClock();badge();});
   on('step',()=>advance(60000));on('jump',()=>advance(900000));on('finish',()=>advance(m.end));
   on('reset',()=>run(new E.Model(m.config),false));
-  const floorClock=makeClock('speed',()=>!testing&&!recovering&&!picking&&running&&mode==='run',dt=>{
+  const floorClock=makeClock('speed',()=>!planning&&!testing&&!recovering&&!picking&&running&&mode==='run',dt=>{
     m.advance(Math.min(m.end,m.now+dt));refresh();
   });
   // Editing keeps the current shift intact. Inputs and feeds are shared until replaced.
@@ -13144,7 +14862,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     const pos='<div class="fields">'+number('x','X · metres',s.x,0,draft.width-(s.w||1))+number('y','Y · metres',s.y,0,draft.depth-(s.h||1))+'</div>';
     const fields=obs?'<div class="fields">'+number('w','Width · m',s.w,1,draft.width-s.x)+number('h','Depth · m',s.h,1,draft.depth-s.y)+'</div><p>Blocked rectangles force transfers around the obstacle.</p>':
       editName('stationName','Station name',s.name,48)+(proc?
-      '<div class="fields"><label>Resource<select id="machine">'+opt('no','Workers',s.machine?'yes':'no')+opt('yes','Machines',s.machine?'yes':'no')+'</select></label>'+number('servers','Parallel units',s.servers,1,64)+'</div>'+
+      '<div class="fields"><label>Resource<select id="stationMachine">'+opt('no','Workers',s.machine?'yes':'no')+opt('yes','Machines',s.machine?'yes':'no')+'</select></label>'+number('servers','Parallel units',s.servers,1,64)+'</div>'+
       '<div class="fields three">'+number('seconds','Seconds',s.seconds,.1,3600,'any')+number('variation','Spread ± %',s.variation,0,90,'any')+number('capacity','Capacity',s.capacity,1,100000)+'</div>'+
       '<p class="fine">Capacity includes service, queues and reserved arrivals.</p>':'<p class="fine gap">'+(s.type==='source'?'Arrivals enter here. A full destination can refuse a parcel.':'Handoffs count as soon as a parcel reaches this exit.')+'</p>');
     html('form',fields+pos+(!obs&&s.type!=='sink'?'<div id="router"></div>':''));
@@ -13169,7 +14887,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       update('name',n);
       html('choose',listOptions(draft,selection));$('choose').value=selection;
     });
-    if(proc)change('machine',()=>update('machine',$('machine').value==='yes'));
+    if(proc)change('stationMachine',()=>update('machine',$('stationMachine').value==='yes'));
     if(!obs&&s.type!=='sink')routing();
   }
   function routing(){
@@ -13478,7 +15196,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   world.onpointercancel=()=>{if(pressed&&mode==='build'){draft=pressed.ref;renderEditor();}pressed=null;};
   world.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);scene.zoom(Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.002))),p.x,p.y);},{passive:false});
   document.addEventListener('keydown',e=>{
-    if(testing||recovering||picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(planning||testing||recovering||picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
     const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
     if(mode==='build'&&d){e.preventDefault();const p=find();commit(D.move(draft,selection,p.x+d[0],p.y+d[1]));}
     else if(mode==='run'&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
@@ -13498,16 +15216,23 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     txt('legal',$('notice').textContent.trim());on('code',jsonEditor);
   });
   const api={makeClock,dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,press,toast,
-    load(c){if(testing||picking||recovering)workspace(false);load(c);}};
-  function workspace(warehouse,board=false,test=false){
+    load(c){if(planning||testing||picking||recovering)workspace(false);load(c);}};
+  function workspace(warehouse,board=false,test=false,plan=false){
+    planning=plan;
     testing=test;
     picking=warehouse;recovering=board;floorClock();
     for(const id of ['recoveryDesk','rcLinks'])show(id,recovering);
     press('rcTab',recovering);
     for(const id of ['warehouse','whLinks'])show(id,picking);
-    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!testing&&!picking&&!recovering);
-    press('warehouseTab',picking);press('floorTab',!testing&&!picking&&!recovering);
+    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!planning&&!testing&&!picking&&!recovering);
+    press('warehouseTab',picking);press('floorTab',!planning&&!testing&&!picking&&!recovering);
     show('machine',testing);show('mcLinks',testing);press('machineTab',testing);
+    show('shiftCell',planning);show('scLinks',planning);press('shiftTab',planning);
+    if(planning){
+      wh?.visible(false);desk?.visible(false);machine?.visible(false);
+      planner??=ShiftCellUI.create(api);planner.visible(true);return;
+    }
+    planner?.visible(false);
     if(testing){
       wh?.visible(false);desk?.visible(false);
       machine??=ShiftMachineUI.create(api);machine.visible(true);return;
@@ -13528,6 +15253,8 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       paint(null,true);
     }
   }
+  on('shiftTab',()=>workspace(false,false,false,true));
+  on('mcShift',()=>{workspace(false,false,false,true);planner.drive(machine.settings());});
   on('machineTab',()=>workspace(false,false,true));
   on('rcTab',()=>workspace(false,true));
   on('warehouseTab',()=>workspace(true));
@@ -13539,7 +15266,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   on('validateTab',()=>attempt(()=>ShiftFieldUI.open(api,project())));
   on('caseStudy',()=>attempt(()=>ShiftTrialsUI.open(api,C.preset('ecommerce'),null,true)));
   on('fieldStudy',()=>attempt(()=>ShiftFieldUI.open(api,mode==='run'?m.config:valid?.ok?valid.config:m.config,true)));
-  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,testing||picking||recovering?m.config:project())));
+  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,planning||testing||picking||recovering?m.config:project())));
   on('scaleStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'scale')));
   on('networkStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,true)));
   run(m,running);camera('home');
@@ -13548,6 +15275,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   function navigate(){
     const hash=window.location?.hash;
     close();
+    if(hash==='#shift'){workspace(false,false,false,true);return;}
     if(hash==='#machine'){workspace(false,false,true);return;}
     if(!hash||['#recovery','#motion','#globe','#decision','#target'].includes(hash)){
       workspace(false,true);

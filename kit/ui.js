@@ -20,7 +20,7 @@
   const defaultId=c=>(c.stations.find(s=>s.type==='process'&&!s.machine)||c.stations.find(s=>s.type==='process')||c.stations[0]).id;
   const world=$('world'),scene=Scene.create(world);
   let m=new E.Model(C.preset('parcel')).advance(331000),mode='run',selection=defaultId(m.config);
-  let picking=false,wh,recovering=false,desk,testing=false,machine;
+  let picking=false,wh,recovering=false,desk,testing=false,machine,planning=false,planner;
   let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false;
   let draft,undo=[],redo=[],valid,pressed,viewMode='home',paths=true,tags=true,retro=false;
   let traffic=false,comp,refView=false,notice,epoch=0;
@@ -211,7 +211,7 @@
   on('play',()=>{if(m.now===m.end)return run(new E.Model(m.config));running=!running;floorClock();badge();});
   on('step',()=>advance(60000));on('jump',()=>advance(900000));on('finish',()=>advance(m.end));
   on('reset',()=>run(new E.Model(m.config),false));
-  const floorClock=makeClock('speed',()=>!testing&&!recovering&&!picking&&running&&mode==='run',dt=>{
+  const floorClock=makeClock('speed',()=>!planning&&!testing&&!recovering&&!picking&&running&&mode==='run',dt=>{
     m.advance(Math.min(m.end,m.now+dt));refresh();
   });
   // Editing keeps the current shift intact. Inputs and feeds are shared until replaced.
@@ -251,7 +251,7 @@
     const pos='<div class="fields">'+number('x','X · metres',s.x,0,draft.width-(s.w||1))+number('y','Y · metres',s.y,0,draft.depth-(s.h||1))+'</div>';
     const fields=obs?'<div class="fields">'+number('w','Width · m',s.w,1,draft.width-s.x)+number('h','Depth · m',s.h,1,draft.depth-s.y)+'</div><p>Blocked rectangles force transfers around the obstacle.</p>':
       editName('stationName','Station name',s.name,48)+(proc?
-      '<div class="fields"><label>Resource<select id="machine">'+opt('no','Workers',s.machine?'yes':'no')+opt('yes','Machines',s.machine?'yes':'no')+'</select></label>'+number('servers','Parallel units',s.servers,1,64)+'</div>'+
+      '<div class="fields"><label>Resource<select id="stationMachine">'+opt('no','Workers',s.machine?'yes':'no')+opt('yes','Machines',s.machine?'yes':'no')+'</select></label>'+number('servers','Parallel units',s.servers,1,64)+'</div>'+
       '<div class="fields three">'+number('seconds','Seconds',s.seconds,.1,3600,'any')+number('variation','Spread ± %',s.variation,0,90,'any')+number('capacity','Capacity',s.capacity,1,100000)+'</div>'+
       '<p class="fine">Capacity includes service, queues and reserved arrivals.</p>':'<p class="fine gap">'+(s.type==='source'?'Arrivals enter here. A full destination can refuse a parcel.':'Handoffs count as soon as a parcel reaches this exit.')+'</p>');
     html('form',fields+pos+(!obs&&s.type!=='sink'?'<div id="router"></div>':''));
@@ -276,7 +276,7 @@
       update('name',n);
       html('choose',listOptions(draft,selection));$('choose').value=selection;
     });
-    if(proc)change('machine',()=>update('machine',$('machine').value==='yes'));
+    if(proc)change('stationMachine',()=>update('machine',$('stationMachine').value==='yes'));
     if(!obs&&s.type!=='sink')routing();
   }
   function routing(){
@@ -585,7 +585,7 @@
   world.onpointercancel=()=>{if(pressed&&mode==='build'){draft=pressed.ref;renderEditor();}pressed=null;};
   world.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);scene.zoom(Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.002))),p.x,p.y);},{passive:false});
   document.addEventListener('keydown',e=>{
-    if(testing||recovering||picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(planning||testing||recovering||picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
     const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
     if(mode==='build'&&d){e.preventDefault();const p=find();commit(D.move(draft,selection,p.x+d[0],p.y+d[1]));}
     else if(mode==='run'&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
@@ -605,16 +605,23 @@
     txt('legal',$('notice').textContent.trim());on('code',jsonEditor);
   });
   const api={makeClock,dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,press,toast,
-    load(c){if(testing||picking||recovering)workspace(false);load(c);}};
-  function workspace(warehouse,board=false,test=false){
+    load(c){if(planning||testing||picking||recovering)workspace(false);load(c);}};
+  function workspace(warehouse,board=false,test=false,plan=false){
+    planning=plan;
     testing=test;
     picking=warehouse;recovering=board;floorClock();
     for(const id of ['recoveryDesk','rcLinks'])show(id,recovering);
     press('rcTab',recovering);
     for(const id of ['warehouse','whLinks'])show(id,picking);
-    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!testing&&!picking&&!recovering);
-    press('warehouseTab',picking);press('floorTab',!testing&&!picking&&!recovering);
+    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!planning&&!testing&&!picking&&!recovering);
+    press('warehouseTab',picking);press('floorTab',!planning&&!testing&&!picking&&!recovering);
     show('machine',testing);show('mcLinks',testing);press('machineTab',testing);
+    show('shiftCell',planning);show('scLinks',planning);press('shiftTab',planning);
+    if(planning){
+      wh?.visible(false);desk?.visible(false);machine?.visible(false);
+      planner??=ShiftCellUI.create(api);planner.visible(true);return;
+    }
+    planner?.visible(false);
     if(testing){
       wh?.visible(false);desk?.visible(false);
       machine??=ShiftMachineUI.create(api);machine.visible(true);return;
@@ -635,6 +642,8 @@
       paint(null,true);
     }
   }
+  on('shiftTab',()=>workspace(false,false,false,true));
+  on('mcShift',()=>{workspace(false,false,false,true);planner.drive(machine.settings());});
   on('machineTab',()=>workspace(false,false,true));
   on('rcTab',()=>workspace(false,true));
   on('warehouseTab',()=>workspace(true));
@@ -646,7 +655,7 @@
   on('validateTab',()=>attempt(()=>ShiftFieldUI.open(api,project())));
   on('caseStudy',()=>attempt(()=>ShiftTrialsUI.open(api,C.preset('ecommerce'),null,true)));
   on('fieldStudy',()=>attempt(()=>ShiftFieldUI.open(api,mode==='run'?m.config:valid?.ok?valid.config:m.config,true)));
-  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,testing||picking||recovering?m.config:project())));
+  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,planning||testing||picking||recovering?m.config:project())));
   on('scaleStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'scale')));
   on('networkStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,true)));
   run(m,running);camera('home');
@@ -655,6 +664,7 @@
   function navigate(){
     const hash=window.location?.hash;
     close();
+    if(hash==='#shift'){workspace(false,false,false,true);return;}
     if(hash==='#machine'){workspace(false,false,true);return;}
     if(!hash||['#recovery','#motion','#globe','#decision','#target'].includes(hash)){
       workspace(false,true);

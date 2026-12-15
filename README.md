@@ -1,8 +1,30 @@
 # Parcel Shift
 
-**When a feeder is late, how long can the next trip wait before another service misses its connection?**
+**Where would one more pair of hands make the biggest difference on your shift?**
 
-Parcel Shift is an MIT-licensed warehouse and courier simulator. It compares the same shipments under different timetables, identifies the ones that gain or lose a deadline, and shows where the change happened. Run it offline in a browser or use the same model from Node.js.
+Parcel Shift is an MIT-licensed warehouse and courier simulator. Compare the same work under different staffing plans, queue rules or timetables. Trace the items that gain or lose a deadline. Run it offline in a browser or use the same model from Node.js.
+
+**[Open the shift planner](https://walternrg.github.io/parcel-shift/#shift)** · [Download the source](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip) · [Use local data](docs/SHIFT-INPUT15.md) · [Contribute](CONTRIBUTING.md)
+
+[![Four people processing a simulated shift at receiving, a roller line, the rear review bench and dispatch](docs/shift.png)](https://walternrg.github.io/parcel-shift/#shift)
+
+Choose **Parcel cross-dock**, **Order fulfillment**, **Returns inspection** or **Wholesale cases**. Set staffing, queue space, task times and downtime. Import an [anonymous CSV](examples/shift-manifest.csv) locally, or try the synthetic examples without uploading anything.
+
+In the [2,000-item example](docs/SHIFT15.md), moving one of four people from receiving to dispatch raises on-time completions from 1,323 to 2,000. The trial still needs space for **59 waiting units outside intake**. Choose **Assign to staff** to count conveyor handling at the benches. Choose **Stress test** to see what happens with slower work, a longer stop, less space or more exceptions.
+
+- Use **Stop event** to compare the [3D workstations](docs/SHIFT-SCENE15.md) at the same instant. Click an item reference to inspect the handoff times.
+- The [independent ledger check](docs/SHIFT-CHECK15.md) reconciles arrivals, individual visits, queue capacity and time spent stopped or blocked. [Stress results](docs/SHIFT-STRESS15.md) show who loses a deadline under each change.
+- All published cases use invented demand. Check handling equipment, staffing, floor space and cycle times against actual operations before deciding.
+
+Run from the source directory with Node.js 22.2 or later.
+
+```sh
+node tools/shift.js parcel
+node tools/shift.js returns --export plan > returns-plan.json
+node tools/shift.js --plan returns-plan.json --manifest examples/shift-manifest.csv
+```
+
+## Other workspaces
 
 **[Open the 3D hub](https://walternrg.github.io/parcel-shift/)** · [Test a powered conveyor](https://walternrg.github.io/parcel-shift/#machine) · [Follow parcel 764](https://walternrg.github.io/parcel-shift/#motion) · [Set a service target](https://walternrg.github.io/parcel-shift/#target) · [Explore global routes](https://walternrg.github.io/parcel-shift/#globe) · [Read a decision brief](https://walternrg.github.io/parcel-shift/#decision) · [Try a warehouse shift](https://walternrg.github.io/parcel-shift/#warehouse)
 

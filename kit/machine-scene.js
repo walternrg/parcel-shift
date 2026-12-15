@@ -222,8 +222,9 @@
       }
     }
   }
-  function base(g){
-    pad(g);frame(g);cabinet(g);
+  function base(g){pad(g);line(g);}
+  function line(g){
+    frame(g);cabinet(g);
     stations.forEach((start,i)=>{
       for(let j=0;j<10;j++){
         const x=start+middle(j);
@@ -334,5 +335,5 @@
     }
   }
   function create(canvas){return scene.createCustom(canvas,{base,moving,cameras});}
-  return Object.freeze({create});
+  return Object.freeze({create,line,moving,carton});
 });

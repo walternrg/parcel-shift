@@ -14,8 +14,9 @@
 </head>
 <body>
 <header><div class="wrap line">
-  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.14</small></div>
-  <nav class="line seg" aria-label="Workspaces"><button id="rcTab">Recovery</button><button id="machineTab">Machine</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.15</small></div>
+  <nav class="line seg" aria-label="Workspaces"><button id="shiftTab">Shift</button><button id="rcTab">Recovery</button><button id="machineTab">Machine</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="line" id="scLinks" hidden><button id="scHelp" class="plain">Guide</button><button id="scExport">Save data</button></div>
   <div class="line" id="mcLinks" hidden><button id="mcHelp" class="plain">Guide</button><button id="mcExport">Save run</button></div>
   <div class="line" id="rcLinks" hidden><button id="rcGuide" class="plain">Guide</button><button id="rcOpen">Open data</button></div>
   <div class="line" id="parcelLinks"><button id="guide" class="plain">Guide</button><button id="files">Open / save</button></div>
@@ -93,10 +94,57 @@
   </section>
   <div class="line footer"><span id="rcDisclosure">Synthetic scenario · No live dispatch</span><button class="link" id="rcBench">100,000-parcel network ↗</button><button class="plain" id="rcAbout">Model assumptions</button></div>
 </main>
+<main id="shiftCell" class="wrap" hidden>
+  <div class="line heading">
+    <div class="title"><h1>Shift planner</h1><div class="sub" id="scSub"></div></div>
+    <div class="line actions"><select id="scPreset" aria-label="Warehouse operation"></select><button id="scEdit" class="dark">Edit shift</button><button id="scImport">Import CSV</button></div>
+  </div>
+  <div class="scGrid">
+    <section class="card">
+      <div class="line scToolbar">
+        <div class="line seg"><button id="scBase">Current</button><button id="scTrial">Trial</button></div>
+        <div id="scLive" class="fine"></div>
+        <div class="line compact"><button id="scMinus" aria-label="Zoom out">−</button><button id="scPlus" aria-label="Zoom in">+</button><button id="scFit">Fit</button></div>
+      </div>
+      <div id="scStage">
+        <canvas id="scWorld" tabindex="0" aria-label="Illustrative 3D workstations. Drag to orbit, pinch or scroll to zoom. Select a station below for a close-up."></canvas>
+        <button class="scTag" id="scTag"></button>
+      </div>
+      <div id="scStations"></div>
+      <div class="scPanel">
+        <div class="line scPlayback">
+          <div class="line"><button id="scPlay" class="dark">▶ Play</button><select id="scRate" aria-label="Playback speed"><option value="1">1×</option><option value="30">30×</option><option value="300">300×</option><option value="1800">1,800×</option></select><strong id="scClock"></strong></div>
+          <div class="line compact"><button id="scStart">Start</button><button id="scStop">Stop event</button><button id="scPeak">Peak backlog</button><button id="scEnd">End</button></div>
+        </div>
+        <div class="line scLegend"><b>Unfinished work</b><span>Current</span><span>Trial</span><span>Current stop</span></div>
+        <div id="scPlot"><div id="scGraph"></div><span id="scCursor"></span></div>
+        <input id="scSeek" aria-label="Elapsed shift time" type="range" min="0" max="28800000" step="1" value="0">
+        <div class="line fine"><span id="scPressure"></span><span id="scDuration"></span></div>
+      </div>
+    </section>
+    <aside class="card scDecision">
+      <div class="line"><h2>On time by cutoff</h2><span id="scChecked"></span></div>
+      <div id="scScore"></div>
+      <div id="scChange"></div>
+      <div id="scStats"></div>
+      <div class="line"><h3>Compare changes</h3><button class="link" id="scBest">Best eligible</button></div>
+      <div id="scOptions"></div>
+      <div id="scProtect" class="fine"></div>
+      <div class="line scDo"><button id="scTrace">Trace an item</button><button class="orange" id="scStress">Stress test ↗</button></div>
+    </aside>
+  </div>
+  <section class="card scDetails">
+    <div class="line"><h2>Where work backs up</h2><button class="link" id="scRoutes">Check routing ↗</button></div>
+    <p class="sub" id="scFinding"></p>
+    <div id="scTable"></div>
+    <div class="line" id="scHandling"><span id="scHandlingNote"></span><button id="scCharge"></button></div>
+    <p id="scLimits" class="fine"></p>
+  </section>
+</main>
 <main id="machine" class="wrap" hidden>
   <div class="line heading">
     <div class="title"><h1>Powered roller conveyor</h1><p class="sub">4.8 m line · 4 independent drives · 40 rollers · 2 cartons</p></div>
-    <div class="line actions"><button id="mcSpecs">Parts &amp; ratings</button><button id="mcNetwork" class="dark">Test Madrid network ↗</button></div>
+    <div class="line actions"><button id="mcSpecs">Parts &amp; ratings</button><button id="mcShift">Test a shift ↗</button><button id="mcNetwork" class="dark">Test Madrid network ↗</button></div>
   </div>
   <div id="mcLayout">
     <section id="mcModel" class="card">
