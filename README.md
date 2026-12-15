@@ -4,9 +4,17 @@
 
 Parcel Shift is an MIT-licensed warehouse and courier simulator. It compares the same shipments under different timetables, identifies the ones that gain or lose a deadline, and shows where the change happened. Run it offline in a browser or use the same model from Node.js.
 
-**[Open the 3D hub](https://walternrg.github.io/parcel-shift/)** · [Follow parcel 764](https://walternrg.github.io/parcel-shift/#motion) · [Set a service target](https://walternrg.github.io/parcel-shift/#target) · [Explore global routes](https://walternrg.github.io/parcel-shift/#globe) · [Read a decision brief](https://walternrg.github.io/parcel-shift/#decision) · [Try a warehouse shift](https://walternrg.github.io/parcel-shift/#warehouse)
+**[Open the 3D hub](https://walternrg.github.io/parcel-shift/)** · [Test a powered conveyor](https://walternrg.github.io/parcel-shift/#machine) · [Follow parcel 764](https://walternrg.github.io/parcel-shift/#motion) · [Set a service target](https://walternrg.github.io/parcel-shift/#target) · [Explore global routes](https://walternrg.github.io/parcel-shift/#globe) · [Read a decision brief](https://walternrg.github.io/parcel-shift/#decision) · [Try a warehouse shift](https://walternrg.github.io/parcel-shift/#warehouse)
 
 [![Cutaway of a cross-dock with an orange marker on the selected shipment](docs/hub.png)](https://walternrg.github.io/parcel-shift/)
+
+## Which drive moves two 45 kg cartons faster?
+
+[![Powered roller line with a cutaway transmission and two cartons](docs/machine.png)](https://walternrg.github.io/parcel-shift/#machine)
+
+Open **[Machine](https://walternrg.github.io/parcel-shift/#machine) → Heavy → Compare drives**. On a level line with a rolling resistance coefficient of 0.06, the simulated 21:1 gearbox wins by 104 ms. Increase resistance to 0.08 and the 30:1 gearbox finishes first. Try **Jam → Sensor → Run** at quarter speed to see the carton stop before the rollers do.
+
+The [contact model](docs/MACHINE14.md) uses [manufacturer ratings](docs/COMPONENTS14.md) and explicit assumptions for losses, grip and control timing. The frame and drives have not been tested at a facility. **Test Madrid network** shows how a different transfer time changes individual deadlines. In Recovery, the [motion check](docs/DOCK-AUDIT14.md) can rerun the selected hub when its illustrated motion exceeds the given speed or acceleration.
 
 ## One late feeder, two competing promises
 

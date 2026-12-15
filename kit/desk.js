@@ -24,7 +24,9 @@
     const scope=()=>({source,refs,coords});
     const exportPairs=()=>download('shipment-impact.csv',refs?M.writePairs(report,plan.id,refs):R.csv(report,plan.id));
     const labelTime=(at,id)=>clock(net,at,id,true);
+    let original=null;
     function mount(r,dataset,objective=null){
+      original=null;show('rcFitBand',false);
       goal=objective;trials=null;
       report=r;net=r.network;o=r.options;
       ({source,coords,refs}=dataset);
@@ -93,8 +95,84 @@
       sample();
       if(step===3)txt('rcNote','Final handoff summary · Camera stays at '+pair.hub);
     }
+    const limits={speed:1,accel:1,mu:.35};
+    function screen(){
+      const r=ShiftDockAudit.audit(clip,limits);
+      const count=r.runs.filter(x=>!x.profileOK).length;
+      txt('rcLimits',r.profileOK===null?'Motion unverified':count?count+(count===1?' move':' moves')+' above limits ↗':'Motion check ↗');
+      $('rcLimits').classList.toggle('bad',count>0);
+      return r;
+    }
+    // Peak speed scales as 1/T and the acceleration as 1/T². A uniform
+    // speed change is only a proposal. Repeat the network calculation and
+    // reject it if a different path or integer rounding invalidates it.
+    function fittedSpeed(r){
+      if(r.profileOK!==false||original)return null;
+      const speed=hub(pair.hub).project.speed;
+      const ratio=Math.max(...r.runs.map(x=>Math.max(x.peakSpeed/r.limits.speed,
+        Math.sqrt(x.peakAccel/r.limits.effectiveAccel))));
+      const result=Math.floor(speed*1000/ratio)/1000;
+      return result>=.2?result:null;
+    }
+    function focus(record){
+      if(record.id!==plan.id)choose(record.id);
+      if(pair.id!==record.parcel)pickParcel(record.parcel);
+      variant=record.after;selectClip();
+      step=record.step;
+      at=step<0?record.at:clip.marks[step];halt();draw();
+    }
+    function fit(speed){
+      const prev={report,data:scope(),goal,trials,observed,holds,scenarios,id:plan.id,parcel:pair.id,after:variant,step,at};
+      const proposal=structuredClone(net);
+      get(proposal.hubs,pair.hub).project.speed=speed;
+      const rerun=R.run(proposal,o),trace=A.explain(rerun,plan.id,pair.id);
+      const side=variant?trace.after:trace.before;
+      const checked=ShiftDockAudit.audit(ShiftDock.create(side),limits);
+      if(trace.hub!==pair.hub||!checked.profileOK)throw Error('The rerun does not produce a verified path at this hub. The original run is unchanged.');
+      const data={...prev.data,source:source+' · '+pair.hub+' at '+speed.toFixed(3)+' m/s'};
+      const changeLabel=pair.hub+' transfer trial · '+plan.label+' · '+num(plan.onTime)+' → '+num(get(rerun.plans,plan.id).onTime)+' on time';
+      txt('error','');close();mount(rerun,data);original=prev;focus({...prev,step:0});
+      txt('rcFitNote',changeLabel);show('rcFitBand',true);
+    }
+    on('rcUndoFit',()=>{
+      if(!original)return;
+      halt();const saved=original;
+      mount(saved.report,saved.data,saved.goal);
+      ({trials,observed,holds,scenarios}=saved);focus(saved);
+    });
+    function audit(){
+      halt();const r=screen(),v=fittedSpeed(r);
+      dialog('Can the conveyor meet the clock?',
+        '<p>Check the illustrated path for parcel '+esc(ref(pair.id))+' at '+esc(pair.hub)+'. Adjust the hypothetical loaded limits below. Checking the limits leaves the original schedule in place.</p>'+
+        '<div class="fields three">'+number('daSpeed','Max speed (m/s)',limits.speed,.01,10,.01)+
+          number('daAccel','Ramp (m/s²)',limits.accel,.01,20,.01)+number('daGrip','Effective grip',limits.mu,.01,2,.01)+'</div>'+
+        btn('daCheck','Check travel times')+
+        (r.profileOK===null?'<p>This shipment has no complete, visible set of conveyor transfers.</p>':
+          '<h3>'+(r.windowOK?(r.profileOK?'All moves fit':'Different acceleration profiles required'):r.extraSeconds.toFixed(3)+' s more travel time required')+'</h3>'+
+          table(['To','Drawn','Window','Peak speed','Peak ramp','Minimum time'],r.runs.map(x=>[
+            esc(x.label),x.meters.toFixed(3)+' m',x.seconds.toFixed(3)+' s',
+            '<span class="'+(x.speedOK?'good':'bad')+'">'+x.peakSpeed.toFixed(2)+' m/s</span>',
+            '<span class="'+(x.accelOK&&x.gripOK?'good':'bad')+'">'+x.peakAccel.toFixed(2)+' m/s²</span>',
+            '<span class="'+(x.windowOK?'good':'bad')+'">'+x.minSeconds.toFixed(3)+' s</span>']))+
+          '<p>Each move starts and ends at rest. The ideal ramp is limited to '+r.limits.effectiveAccel.toFixed(2)+' m/s² by the lower of drive acceleration and grip × gravity. The shortfall adds only the extra time needed on moves that cannot fit.</p>')+
+        '<p class="fine">The dock is a schematic. Its distances can differ from the network floor. This timing check excludes truck loading, roller inertia and parcel interaction. Use the machine test to model those roller forces and try a separate network scenario.</p>'+
+        (v?'<h3>Try a slower hub</h3><p>Reduce the average transfer speed across '+esc(pair.hub)+' to fit the illustrated ramps. Recompute all queues and schedules, then check this parcel again. You can restore the previous run.</p>'+
+          btn('daFit','Rerun '+esc(pair.hub)+' at '+v.toFixed(3)+' m/s','dark'):'')+
+        btn('daMachine','Open roller conveyor test ↗'),true);
+      if(v)on('daFit',()=>attempt(()=>{
+        if(numeric('daSpeed')!==limits.speed||numeric('daAccel')!==limits.accel||numeric('daGrip')!==limits.mu)throw Error('Check travel times again to apply the new limits first.');
+        fit(v);
+      }));
+      on('daCheck',()=>attempt(()=>{
+        const next={speed:numeric('daSpeed'),accel:numeric('daAccel'),mu:numeric('daGrip')};
+        if(next.speed<.01||next.speed>10||next.accel<.01||next.accel>20||next.mu<.01||next.mu>2)throw Error('Use 0.01–10 m/s, 0.01–20 m/s² and grip 0.01–2.');
+        Object.assign(limits,next);audit();
+      }));
+      on('daMachine',()=>{close();$('machineTab').click();});
+    }
+    on('rcLimits',audit);
     function selectClip(){
-      clip=ShiftDock.create(sideFor());
+      clip=ShiftDock.create(sideFor());screen();
       localTime=new Intl.DateTimeFormat('en-GB',{timeZone:hub(pair.hub).zone,hourCycle:'h23',
         hour:'2-digit',minute:'2-digit',second:'2-digit',fractionalSecondDigits:3});
     }

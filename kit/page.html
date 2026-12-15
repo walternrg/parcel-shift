@@ -14,8 +14,9 @@
 </head>
 <body>
 <header><div class="wrap line">
-  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.13</small></div>
-  <nav class="line seg" aria-label="Workspaces"><button id="rcTab">Recovery</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.14</small></div>
+  <nav class="line seg" aria-label="Workspaces"><button id="rcTab">Recovery</button><button id="machineTab">Machine</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="line" id="mcLinks" hidden><button id="mcHelp" class="plain">Guide</button><button id="mcExport">Save run</button></div>
   <div class="line" id="rcLinks" hidden><button id="rcGuide" class="plain">Guide</button><button id="rcOpen">Open data</button></div>
   <div class="line" id="parcelLinks"><button id="guide" class="plain">Guide</button><button id="files">Open / save</button></div>
   <div class="line" id="whLinks" hidden><button id="whGuide" class="plain">Guide</button><button id="whFiles">Open / save</button></div>
@@ -29,6 +30,7 @@
     </div>
     <div class="line actions"><button id="rcSettings">Edit scenario</button><button id="rcTarget">Service target</button><button id="rcExport" class="dark">Decision brief ↗</button></div>
   </div>
+  <div id="rcFitBand" class="line" hidden><span id="rcFitNote"></span><button class="link" id="rcUndoFit">Restore previous run</button></div>
   <div id="rcGoalBand" class="line" hidden>
     <strong id="rcGoalText"></strong>
     <div class="line"><button id="rcGoalReview" class="link">Review target</button><button id="rcClearGoal" class="plain">Clear</button></div>
@@ -60,7 +62,7 @@
           <div class="line seg"><button id="rcBefore" aria-pressed="true">Before</button><button id="rcAfter">After</button></div>
         </div>
         <div class="rcMilestones"><button id="rcM0"></button><button id="rcM1"></button><button id="rcM2"></button><button id="rcM3"></button></div>
-        <div class="line fine rcFoot"><span id="rcNote"></span><button class="link" id="rcTrace">Full journey ↗</button></div>
+        <div class="line fine rcFoot"><span id="rcNote"></span><button id="rcLimits" class="link">Check motion</button><button class="link" id="rcTrace">Full journey ↗</button></div>
       </div>
       <div id="rcGeography" hidden>
         <div class="line rcCaption"><h2 id="rcPlace"></h2><button id="rcInspect" class="link">Inspect floor ↗</button></div>
@@ -90,6 +92,56 @@
     <div class="line rcBottom"><div class="fine" id="rcTotals"></div><button class="link" id="rcAll">All services ↗</button></div>
   </section>
   <div class="line footer"><span id="rcDisclosure">Synthetic scenario · No live dispatch</span><button class="link" id="rcBench">100,000-parcel network ↗</button><button class="plain" id="rcAbout">Model assumptions</button></div>
+</main>
+<main id="machine" class="wrap" hidden>
+  <div class="line heading">
+    <div class="title"><h1>Powered roller conveyor</h1><p class="sub">4.8 m line · 4 independent drives · 40 rollers · 2 cartons</p></div>
+    <div class="line actions"><button id="mcSpecs">Parts &amp; ratings</button><button id="mcNetwork" class="dark">Test Madrid network ↗</button></div>
+  </div>
+  <div id="mcLayout">
+    <section id="mcModel" class="card">
+      <div class="line mcBar">
+        <div class="line compact"><button id="mcOverview" aria-pressed="true">Overview</button><button id="mcDrive">Drive</button><button id="mcSensor">Sensor</button><button id="mcSide">Side</button><button id="mcTop">Top</button></div>
+        <div class="line compact"><button id="mcMinus" aria-label="Zoom out">−</button><button id="mcPlus" aria-label="Zoom in">+</button><button id="mcFit">Fit</button></div>
+      </div>
+      <div id="mcStage"><canvas id="mcWorld" tabindex="0" aria-label="3D roller line. Drag to rotate. Scroll or pinch to zoom. Arrow keys turn the view and Home resets it."></canvas>
+        <span id="mcPart"></span></div>
+      <div id="mcConsole">
+        <div id="mcPlayback">
+          <button id="mcPlay" class="orange">▶ Run</button>
+          <button id="mcBack" title="Reset time" aria-label="Reset time">↶</button>
+          <input id="mcSeek" type="range" min="0" value="0" max="1" step="1" aria-label="Seek in machine replay">
+          <time id="mcTime"></time>
+          <select id="mcRate" aria-label="Replay speed"><option value="0.1">0.1×</option><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </div>
+        <div class="line mcEvent"><strong id="mcNow"></strong><button id="mcLog" class="link">Event log ↗</button></div>
+        <div class="mcReadouts"><div>Lead speed<b id="mcV"></b></div><div>Lead support<b id="mcSupport"></b></div><div>Max drive force<b id="mcForce"></b></div><div id="mcModeBox">Drive state<b id="mcMode"></b></div></div>
+        <div id="mcZones"></div>
+      </div>
+    </section>
+    <aside class="card" id="mcPanel">
+      <div class="line"><h2>Load test</h2><button id="mcReset" class="link">Reset</button></div>
+      <div id="mcCases" aria-label="Test presets">
+        <button id="mcNormal">Standard</button><button id="mcHeavy">Heavy</button><button id="mcJam">Jam</button><button id="mcSlip">Low grip</button><button id="mcOver">Overload</button><button id="mcTorque">High torque</button>
+      </div>
+      <div class="mcTuning"><label for="mcMass">Mass per carton</label><b id="mcKilos"></b><input id="mcMass" type="range" min="1" max="70" step="1" value="12"></div>
+      <div class="mcTuning"><label for="mcSpeed">Requested speed</label><b id="mcMps"></b><input id="mcSpeed" type="range" min="10" max="100" step="1" value="78"></div>
+      <div class="line mcGear"><label for="mcGear">Gear ratio</label><select id="mcGear"><option value="18">18:1 · 1.27 N·m</option><option value="21">21:1 · 1.48 N·m</option><option value="30">30:1 · 2.13 N·m</option></select></div>
+      <div class="line mcLimits"><span id="mcCaps"></span><button class="link" id="mcEdit">Edit setup</button></div>
+      <div id="mcResult">
+        <div class="line"><span id="mcState"></span><span id="mcTotal"></span></div>
+        <p id="mcReason"></p>
+        <div class="mcReadouts"><div id="mcKeyA"></div><div id="mcKeyB"></div></div>
+      </div>
+      <div class="line"><button class="link" id="mcCompare">Compare drives ↗</button><button class="link" id="mcSave">Export data ↓</button></div>
+    </aside>
+  </div>
+  <section class="card" id="mcChartCard">
+    <div class="line"><h2>Speed through the transfer</h2><div class="line fine"><span>● Lead carton</span><span>● Second carton</span></div></div>
+    <div id="mcPlot"><div id="mcGraph"></div><i id="mcCursor"></i></div>
+    <div class="line fine"><span id="mcStart">0 s</span><span id="mcPlotNote"></span><span id="mcEnd"></span></div>
+  </section>
+  <div class="line footer"><span>Simulated level line · Assumed friction, losses and control timing · Front guard cut away for inspection</span><button class="link" id="mcAssumptions">How this works</button></div>
 </main>
 <main class="wrap" id="warehouse" hidden>
   <div class="line heading">

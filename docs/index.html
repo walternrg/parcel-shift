@@ -440,12 +440,68 @@ dialog.roomy input[type=range]{accent-color:#00786d}
  .rcFoot{font-size:10px}
 }
 
+/* Machine workspace */
+#mcLayout{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,27%,400px);gap:16px}
+#mcModel{display:flex;flex-direction:column;background:linear-gradient(165deg,#fafcfb,#e0eaee 77%)}
+.mcBar{padding:14px 16px 2px;flex-wrap:wrap}
+#mcStage{position:relative;isolation:isolate;overflow:hidden;min-height:336px;height:clamp(336px,min(39vw,calc(100svh - 458px)),780px);flex:1 0 auto}
+#mcStage canvas{position:absolute;inset:0;outline-offset:-4px}
+#mcPart{position:absolute;bottom:13px;left:16px;background:#f6fafaeb;padding:6px 9px;border-radius:6px;font:550 11px ui-monospace,monospace;color:#415d6b;pointer-events:none}
+#mcConsole{padding:14px 19px 17px;background:white;border-top:1px solid var(--line)}
+#mcPlayback{display:grid;grid-template-columns:85px 36px 1fr auto 68px;gap:9px;align-items:center}
+#mcTime{font:600 15px ui-monospace,monospace;letter-spacing:-.45px;min-width:64px;text-align:right}
+#machine input[type=range]{padding:0;margin:0;border:none;height:18px;cursor:pointer;accent-color:#00796b;background:transparent}
+.mcEvent{margin:10px 0 12px;font-size:14px;min-height:30px}
+.mcReadouts,#mcZones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mcReadouts{font-size:12px;color:var(--mid)}
+.mcReadouts b{display:block;font-size:clamp(16px,1.36vw,22px);margin-top:3px;color:var(--ink);font-weight:650;letter-spacing:-.6px}
+#mcZones{margin-top:16px}
+#mcZones>div{padding:8px 10px 9px;background:#f3f6f6;border-radius:6px;border-top:3px solid #bbc9cf}
+#mcZones>div.run{border-color:#14917e}#mcZones>div.brake,#mcZones>div.hold{border-color:#f0aa55}#mcZones>div.fault{border-color:#d65131}
+#mcZones b,#mcZones span{font-size:11px;display:block;white-space:nowrap}
+#mcZones span{margin-top:4px;color:var(--mid)}
+#mcPanel{display:flex;flex-direction:column;gap:13px;padding:17px 20px}
+#mcPanel h2{font-size:20px}
+#mcCases{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#mcCases button{font-size:12px;padding:0 3px;height:35px}
+.mcTuning{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;font-size:13px;margin-top:4px}
+.mcTuning input{grid-column:1/3}
+.mcGear,#mcPanel label{font-size:13px;font-weight:530;color:#344c59}
+.mcLimits{font-size:12px;color:var(--green);background:#eff6f4;padding:4px 9px;border-radius:7px}
+#mcResult{background:#122f42;color:white;border-radius:11px;padding:15px 16px;margin-top:auto}
+#mcState{font-weight:640;color:#9ce9d8}
+#mcResult.fail #mcState{color:#ffbc91}
+#mcTotal{font:600 15px ui-monospace,monospace}
+#mcResult p{font-size:13px;color:#e0ebee;min-height:39px;line-height:1.48;margin:8px 0 13px}
+#mcResult .mcReadouts{grid-template-columns:1fr 1fr;color:#c2d2db;border-top:1px solid #ffffff25;padding-top:11px}
+#mcResult b{color:white;font-size:19px}
+#mcChartCard{padding:17px 20px 14px;margin:16px 0 0}
+#mcChartCard>.line:first-child{flex-wrap:wrap}
+#mcChartCard .line .fine span:first-child{color:#bf4e19}
+#mcChartCard .line .fine span+span{color:#007565}
+#mcPlot{height:85px;position:relative;margin:16px 0 6px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(#dfebeb 0 1px,transparent 1px 25%)}
+#mcGraph,#mcGraph svg{width:100%;height:100%;display:block}
+#mcCursor{display:block;position:absolute;top:-4px;bottom:-2px;width:1px;background:#243e4e}
+#mcCursor:before{content:'';position:absolute;width:7px;height:7px;background:#243e4e;left:-3px;top:-3px;border-radius:50%}
+#mcPlotNote{text-align:center}
+#rcLimits{height:23px;margin-left:auto}
+#rcLimits.bad{background:#fff0e7;padding:0 8px}
+#mcSetup{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:15px}
+#mcSetup label{font-size:12px;display:block}
+#mcSetup input,#mcSetup select{display:block;width:100%;margin-top:4px}
+#mcSetup+button{margin-top:16px}
+.mcDocs a{color:#007565;text-underline-offset:3px}
+@media(max-width:1120px){header .seg button{padding:0 7px;font-size:12px}#mcLayout{gap:11px}#mcPanel{padding:15px;gap:10px}#mcConsole{padding:12px}#mcZones>div{padding:7px 6px}#mcZones span{font-size:10px}}
+@media(max-width:985px){header>.wrap{height:auto;flex-wrap:wrap;gap:7px;padding:7px 0}header .seg{order:3;width:100%;overflow-x:auto}header .seg button{flex:auto}.rcFoot{flex-wrap:wrap}#mcLayout{grid-template-columns:1fr}#mcStage{height:53vw;min-height:265px}#mcCases{display:flex;flex-wrap:wrap}#mcCases button{flex:1;padding:0 8px}}
+@media(max-width:610px){.mcBar{padding:9px 8px 0;gap:4px}.mcBar .compact{gap:0}.mcBar button{padding:0 6px;font-size:11px}#mcPlayback{grid-template-columns:65px 30px 1fr auto 52px;gap:5px}#mcPlayback button,#mcPlayback select{padding:0 3px;font-size:12px}#mcTime{min-width:51px;font-size:12px}#mcStage{height:65vw;min-height:225px}#mcPart{left:9px;bottom:9px;font-size:10px}#mcCases{display:grid}#mcZones{grid-template-columns:1fr 1fr}#mcZones span{font-size:11px}#mcZones>div{display:flex;align-items:center;justify-content:space-between;gap:2px;flex-wrap:wrap}#mcConsole .mcReadouts{font-size:11px;gap:5px}#mcConsole .mcReadouts b{font-size:14px}#mcModeBox b{overflow-wrap:anywhere}#mcChartCard{padding:13px}#mcPlotNote{font-size:10px}.mcEvent{font-size:13px;margin:8px 0}#machine h1{font-size:24px}#machine .sub{font-size:11px}.rcFoot{gap:4px}#rcLimits{margin-left:0}}
+#rcFitBand{background:#dcece7;padding:6px 13px;margin:0 0 12px;color:#155449;font-size:13px;border-radius:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
 <header><div class="wrap line">
-  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.13</small></div>
-  <nav class="line seg" aria-label="Workspaces"><button id="rcTab">Recovery</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.14</small></div>
+  <nav class="line seg" aria-label="Workspaces"><button id="rcTab">Recovery</button><button id="machineTab">Machine</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="line" id="mcLinks" hidden><button id="mcHelp" class="plain">Guide</button><button id="mcExport">Save run</button></div>
   <div class="line" id="rcLinks" hidden><button id="rcGuide" class="plain">Guide</button><button id="rcOpen">Open data</button></div>
   <div class="line" id="parcelLinks"><button id="guide" class="plain">Guide</button><button id="files">Open / save</button></div>
   <div class="line" id="whLinks" hidden><button id="whGuide" class="plain">Guide</button><button id="whFiles">Open / save</button></div>
@@ -459,6 +515,7 @@ dialog.roomy input[type=range]{accent-color:#00786d}
     </div>
     <div class="line actions"><button id="rcSettings">Edit scenario</button><button id="rcTarget">Service target</button><button id="rcExport" class="dark">Decision brief ↗</button></div>
   </div>
+  <div id="rcFitBand" class="line" hidden><span id="rcFitNote"></span><button class="link" id="rcUndoFit">Restore previous run</button></div>
   <div id="rcGoalBand" class="line" hidden>
     <strong id="rcGoalText"></strong>
     <div class="line"><button id="rcGoalReview" class="link">Review target</button><button id="rcClearGoal" class="plain">Clear</button></div>
@@ -490,7 +547,7 @@ dialog.roomy input[type=range]{accent-color:#00786d}
           <div class="line seg"><button id="rcBefore" aria-pressed="true">Before</button><button id="rcAfter">After</button></div>
         </div>
         <div class="rcMilestones"><button id="rcM0"></button><button id="rcM1"></button><button id="rcM2"></button><button id="rcM3"></button></div>
-        <div class="line fine rcFoot"><span id="rcNote"></span><button class="link" id="rcTrace">Full journey ↗</button></div>
+        <div class="line fine rcFoot"><span id="rcNote"></span><button id="rcLimits" class="link">Check motion</button><button class="link" id="rcTrace">Full journey ↗</button></div>
       </div>
       <div id="rcGeography" hidden>
         <div class="line rcCaption"><h2 id="rcPlace"></h2><button id="rcInspect" class="link">Inspect floor ↗</button></div>
@@ -520,6 +577,56 @@ dialog.roomy input[type=range]{accent-color:#00786d}
     <div class="line rcBottom"><div class="fine" id="rcTotals"></div><button class="link" id="rcAll">All services ↗</button></div>
   </section>
   <div class="line footer"><span id="rcDisclosure">Synthetic scenario · No live dispatch</span><button class="link" id="rcBench">100,000-parcel network ↗</button><button class="plain" id="rcAbout">Model assumptions</button></div>
+</main>
+<main id="machine" class="wrap" hidden>
+  <div class="line heading">
+    <div class="title"><h1>Powered roller conveyor</h1><p class="sub">4.8 m line · 4 independent drives · 40 rollers · 2 cartons</p></div>
+    <div class="line actions"><button id="mcSpecs">Parts &amp; ratings</button><button id="mcNetwork" class="dark">Test Madrid network ↗</button></div>
+  </div>
+  <div id="mcLayout">
+    <section id="mcModel" class="card">
+      <div class="line mcBar">
+        <div class="line compact"><button id="mcOverview" aria-pressed="true">Overview</button><button id="mcDrive">Drive</button><button id="mcSensor">Sensor</button><button id="mcSide">Side</button><button id="mcTop">Top</button></div>
+        <div class="line compact"><button id="mcMinus" aria-label="Zoom out">−</button><button id="mcPlus" aria-label="Zoom in">+</button><button id="mcFit">Fit</button></div>
+      </div>
+      <div id="mcStage"><canvas id="mcWorld" tabindex="0" aria-label="3D roller line. Drag to rotate. Scroll or pinch to zoom. Arrow keys turn the view and Home resets it."></canvas>
+        <span id="mcPart"></span></div>
+      <div id="mcConsole">
+        <div id="mcPlayback">
+          <button id="mcPlay" class="orange">▶ Run</button>
+          <button id="mcBack" title="Reset time" aria-label="Reset time">↶</button>
+          <input id="mcSeek" type="range" min="0" value="0" max="1" step="1" aria-label="Seek in machine replay">
+          <time id="mcTime"></time>
+          <select id="mcRate" aria-label="Replay speed"><option value="0.1">0.1×</option><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </div>
+        <div class="line mcEvent"><strong id="mcNow"></strong><button id="mcLog" class="link">Event log ↗</button></div>
+        <div class="mcReadouts"><div>Lead speed<b id="mcV"></b></div><div>Lead support<b id="mcSupport"></b></div><div>Max drive force<b id="mcForce"></b></div><div id="mcModeBox">Drive state<b id="mcMode"></b></div></div>
+        <div id="mcZones"></div>
+      </div>
+    </section>
+    <aside class="card" id="mcPanel">
+      <div class="line"><h2>Load test</h2><button id="mcReset" class="link">Reset</button></div>
+      <div id="mcCases" aria-label="Test presets">
+        <button id="mcNormal">Standard</button><button id="mcHeavy">Heavy</button><button id="mcJam">Jam</button><button id="mcSlip">Low grip</button><button id="mcOver">Overload</button><button id="mcTorque">High torque</button>
+      </div>
+      <div class="mcTuning"><label for="mcMass">Mass per carton</label><b id="mcKilos"></b><input id="mcMass" type="range" min="1" max="70" step="1" value="12"></div>
+      <div class="mcTuning"><label for="mcSpeed">Requested speed</label><b id="mcMps"></b><input id="mcSpeed" type="range" min="10" max="100" step="1" value="78"></div>
+      <div class="line mcGear"><label for="mcGear">Gear ratio</label><select id="mcGear"><option value="18">18:1 · 1.27 N·m</option><option value="21">21:1 · 1.48 N·m</option><option value="30">30:1 · 2.13 N·m</option></select></div>
+      <div class="line mcLimits"><span id="mcCaps"></span><button class="link" id="mcEdit">Edit setup</button></div>
+      <div id="mcResult">
+        <div class="line"><span id="mcState"></span><span id="mcTotal"></span></div>
+        <p id="mcReason"></p>
+        <div class="mcReadouts"><div id="mcKeyA"></div><div id="mcKeyB"></div></div>
+      </div>
+      <div class="line"><button class="link" id="mcCompare">Compare drives ↗</button><button class="link" id="mcSave">Export data ↓</button></div>
+    </aside>
+  </div>
+  <section class="card" id="mcChartCard">
+    <div class="line"><h2>Speed through the transfer</h2><div class="line fine"><span>● Lead carton</span><span>● Second carton</span></div></div>
+    <div id="mcPlot"><div id="mcGraph"></div><i id="mcCursor"></i></div>
+    <div class="line fine"><span id="mcStart">0 s</span><span id="mcPlotNote"></span><span id="mcEnd"></span></div>
+  </section>
+  <div class="line footer"><span>Simulated level line · Assumed friction, losses and control timing · Front guard cut away for inspection</span><button class="link" id="mcAssumptions">How this works</button></div>
 </main>
 <main class="wrap" id="warehouse" hidden>
   <div class="line heading">
@@ -10533,11 +10640,19 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     const baked=new Uint8Array(SW*SH);
     cast(base,baked);return shared={base,vehicles,baked};
   }
-  function create(canvas){
-    const {base,vehicles,baked}=resources(),atlas=baked.slice();
+  function createCustom(canvas,spec){
+    const g=geometry();
+    spec.base(g);
+    const base=Float32Array.from(g.a),baked=new Uint8Array(SW*SH);
+    cast(base,baked);
+    return create(canvas,{base,baked,cameras:spec.cameras,moving:spec.moving});
+  }
+  function create(canvas,custom){
+    const {base,vehicles,baked}=custom||resources(),atlas=baked.slice();
+    const views=custom?.cameras||cameras;
     const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,powerPreference:'low-power'});
     let renderer=gl?gpu(gl,base):cpu(canvas.getContext('2d'),base);
-    let tracking=false,settings={...cameras.overview,mag:1},state,part,destroyed=false;
+    let tracking=false,settings={...views.overview,mag:1},state,part,destroyed=false;
     const pointers=new Map(),events=[];
     function listen(key,fn,options){
       canvas.addEventListener(key,fn,options);events.push([key,fn,options]);
@@ -10545,7 +10660,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     function paint(){
       const w=canvas.clientWidth,h=canvas.clientHeight;
       if(!w||!h||!part||destroyed||gl?.isContextLost())return;
-      const dpr=min(root.devicePixelRatio||1,gl?3:2,sqrt((gl?4800000:2350000)/(w*h)));
+      const dpr=min(root.devicePixelRatio||1,gl?3:custom?1.5:2,sqrt((gl?4800000:custom?420000:2350000)/(w*h)));
       const W=max(1,Math.round(w*dpr)),H=max(1,Math.round(h*dpr));
       if(canvas.width!==W)canvas.width=W;
       if(canvas.height!==H)canvas.height=H;
@@ -10568,8 +10683,8 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       return state.present?cargoPoint(state):null;
     }
     function view(key='overview'){
-      if(!Object.hasOwn(cameras,key))throw RangeError('Unknown hub camera.');
-      tracking=key==='track';settings={...cameras[key],mag:1};paint();
+      if(!Object.hasOwn(views,key))throw RangeError('Unknown hub camera.');
+      tracking=key==='track';settings={...views[key],mag:1};paint();
     }
     function zoom(k){
       if(!(k>0&&Number.isFinite(k)))return;
@@ -10612,9 +10727,86 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       for(const args of events)canvas.removeEventListener?.(...args);
       pointers.clear();part=null;
     }
-    return {draw,refresh:paint,view,zoom,turn,destroy,project:p=>project(camera(settings,canvas.clientWidth,canvas.clientHeight),p)};
+    function drawCustom(pose){
+      if(destroyed)return;
+      const g=geometry();
+      custom.moving(g,pose);
+      part=Float32Array.from(g.a);
+      atlas.set(baked);cast(part,atlas);paint();
+    }
+    return {draw:custom?drawCustom:draw,refresh:paint,view,zoom,turn,destroy,project:p=>project(camera(settings,canvas.clientWidth,canvas.clientHeight),p)};
   }
-  return Object.freeze({create});
+  return Object.freeze({create,createCustom});
+});
+
+;
+// Read-only screening of the illustrated conveyor runs in a ShiftDock clip.
+// The network clock, vehicle loading animation and playback rate stay separate.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make();
+  else root.ShiftDockAudit=make();
+})(globalThis,function(){
+  'use strict';
+  const gravity=9.80665;
+  // Each end of dock.js glide() uses 16% of a run to change speed.
+  // The tests differentiate sampled poses to check this independently.
+  const ramp=.16;
+  const within=(n,limit)=>n<=limit||n-limit<=8*Number.EPSILON*Math.max(n,limit);
+
+  function measure(run,{speed,accel,mu,effectiveAccel}){
+    const meters=Math.abs(run.to-run.from),seconds=(run.b-run.a)/1000;
+    const peakSpeed=meters/((1-ramp)*seconds);
+    const peakAccel=peakSpeed/(ramp*seconds),requiredMu=peakAccel/gravity;
+
+    // Fastest possible rest-to-rest run under these limits. A short run
+    // reverses acceleration before the speed cap. A long one cruises.
+    const turnSpeed=Math.sqrt(meters)*Math.sqrt(effectiveAccel);
+    const minSeconds=turnSpeed<=speed?2*Math.sqrt(meters)/Math.sqrt(effectiveAccel):
+      meters/speed+speed/effectiveAccel;
+    if(![meters,seconds,peakSpeed,peakAccel,requiredMu,minSeconds].every(Number.isFinite))
+      throw RangeError('Dock audit calculation exceeds numeric range.');
+    const speedOK=within(peakSpeed,speed),accelOK=within(peakAccel,accel);
+    const gripOK=within(requiredMu,mu),windowOK=within(minSeconds,seconds);
+    return {label:run.label,meters,seconds,peakSpeed,peakAccel,requiredMu,minSeconds,
+      speedOK,accelOK,gripOK,profileOK:speedOK&&accelOK&&gripOK,windowOK,
+      extraSeconds:windowOK?0:minSeconds-seconds};
+  }
+
+  function audit(clip,options){
+    const {speed,accel,mu}=options||{};
+    for(const [name,value] of Object.entries({speed,accel,mu})){
+      if(!(Number.isFinite(value)&&value>0))throw RangeError(name+' must be a positive finite number.');
+    }
+    const limits={speed,accel,mu,effectiveAccel:Math.min(accel,mu*gravity)};
+    const unknown=status=>({status,limits,runs:[],profileOK:null,windowOK:null,extraSeconds:null});
+    if(!clip)return unknown('absent');
+    const {start,end,ready,runs:source}=clip;
+    const time=Number.isSafeInteger;
+    if(!time(start)||!time(end)||end<start||typeof clip.sample!=='function'||!Array.isArray(source))
+      return unknown('invalid');
+    if(source.some(r=>!r))return unknown('invalid');
+    if(!clip.sample(start)?.present)return unknown('absent');
+    // The number of displayed stops and their geometry can change when
+    // the trace is truncated. Avoid reporting the surviving prefix as a pass.
+    if(ready==null||ready>end)return unknown('incomplete');
+    if(!time(ready)||ready<start)return unknown('invalid');
+    if(!source.length)return unknown('empty');
+    let last=start,x;
+    for(const r of source){
+      if(!time(r.a)||!time(r.b)||r.a<last||r.a>=r.b||r.b>ready||
+        !Number.isFinite(r.from)||!Number.isFinite(r.to)||(x!=null&&r.from!==x)||
+        typeof r.label!=='string'||!r.label.length)return unknown('invalid');
+      last=r.b;x=r.to;
+    }
+    // A sink issues its handoff at the instant the last run arrives.
+    if(last!==ready)return unknown('incomplete');
+    const runs=source.map(r=>measure(r,limits));
+    const extraSeconds=runs.reduce((n,r)=>n+r.extraSeconds,0);
+    if(!Number.isFinite(extraSeconds))throw RangeError('Dock audit total exceeds numeric range.');
+    return {status:'complete',limits,runs,profileOK:runs.every(r=>r.profileOK),
+      windowOK:runs.every(r=>r.windowOK),extraSeconds};
+  }
+  return Object.freeze({audit});
 });
 
 ;
@@ -11300,7 +11492,9 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     const scope=()=>({source,refs,coords});
     const exportPairs=()=>download('shipment-impact.csv',refs?M.writePairs(report,plan.id,refs):R.csv(report,plan.id));
     const labelTime=(at,id)=>clock(net,at,id,true);
+    let original=null;
     function mount(r,dataset,objective=null){
+      original=null;show('rcFitBand',false);
       goal=objective;trials=null;
       report=r;net=r.network;o=r.options;
       ({source,coords,refs}=dataset);
@@ -11369,8 +11563,84 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       sample();
       if(step===3)txt('rcNote','Final handoff summary · Camera stays at '+pair.hub);
     }
+    const limits={speed:1,accel:1,mu:.35};
+    function screen(){
+      const r=ShiftDockAudit.audit(clip,limits);
+      const count=r.runs.filter(x=>!x.profileOK).length;
+      txt('rcLimits',r.profileOK===null?'Motion unverified':count?count+(count===1?' move':' moves')+' above limits ↗':'Motion check ↗');
+      $('rcLimits').classList.toggle('bad',count>0);
+      return r;
+    }
+    // Peak speed scales as 1/T and the acceleration as 1/T². A uniform
+    // speed change is only a proposal. Repeat the network calculation and
+    // reject it if a different path or integer rounding invalidates it.
+    function fittedSpeed(r){
+      if(r.profileOK!==false||original)return null;
+      const speed=hub(pair.hub).project.speed;
+      const ratio=Math.max(...r.runs.map(x=>Math.max(x.peakSpeed/r.limits.speed,
+        Math.sqrt(x.peakAccel/r.limits.effectiveAccel))));
+      const result=Math.floor(speed*1000/ratio)/1000;
+      return result>=.2?result:null;
+    }
+    function focus(record){
+      if(record.id!==plan.id)choose(record.id);
+      if(pair.id!==record.parcel)pickParcel(record.parcel);
+      variant=record.after;selectClip();
+      step=record.step;
+      at=step<0?record.at:clip.marks[step];halt();draw();
+    }
+    function fit(speed){
+      const prev={report,data:scope(),goal,trials,observed,holds,scenarios,id:plan.id,parcel:pair.id,after:variant,step,at};
+      const proposal=structuredClone(net);
+      get(proposal.hubs,pair.hub).project.speed=speed;
+      const rerun=R.run(proposal,o),trace=A.explain(rerun,plan.id,pair.id);
+      const side=variant?trace.after:trace.before;
+      const checked=ShiftDockAudit.audit(ShiftDock.create(side),limits);
+      if(trace.hub!==pair.hub||!checked.profileOK)throw Error('The rerun does not produce a verified path at this hub. The original run is unchanged.');
+      const data={...prev.data,source:source+' · '+pair.hub+' at '+speed.toFixed(3)+' m/s'};
+      const changeLabel=pair.hub+' transfer trial · '+plan.label+' · '+num(plan.onTime)+' → '+num(get(rerun.plans,plan.id).onTime)+' on time';
+      txt('error','');close();mount(rerun,data);original=prev;focus({...prev,step:0});
+      txt('rcFitNote',changeLabel);show('rcFitBand',true);
+    }
+    on('rcUndoFit',()=>{
+      if(!original)return;
+      halt();const saved=original;
+      mount(saved.report,saved.data,saved.goal);
+      ({trials,observed,holds,scenarios}=saved);focus(saved);
+    });
+    function audit(){
+      halt();const r=screen(),v=fittedSpeed(r);
+      dialog('Can the conveyor meet the clock?',
+        '<p>Check the illustrated path for parcel '+esc(ref(pair.id))+' at '+esc(pair.hub)+'. Adjust the hypothetical loaded limits below. Checking the limits leaves the original schedule in place.</p>'+
+        '<div class="fields three">'+number('daSpeed','Max speed (m/s)',limits.speed,.01,10,.01)+
+          number('daAccel','Ramp (m/s²)',limits.accel,.01,20,.01)+number('daGrip','Effective grip',limits.mu,.01,2,.01)+'</div>'+
+        btn('daCheck','Check travel times')+
+        (r.profileOK===null?'<p>This shipment has no complete, visible set of conveyor transfers.</p>':
+          '<h3>'+(r.windowOK?(r.profileOK?'All moves fit':'Different acceleration profiles required'):r.extraSeconds.toFixed(3)+' s more travel time required')+'</h3>'+
+          table(['To','Drawn','Window','Peak speed','Peak ramp','Minimum time'],r.runs.map(x=>[
+            esc(x.label),x.meters.toFixed(3)+' m',x.seconds.toFixed(3)+' s',
+            '<span class="'+(x.speedOK?'good':'bad')+'">'+x.peakSpeed.toFixed(2)+' m/s</span>',
+            '<span class="'+(x.accelOK&&x.gripOK?'good':'bad')+'">'+x.peakAccel.toFixed(2)+' m/s²</span>',
+            '<span class="'+(x.windowOK?'good':'bad')+'">'+x.minSeconds.toFixed(3)+' s</span>']))+
+          '<p>Each move starts and ends at rest. The ideal ramp is limited to '+r.limits.effectiveAccel.toFixed(2)+' m/s² by the lower of drive acceleration and grip × gravity. The shortfall adds only the extra time needed on moves that cannot fit.</p>')+
+        '<p class="fine">The dock is a schematic. Its distances can differ from the network floor. This timing check excludes truck loading, roller inertia and parcel interaction. Use the machine test to model those roller forces and try a separate network scenario.</p>'+
+        (v?'<h3>Try a slower hub</h3><p>Reduce the average transfer speed across '+esc(pair.hub)+' to fit the illustrated ramps. Recompute all queues and schedules, then check this parcel again. You can restore the previous run.</p>'+
+          btn('daFit','Rerun '+esc(pair.hub)+' at '+v.toFixed(3)+' m/s','dark'):'')+
+        btn('daMachine','Open roller conveyor test ↗'),true);
+      if(v)on('daFit',()=>attempt(()=>{
+        if(numeric('daSpeed')!==limits.speed||numeric('daAccel')!==limits.accel||numeric('daGrip')!==limits.mu)throw Error('Check travel times again to apply the new limits first.');
+        fit(v);
+      }));
+      on('daCheck',()=>attempt(()=>{
+        const next={speed:numeric('daSpeed'),accel:numeric('daAccel'),mu:numeric('daGrip')};
+        if(next.speed<.01||next.speed>10||next.accel<.01||next.accel>20||next.mu<.01||next.mu>2)throw Error('Use 0.01–10 m/s, 0.01–20 m/s² and grip 0.01–2.');
+        Object.assign(limits,next);audit();
+      }));
+      on('daMachine',()=>{close();$('machineTab').click();});
+    }
+    on('rcLimits',audit);
     function selectClip(){
-      clip=ShiftDock.create(sideFor());
+      clip=ShiftDock.create(sideFor());screen();
       localTime=new Intl.DateTimeFormat('en-GB',{timeZone:hub(pair.hub).zone,hourCycle:'h23',
         hour:'2-digit',minute:'2-digit',second:'2-digit',fractionalSecondDigits:3});
     }
@@ -11837,6 +12107,790 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
 })(globalThis);
 
 ;
+// Level roller line. All dynamics are in SI, and event timestamps in ms.
+// Each group of mechanically linked rollers is one rotary degree of freedom.
+// See docs/MACHINE14.md for assumptions, equations and failure semantics.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make();
+  else root.ShiftMachine=make();
+})(globalThis,function(){
+  'use strict';
+  const G=9.80665,R=.025,P=.12,M=10,ETA=.82,STOP=1.15,STEP=2;
+  const gears=Object.freeze({
+    18:Object.freeze({speed:1,torque:1.27}),
+    21:Object.freeze({speed:.86,torque:1.48}),
+    30:Object.freeze({speed:.60,torque:2.13})
+  });
+  const defaults=Object.freeze({mass:12,speed:.78,gear:18,mu:.35,resistance:.06,accel:1.2,delay:40,
+    length:.60,width:.38,height:.32,jam:false});
+  const range={mass:[1,100],speed:[.1,1],mu:[.01,.9],resistance:[.005,.12],accel:[.2,3],delay:[0,500],
+    length:[.24,.72],width:[.15,.8],height:[.10,.70]};
+  const start=i=>-2.4+1.2*i,eye=i=>start(i)+.8;
+  const centers=Array.from({length:40},(_,i)=>(i-19.5)*P);
+  const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+  function setup(opts={}){
+    if(typeof opts!=='object'||!opts||Array.isArray(opts))throw TypeError('Expected machine settings.');
+    const c={...defaults,...opts};
+    for(const key of Object.keys(c))if(!Object.hasOwn(defaults,key))throw RangeError('Unknown machine setting.');
+    for(const [k,[lo,hi]] of Object.entries(range)){
+      if(!Number.isFinite(c[k])||c[k]<lo||c[k]>hi)throw RangeError(k+' outside '+lo+' to '+hi+'.');
+    }
+    if(!Number.isInteger(c.delay)||!Number.isInteger(c.gear)||!Object.hasOwn(gears,c.gear)||typeof c.jam!=='boolean')
+      throw RangeError('Check gear, response time or obstruction.');
+    return Object.freeze(c);
+  }
+  function drive(c){
+    const d=gears[c.gear];
+    return {speed:Math.min(d.speed,c.speed),torque:d.torque,cap:d.speed,force:d.torque*ETA/R,
+      watts:50*ETA,rolling:c.mass*G*c.resistance,grip:c.mass*G*c.mu};
+  }
+  // Solve vertical force and moment equilibrium at the discrete support points.
+  // Equal spring stiffness gives a linear pressure gradient. Remove unloaded
+  // supports and solve again. Acceleration is lagged by one integration step.
+  function support(b){
+    const lo=b.x-b.l/2,hi=b.x+b.l/2;
+    let first=Math.max(0,Math.ceil(lo/P+19.5-1e-10)),last=Math.min(39,Math.floor(hi/P+19.5+1e-10));
+    const count=last-first+1,p=b.x-b.a*b.h/(2*G),loads=[0,0,0,0];
+    if(count<2||p<centers[first]||p>centers[last])return {count,loads,peak:0,stable:false};
+    let peak=0;
+    for(;last>=first;){
+      const n=last-first+1,mid=(centers[first]+centers[last])/2;
+      const slope=n===1?0:(p-mid)*12/(P*P*n*(n*n-1));
+      if(1/n+slope*(centers[first]-mid)<0){first++;continue;}
+      if(1/n+slope*(centers[last]-mid)<0){last--;continue;}
+      for(let k=first;k<=last;k++){
+        const normal=b.mass*G*(1/n+slope*(centers[k]-mid));
+        loads[Math.floor(k/10)]+=normal;
+        peak=Math.max(peak,normal);
+      }
+      break;
+    }
+    return {count,loads,peak,stable:true};
+  }
+  function simulate(settings={},step=STEP){
+    if(step!==1&&step!==2&&step!==4)throw RangeError('Use a 1, 2 or 4 ms step.');
+    const c=setup(settings),d=drive(c),dt=step/1000;
+    const zones=Array.from({length:4},()=>({travel:0,v:0,eye:false,mode:'idle',load:0,force:0}));
+    const boxes=[1,2].map((id,i)=>({id,x:-.83-1.2*i,l:c.length,w:c.width,h:c.height,
+      mass:c.mass,a:0,v:0,rollers:0,peak:0,slip:0}));
+    const [a,b]=boxes,events=[],frames=[];
+    const front=o=>o.x+o.l/2,tail=o=>o.x-o.l/2;
+    let followerOnlyMs=0,ms=0,peakLoad=0,peakNormal=0,peakPower=0,peakForce=0,peakSpeed=0,slip=0,impact=0,
+      impulse=0,closest=Infinity,brakeAt=null,entry=null,blocked=false,dispatched=false,
+      at2=null,at3=null,at4=null,released=false,arrived=null,end='',message='',limit='ramp';
+    const note=(code,text)=>events.push({ms,code,text});
+    function stop(code,reason){end=code;message=reason;note(code,reason);}
+    function contacts(){
+      const s=boxes.map(support);
+      for(const [i,z] of zones.entries()){
+        z.load=(s[0].loads[i]+s[1].loads[i])/G;
+        z.eye=boxes.some(o=>tail(o)<=eye(i)&&front(o)>=eye(i));
+        peakLoad=Math.max(peakLoad,z.load);
+      }
+      boxes.forEach((o,i)=>{
+        o.rollers=s[i].count;o.peak=s[i].peak;
+        o.direct=[4,14,24,34].some(j=>centers[j]>=tail(o)&&centers[j]<=front(o));
+        peakNormal=Math.max(peakNormal,o.peak);
+      });
+      closest=Math.min(closest,tail(a)-front(b));
+      return s;
+    }
+    function save(){
+      frames.push({ms,staged:ms===0&&!!end&&end!=='stall',jam:c.jam,boxes:boxes.map(o=>({...o})),zones:zones.map(o=>({...o})),
+        limit,slip,impact,impulse,clearance:2.4-front(a)});
+    }
+    let supportNow=contacts();
+    if(c.mass>50)stop('overload','Start inhibited. Each carton exceeds the 50 kg zone limit.');
+    else if(c.width>.58)stop('width','Start inhibited. Less than 20 mm total side clearance.');
+    else if(c.length<.6)stop('support','Start inhibited. The five-pitch screen requires a 600 mm base.');
+    else if(d.grip<=d.rolling||d.force<=d.rolling)stop('stall','Start inhibited. Available traction cannot overcome rolling resistance.');
+    if(!end){
+      if(c.speed>d.cap)note('cap','Speed request limited to '+d.cap.toFixed(2)+' m/s by gearing.');
+      note('start','Lead carton released from zone 2.');
+    }else{
+      limit='inhibited';zones.forEach(z=>z.mode='fault');
+      if(end!=='stall'){
+        zones.forEach(z=>{z.load=0;z.eye=false;});
+        boxes.forEach(o=>{o.rollers=0;o.peak=0;o.direct=false;});
+        peakNormal=peakLoad=0;message+=' Staged beside the line.';
+        events.at(-1).text=message;
+      }
+    }
+    save();
+    const quiet=o=>o.v<1e-5;
+    for(ms=step;!end&&ms<=60000;ms+=step){
+      // Controller reads the previous completed sample. Downstream drives
+      // start before contact. The follower may advance one zone at a time.
+      const now=ms-step;
+      if(!dispatched&&tail(a)>=.04){dispatched=true;note('follow','Zone 2 clear. Second carton released.');}
+      if(!released&&tail(a)>1.24){released=true;note('clear','Zone 3 clear. Second carton can advance.');}
+      if(entry===null&&front(a)>=eye(2)){entry=now;note('eye3','Lead carton breaks beam 3.');}
+      if(at4===null&&front(a)>=eye(3)){at4=now;note('eye4','Beam 4 requests a stop.');}
+      if(dispatched&&at2===null&&front(b)>=eye(1)){at2=now;if(!released)note('wait','Second carton waits for zone 3.');}
+      if(at3===null&&front(b)>=eye(2)){at3=now;note('brake3','Beam 3 requests the final stop.');}
+      if(!blocked&&entry!==null&&tail(a)<=eye(2)&&now-entry>=1000*(a.l/d.speed+.9)){
+        blocked=true;note('beamTimeout','Beam 3 remains covered. Stop all drives.');
+      }
+      const brakeA=at4!==null&&now-at4>=c.delay;
+      if(brakeA&&brakeAt===null){brakeAt=front(a);note('brake','Zone 4 begins braking.');}
+      const brakeB=(!released&&at2!==null&&now-at2>=c.delay)||(at3!==null&&now-at3>=c.delay);
+      const command=[dispatched&&tail(b)<-1.16&&!brakeB,!dispatched||(!brakeB&&tail(b)<.04),
+        !released||!brakeB,entry!==null&&!brakeA];
+      const old=boxes.map(o=>o.v),joints=[],motors=[];
+      for(const [i,z] of zones.entries()){
+        const run=!blocked&&command[i];
+        const goal=run?d.speed:0;
+        const target=z.v+clamp(goal-z.v,-c.accel*dt,c.accel*dt);
+        const cap=Math.min(d.force,d.watts/Math.max(z.v,target,1e-6));
+        motors.push({z,run,target,cap,J:0,old:z.v});
+        for(let k=0;k<boxes.length;k++){
+          const N=supportNow[k].loads[i];
+          if(N>0)joints.push({z,o:boxes[k],bound:c.mu*N*dt,J:0});
+        }
+      }
+      // Projected impulse solver. The torque servo, Coulomb contact and
+      // resistance act simultaneously. Clamping total impulse per step
+      // prevents repeated iterations from inventing extra traction.
+      const drag=[0,0];
+      for(let iteration=0;iteration<128;iteration++){
+        let delta=0;
+        for(const m of motors){
+          const J=clamp(m.J+(m.target-m.z.v)*M,-m.cap*dt,m.cap*dt);
+          const change=J-m.J;m.J=J;m.z.v+=change/M;
+          delta=Math.max(delta,Math.abs(change));
+        }
+        for(const joint of joints){
+          const {z,o,bound}=joint;
+          const J=clamp(joint.J+(z.v-o.v)/(1/M+1/o.mass),-bound,bound);
+          const change=J-joint.J;joint.J=J;
+          z.v-=change/M;o.v+=change/o.mass;
+          delta=Math.max(delta,Math.abs(change));
+        }
+        for(let k=0;k<boxes.length;k++){
+          const o=boxes[k],J=clamp(drag[k]+o.v*o.mass,0,d.rolling*dt);
+          const change=J-drag[k];o.v-=change/o.mass;drag[k]=J;
+          delta=Math.max(delta,Math.abs(change));
+          if(c.jam&&front(o)>=STOP-1e-10)o.v=0;
+        }
+        if(delta<1e-10)break;
+      }
+      for(const m of motors){
+        const z=m.z;z.v=Math.max(0,z.v);
+        z.force=m.J/dt;z.travel+=(m.old+z.v)*dt/2;
+        z.mode=blocked?'fault':m.run?'run':z.v>.0001?'brake':z.load>.01?'hold':'idle';
+        peakForce=Math.max(peakForce,Math.abs(z.force));
+        peakPower=Math.max(peakPower,Math.max(0,z.force)*(z.v+m.old)/2);
+      }
+      const diff=boxes.map(o=>Math.max(0,...joints.filter(j=>j.o===o).map(j=>Math.abs(j.z.v-o.v))));
+      for(let k=0;k<boxes.length;k++){
+        const o=boxes[k];o.v=Math.max(0,o.v);
+        o.slip=diff[k]<.0001?0:diff[k];slip+=o.slip*dt;
+        o.a=(o.v-old[k])/dt;o.x+=(old[k]+o.v)*dt/2;
+        peakSpeed=Math.max(peakSpeed,o.v);
+      }
+      if(c.jam&&front(a)>=STOP){
+        if(!impact){impact=.5*a.mass*a.v*a.v;impulse=a.mass*a.v;note('impact','Carton hits the obstruction in zone 3.');}
+        a.x=STOP-a.l/2;a.v=0;a.a=0;
+      }
+      if(front(b)>=tail(a)){
+        const overlap=front(b)-tail(a);
+        if(c.jam&&front(a)>=STOP-1e-9){b.x-=overlap;b.v=0;}
+        else{
+          a.x+=overlap/2;b.x-=overlap/2;
+          a.v=b.v=(a.mass*a.v+b.mass*b.v)/(a.mass+b.mass);
+        }
+        a.a=b.a=0;stop('collision','Cartons made contact. Accumulation failed.');
+      }
+      supportNow=contacts();
+      if(!a.direct&&!quiet(a))followerOnlyMs+=step;
+      limit=blocked?'interlock':impact?'obstruction':diff.some(x=>x>.001)?'slip':
+        motors.some(m=>Math.abs(m.J)>=m.cap*dt*.999)?'torque':
+        zones.some(z=>z.mode==='brake')?'braking':zones.some(z=>z.mode==='run'&&z.v<d.speed-.001)?'ramp':'speed';
+      if(!end){
+        if(front(a)>=2.4||front(b)>=1.2||(!released&&front(b)>=0))
+          stop('overrun','A carton crossed its reserved boundary before stopping.');
+        else if(peakLoad>50+1e-6||peakNormal>350+1e-6)stop('load','A support load exceeded the reference limit.');
+        else if(supportNow.some(s=>!s.stable))stop('unstable','The support polygon no longer contains the load resultant.');
+        else if(blocked&&zones.every(quiet)&&boxes.every(quiet))stop('blocked','Beam 3 timeout. Line stopped for inspection.');
+        else if(brakeA&&quiet(a)&&arrived===null){arrived=ms;note('park','Lead carton stopped in zone 4.');}
+        else if(arrived!==null&&at3!==null&&quiet(b)&&zones.every(quiet)){
+          limit='hold';stop('complete','Both cartons stopped inside their assigned zones.');
+        }
+      }
+      if(!end&&ms>=60000)stop('timeout','Cycle incomplete at the 60 s observation limit.');
+      if(ms%8===0||end||events.at(-1)?.ms===ms)save();
+    }
+    const duration=frames.at(-1).ms;
+    const summary={end,message,duration,arrived,followerOnlyMs,peakSpeed,peakLoad,peakNormal,peakPower,peakForce,impact,impulse,
+      slip,closest,margin:2.4-front(a),stopping:at4===null?null:front(a)-eye(3),braking:brakeAt===null?null:front(a)-brakeAt};
+    function sample(t){
+      if(!Number.isFinite(t))throw RangeError('Expected a finite sample time.');
+      let lo=0,hi=frames.length;
+      while(lo+1<hi){const i=(lo+hi)>>1;if(frames[i].ms<=t)lo=i;else hi=i;}
+      return frames[lo];
+    }
+    return {config:c,drive:d,summary,events,frames,sample};
+  }
+  return Object.freeze({simulate,setup,drive,defaults,gears,support});
+});
+
+;
+// A timing sensitivity study on a fresh synthetic network. Never assume
+// that a stopped or unstable machine can supply a steady conveyor speed.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./machine.js'),require('./international.js'),require('./recovery.js'),require('./incident.js'));
+  else root.ShiftMachineNetwork=make(root.ShiftMachine,root.ShiftInternational,root.ShiftRecovery,root.ShiftIncident);
+})(globalThis,function(M,I,R,A){
+  'use strict';
+  function compare(settings){
+    const {config,summary,frames,sample}=M.simulate(settings);
+    if(summary.end!=='complete'||!summary.arrived)return {available:false,reason:summary.message};
+    const distance=sample(summary.arrived).boxes[0].x-frames[0].boxes[0].x;
+    const speed=distance*1000/summary.arrived;
+    if(speed<.2||speed>5)return {available:false,reason:'Transfer speed is outside the network model’s range.'};
+    const net=I.demo(),baseline=R.run(net,I.settings());
+    const trial=I.demo(),project=trial.hubs.find(h=>h.id==='MAD').project;
+    const prior=project.speed;project.speed=speed;
+    const run=R.run(trial,I.settings());
+    const late=r=>-A.explain(r,'extra',764).before.margin;
+    const rows=run.plans.map(plan=>{
+      const original=baseline.plans.find(p=>p.id===plan.id);
+      const onTime=new Set(original.result.parcels.filter(p=>p.status==='onTime').map(p=>p.id));
+      const gained=[],lost=[];
+      for(const p of plan.result.parcels){
+        if(p.status==='onTime'&&!onTime.has(p.id))gained.push(p.id);
+        if(p.status!=='onTime'&&onTime.has(p.id))lost.push(p.id);
+      }
+      return {id:plan.id,label:plan.label,before:original.onTime,after:plan.onTime,gained,lost};
+    });
+    return {available:true,config,distance,elapsed:summary.arrived,prior,speed,offered:run.best.offered,
+      lateBefore:late(baseline),lateAfter:late(run),rows};
+  }
+  return Object.freeze({compare});
+});
+
+;
+/* A two-module roller line, drawn in metres. The front guide and belt
+ * cover are cut away to expose the transmission. All rotating witnesses
+ * follow the integrated zone travel, even when a carton slips or stops. */
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./hub-scene.js'));
+  else root.ShiftMachineScene=make(root.ShiftHubScene);
+})(globalThis,function(scene){
+  'use strict';
+  const {sin,cos,PI,min}=Math;
+  const steel=0x98aab4,zinc=0xc6d2d8,silver=0xe0e9eb,lead=0x536a7a,
+    dark=0x132c3c,blue=0x264658,sea=0x008a89,mint=0x39e6bd,teal=0x087575,
+    rubber=0x222e38,white=0xf9fcfc,yellow=0xffb332,orange=0xff611c,red=0xf74b31;
+  const sides=[-1,1],pitch=.12,radius=.025,axle=.8-radius,head=.0215;
+  const stations=[-2.4,-1.2,0,1.2],middle=i=>pitch*(i+.5);
+  const cameras={
+    overview:{yaw:-.382,pitch:.48,distance:7.58,target:[-.13,-.175,.279],scale:2.011},
+    drive:{yaw:-.58,pitch:.65,distance:2.2,target:[.54,-.242,.784],scale:4.05},
+    sensor:{yaw:.51,pitch:.49,distance:2.7,target:[.89,-.035,.855],scale:2.97},
+    side:{yaw:0,pitch:.133,distance:6.55,target:[0,0,.61],scale:2.04},
+    top:{yaw:0,pitch:PI/2,distance:6.5,target:[0,0,.49],scale:1.94}
+  };
+  function pad(g){
+    const {tile}=g;
+    // The pitch limit always keeps the camera above the pad. Draw its
+    // top once without a second hidden full-screen underside.
+    tile(0,-.1425,0,5.63,2.445,0xc6d1d6);
+    const rim=[[2.815,-1.365],[2.815,1.08],[-2.815,1.08],[-2.815,-1.365]];
+    rim.forEach((p,i)=>{
+      const q=rim[(i+1)%4];
+      g.face([...p,-.025],[...q,-.025],[...q,0],[...p,0],0xc6d1d6);
+      g.face([...p,-.108],[...q,-.108],[...q,-.025],[...p,-.025],0x8499a5);
+    });
+    for(const x of [-1.8,0,1.8])tile(x,-.1425,.0003,.003,2.443,0xa3b4bc);
+    tile(0,0,.0003,5.626,.004,0xa3b4bc);
+    // Maintenance boundary, expansion joints and anchor shadows.
+    for(const s of sides){
+      const y=s*.744;
+      tile(0,y,.0005,5.262,.025,white);
+      tile(s*2.619,0,.0005,.025,1.473,white);
+      for(let i=-13;i<=13;i++)tile(.188*i,y,.001,.088,.026,yellow);
+    }
+    for(const x of [-1.8,-.6,.6,1.8]){
+      const y=-1.038;
+      tile(x-.027,y,.001,.23,.026,white);
+      for(const s of sides)g.local(x+.092,y,0,-s*.61,()=>tile(-.049,0,.001,.099,.027,white));
+    }
+  }
+  function stand(g,x){
+    const {box,tube,upright,extrude,disc}=g;
+    box(x,0,.243,.051,.625,.048,blue);
+    box(x,0,.251,.052,.621,.006,steel);
+    box(x,0,.651,.066,.633,.043,lead);
+    for(const s of sides){
+      const y=.316*s;
+      disc(x,y,.001,.135,.118,0xa3b5bd);
+      disc(x,y,.0015,.115,.103,0x889ba7);
+      box(x,y,.009,.18,.13,.016,rubber);
+      box(x,y,.02,.18,.13,.008,steel);
+      for(const d of sides)upright(x+.065*d,y,.024,.012,.013,lead,6);
+      upright(x,y,.024,.085,.015,zinc);
+      for(const h of [.024,.069])upright(x,y,h,.015,.026,lead,6);
+      box(x,y,.096,.087,.084,.028,dark);
+      box(x,y,.37,.069,.066,.523,blue);
+      box(x,y+s*.033,.37,.042,.003,.518,lead);
+      box(x,y+s*.035,.37,.014,.002,.518,dark);
+      box(x,y,.641,.098,.076,.081,teal);
+      for(const d of sides){
+        const q=x+d*.034;
+        extrude([[q,.541],[q+d*.103,.638],[q,.638]],y,.017,blue);
+      }
+      for(const z of [.222,.263,.625])tube([x,y+s*.035,z],[x,y+s*.045,z],.011,zinc,6);
+    }
+  }
+  function frame(g){
+    const {box,tube,pipe}=g;
+    for(const x of [-2.221,-1.2,0,1.2,2.221])stand(g,x);
+    // Two 2.4 m modules with a bolted splice where they meet.
+    for(const side of sides){
+      for(const d of sides){
+        const x=1.2*d;
+        box(x,side*.34,.734,2.396,.019,.108,blue);
+        box(x,side*.336,.672,2.394,.028,.016,dark);
+        box(x,side*.34,.791,2.398,.02,.008,steel);
+        box(x,side*.343,.688,2.393,.015,.012,sea);
+        box(x,side*.312,.657,2.39,.056,.016,lead);
+        box(x,side*.312,.625,2.391,.045,.048,dark);
+        box(x,side*.336,.624,2.388,.003,.012,lead);
+        box(2.394*d,side*.34,.729,.014,.027,.133,rubber);
+        // Back guide, 300 mm off axis. Lens openings break the rail.
+        if(side>0){
+          for(const d of [-1.084,-.55,-.102,.15,.635,1.083]){
+            const u=x+d;
+            box(u,.326,.822,.024,.051,.083,zinc);
+            tube([u,.35,.811],[u,.357,.811],.007,blue,6);
+          }
+          for(const [u,w] of [[-.825,.75],[.2,1.1],[1.025,.35]]){
+            box(x+u,.307,.844,w,.014,.038,lead);
+            box(x+u,.308,.865,w,.016,.006,silver);
+          }
+        }
+      }
+      // Short exposed bundle at the connector between cable trays.
+      for(let i=0;i<3;i++){
+        const y=side*(.297+.014*i);
+        pipe([[-.089,y,.612],[-.063,y,.581],[-.02,y,.575],[.06,y,.581],[.089,y,.612]],.005,i===0?orange:dark);
+      }
+      box(0,side*.355,.72,.19,.011,.071,steel);
+      for(const d of sides)for(const h of [.703,.736])
+        tube([.068*d,side*.36,h],[.068*d,side*.368,h],.009,blue,6);
+    }
+    // Brackets for the auxiliary pivot stop, entirely outside the lane.
+    box(1.167,.364,.81,.089,.039,.148,blue);
+    box(1.167,.362,.907,.074,.042,.046,teal);
+    g.upright(1.167,.356,.921,.05,.021,zinc,14);
+    g.upright(1.167,.356,.966,.011,.016,lead,6);
+  }
+  function cabinet(g){
+    const {box,tube,pipe}=g;
+    // Rail-hung control cabinet, e-stop bezel and two cable glands.
+    for(const x of [-.884,-.519]){
+      box(x,-.32,.528,.049,.038,.191,lead);
+      tube([x,-.338,.587],[x,-.357,.587],.009,zinc,6);
+      pipe([[x,-.327,.561],[x,-.327,.609],[x+.05,-.305,.626]],.007,rubber);
+    }
+    box(-.701,-.267,.385,.488,.209,.379,steel);
+    box(-.701,-.374,.385,.478,.016,.362,dark);
+    box(-.701,-.385,.385,.474,.016,.356,silver);
+    for(const z of [.274,.503])box(-.932,-.397,z,.014,.023,.059,lead);
+    box(-.501,-.401,.363,.018,.022,.076,lead);
+    for(let i=0;i<5;i++)box(-.81,-.395,.239+.013*i,.131,.008,.006,lead);
+    box(-.807,-.398,.456,.165,.012,.106,blue);
+    box(-.807,-.405,.456,.145,.003,.085,teal);
+    for(let i=0;i<4;i++){
+      box(-.856,-.407,.432+.015*i,.016,.003,.006,silver);
+      box(-.808,-.407,.432+.015*i,.056,.003,.006,mint);
+    }
+    const hub=(x,z,y,len,r,c)=>tube([x,-y,z],[x,-y-len,z],r,c,16);
+    hub(-.61,.452,.394,.011,.052,yellow);
+    hub(-.61,.452,.405,.023,.021,rubber);
+    hub(-.61,.452,.428,.024,.032,red);
+    hub(-.61,.452,.452,.003,.025,0xff7557);
+    for(const x of [-.649,-.572]){
+      hub(x,.303,.393,.014,.019,dark);
+      hub(x,.303,.407,.006,.013,x<-.6?sea:silver);
+    }
+  }
+  function faceplate(g,x,i){
+    const {box}=g;
+    // Zone addresses are placed on physical plaques, visible on close inspection.
+    box(x,-.354,.727,.135,.008,.065,teal);
+    const digits=['abcdef','bc','abged','abgcd','fgbc'];
+    for(const n of [0,1]){
+      const u=x-.037+.031*n;
+      for(const k of digits[n?i+1:0]){
+        if('adg'.includes(k))box(u,-.359,k==='a'?.746:k==='g'?.727:.708,.021,.003,.004,white);
+        else box(u+('bc'.includes(k)?.01:-.01),-.359,.727+('bf'.includes(k)?.01:-.01),.004,.003,.019,white);
+      }
+    }
+    for(const d of sides)g.extrude([[x+.022,.727+d*.016],[x+.042,.727],[x+.022,.727]],-.359,.003,mint);
+  }
+  function sensor(g,x){
+    const {box,tube,pipe}=g;
+    for(const s of sides){
+      box(x,s*.343,.813,.038,.018,.094,zinc);
+      box(x,s*.327,.824,.044,.048,.007,lead);
+      box(x,s*.324,.851,.038,.036,.049,dark);
+      box(x,s*.324,.875,.036,.035,.004,sea);
+      tube([x,s*.306,.85],[x,s*.301,.85],.012,lead,12);
+      tube([x,s*.302,.85],[x,s*.3005,.85],.008,s<0?red:mint,10);
+      pipe([[x+.01,s*.341,.847],[x+.025,s*.358,.827],[x+.025,s*.365,.73],
+        [x+.042,s*.365,.708],[x+.083,s*.365,.701],[x+.096,s*.339,.701]],.004,rubber);
+    }
+  }
+  function roller(g,x,motor){
+    const {tube,box}=g;
+    const spindle=(a,b,r,c,n,cap=false)=>tube([x,a,axle],[x,b,axle],r,c,n,r,cap);
+    // A zinc shell spans the usable bed. Its polygon includes the top tangent.
+    const pt=(k,y)=>[x+radius*sin(k*PI/12),y,axle+radius*cos(k*PI/12)];
+    const left=motor?-.248:-.285,right=motor?.26:.299;
+    for(let k=0;k<24;k++){
+      // Distinct facets of the galvanized tube catch the overhead light.
+      const c=k===22?0xdfe8eb:k===2?0xf2f7f9:k===3?0xd3e1e7:motor?0xa0b8c6:0xbecdd6;
+      g.face(pt(k,left),pt(k+1,left),pt(k+1,right),pt(k,right),c);
+      g.face(pt(k,-.285),[x,-.285,axle],pt(k+1,-.285),null,steel);
+      g.face(pt(k,.299),pt(k+1,.299),[x,.299,axle],null,steel);
+    }
+    spindle(-.316,-.285,head,lead,12,true);
+    spindle(-.331,-.316,.009,zinc,8);
+    spindle(.299,.309,.022,dark,12,true);
+    spindle(.309,.331,.007,zinc,8);
+    for(const s of sides)spindle(s*.35,s*.355,.009,zinc,6,true);
+    if(motor){
+      spindle(-.285,-.248,radius,sea,24);
+      spindle(.26,.299,radius,sea,24);
+      spindle(-.355,-.366,.014,teal,12,true);
+      spindle(-.366,-.382,.008,zinc,6,true);
+      g.pipe([[x,-.382,axle],[x,-.392,.769],[x,-.398,.753],
+        [x,-.398,.698],[x+.02,-.398,.674],[x+.045,-.389,.655],[x+.045,-.361,.655]],.005,dark);
+      box(x+.044,-.35,.645,.156,.029,.07,rubber);
+      box(x+.044,-.366,.645,.145,.006,.058,lead);
+      for(let k=0;k<3;k++)spindle(-.29-k*.01,-.291-k*.01,head+.0002,dark,10);
+      for(let k=0;k<4;k++){
+        const u=x+.013+.03*k;
+        tube([u,-.369,.643],[u,-.378,.643],.01,dark,8);
+        tube([u,-.378,.643],[u,-.38,.643],.006,zinc,8);
+      }
+    }
+  }
+  const channel=j=>j%2?-.308:-.293;
+  // Alternating PolyVee tracks couple adjacent heads within a single zone.
+  // The rib profile is hidden on the inside. The smooth back wraps both ends.
+  function belt(g,x,y){
+    const r=head+.0028,w=.008;
+    for(const s of sides){
+      g.box(x+pitch/2,y,axle+s*(head+.0014),pitch,w,.0028,rubber);
+      const u=s<0?x:x+pitch;
+      let a=s<0?PI:0;
+      for(let i=0;i<6;i++){
+        const b=a+PI/6;
+        const p=(v,d)=>[u+r*sin(v),y+d*w/2,axle+r*cos(v)];
+        g.face(p(a,-1),p(b,-1),p(b,1),p(a,1),rubber);a=b;
+      }
+    }
+  }
+  function base(g){
+    pad(g);frame(g);cabinet(g);
+    stations.forEach((start,i)=>{
+      for(let j=0;j<10;j++){
+        const x=start+middle(j);
+        roller(g,x,j===4);
+        if(j<9)belt(g,x,channel(j));
+      }
+      faceplate(g,start+.222,i);
+      sensor(g,start+.8);
+    });
+  }
+  function carton(g,{x,l,w,h,id}){
+    const {box,tile}=g,z=.8+h;
+    const accent=id===1,coat=accent?0xf87329:id%2?0xc79059:0xe3ac70;
+    const seam=accent?0xc6531d:0x996236,tape=accent?0xffaa65:0xf0c78a;
+    const t=min(.05,l*.15,w*.22),lip=min(.052,h*.31);
+    box(x,0,.8+h/2,l,w,h,coat);
+    for(const s of sides){
+      tile(x,s*(w/2-.004),z+.0004,l,.0017,seam);
+      box(x+s*(l/2+.0003),0,z-lip/2,.0008,t,lip,tape);
+      box(x+s*(l/2+.0007),0,z-lip/2,.0005,.001,lip,seam);
+    }
+    tile(x,0,z+.0006,l,t,tape);
+    tile(x,0,z+.0009,l,.001,seam);
+    // The top and front labels share one print pattern for the same id.
+    const a=min(.145,l*.42),b=min(.094,w*.34,h*.6);
+    const u=x-l*.201,v=w*.236,H=.8+h*.515;
+    tile(u,v,z+.001,a,b,white);
+    box(u,-w/2-.0004,H,a,.001,b,white);
+    for(let i=0;i<15;i++){
+      const k=(i*7+id)%5;
+      const left=u+a*(i-7)*.052,d=a*(.011+.008*k);
+      tile(left,v+b*.172,z+.0015,d,b*.35,dark);
+      box(left,-w/2-.001,H-b*.172,d,.0008,b*.35,dark);
+    }
+    for(let i=0;i<3;i++){
+      const q=a*(.51-.105*i);
+      tile(u-a*.414+q/2,v-b*(.12+.097*i),z+.0015,q,b*.048,lead);
+      box(u-a*.414+q/2,-w/2-.001,H+b*(.12+.097*i),q,.0008,b*.048,lead);
+    }
+    tile(u+a*.306,v-b*.204,z+.0015,a*.202,b*.305,blue);
+    box(u+a*.306,-w/2-.001,H+b*.204,a*.202,.001,b*.305,blue);
+    for(const s of sides){
+      const y=-w/2-.0008,X=x+l*.308+s*.016;
+      box(X,y,H,.007,.001,b*.48,seam);
+      g.extrude([[X-.012,H+b*.2],[X+.012,H+b*.2],[X,H+b*.355]],y,.001,seam);
+    }
+    box(x+l*.308,-w/2-.0007,H-b*.314,.061,.001,.005,seam);
+  }
+  function stop(g,jam){
+    // The blade pivots outside the 600 mm clear channel. When deployed,
+    // the leading face is at 1.167 − .017 = 1.150 m.
+    g.local(1.167,.356,0,jam?0:PI/2,()=>{
+      // The stripes and steel face share the same contact plane.
+      g.box(0,-.00925,.899,.034,.0375,.056,yellow);
+      for(let k=0;k<11;k++){
+        const y=-.039-.056*k;
+        g.box(0,y,.899,.034,.022,.056,dark);
+        g.box(0,y-.028,.899,.034,.034,.056,yellow);
+      }
+      g.box(0,-.64075,.899,.034,.0135,.056,yellow);
+    });
+  }
+  function witnesses(g,start,travel){
+    const a=travel/radius;
+    const span=2*(pitch+PI*head),arc=PI*head;
+    for(let j=0;j<10;j++){
+      const x=start+middle(j);
+      // Two short painted index lines at opposite angles on each shell.
+      // Cylinder centres never move, only the azimuth changes.
+      const phase0=a+(j-4)*.46;
+      for(const f of [phase0,phase0+PI]){
+        const p=(b,y)=>[x+.02526*sin(b),y,axle+.02526*cos(b)];
+        const y=-.281;
+        const c=j===4?orange:0x698392;
+        g.face(p(f-.115,y),p(f+.115,y),p(f+.115,-.203),p(f-.115,-.203),c);
+        g.face(p(f-.115,.208),p(f+.115,.208),p(f+.115,.291),p(f-.115,.291),c);
+      }
+      if(j===9)continue;
+      // Track the belt splice along both straight runs and around the pulleys.
+      const y=channel(j),phase=travel*head/radius+j*.049;
+      function point(offset,side){
+        const t=((phase+offset)%span+span)%span;
+        let dx,dz;
+        if(t<pitch){dx=t;dz=.0245;}
+        else if(t<pitch+arc){dx=pitch+.0245*sin((t-pitch)/head);dz=.0245*cos((t-pitch)/head);}
+        else if(t<2*pitch+arc){dx=2*pitch+arc-t;dz=-.0245;}
+        else {dx=-.0245*sin((t-2*pitch-arc)/head);dz=-.0245*cos((t-2*pitch-arc)/head);}
+        return [x+dx,y+side*.004,axle+dz];
+      }
+      g.face(point(0,-1),point(.005,-1),point(.005,1),point(0,1),yellow);
+    }
+  }
+  function moving(g,pose){
+    stop(g,pose.jam);
+    const colors={run:mint,hold:yellow,brake:orange,fault:red,idle:steel};
+    pose.zones.forEach(({travel,eye,mode},i)=>{
+      const start=stations[i],x=start+.8;
+      witnesses(g,start,travel);
+      g.box(start+.589,-.37,.662,.103,.004,.011,colors[mode]||steel);
+      g.box(start+.362,-.351,.722,.092,.005,.022,colors[mode]||steel);
+      for(const s of sides)g.box(x,s*.324,.879,.026,.022,.005,eye?yellow:mint);
+    });
+    for(const b of pose.boxes){
+      // Rejected pieces have not been inducted. The staging strip clears
+      // the cabinet even for the widest permitted 800 mm carton.
+      if(pose.staged)g.local(0,-.899,-.799,0,()=>carton(g,b));
+      else carton(g,b);
+    }
+  }
+  function create(canvas){return scene.createCustom(canvas,{base,moving,cameras});}
+  return Object.freeze({create});
+});
+
+;
+(function(root){
+  'use strict';
+  const M=ShiftMachine;
+  const presets={Normal:{},Heavy:{mass:45},Jam:{jam:true},Slip:{mu:.07,resistance:.025,speed:1,accel:2,delay:120},
+    Over:{mass:58},Torque:{mass:45,gear:30}};
+  const views={Overview:'4 × 1.2 m  /  Flow left to right',Drive:'Zone 03  /  Motor roller + PolyVee belts',
+    Sensor:'Zone 03  /  Photoeye + pivot stop',Side:'Roller surface  /  800 mm above floor',Top:'Usable lane  /  600 mm wide'};
+  const label={complete:'Cycle complete',blocked:'Line stopped',stall:'Insufficient force',timeout:'Time limit',overrun:'Stop overrun',
+    unstable:'Support lost',collision:'Cartons touched',load:'Load limit',width:'Too wide',support:'Base too short',overload:'Overload'};
+  const mode={speed:'Cruise',torque:'Torque limit',slip:'Slipping',ramp:'Ramp',braking:'Braking',obstruction:'Blocked',
+    interlock:'Interlock',hold:'Parked',inhibited:'Inhibited'};
+  const sec=ms=>(ms/1000).toFixed(3)+' s',mm=m=>Math.round(m*1000)+' mm';
+  const table=(headers,rows)=>'<div class="overflow"><table class="ledger"><thead><tr>'+headers.map(t=>'<th>'+t+'</th>').join('')+
+    '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  function create(api){
+    const {$,on,html,txt,change,press,disable,makeClock,dialog,close,attempt,numeric,download,number,btn,num}=api;
+    const visual=ShiftMachineScene.create($('mcWorld'));
+    let active=false,playing=false,ms=0,run;
+    const clock=makeClock('mcRate',()=>active&&playing,dt=>{
+      ms=Math.min(ms+dt,run.summary.duration);
+      if(ms===run.summary.duration)playing=false;
+      paint();
+    });
+    function view(key){
+      visual.view(key.toLowerCase());txt('mcPart',views[key]);
+      for(const k in views)press('mc'+k,key===k);
+    }
+    function paint(){
+      const f=run.sample(ms),a=f.boxes[0],end=run.summary.duration;
+      visual.draw(f);
+      txt('mcV',a.v.toFixed(2)+' m/s');
+      txt('mcForce',Math.max(...f.zones.map(z=>Math.abs(z.force))).toFixed(1)+' N');
+      txt('mcSupport',a.rollers+' rollers');
+      txt('mcMode',!ms&&end?'Ready':mode[f.limit]);
+      txt('mcNow',run.events.findLast(e=>e.ms<=f.ms)?.text||'Ready');
+      txt('mcPlay',playing?'Pause':!ms?'▶ Run':ms===end?'Replay':'Resume');
+      txt('mcTime',sec(f.ms));$('mcSeek').value=ms;$('mcSeek').setAttribute('aria-valuetext',sec(f.ms));
+      $('mcCursor').style.left=(end?100*f.ms/end:0)+'%';
+      f.zones.forEach((z,i)=>{
+        $('mcZ'+i).className=z.mode;
+        txt('mcZa'+i,'0'+(i+1)+' · '+z.mode.toUpperCase());
+        txt('mcZb'+i,z.v.toFixed(2)+' m/s · '+z.load.toFixed(1)+' kg');
+      });
+    }
+    function pause(t=ms){playing=false;ms=t;clock(true);paint();}
+    function plot(){
+      const {frames,summary:s}=run;
+      const w=1200,h=100;
+      html('mcGraph','<svg viewBox="0 0 1200 100" preserveAspectRatio="none" role="img" aria-label="Carton speeds from zero to one metre per second">'+
+        ['#e96b29','#007c74'].map((color,k)=>{
+          const points=frames.map(f=>(w*f.ms/(s.duration||1)).toFixed(1)+','+(h*(1-f.boxes[k].v)).toFixed(2)).join(' ');
+          return '<polyline fill="none" stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke" points="'+points+'"/>';
+        }).join('')+'</svg>');
+      txt('mcEnd',sec(s.duration));txt('mcPlotNote','0–1 m/s · Peak '+s.peakSpeed.toFixed(2)+' m/s');
+    }
+    const field=(name,val)=>name+'<b>'+val+'</b>';
+    function load(c){
+      run=M.simulate(c);
+      const {summary:s,config:q,drive:d}=run;
+      $('mcSeek').max=String(s.duration||1);
+      for(const id of ['mcPlay','mcBack','mcSeek'])disable(id,!s.duration);
+      for(const [key,values] of Object.entries(presets)){
+        const preset={...M.defaults,...values};
+        press('mc'+key,Object.keys(preset).every(k=>q[k]===preset[k]));
+      }
+      $('mcGear').value=q.gear;$('mcMass').value=q.mass;$('mcSpeed').value=Math.round(100*q.speed);
+      txt('mcKilos',q.mass+' kg');txt('mcMps',q.speed.toFixed(2)+' m/s');
+      txt('mcCaps',d.cap.toFixed(2)+' m/s max · '+d.force.toFixed(1)+' N');
+      const ok=s.end==='complete';
+      $('mcResult').classList.toggle('fail',!ok);
+      txt('mcState',label[s.end]);txt('mcTotal',sec(s.duration));
+      txt('mcReason',ok&&q.speed>d.cap?'Gearing limits the line to '+d.cap.toFixed(2)+' m/s. Both cartons stopped in their zones.':
+        s.end==='overrun'?'The carton reached its boundary while moving. The run ends at that crossing.':s.message);
+      html('mcKeyA',ok?field('Lead stop margin',mm(s.margin)):s.impact?field('Impact energy',s.impact.toFixed(2)+' J'):
+        field('Carton mass',q.mass+' kg'));
+      html('mcKeyB',s.impact?field('Impulse',s.impulse.toFixed(2)+' N·s'):!s.duration?field('Zone limit','50 kg'):
+        field('Peak per roller',s.peakNormal.toFixed(1)+' N'));
+      plot();pause(0);
+    }
+    function setup(){
+      pause();
+      const c=run.config;
+      dialog('Load and control settings','<p>Both cartons have the same mass and a rigid, flat base. The obstruction is in place before release. Change a value to recompute the entire test.</p>'+
+        '<div id="mcSetup">'+number('mcL','Length (mm)',Math.round(c.length*1000),240,720)+number('mcW','Width (mm)',Math.round(c.width*1000),150,800)+
+        number('mcH','Height (mm)',Math.round(c.height*1000),100,700)+number('mcLag','Sensor delay (ms)',c.delay,0,500)+
+        number('mcMu','Grip coefficient',c.mu,.01,.9,.01)+number('mcRoll','Rolling resistance coefficient',c.resistance,.005,.12,.005)+
+        number('mcRamp','Drive ramp (m/s²)',c.accel,.2,3,.1)+'<label>Zone 3 obstruction<select id="mcBlock"><option value="0">Clear</option><option value="1"'+(c.jam?' selected':'')+'>Blocked</option></select></label></div>'+
+        btn('mcApply','Recalculate test','dark')+'<p class="fine">A 600 mm minimum length and 580 mm maximum width are screening assumptions for this line. A high center of gravity can require additional checks.</p>',true);
+      on('mcApply',()=>attempt(()=>{
+        load({...c,length:numeric('mcL')/1000,width:numeric('mcW')/1000,height:numeric('mcH')/1000,
+          delay:numeric('mcLag'),mu:numeric('mcMu'),resistance:numeric('mcRoll'),accel:numeric('mcRamp'),jam:$('mcBlock').value==='1'});
+        close();
+      }));
+    }
+    function log(){
+      pause();
+      const s=run.summary;
+      dialog('Cycle events','<p>Choose a time to inspect that instant. The run stops at a failed boundary or after the drives settle.</p>'+
+        table(['Time','Controller and cartons'],run.events.map((e,i)=>['<button class="link" id="mcAt'+i+'">'+sec(e.ms)+'</button>',e.text]))+
+        '<p>Peak drive effort '+s.peakForce.toFixed(2)+' N · peak shaft power after losses '+s.peakPower.toFixed(2)+' W · peak roller reaction '+s.peakNormal.toFixed(1)+' N.</p>'+
+        (s.stopping!==null?'<p>The lead carton traveled '+mm(s.stopping)+' beyond the final sensor, including response delay.</p>':'')+
+        (s.followerOnlyMs?'<p>The lead carton traveled on belt-driven followers alone for '+sec(s.followerOnlyMs)+'. The drive supplier recommends direct motor-roller support. Verify these spans under load.</p>':'')+
+        '<p class="fine">Positions are sampled at most 8 ms apart. Contact integration uses 2 ms steps. Impact energy assumes a rigid, inelastic stop.</p>',true);
+      run.events.forEach((e,i)=>on('mcAt'+i,()=>{close();pause(e.ms);}));
+    }
+    function compare(){
+      pause();
+      const all=[18,21,30].map(gear=>M.simulate({...run.config,gear}));
+      const trials=[.06,.08].map(resistance=>all.map(r=>resistance===r.config.resistance?r.summary:
+        M.simulate({...r.config,resistance}).summary));
+      const cell=s=>s.end==='complete'?sec(s.duration):label[s.end];
+      dialog('Same cartons, three drives','<p>Both cartons weigh '+run.config.mass+' kg each. Only the gearbox changes. Each test uses the same requested speed, grip, load and controller.</p>'+
+        table(['Gear','Line cap','Force cap','Outcome','Two cartons','Lead margin'],all.map((r,i)=>{
+          const {summary:s,config:c,drive:d}=r,ok=s.end==='complete';
+          return ['<button class="link" id="mcUse'+i+'">'+c.gear+':1 ↗</button>',d.cap.toFixed(2)+' m/s',d.force.toFixed(1)+' N',label[s.end],ok?sec(s.duration):'—',ok?mm(s.margin):'—'];
+        }))+'<p>Click a gear ratio to inspect its replay. Higher torque can shorten the initial ramp on a heavy load, even when the speed ceiling drops.</p>'+
+        '<h3>What if the cartons roll differently?</h3><p>Repeat the same test using two resistance assumptions for cardboard on steel. Grip is unchanged at '+run.config.mu+'. The fastest cycle can change with the base material.</p>'+
+        table(['Rolling resistance','18:1','21:1','30:1'],trials.map((row,i)=>[i?'0.08':'0.06',...row.map(cell)]))+
+        '<p class="fine">These are two-carton stop tests. Sustained capacity and thermal duty require separate checks.</p>',true);
+      all.forEach((r,i)=>on('mcUse'+i,()=>{close();load(r.config);}));
+    }
+    function network(){
+      pause();const n=ShiftMachineNetwork.compare(run.config);
+      if(!n.available){
+        dialog('No usable transfer speed','<p>'+n.reason+'</p><p>The Madrid study requires a complete cycle and an effective speed of at least 0.20 m/s. No deadline counts were generated.</p>');return;
+      }
+      dialog('Madrid transfer sensitivity','<p>The lead carton moves '+n.distance.toFixed(3)+' m in '+sec(n.elapsed)+' including acceleration and braking. Applying its mean speed of <b>'+n.speed.toFixed(3)+' m/s</b> to Madrid’s three 3 m links replaces the example’s '+n.prior+' m/s assumption.</p>'+
+        '<p>Parcel 764 misses the original cutoff by <b>'+sec(n.lateAfter)+'</b>, previously '+sec(n.lateBefore)+'. The network recalculates queues, trips and cutoffs for all '+num(n.offered)+' original parcels.</p>'+
+        table(['Schedule','Original on time','Revised on time','Gained','Lost'],n.rows.map(r=>[r.label,num(r.before),num(r.after),r.gained.length,r.lost.length]))+
+        '<p class="fine">Each row compares the same schedule and parcel IDs. This is a synthetic speed sensitivity test. It assumes uniform transfers at Madrid, without modeling lane capacity, loading or individual parcel masses there. The Recovery workspace is unchanged.</p>'+
+        btn('mcIds','Download results and affected parcel IDs','dark'),true);
+      on('mcIds',()=>download('madrid-transfer.json',JSON.stringify(n,null,2)));
+    }
+    function specs(){
+      pause();
+      const c=run.config,d=run.drive;
+      dialog('Parts and operating limits','<div class="mcDocs"><p>Proposed line based on the <a href="https://www.interroll.com/fileadmin/products/product_data/RM-8310/RM8310_EN.pdf" target="_blank" rel="noopener noreferrer">Interroll RM 8310</a>. Two 2.4 m frames carry four independently powered zones. Each carton rides directly on rollers. During handoffs it can be supported entirely by belt-driven followers, outside the direct motor support guidance. See the event log for exposure time.</p>'+
+        table(['Part','Qty','Reference or design choice'],[
+          ['EC5000 drive','4','24 V · 50 W · '+c.gear+':1 · '+d.torque.toFixed(2)+' N·m rated'],
+          ['Series 3500 follower','36','50 mm OD · 120 mm pitch · 350 N static screen'],
+          ['PolyVee transmission','36','Two ribs · adjacent pairs within each zone'],
+          ['Photoelectric sensor','4','One per zone · '+c.delay+' ms assumed response'],
+          ['Frame','2','700 mm overall · 600 mm clear · 800 mm surface height'],
+          ['Carton','2',mm(c.length)+' × '+mm(c.width)+' × '+mm(c.height)+' · '+c.mass+' kg each']
+        ])+'<h3>Drive force</h3><p>At a 25 mm radius the <a href="https://www.interroll.com/fileadmin/Downloads/User_Manuals/RollerDrive/User_Manual_EC5000_UL.pdf#page=32" target="_blank" rel="noopener noreferrer">rated torque</a> gives '+(d.torque/.025).toFixed(1)+' N before losses. The example assumes 82% transmission efficiency, leaving '+d.force.toFixed(1)+' N per drive before the power cap. Rolling resistance requires '+d.rolling.toFixed(1)+' N per carton.</p>'+
+        '<h3>What is estimated</h3><p>Grip '+c.mu+', rolling resistance '+c.resistance+', ramp '+c.accel+' m/s² and 10 kg of equivalent rotary inertia per zone are model inputs. The controller, pivot stop and frame details are illustrative. Manufacturer maxima may not hold simultaneously.</p>'+
+        '<p>Only longitudinal motion is solved. Rotation, frame stress, belt fatigue, crushing, motor temperature and human safety are outside the model. Check the loaded line before using its timings for planning.</p></div>',true);
+    }
+    function help(){
+      pause();dialog('Inspect a transfer','<p>Choose <b>Heavy</b>, then <b>Run</b>. Watch the teal zone indicators and orange lead carton. Compare drives to test the same mass with different gear ratios.</p>'+
+        '<h3>Catch a jam</h3><p>Choose <b>Jam → Sensor</b>. Run at ¼× or open Event log and select the impact time. The carton stops against the blade. The rollers can still turn underneath it until the controller responds.</p>'+
+        '<h3>Test a missed stop</h3><p><b>Low grip</b> combines a fast request, low traction and delayed braking. Try a slower speed and check the margin again. <b>Overload</b> stages cartons off the line.</p>'+
+        '<h3>Check the network</h3><p>Test Madrid network reruns a separate synthetic example with the lead carton’s average speed. Compare the lost and gained deadlines, including when the total stays the same.</p>'+
+        '<p class="fine">Drag to orbit, pinch or scroll to zoom, and use Home to reset the camera. Export includes the complete run and its inputs. Changing presets resets the clock.</p>',true);
+    }
+    function save(){download('roller-line.json',JSON.stringify({version:1,stepMs:2,...run}));}
+    html('mcZones',Array.from({length:4},(_,i)=>'<div id="mcZ'+i+'"><b id="mcZa'+i+'"></b><span id="mcZb'+i+'"></span></div>').join(''));
+    for(const k in views)on('mc'+k,()=>view(k));
+    for(const k in presets)on('mc'+k,()=>load(presets[k]));
+    on('mcPlus',()=>visual.zoom(1.2));on('mcMinus',()=>visual.zoom(1/1.2));on('mcFit',()=>view('Overview'));
+    on('mcReset',()=>{load({});view('Overview');});
+    on('mcPlay',()=>{
+      if(ms===run.summary.duration)ms=0;
+      playing=!playing;clock(true);paint();
+    });
+    on('mcBack',()=>pause(0));
+    $('mcSeek').oninput=()=>pause(Number($('mcSeek').value));
+    $('mcMass').oninput=()=>txt('mcKilos',$('mcMass').value+' kg');
+    $('mcSpeed').oninput=()=>txt('mcMps',(Number($('mcSpeed').value)/100).toFixed(2)+' m/s');
+    for(const id of ['mcMass','mcSpeed','mcGear'])change(id,()=>load({...run.config,
+      mass:numeric('mcMass'),speed:numeric('mcSpeed')/100,gear:numeric('mcGear')}));
+    on('mcEdit',setup);on('mcLog',log);on('mcSave',save);on('mcExport',save);
+    on('mcCompare',compare);on('mcNetwork',network);on('mcSpecs',specs);on('mcAssumptions',specs);on('mcHelp',help);
+    $('mcWorld').addEventListener('keyup',e=>{if(e.key==='Home')view('Overview');});
+    load({});view('Overview');
+    return {visible(value){active=value;if(!value)playing=false;clock();if(value)paint();}};
+  }
+  root.ShiftMachineUI=Object.freeze({create});
+})(globalThis);
+
+;
 (function(){
   'use strict';
   const C=ShiftConfig,D=ShiftDesign,E=ShiftEngine,R=ShiftRoutes,What=ShiftCompare,Scene=ShiftScene;
@@ -11859,7 +12913,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   const defaultId=c=>(c.stations.find(s=>s.type==='process'&&!s.machine)||c.stations.find(s=>s.type==='process')||c.stations[0]).id;
   const world=$('world'),scene=Scene.create(world);
   let m=new E.Model(C.preset('parcel')).advance(331000),mode='run',selection=defaultId(m.config);
-  let picking=false,wh,recovering=false,desk;
+  let picking=false,wh,recovering=false,desk,testing=false,machine;
   let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false;
   let draft,undo=[],redo=[],valid,pressed,viewMode='home',paths=true,tags=true,retro=false;
   let traffic=false,comp,refView=false,notice,epoch=0;
@@ -12050,7 +13104,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   on('play',()=>{if(m.now===m.end)return run(new E.Model(m.config));running=!running;floorClock();badge();});
   on('step',()=>advance(60000));on('jump',()=>advance(900000));on('finish',()=>advance(m.end));
   on('reset',()=>run(new E.Model(m.config),false));
-  const floorClock=makeClock('speed',()=>!recovering&&!picking&&running&&mode==='run',dt=>{
+  const floorClock=makeClock('speed',()=>!testing&&!recovering&&!picking&&running&&mode==='run',dt=>{
     m.advance(Math.min(m.end,m.now+dt));refresh();
   });
   // Editing keeps the current shift intact. Inputs and feeds are shared until replaced.
@@ -12424,7 +13478,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   world.onpointercancel=()=>{if(pressed&&mode==='build'){draft=pressed.ref;renderEditor();}pressed=null;};
   world.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);scene.zoom(Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.002))),p.x,p.y);},{passive:false});
   document.addEventListener('keydown',e=>{
-    if(recovering||picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(testing||recovering||picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
     const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
     if(mode==='build'&&d){e.preventDefault();const p=find();commit(D.move(draft,selection,p.x+d[0],p.y+d[1]));}
     else if(mode==='run'&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
@@ -12444,14 +13498,21 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     txt('legal',$('notice').textContent.trim());on('code',jsonEditor);
   });
   const api={makeClock,dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,press,toast,
-    load(c){if(picking||recovering)workspace(false);load(c);}};
-  function workspace(warehouse,board=false){
+    load(c){if(testing||picking||recovering)workspace(false);load(c);}};
+  function workspace(warehouse,board=false,test=false){
+    testing=test;
     picking=warehouse;recovering=board;floorClock();
     for(const id of ['recoveryDesk','rcLinks'])show(id,recovering);
     press('rcTab',recovering);
     for(const id of ['warehouse','whLinks'])show(id,picking);
-    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!picking&&!recovering);
-    press('warehouseTab',picking);press('floorTab',!picking&&!recovering);
+    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!testing&&!picking&&!recovering);
+    press('warehouseTab',picking);press('floorTab',!testing&&!picking&&!recovering);
+    show('machine',testing);show('mcLinks',testing);press('machineTab',testing);
+    if(testing){
+      wh?.visible(false);desk?.visible(false);
+      machine??=ShiftMachineUI.create(api);machine.visible(true);return;
+    }
+    machine?.visible(false);
     if(recovering){
       wh?.visible(false);
       desk??=ShiftDesk.create(api);
@@ -12467,6 +13528,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       paint(null,true);
     }
   }
+  on('machineTab',()=>workspace(false,false,true));
   on('rcTab',()=>workspace(false,true));
   on('warehouseTab',()=>workspace(true));
   on('floorTab',()=>workspace(false));
@@ -12477,7 +13539,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   on('validateTab',()=>attempt(()=>ShiftFieldUI.open(api,project())));
   on('caseStudy',()=>attempt(()=>ShiftTrialsUI.open(api,C.preset('ecommerce'),null,true)));
   on('fieldStudy',()=>attempt(()=>ShiftFieldUI.open(api,mode==='run'?m.config:valid?.ok?valid.config:m.config,true)));
-  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,picking||recovering?m.config:project())));
+  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,testing||picking||recovering?m.config:project())));
   on('scaleStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'scale')));
   on('networkStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,true)));
   run(m,running);camera('home');
@@ -12486,6 +13548,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   function navigate(){
     const hash=window.location?.hash;
     close();
+    if(hash==='#machine'){workspace(false,false,true);return;}
     if(!hash||['#recovery','#motion','#globe','#decision','#target'].includes(hash)){
       workspace(false,true);
       if(hash==='#motion'){

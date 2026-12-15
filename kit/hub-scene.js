@@ -699,11 +699,19 @@
     const baked=new Uint8Array(SW*SH);
     cast(base,baked);return shared={base,vehicles,baked};
   }
-  function create(canvas){
-    const {base,vehicles,baked}=resources(),atlas=baked.slice();
+  function createCustom(canvas,spec){
+    const g=geometry();
+    spec.base(g);
+    const base=Float32Array.from(g.a),baked=new Uint8Array(SW*SH);
+    cast(base,baked);
+    return create(canvas,{base,baked,cameras:spec.cameras,moving:spec.moving});
+  }
+  function create(canvas,custom){
+    const {base,vehicles,baked}=custom||resources(),atlas=baked.slice();
+    const views=custom?.cameras||cameras;
     const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,powerPreference:'low-power'});
     let renderer=gl?gpu(gl,base):cpu(canvas.getContext('2d'),base);
-    let tracking=false,settings={...cameras.overview,mag:1},state,part,destroyed=false;
+    let tracking=false,settings={...views.overview,mag:1},state,part,destroyed=false;
     const pointers=new Map(),events=[];
     function listen(key,fn,options){
       canvas.addEventListener(key,fn,options);events.push([key,fn,options]);
@@ -711,7 +719,7 @@
     function paint(){
       const w=canvas.clientWidth,h=canvas.clientHeight;
       if(!w||!h||!part||destroyed||gl?.isContextLost())return;
-      const dpr=min(root.devicePixelRatio||1,gl?3:2,sqrt((gl?4800000:2350000)/(w*h)));
+      const dpr=min(root.devicePixelRatio||1,gl?3:custom?1.5:2,sqrt((gl?4800000:custom?420000:2350000)/(w*h)));
       const W=max(1,Math.round(w*dpr)),H=max(1,Math.round(h*dpr));
       if(canvas.width!==W)canvas.width=W;
       if(canvas.height!==H)canvas.height=H;
@@ -734,8 +742,8 @@
       return state.present?cargoPoint(state):null;
     }
     function view(key='overview'){
-      if(!Object.hasOwn(cameras,key))throw RangeError('Unknown hub camera.');
-      tracking=key==='track';settings={...cameras[key],mag:1};paint();
+      if(!Object.hasOwn(views,key))throw RangeError('Unknown hub camera.');
+      tracking=key==='track';settings={...views[key],mag:1};paint();
     }
     function zoom(k){
       if(!(k>0&&Number.isFinite(k)))return;
@@ -778,7 +786,14 @@
       for(const args of events)canvas.removeEventListener?.(...args);
       pointers.clear();part=null;
     }
-    return {draw,refresh:paint,view,zoom,turn,destroy,project:p=>project(camera(settings,canvas.clientWidth,canvas.clientHeight),p)};
+    function drawCustom(pose){
+      if(destroyed)return;
+      const g=geometry();
+      custom.moving(g,pose);
+      part=Float32Array.from(g.a);
+      atlas.set(baked);cast(part,atlas);paint();
+    }
+    return {draw:custom?drawCustom:draw,refresh:paint,view,zoom,turn,destroy,project:p=>project(camera(settings,canvas.clientWidth,canvas.clientHeight),p)};
   }
-  return Object.freeze({create});
+  return Object.freeze({create,createCustom});
 });
