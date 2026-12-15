@@ -76,7 +76,7 @@ function page(paint=false, options={}) {
     createElement:tag => node(tag), addEventListener(key,fn) { this['on'+key] = fn; }
   };
   register(html.split('<body>')[1].split('<script')[0]);
-  for (const canvas of [el('world'),el('pickWorld'),el('rcHubCanvas'),el('rcGlobeCanvas'),el('mcWorld'),el('scWorld')])
+  for (const canvas of [el('world'),el('pickWorld'),el('rcHubCanvas'),el('rcGlobeCanvas'),el('mcWorld'),el('scWorld'),el('ctWorld')])
   Object.assign(canvas,{
     clientWidth:paint ? 520 : 0, clientHeight:paint ? 360 : 0,
     getBoundingClientRect:() => ({left:0,top:0,width:canvas.clientWidth,height:canvas.clientHeight}),

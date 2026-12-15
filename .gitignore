@@ -15,3 +15,4 @@ private/
 !/examples/observed-demo.csv
 !/examples/pilot-observations.csv
 !/examples/shift-manifest.csv
+!/examples/cart-observations.csv

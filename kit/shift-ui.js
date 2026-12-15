@@ -329,6 +329,9 @@ A02,15,1800,13.5,640,410,260,1</pre>
       on('scReplace',()=>solve(S.defaults(id)));
     });
     return {
+      snapshot(){
+        return {plan:run().plan,rows:run().rows,label:(source?'Imported':'Synthetic')+' · '+(side==='trial'?'trial':'current')};
+      },
       drive(config){
         const p=plan().automated?plan():{...S.defaults('parcel'),minutes:plan().minutes,volume:plan().volume,outage:{...plan().outage}};
         edit(p,config);

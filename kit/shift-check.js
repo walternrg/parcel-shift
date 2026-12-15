@@ -158,7 +158,7 @@
     return {inspect,finish};
   }
 
-  function audit(report){
+  function audit(report,downstream){
     const {plan,rows,items,summary,stations}=report||{};
     expect(whole(plan?.minutes,30,1440)&&typeof plan.automated==='boolean'&&
       four(plan.staff)&&four(plan.buffers)&&four(plan.seconds),'Invalid shift settings.');
@@ -198,7 +198,7 @@
         const load=allowance>>1;
         checkVisit(v,path[j],path[j+1],end,where,cycle,[load,-allowance,allowance-load][j]);
         if(j<2)expect((v.left!==null)===(j+1<visits.length),where+'unaccounted station release.');
-        else expect(v.left===v.finish,where+'dispatch completion must release the unit.');
+        else if(!downstream)expect(v.left===v.finish,where+'dispatch completion must release the unit.');
       }
       const exit=visits.length===3?visits[2].left:null;
       expect(item.end===exit,where+'dispatch outcome disagrees with visits.');
@@ -233,8 +233,8 @@
         expect(stations[i]?.[key]===value,'Incorrect '+t.id+' total for '+key+'.');
     }
   }
-  function check(report){
-    try{audit(report);return {ok:true,errors:[]};}
+  function check(report,downstream=false){
+    try{audit(report,downstream===true);return {ok:true,errors:[]};}
     catch(e){
       // Never include raw CSV cells, identifiers or runtime error messages.
       return {ok:false,errors:[e instanceof Violation?e.message:'Unreadable shift records.']};

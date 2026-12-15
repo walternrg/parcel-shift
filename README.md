@@ -1,10 +1,47 @@
 # Parcel Shift
 
-**Where would one more pair of hands make the biggest difference on your shift?**
+**Can you meet more shipping deadlines with the people and equipment you already have?**
 
-Parcel Shift is an MIT-licensed warehouse and courier simulator. Compare the same work under different staffing plans, queue rules or timetables. Trace the items that gain or lose a deadline. Run it offline in a browser or use the same model from Node.js.
+Parcel Shift is a free, MIT-licensed warehouse and courier simulator. Compare two plans on the same work. Follow one item from intake through dispatch, find the queue that held it up, and see whose deadline changed. Run locally in a browser or with Node.js.
 
-**[Open the shift planner](https://walternrg.github.io/parcel-shift/#shift)** · [Download the source](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip) · [Use local data](docs/SHIFT-INPUT15.md) · [Contribute](CONTRIBUTING.md)
+**[Try a 2,000-item shift](https://walternrg.github.io/parcel-shift/#queue)** · [Compare cart routes](https://walternrg.github.io/parcel-shift/#cart) · [Download the source](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip) · [Use local data](docs/SHIFT-INPUT15.md) · [Contribute](CONTRIBUTING.md)
+
+[![An operator moving two cartons to a shipping bay on a roller platform cart](docs/cart.png)](https://walternrg.github.io/parcel-shift/#cart)
+
+## What does one second per item cost?
+
+Open **[Compare queue order](https://walternrg.github.io/parcel-shift/#queue)**. The example has four floor workers, a dedicated cart operator, a 5 m route, an 18-minute dispatch stop and a 30-minute operator break. An item counts as delivered when unloading at the bay finishes. The trial takes the earliest known deadline first in upstream queues. Both plans load the cart in staging order.
+
+Choose **3 s**, then **4 s** for the extra effort to retrieve the right item at intake. Watch both the gained and the newly missed deadlines.
+
+| Synthetic shift | On time at bay | Gained | Newly missed | Peak outside intake |
+|---|---:|---:|---:|---:|
+| Arrival order | 1,868 | 0 | 0 | 76 |
+| Earliest due, no added pick time | 2,000 | 132 | 0 | 73 |
+| Earliest due, 3 s extra | 2,000 | 132 | 0 | 134 |
+| Earliest due, 4 s extra | 1,917 | 107 | 58 | 238 |
+
+Use **Trace items** to see the particular shipments behind those counts. Across [24 additional synthetic shifts](docs/CART-ORDER16.md), the 3 s trial met all 48,000 deadlines. Allowing 4 s left 1,984 missed. The crossover depends on the assumptions. Confirm retrieval time, available staging space and the ability to access each queue before applying a change.
+
+## Follow a loaded cart
+
+In **[Cart](https://walternrg.github.io/parcel-shift/#cart)**, select **First trial miss** and **View trip 647**. The first pair misses by 1.677 seconds. The [two route plans](docs/CART16.md) use continuous cart coverage. Test a break and compare both at the same instant. A full staging area ties up dispatch positions and can block work all the way back to receiving.
+
+- The [motion model](docs/CART-MOTION16.md) uses cart and payload mass, rolling resistance, push force, power, acceleration and braking. The [3D replay](docs/CART-SCENE16.md) follows the trip clock through loading, travel, unloading and empty return.
+- **Check real times** fits a speed cap on a subset of [anonymous observations](docs/CART-FIELD16.md) and reports error on separate trips. The bundled observations are synthetic. A closer timing fit alone cannot verify an entire shift.
+- **Choose shift** includes parcels, fulfillment, returns and wholesale. For a custom operation, open Shift, import anonymous arrivals and select **Test this plan**. One dedicated operator is added to the selected floor. Working data stays in the browser.
+- Every comparison has a [separate ledger check](docs/CART-CHECK16.md). The [cart CLI](docs/CART-CLI16.md) and the browser use the same event engine.
+
+Run the cart comparison and the six-condition queue study from the repository root with Node.js 22.2 or later.
+
+```sh
+node tools/cart.js
+node tools/cart-study.js
+```
+
+## Where would one more pair of hands help?
+
+**[Open the shift planner](https://walternrg.github.io/parcel-shift/#shift)**. This workspace measures dispatch completion. Use Cart to include the following trip to the shipping bay.
 
 [![Four people processing a simulated shift at receiving, a roller line, the rear review bench and dispatch](docs/shift.png)](https://walternrg.github.io/parcel-shift/#shift)
 

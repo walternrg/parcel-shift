@@ -109,7 +109,7 @@
   }
   const stopWindow=p=>({id:p.outage.station,a:p.outage.start*minute,b:(p.outage.start+p.outage.duration)*minute});
   const overlap=(a,b,w)=>Math.max(0,Math.min(b,w.b)-Math.max(a,w.a));
-  function simulate(plan,prepared){
+  function simulate(plan,prepared,gate){
     const {rows,profiles,keys,reasons,grouped}=prepared;
     const end=plan.minutes*minute,w=stopWindow(plan);
     const items=rows.map((r,j)=>({ref:r.ref,route:reasons[j]?'exceptions':'transfer',reason:reasons[j],end:null,visits:[]}));
@@ -182,9 +182,21 @@
           const q=s.slots[k];
           if(q&&q.finishAt===now){
             q.v.finish=now;s.stats.finished++;
-            if(s.i===3)release(s,k);
+            if(s.i===3&&!gate)release(s,k);
           }
         }
+      }
+      // A connected downstream operation may keep a finished job in
+      // the actual dispatch position. Its next release is a shift event.
+      let wake=Infinity;
+      if(gate){
+        const output=states[3],pending=[];
+        output.slots.forEach((q,k)=>{
+          if(q&&q.v.finish!==null)pending.push({j:q.j,finish:q.v.finish,take:()=>release(output,k)});
+        });
+        pending.sort((a,b)=>a.finish-b.finish||a.j-b.j);
+        wake=gate(now,pending);
+        assert(wake===Infinity||Number.isSafeInteger(wake)&&wake>now,'Invalid downstream wake time.');
       }
       start(states[3]);
       move([states[1],states[2]]);
@@ -194,7 +206,7 @@
       if(next-completed>peakOpen){peakOpen=next-completed;peakOpenAt=now;}
       for(const s of states)s.stats.peakWaiting=Math.max(s.stats.peakWaiting,s.queue.length);
       if(now===end)break;
-      let t=rows[next]?.at??end;
+      let t=Math.min(wake,rows[next]?.at??end);
       if(w.b>now)t=Math.min(t,w.b);
       for(const s of states)for(const slot of s.slots)if(slot&&slot.finishAt>now)t=Math.min(t,slot.finishAt);
       now=Math.min(end,t);
@@ -228,6 +240,10 @@
   }
   function run(plan=defaults(),rows){
     const p=normalize(plan);return simulate(p,prepare(p,rows));
+  }
+  function connect(plan,rows,makeGate){
+    const p=normalize(plan),d=prepare(p,rows);
+    return simulate(p,d,makeGate(d.rows,p.minutes*minute));
   }
   const timely=(r,j)=>r.items[j].end!==null&&r.items[j].end<=r.rows[j].due;
   function diff(a,b){
@@ -283,5 +299,5 @@
     });
     return lines.join('\n')+'\n';
   }
-  return Object.freeze({defaults,normalize,run,study,compare,changes,screen});
+  return Object.freeze({defaults,normalize,run,connect,study,compare,changes,screen});
 });

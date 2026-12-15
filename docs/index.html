@@ -589,12 +589,129 @@ dialog.roomy input[type=range]{accent-color:#00786d}
  #scPressure{font-size:11px}
  #scStats>div{grid-template-columns:1fr 65px 65px;font-size:12px}
 }
+/* Direct outbound transfer */
+#cartCell{padding-bottom:34px}
+.ctGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,30vw,465px);gap:15px;align-items:start}
+.ctToolbar{padding:12px 15px;flex-wrap:wrap}
+#ctStage{isolation:isolate;position:relative;height:clamp(327px,min(38vw,calc(100svh - 462px)),630px);background:radial-gradient(#c7dad6 1px,transparent 1.5px) center/18px 18px,linear-gradient(#fff,#edf3f0)}
+#ctWorld{filter:drop-shadow(0 6px 7px #273e4f15)}
+#ctBadge{position:absolute;top:12px;left:13px;background:#0c3046e8;border:1px solid #ffffff50;box-shadow:0 2px 7px #16344720;color:white;padding:7px 10px;border-radius:8px;font:560 12px ui-monospace,monospace;pointer-events:none}
+#ctZoom{position:absolute;right:12px;bottom:11px;box-shadow:0 2px 6px #132e3e20}
+#ctZoom button{font-size:17px}
+#ctReadouts,#ctTotals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#f7f9f8;border-block:1px solid var(--line)}
+#ctReadouts>div,#ctTotals>div{padding:12px 16px;font-size:12px;color:var(--mid)}
+#ctReadouts>div+div,#ctTotals>div+div{border-left:1px solid var(--line)}
+#ctReadouts b,#ctTotals b{display:block;font-size:19px;color:var(--ink);letter-spacing:-.6px;padding-top:3px;font-weight:640}
+#ctReadouts div:last-child b{color:var(--green)}
+.ctControls{padding:14px 16px 10px}
+.ctPlayRow,.ctActions,.ctTraceBar,.ctFieldBar,#scBay,.ctReconcile>.line{flex-wrap:wrap}
+#ctPlay{min-width:80px}
+#ctTime{font-size:17px;font-weight:630;letter-spacing:-.4px}
+#ctSeek{padding:0;accent-color:var(--ink);margin:10px 0 3px;height:18px;cursor:ew-resize;display:block}
+#ctCycle{margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+#ctTripNote{margin-top:3px}
+#ctCycle .compact button{font-size:21px;font-weight:420;min-width:34px}
+#ctPhases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 3px}
+#ctPhases button{border-radius:7px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:9px;height:auto;font-size:12px}
+#ctPhases button b{font-weight:600}
+#ctPhases button span{opacity:.87;font-size:11px}
+#ctRefs{justify-content:flex-start;gap:12px;flex-wrap:wrap}
+#ctRefs button{font-family:ui-monospace,monospace;font-weight:540;white-space:normal;text-align:left;overflow-wrap:anywhere;height:auto;padding:6px 0}
+.ctCompare{display:grid;gap:13px;align-content:start;padding:18px}
+#ctCheck{color:var(--green);background:#e0f3eb;padding:5px 8px;font-weight:600;border-radius:8px}
+#ctScore{display:flex;align-items:flex-end;gap:14px;font-size:clamp(31px,2.6vw,42px);font-weight:665;letter-spacing:-.05em;line-height:1}
+#ctScore>span{margin-bottom:5px;color:#8ba19f;font-size:23px}
+#ctScore small{display:block;margin:0 0 6px;color:var(--mid);font-size:12px;font-weight:520;letter-spacing:0}
+#ctScore>div:last-of-type,#ctScore>b,.ctGood{color:var(--green)}
+#ctScore>b{font-size:18px;letter-spacing:-.35px;margin-left:auto;padding-bottom:3px}
+#ctEffect{font-size:13px;font-weight:580;line-height:1.44;color:#105750;padding:12px;background:#eaf5ef;border-radius:10px}
+#ctEffect.ctWarn{background:#ffefdf;color:#8e4018}
+.ctBad{color:#a3401c!important}
+#ctStats>div{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:8px 0;border-bottom:1px solid #e4ebe8;text-align:right;font-size:13px;align-items:center}
+#ctStats>div span:first-child{text-align:left;color:var(--mid)}
+#ctStats>div b,#ctStats>div span:nth-child(2){min-width:79px}
+#ctStats>div:first-child{font-size:12px}
+#ctPresets{margin-top:-9px}
+#ctPresets button,.ctActions button{flex:1}
+.ctActions button{height:39px}
+.ctReconcile{margin-top:15px;padding:16px 18px}
+#ctTotals{grid-template-columns:repeat(6,minmax(0,1fr));margin:12px 0;border:1px solid var(--line);border-radius:10px}
+#ctTotals b{font-size:16px}
+#ctFinding{color:var(--ink);margin:0 0 6px}
+#scBay{background:#edf4f3;margin-top:12px;padding:10px 12px;border-radius:9px;font-size:13px}
+.ctTrace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:12px}
+.ctTrace section{background:#f2f6f4;padding:14px;border-radius:12px}
+dialog.roomy .ctTrace h3{margin:0 0 8px}
+.ctSteps{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:13px;margin:12px 0 0}
+.ctSteps dt{color:var(--mid)}
+.ctSteps dd{margin:0;text-align:right;font-weight:620}
+.ctFieldBar{justify-content:flex-start;margin:10px 0 0}
+.ctTraceBar{margin:6px 0}
+@media(max-width:1460px){header .seg button{padding-inline:10px}}
+@media(max-width:1200px){header .seg button{padding-inline:6px;font-size:12px}.ctGrid{grid-template-columns:minmax(0,1fr) 362px;gap:10px}.ctCompare{padding:14px;gap:11px}#ctStats>div{gap:6px;font-size:12px}.ctControls,.ctToolbar{padding:11px}#ctPhases button{padding:8px 5px}}
+@media(max-width:1050px){
+ header>.wrap{height:auto;flex-wrap:wrap;padding:8px 0;gap:8px}
+ header .seg{width:100%;order:3;overflow:auto}
+ header .seg button{flex:auto;padding-inline:6px}
+ .ctGrid{grid-template-columns:minmax(0,1fr)}
+ #ctStage{height:47vw}
+ #ctTotals{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #ctTotals>div:nth-child(n+4){border-top:1px solid var(--line)}
+ #ctTotals>div:nth-child(4){border-left:none}
+ #ctStats>div{grid-template-columns:1.3fr 1fr 1fr}
+ #ctScore>div{flex:1}
+}
+@media(max-width:820px){
+ #cartCell .heading{flex-direction:column;align-items:stretch;gap:11px}
+ #cartCell .actions button{flex:auto;height:36px;padding:0 7px}
+ .ctTrace{grid-template-columns:1fr}
+ #ctStage{height:55vw;min-height:246px}
+ .ctReconcile{padding:12px}
+}
+@media(max-width:620px){
+ .ctToolbar .seg button,.ctToolbar .compact button{padding:0 7px;font-size:11px}
+ .ctToolbar,.ctPlayRow{gap:6px}
+ #ctPhases{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #ctPhases button{flex-direction:row;align-items:center;justify-content:space-between;padding:8px 7px;gap:3px;font-size:11px}
+ #ctReadouts>div,#ctTotals>div{padding:10px;font-size:11px}
+ #ctReadouts b,#ctTotals b{font-size:16px}
+ .ctPlayRow>.line{flex:auto}
+ .ctPlayRow button{flex:auto}
+ #ctTime{font-size:15px}
+ #ctBadge{top:9px;left:9px;padding:5px 8px;font-size:11px}
+ .ctWip{font-size:11px;flex-wrap:wrap}
+ .ctToolbar .line{flex:1}
+ .ctToolbar .line button{flex:1}
+ #ctTotals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ctTotals>div:nth-child(3){border-top:1px solid var(--line)}
+ #ctTotals>div:nth-child(odd){border-left:none}
+ #ctTotals>div:nth-child(4){border-left:1px solid var(--line)}
+}
+@media(max-width:465px){
+ #ctReadouts>div{padding:9px 6px}
+ #ctReadouts b{font-size:14px}
+ .ctToolbar .seg{flex-basis:100%}
+ #ctPhases button{flex-direction:column;align-items:flex-start}
+ #cartCell .actions{flex-wrap:wrap;gap:5px}
+ #cartCell .actions button{padding:0 4px;font-size:11px}
+ #ctStats>div{grid-template-columns:1fr auto auto}
+ #ctStats>div b,#ctStats>div span:nth-child(2){min-width:65px}
+ #ctScore{font-size:28px;gap:6px}
+ #ctScore>b{font-size:16px}
+ #ctPresets button{padding-inline:4px}
+ .ctCompare>.line{flex-wrap:wrap}
+}
+.ctMode button{flex:1;padding-inline:5px;font-size:12px}
+#ctScore small{line-height:1.2}
+#ctVariable{font-size:13px}
+@media(max-width:370px){.ctMode button{font-size:11px;padding-inline:2px}.ctActions button{font-size:12px}}
 </style>
 </head>
 <body>
 <header><div class="wrap line">
-  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.15</small></div>
-  <nav class="line seg" aria-label="Workspaces"><button id="shiftTab">Shift</button><button id="rcTab">Recovery</button><button id="machineTab">Machine</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="brand"><svg width="33" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m1 9 16-8 17 8-17 8z" fill="#fb672c"/><path d="m1 12 15 7.5V35L1 27Zm33 0-15 7.5V35l15-8Z" fill="#142e3e"/><path fill="white" d="m7 6 4-2 17 8-4 2Z"/></svg>Parcel Shift<small>0.16</small></div>
+  <nav class="line seg" aria-label="Workspaces"><button id="shiftTab">Shift</button><button id="cartTab">Cart</button><button id="rcTab">Recovery</button><button id="machineTab">Machine</button><button id="warehouseTab">Fulfillment</button><button id="floorTab">Parcel floor</button><button id="custodyTab">Scan audit</button><button id="networkTab">Network</button><button id="cargoTab">Cargo</button></nav>
+  <div class="line" id="ctLinks" hidden><button class="plain" id="ctHelp">Guide</button><button id="ctExport">Save data</button></div>
   <div class="line" id="scLinks" hidden><button id="scHelp" class="plain">Guide</button><button id="scExport">Save data</button></div>
   <div class="line" id="mcLinks" hidden><button id="mcHelp" class="plain">Guide</button><button id="mcExport">Save run</button></div>
   <div class="line" id="rcLinks" hidden><button id="rcGuide" class="plain">Guide</button><button id="rcOpen">Open data</button></div>
@@ -673,6 +790,60 @@ dialog.roomy input[type=range]{accent-color:#00786d}
   </section>
   <div class="line footer"><span id="rcDisclosure">Synthetic scenario · No live dispatch</span><button class="link" id="rcBench">100,000-parcel network ↗</button><button class="plain" id="rcAbout">Model assumptions</button></div>
 </main>
+<main class="wrap" id="cartCell" hidden>
+  <div class="line heading">
+    <div class="title"><h1>Dispatch to bay</h1><div class="sub" id="ctSource"></div></div>
+    <div class="line actions"><button id="ctDemand">Choose shift</button><button id="ctField">Check real times</button><button id="ctEdit" class="dark">Edit transfer</button></div>
+  </div>
+  <div class="ctGrid">
+    <section class="card ctFloor">
+      <div class="line ctToolbar">
+        <div class="line seg"><button id="ctBase">Current</button><button id="ctTrial">Trial</button></div>
+        <div class="line compact"><button id="ctOverview">Aisle</button><button id="ctFollow">Follow</button><button id="ctOrigin">Load</button><button id="ctDock">Bay</button></div>
+      </div>
+      <div id="ctStage"><canvas id="ctWorld" tabindex="0" aria-label="A worker pushes one platform cart between dispatch and a shipping bay. Drag to orbit and use the camera buttons to change viewpoint."></canvas>
+        <div id="ctBadge"></div><div class="line compact" id="ctZoom"><button id="ctMinus" aria-label="Zoom out">−</button><button id="ctPlus" aria-label="Zoom in">+</button></div>
+      </div>
+      <div id="ctReadouts">
+        <div><span>Payload</span><b id="ctKg"></b></div><div><span>Speed</span><b id="ctVelocity"></b></div>
+        <div><span id="ctForceKind">Push</span><b id="ctForce"></b></div><div><span>At bay</span><b id="ctDone"></b></div>
+      </div>
+      <div class="ctControls">
+        <div class="line ctPlayRow">
+          <div class="line"><button id="ctPlay" class="dark">▶ Play</button>
+            <select id="ctRate" aria-label="Cart playback speed"><option value="0.25">¼×</option><option value="1" selected>1×</option><option value="5">5×</option><option value="60">60×</option><option value="900">900×</option></select>
+            <strong id="ctTime"></strong></div>
+          <div class="line compact"><button id="ctStart">Start</button><button id="ctFull">Peak queue</button><button id="ctFinish">End</button></div>
+        </div>
+        <input id="ctSeek" type="range" min="0" max="28800000" step="1" value="0" aria-label="Cart shift time">
+        <div class="line fine ctWip"><span id="ctBacklog"></span><span id="ctOutside"></span></div>
+        <div id="ctCycle">
+          <div class="line"><div><b id="ctTrip"></b><div id="ctTripNote" class="fine"></div></div>
+            <div class="line compact"><button id="ctPrev" aria-label="Previous trip">‹</button><button id="ctNext" aria-label="Next trip">›</button></div>
+          </div>
+          <div id="ctPhases"></div><div class="line" id="ctRefs"></div>
+        </div>
+      </div>
+    </section>
+    <aside class="card ctCompare">
+      <div class="line seg ctMode"><button id="ctLayout">Compare routes</button><button id="ctOrder">Compare queue order</button></div>
+      <div class="line"><h2>On time at the bay</h2><small id="ctCheck">Checking</small></div>
+      <div id="ctScore"></div>
+      <div id="ctEffect"></div>
+      <div id="ctStats"></div>
+      <div class="line"><h3 id="ctVariable">Trial distance</h3><button id="ctBreak" class="link">Test a break</button></div>
+      <div class="line" id="ctPresets"></div>
+      <div id="ctConditions" class="fine"></div>
+      <div class="line ctActions"><button id="ctTrace">Trace items</button><button id="ctMiss" class="orange">First trial miss ↗</button></div>
+    </aside>
+  </div>
+  <section class="card ctReconcile">
+    <div class="line"><h2>At the shift cutoff</h2><button class="link" id="ctExplain">How the count works ↗</button></div>
+    <div id="ctTotals"></div>
+    <div class="sub" id="ctFinding"></div>
+    <p class="fine">The cart uses a dedicated level aisle. Loading and unloading use powered side transfers. Turn times, staffing and equipment limits are assumptions. Check them with observations before changing a floor.</p>
+  </section>
+</main>
 <main id="shiftCell" class="wrap" hidden>
   <div class="line heading">
     <div class="title"><h1>Shift planner</h1><div class="sub" id="scSub"></div></div>
@@ -715,6 +886,7 @@ dialog.roomy input[type=range]{accent-color:#00786d}
   <section class="card scDetails">
     <div class="line"><h2>Where work backs up</h2><button class="link" id="scRoutes">Check routing ↗</button></div>
     <p class="sub" id="scFinding"></p>
+    <div class="line" id="scBay"><span>Count delivery at the bay with a cart and one more operator.</span><button id="scCart" class="dark">Test this plan ↗</button></div>
     <div id="scTable"></div>
     <div class="line" id="scHandling"><span id="scHandlingNote"></span><button id="scCharge"></button></div>
     <p id="scLimits" class="fine"></p>
@@ -13366,7 +13538,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   }
   const stopWindow=p=>({id:p.outage.station,a:p.outage.start*minute,b:(p.outage.start+p.outage.duration)*minute});
   const overlap=(a,b,w)=>Math.max(0,Math.min(b,w.b)-Math.max(a,w.a));
-  function simulate(plan,prepared){
+  function simulate(plan,prepared,gate){
     const {rows,profiles,keys,reasons,grouped}=prepared;
     const end=plan.minutes*minute,w=stopWindow(plan);
     const items=rows.map((r,j)=>({ref:r.ref,route:reasons[j]?'exceptions':'transfer',reason:reasons[j],end:null,visits:[]}));
@@ -13439,9 +13611,21 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
           const q=s.slots[k];
           if(q&&q.finishAt===now){
             q.v.finish=now;s.stats.finished++;
-            if(s.i===3)release(s,k);
+            if(s.i===3&&!gate)release(s,k);
           }
         }
+      }
+      // A connected downstream operation may keep a finished job in
+      // the actual dispatch position. Its next release is a shift event.
+      let wake=Infinity;
+      if(gate){
+        const output=states[3],pending=[];
+        output.slots.forEach((q,k)=>{
+          if(q&&q.v.finish!==null)pending.push({j:q.j,finish:q.v.finish,take:()=>release(output,k)});
+        });
+        pending.sort((a,b)=>a.finish-b.finish||a.j-b.j);
+        wake=gate(now,pending);
+        assert(wake===Infinity||Number.isSafeInteger(wake)&&wake>now,'Invalid downstream wake time.');
       }
       start(states[3]);
       move([states[1],states[2]]);
@@ -13451,7 +13635,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
       if(next-completed>peakOpen){peakOpen=next-completed;peakOpenAt=now;}
       for(const s of states)s.stats.peakWaiting=Math.max(s.stats.peakWaiting,s.queue.length);
       if(now===end)break;
-      let t=rows[next]?.at??end;
+      let t=Math.min(wake,rows[next]?.at??end);
       if(w.b>now)t=Math.min(t,w.b);
       for(const s of states)for(const slot of s.slots)if(slot&&slot.finishAt>now)t=Math.min(t,slot.finishAt);
       now=Math.min(end,t);
@@ -13485,6 +13669,10 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
   }
   function run(plan=defaults(),rows){
     const p=normalize(plan);return simulate(p,prepare(p,rows));
+  }
+  function connect(plan,rows,makeGate){
+    const p=normalize(plan),d=prepare(p,rows);
+    return simulate(p,d,makeGate(d.rows,p.minutes*minute));
   }
   const timely=(r,j)=>r.items[j].end!==null&&r.items[j].end<=r.rows[j].due;
   function diff(a,b){
@@ -13540,7 +13728,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     });
     return lines.join('\n')+'\n';
   }
-  return Object.freeze({defaults,normalize,run,study,compare,changes,screen});
+  return Object.freeze({defaults,normalize,run,connect,study,compare,changes,screen});
 });
 
 ;
@@ -13704,7 +13892,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
     return {inspect,finish};
   }
 
-  function audit(report){
+  function audit(report,downstream){
     const {plan,rows,items,summary,stations}=report||{};
     expect(whole(plan?.minutes,30,1440)&&typeof plan.automated==='boolean'&&
       four(plan.staff)&&four(plan.buffers)&&four(plan.seconds),'Invalid shift settings.');
@@ -13744,7 +13932,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         const load=allowance>>1;
         checkVisit(v,path[j],path[j+1],end,where,cycle,[load,-allowance,allowance-load][j]);
         if(j<2)expect((v.left!==null)===(j+1<visits.length),where+'unaccounted station release.');
-        else expect(v.left===v.finish,where+'dispatch completion must release the unit.');
+        else if(!downstream)expect(v.left===v.finish,where+'dispatch completion must release the unit.');
       }
       const exit=visits.length===3?visits[2].left:null;
       expect(item.end===exit,where+'dispatch outcome disagrees with visits.');
@@ -13779,8 +13967,8 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</script>
         expect(stations[i]?.[key]===value,'Incorrect '+t.id+' total for '+key+'.');
     }
   }
-  function check(report){
-    try{audit(report);return {ok:true,errors:[]};}
+  function check(report,downstream=false){
+    try{audit(report,downstream===true);return {ok:true,errors:[]};}
     catch(e){
       // Never include raw CSV cells, identifiers or runtime error messages.
       return {ok:false,errors:[e instanceof Violation?e.message:'Unreadable shift records.']};
@@ -14627,6 +14815,9 @@ A02,15,1800,13.5,640,410,260,1</pre>
       on('scReplace',()=>solve(S.defaults(id)));
     });
     return {
+      snapshot(){
+        return {plan:run().plan,rows:run().rows,label:(source?'Imported':'Synthetic')+' · '+(side==='trial'?'trial':'current')};
+      },
       drive(config){
         const p=plan().automated?plan():{...S.defaults('parcel'),minutes:plan().minutes,volume:plan().volume,outage:{...plan().outage}};
         edit(p,config);
@@ -14641,6 +14832,1409 @@ A02,15,1800,13.5,640,410,260,1</pre>
     };
   }
   root.ShiftCellUI=Object.freeze({create});
+})(globalThis);
+
+;
+// One straight, level cart leg, from rest to rest. SI except clock values (ms).
+// See docs/CART-MOTION16.md for the force balance and the exact power integral.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make();
+  else root.ShiftCartMotion=make();
+})(globalThis,function(){
+  'use strict';
+  const G=9.80665,limit=86400;
+  const defaults=Object.freeze({distance:12,tare:35,speed:1.35,accel:.8,force:95,power:100,brake:110,resistance:.025});
+  const ranges={distance:[3,40],tare:[5,300],speed:[.1,2.5],accel:[.1,3],
+    force:[1,500],power:[1,1000],brake:[1,500],resistance:[0,.15]};
+  for(const r of Object.values(ranges))Object.freeze(r);
+  Object.freeze(ranges);
+  const keys=Object.keys(defaults);
+  function normalize(p={}){
+    if(!p||typeof p!=='object'||Array.isArray(p))throw TypeError('Expected cart settings.');
+    const c={};
+    for(const k of keys){
+      const n=Object.hasOwn(p,k)?p[k]:defaults[k],[lo,hi]=ranges[k];
+      if(!Number.isFinite(n)||n<lo||n>hi)throw RangeError(k+' outside '+lo+' to '+hi+'.');
+      c[k]=n;
+    }
+    return Object.freeze(c);
+  }
+
+  // Series near zero for integral moments of 1-exp(-q). Direct subtraction
+  // loses precision at low drag, including the frictionless reference case.
+  const first=[],second=[];
+  for(let i=0,fact=2;i<=11;i++){
+    first.push(1/fact);
+    fact*=i+3;
+    second.push((2**(i+2)-2)/fact);
+  }
+  function series(coeff,q){
+    let v=coeff.at(-1);
+    for(let i=coeff.length-2;i>=0;i--)v=coeff[i]-q*v;
+    return v;
+  }
+
+  // On the power-limited part of the leg dt/du = v/k. The speed then
+  // follows a linear ODE in u. Its first two moments give time and distance.
+  function ramp(u,k,a,r){
+    const q=r*u/k,d=-Math.expm1(-q),w=a*u;
+    const i1=q<.1?series(first,q):(q-d)/(q*q);
+    const i2=q<.1?series(second,q):(q-d-d*d/2)/(q*q*q);
+    return {v:k+w*(q===0?1:d/q),t:u*(1+w*i1/k),x:u*(k+w*(2*i1+w*i2/k))};
+  }
+
+  function run(settings,payloadKg=0){
+    const p=normalize(settings);
+    if(!Number.isFinite(payloadKg)||payloadKg<0||payloadKg>2000000)throw RangeError('Invalid cart payload.');
+    const mass=p.tare+payloadKg,rolling=mass*G*p.resistance;
+    const D=p.distance,F=Math.min(p.force,rolling+p.accel*mass);
+    const a=(F-rolling)/mass,b=Math.min(p.accel,(p.brake+rolling)/mass);
+    const halt=x=>({x,v:0,a:0,force:0});
+    function failed(reason){
+      return {ok:false,reason,duration:null,mass,rolling,peakSpeed:0,peakForce:0,peakPower:0,workJ:0,brakeJ:0,
+        sample(ms){if(!Number.isFinite(ms))throw RangeError('Expected a finite clock.');return halt(0);}};
+    }
+    if(a<=0)return failed('stall');
+    if(a*limit*limit/2<D)return failed('timeout');
+
+    // First try a triangular or trapezoidal velocity profile. Stop the
+    // constant-force part as soon as the drive reaches its power ceiling.
+    const ideal=Math.min(p.speed,Math.sqrt(2*D/(1/a+1/b)));
+    const k=Math.min(ideal,p.power/F),t1=k/a,x1=k*t1/2,r=rolling/mass;
+    let V=k,xTop=x1,tTop=t1,uTop=0;
+    if(k<ideal){
+      // Because v>=k, each unit of u covers at least k metres. A speed
+      // ceiling below the drag equilibrium can provide a tighter bound.
+      let lo=0,hi=(D-x1)/k;
+      const gap=(p.speed-k)*r/(a*k);
+      if(gap<1)hi=Math.min(hi,(p.speed-k)/a*(gap===0?1:-Math.log1p(-gap)/gap));
+      const room=z=>x1+z.x+z.v*z.v/(2*b)<=D;
+      let top=ramp(hi,k,a,r);
+      if(!room(top)){
+        for(let j=0;j<56;j++){
+          const mid=(lo+hi)/2;
+          if(room(ramp(mid,k,a,r)))lo=mid;else hi=mid;
+        }
+        hi=lo;top=ramp(hi,k,a,r);
+      }
+      uTop=hi;V=Math.min(p.speed,top.v);xTop+=top.x;tTop+=top.t;
+    }
+    const braking=V*V/(2*b),brakeForce=rolling-mass*b;
+    const tBrake=tTop+Math.max(0,D-xTop-braking)/V,T=tBrake+V/b;
+    if(!Number.isFinite(T)||T>limit)return failed('timeout');
+    // Preserve the continuous trajectory and spend the fractional remainder
+    // of the last millisecond stationary at the destination.
+    const duration=Math.ceil(T*1000);
+    const brakeJ=Math.max(0,-brakeForce)*braking;
+    function sample(ms){
+      if(!Number.isFinite(ms))throw RangeError('Expected a finite clock.');
+      if(ms<0)return halt(0);
+      const t=ms/1000;
+      if(ms>=duration||t>=T)return halt(D);
+      if(t<t1)return {x:a*t*t/2,v:a*t,a,force:F};
+      if(t<tTop){
+        let lo=0,hi=uTop;
+        for(let j=0;j<52;j++){
+          const mid=(lo+hi)/2;
+          if(ramp(mid,k,a,r).t<t-t1)lo=mid;else hi=mid;
+        }
+        const z=ramp((lo+hi)/2,k,a,r),force=Math.min(F,p.power/z.v);
+        return {x:x1+z.x,v:z.v,a:(force-rolling)/mass,force};
+      }
+      if(t<tBrake)return {x:xTop+(t-tTop)*V,v:V,a:0,force:rolling};
+      const left=T-t;
+      return {x:D-b*left*left/2,v:b*left,a:-b,force:brakeForce};
+    }
+    return {ok:true,reason:'',duration,mass,rolling,peakSpeed:V,peakForce:Math.max(F,Math.abs(brakeForce)),
+      peakPower:Math.min(p.power,F*V),workJ:rolling*D+brakeJ,brakeJ,sample};
+  }
+  return Object.freeze({defaults,ranges,normalize,run});
+});
+
+;
+// One dedicated operator, one returning cart and one finite dispatch buffer.
+// The shift engine advances only when a real visit or cart event requires it.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./shift.js'),require('./cart-motion.js'));
+  else root.ShiftCart=make(root.ShiftCell,root.ShiftCartMotion);
+})(globalThis,function(S,M){
+  'use strict';
+  const defaults=Object.freeze({...M.defaults,capacity:90,batch:2,spaces:12,wait:6,load:2.5,unload:2.5,turn:4,breakAt:0,pause:0});
+  const ranges={capacity:[.1,500],batch:[1,2],spaces:[2,200],wait:[0,180],load:[1,120],unload:[1,120],turn:[2,120],breakAt:[0,1440],pause:[0,1440]};
+  const milli=x=>Math.round(1000*x);
+  function normalize(input={}){
+    const p={...defaults,...M.normalize(input)};
+    if(Object.keys(input).some(k=>!Object.hasOwn(defaults,k)))throw RangeError('Unknown cart setting.');
+    for(const [k,[lo,hi]] of Object.entries(ranges)){
+      const v=Object.hasOwn(input,k)?input[k]:defaults[k];
+      if(!Number.isFinite(v)||v<lo||v>hi||(['batch','spaces','breakAt','pause'].includes(k)?!Number.isInteger(v):milli(v)/1000!==v))
+        throw RangeError('Check '+k+' ('+lo+' to '+hi+').');
+      p[k]=v;
+    }
+    return p;
+  }
+  const example=()=>({...S.defaults('parcel'),staff:[1,0,1,2],benchHandling:true});
+  function run(shiftPlan=example(),input,settings={}){
+    const plan=normalize(settings),trips=[],items=[],stage=[],cache=new Map();
+    const {spaces,batch,capacity}=plan,wait=milli(plan.wait),turn=milli(plan.turn);
+    const empty=M.run(plan,0);
+    let rest=null,free=0,peakStaged=0,peakAt=0;
+    function leg(kg){
+      if(!cache.has(kg))cache.set(kg,M.run(plan,kg));
+      return cache.get(kg);
+    }
+    function exclude(row){
+      if(row.length>1.56||row.width>.72||row.height>.8)return 'size';
+      if(row.mass>capacity)return 'weight';
+      if(!empty.ok)return 'return';
+      return leg(row.mass).reason;
+    }
+    function gate(rows,end){
+      const bell=plan.breakAt*60000;
+      if(bell+plan.pause*60000>end)throw RangeError('Planned break must fit within the shift.');
+      for(const r of rows)items.push({ref:r.ref,reason:'',trip:null,end:null});
+      return (now,pending)=>{
+        // Special loads stay visible in a separate unresolved count.
+        // A full staging buffer blocks the actual dispatch service positions.
+        const regular=[];
+        for(const q of pending){
+          const reason=exclude(rows[q.j]);
+          if(reason){items[q.j].reason=reason;q.take();}
+          else regular.push(q);
+        }
+        function fill(){
+          while(stage.length<spaces&&regular.length){
+            const q=regular.shift();q.take();stage.push({j:q.j,at:now});
+          }
+        }
+        fill();
+        if(plan.pause&&!rest&&now===bell){
+          // Finish active work and both turns before leaving the cart.
+          const start=Math.max(now,free);
+          rest={start,end:start+plan.pause*60000};
+          free=rest.end;
+        }
+        let wake=free>now?free:Infinity;
+        if(free<=now&&stage.length){
+          const first=stage[0],a=rows[first.j],b=stage.length>1?rows[stage[1].j]:null;
+          const join=batch===2&&a.length<=.78&&a.mass<capacity;
+          if(join&&!b&&now<first.at+wait)wake=first.at+wait;
+          else{
+            const sum=b?(milli(a.mass)+milli(b.mass))/1000:0;
+            const pair=join&&b&&b.length<=.78&&sum<=capacity&&leg(sum).ok;
+            const indices=stage.splice(0,pair?2:1).map(x=>x.j);
+            const mass=pair?sum:a.mass,travel=leg(mass);
+            const start=now,depart=start+milli(plan.load),arrive=depart+travel.duration;
+            const delivered=arrive+milli(plan.unload),back=delivered+turn,home=back+empty.duration,ready=home+turn;
+            for(const j of indices){
+              items[j].trip=trips.length;
+              if(delivered<=end)items[j].end=delivered;
+            }
+            trips.push({indices,mass,start,depart,arrive,delivered,back,home,ready});
+            free=wake=ready;
+            fill();
+          }
+        }
+        if(stage.length>peakStaged){peakStaged=stage.length;peakAt=now;}
+        return plan.pause&&now<bell?Math.min(wake,bell):wake;
+      };
+    }
+    const floor=S.connect(shiftPlan,input,gate);
+    let delivered=0,onTime=0,riding=0,special=0,paired=0;
+    const reasons={};
+    for(let j=0;j<items.length;j++){
+      const x=items[j];
+      if(x.reason){special++;reasons[x.reason]=(reasons[x.reason]||0)+1;}
+      else if(x.end!==null){delivered++;if(x.end<=floor.rows[j].due)onTime++;}
+      else if(x.trip!==null)riding++;
+    }
+    for(const t of trips)if(t.indices.length===2)paired++;
+    const offered=items.length,unfinished=offered-delivered,upstream=floor.summary.unfinished;
+    const summary={offered,onTime,late:delivered-onTime,unfinished,delivered,special,staged:stage.length,riding,upstream,
+      peakStaged,peakAt,trips:trips.length,paired,reasons};
+    if(unfinished!==upstream+riding+special+stage.length)throw Error('Unaccounted transfer.');
+    return {floor,plan,trips,items,summary,rest};
+  }
+  function compare(shiftPlan=example(),rows,current={},trial={distance:5}){
+    const base=run(shiftPlan,rows,current);
+    const proposal=run(shiftPlan,base.floor.rows,{...base.plan,...trial});
+    return difference(base,proposal);
+  }
+  // Only the floor changes policy. Staged freight always departs FIFO.
+  function order(shiftPlan=example(),rows,settings={},extraSeconds=0){
+    const p=S.normalize(shiftPlan);
+    if(!Number.isFinite(extraSeconds)||extraSeconds<0||extraSeconds>3600||
+      milli(extraSeconds)/1000!==extraSeconds||milli(p.seconds[0])+milli(extraSeconds)>3600000)
+      throw RangeError('Check added pick time. Total intake must stay within 3,600 seconds.');
+    const base=run({...p,priority:false},rows,settings);
+    const seconds=p.seconds.slice();
+    seconds[0]=(milli(p.seconds[0])+milli(extraSeconds))/1000;
+    return difference(base,run({...p,priority:true,seconds},base.floor.rows,base.plan));
+  }
+  function difference(base,proposal){
+    const gained=[],lost=[];
+    base.floor.rows.forEach((r,j)=>{
+      const a=base.items[j].end,b=proposal.items[j].end;
+      const before=a!==null&&a<=r.due,after=b!==null&&b<=r.due;
+      if(before!==after)(after?gained:lost).push(r.ref);
+    });
+    return {base,trial:proposal,gained,lost};
+  }
+  function changes({base,trial}){
+    const output=['ref,arrival_s,due_s,current_dispatch_s,current_trip,current_bay_s,current_result,trial_dispatch_s,trial_trip,trial_bay_s,trial_result,deadline_change'];
+    const time=t=>t===null?'':t/1000;
+    const columns=(r,j)=>{
+      const item=r.items[j];
+      const status=item.reason|| (item.end===null?'unfinished':item.end<=r.floor.rows[j].due?'on_time':'late');
+      return [time(r.floor.items[j].end),item.trip===null?'':item.trip+1,time(item.end),status];
+    };
+    base.floor.rows.forEach((r,j)=>{
+      const x=columns(base,j),y=columns(trial,j);
+      const change=(x[3]==='on_time')===(y[3]==='on_time')?'same':x[3]==='on_time'?'lost':'gained';
+      output.push([r.ref,time(r.at),time(r.due),...x,...y,change].join(','));
+    });
+    return output.join('\n')+'\n';
+  }
+  return Object.freeze({example,defaults,normalize,run,compare,order,changes});
+});
+
+;
+// Verify a JSON cart ledger without running either scheduling engine.
+// The only shared calculations are floor reconciliation and cart mechanics.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./shift-check.js'),require('./cart-motion.js'));
+  else root.ShiftCartCheck=make(root.ShiftCellCheck,root.ShiftCartMotion);
+})(globalThis,function(F,M){
+  'use strict';
+  class Violation extends Error{}
+  function expect(ok,message){if(!ok)throw new Violation(message);}
+  const milli=v=>Math.round(v*1000);
+  const measure=(v,lo,hi)=>Number.isFinite(v)&&v>=lo&&v<=hi&&milli(v)/1000===v;
+  function validate(p,minutes){
+    const c=M.normalize(p);
+    expect(Object.keys(p).length===Object.keys(c).length+9&&
+      Object.keys(c).every(k=>Object.hasOwn(p,k)&&p[k]===c[k])&&
+      measure(p.capacity,.1,500)&&(p.batch===1||p.batch===2)&&
+      Number.isInteger(p.spaces)&&p.spaces>=2&&p.spaces<=200&&
+      Number.isInteger(p.breakAt)&&p.breakAt>=0&&Number.isInteger(p.pause)&&p.pause>=0&&p.breakAt+p.pause<=minutes&&
+      measure(p.wait,0,180)&&measure(p.load,1,120)&&measure(p.unload,1,120)&&measure(p.turn,2,120),
+      'Invalid cart settings.');
+  }
+
+  function audit(report){
+    const {floor,plan:p,trips,items,summary}=report||{};
+    expect(F.check(floor,true).ok,'Upstream shift ledger is inconsistent.');
+    validate(p,floor.plan.minutes);
+    const {rows}=floor,n=rows.length,cutoff=floor.plan.minutes*60000;
+    expect(Array.isArray(trips)&&trips.length<=n&&Array.isArray(items)&&items.length===n&&summary,
+      'Expected one cart record per arrival and a list of trips.');
+    // Cache durations by integer grams. Never trust saved motion samples.
+    const cache=new Map();
+    function leg(g){
+      if(!cache.has(g)){
+        const {reason,duration}=M.run(p,g/1000);
+        cache.set(g,{reason,duration});
+      }
+      return cache.get(g);
+    }
+    const empty=leg(0),max=milli(p.capacity);
+    function diversion(r){
+      if(r.length>1.56||r.width>.72||r.height>.8)return 'size';
+      if(milli(r.mass)>max)return 'weight';
+      if(empty.reason)return 'return';
+      return leg(milli(r.mass)).reason;
+    }
+    const totals={offered:n,upstream:0,special:0,staged:0,riding:0,delivered:0,
+      onTime:0,late:0,unfinished:0,trips:trips.length,paired:0,peakStaged:0,peakAt:0};
+    const queue=[],reasons=new Map();
+    for(let j=0;j<n;j++){
+      const item=items[j],exit=floor.items[j],row=rows[j];
+      const finish=exit.visits[2]?.finish??null;
+      const why=finish===null?'':diversion(row);
+      expect(item?.ref===row.ref&&item.reason===why,'Missing, reordered or misrouted cart record.');
+      if(why){
+        expect(exit.end===finish,'A special load must leave dispatch immediately.');
+        totals.special++;reasons.set(why,(reasons.get(why)||0)+1);
+      }
+      if(exit.end===null)totals.upstream++;
+      if(why||exit.end===null)expect(item.trip===null&&item.end===null,'Unavailable load placed on a trip.');
+      if(!why&&finish!==null)queue.push({j,finish,release:exit.end??Infinity});
+    }
+    queue.sort((a,b)=>a.finish-b.finish||a.j-b.j);
+
+    // Treat each trip start as one withdrawal per occupied slot. In FIFO
+    // order, the kth carton can enter only after withdrawal k - spaces.
+    const removed=[];
+    let previous=-1;
+    for(const t of trips){
+      expect(Number.isSafeInteger(t.start)&&t.start>previous&&t.start<=cutoff&&
+        Array.isArray(t.indices)&&t.indices.length>=1&&t.indices.length<=p.batch,
+        'Invalid trip start or batch size.');
+      previous=t.start;
+      for(const j of t.indices){
+        expect(queue[removed.length]?.j===j&&Number.isInteger(j),'Trip does not follow dispatch order.');
+        removed.push(t.start);
+      }
+    }
+    let boarded=0;
+    for(let i=0;i<queue.length;i++){
+      const {finish,release}=queue[i];
+      const room=i<p.spaces?0:(removed[i-p.spaces]??Infinity);
+      expect(release===Math.max(finish,room),'Staging capacity or dispatch hold is inconsistent.');
+      if(release===Infinity)continue;
+      // Sample after all simultaneous withdrawals, including a direct load.
+      while(boarded<removed.length&&removed[boarded]<=release)boarded++;
+      if(i+1-boarded>totals.peakStaged){totals.peakStaged=i+1-boarded;totals.peakAt=release;}
+    }
+
+    // The earliest legal start depends on availability of the cart and
+    // the first two FIFO entries. The wait timer starts at admission.
+    let cursor=0,ready=0,restAt=p.breakAt*60000;
+    const pause=p.pause*60000;
+    for(let k=0;k<=trips.length;k++){
+      const first=queue[cursor],second=queue[cursor+1];
+      let start=Infinity,slots=1,grams=0;
+      if(first){
+        const r=rows[first.j];
+        grams=milli(r.mass);
+        start=Math.max(ready,first.release);
+        const join=p.batch===2&&r.length<=.78&&grams<max;
+        const other=second?.release??Infinity;
+        if(join)start=Math.max(ready,Math.min(first.release+milli(p.wait),other));
+        // Waiting continues during rest. Recheck whether the second
+        // carton has arrived by the first actual loading opportunity.
+        if(pause&&start>=restAt)start=Math.max(start,restAt+pause);
+        if(join&&other<=start&&start<=cutoff){
+          const s=rows[second.j],both=grams+milli(s.mass);
+          if(s.length<=.78&&both<=max&&!leg(both).reason){slots=2;grams=both;}
+        }
+      }
+      if(k===trips.length){
+        expect(start>cutoff,'Missing trip before shift cutoff.');
+        break;
+      }
+      const t=trips[k];
+      expect(t.start===start&&t.indices.length===slots,'Trip start or pairing disagrees with the queue.');
+      expect(t.mass===grams/1000,'Trip payload disagrees with the manifest.');
+      if(slots===2)totals.paired++;
+      const depart=start+milli(p.load),arrive=depart+leg(grams).duration;
+      const delivered=arrive+milli(p.unload),back=delivered+milli(p.turn),home=back+empty.duration;
+      ready=home+milli(p.turn);
+      // A cycle that already started defers the entire break through
+      // the final turnaround, even if the operator returns after cutoff.
+      if(pause&&start<restAt&&ready>restAt)restAt=ready;
+      expect(t.depart===depart&&t.arrive===arrive&&t.delivered===delivered&&
+        t.back===back&&t.home===home&&t.ready===ready,'Cart phase clock is inconsistent.');
+      for(const j of t.indices){
+        const end=delivered<=cutoff?delivered:null;
+        expect(items[j].trip===k&&items[j].end===end,'Item custody or delivery clock is inconsistent.');
+        if(end===null)totals.riding++;
+        else{
+          totals.delivered++;
+          if(end<=rows[j].due)totals.onTime++;
+          else totals.late++;
+        }
+      }
+      cursor+=slots;
+    }
+    expect(pause?report.rest?.start===restAt&&report.rest?.end===restAt+pause:report.rest===null,
+      'Incorrect operator break.');
+    for(;cursor<queue.length;cursor++){
+      const {j,release}=queue[cursor];
+      expect(items[j].trip===null&&items[j].end===null,'Unloaded item assigned to a trip.');
+      if(release<=cutoff)totals.staged++;
+    }
+    totals.unfinished=totals.upstream+totals.special+totals.staged+totals.riding;
+    expect(totals.delivered+totals.unfinished===n,'Unbalanced cart inventory.');
+    expect(summary.reasons&&typeof summary.reasons==='object'&&!Array.isArray(summary.reasons)&&
+      reasons.size===Object.keys(summary.reasons).length&&
+      [...reasons].every(([k,v])=>summary.reasons[k]===v),'Incorrect diversion counts.');
+    for(const key of Object.keys(totals))
+      expect(summary[key]===totals[key],'Incorrect cart total for '+key+'.');
+  }
+  function check(report){
+    try{audit(report);return {ok:true,errors:[]};}
+    catch(e){
+      return {ok:false,errors:[e instanceof Violation?e.message:'Unreadable cart records.']};
+    }
+  }
+  return Object.freeze({check});
+});
+
+;
+// Fit just the speed cap on a separate subset of anonymous, timed trips.
+// Never feed holdout times to the cap search or return uploaded rows.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./cart-motion.js'));
+  else root.ShiftCartField=make(root.ShiftCartMotion);
+})(globalThis,function(M){
+  'use strict';
+  const header='distance_m,payload_kg,observed_s,split';
+  const sample=header+'\n'+
+    '12,0,12.650,fit\n6,12,6.750,fit\n20,24,20.210,fit\n12,40,12.420,fit\n'+
+    '25,54,25.240,fit\n18,7,18.470,fit\n8,0,8.750,fit\n10,15,10.910,fit\n'+
+    '12,0,12.350,check\n8,20,9.020,check\n16,36,17.130,check\n24,54,24.600,check\n10,19,10.770,check\n';
+  const decimal=/^(?:[0-9]+(?:\.[0-9]{1,3})?|\.[0-9]{1,3})$/;
+  const cells=line=>line.split(',',5).map(s=>s.length>1&&s.startsWith('"')&&s.endsWith('"')?s.slice(1,-1):s);
+
+  function parse(csv){
+    if(typeof csv!=='string')throw TypeError('Supply cart observation CSV text.');
+    if(csv.length>32768)throw RangeError('Limit the observation CSV to 32,768 characters.');
+    const text=csv.charCodeAt(0)===0xfeff?csv.slice(1):csv;
+    if(/[^\x20-\x7e\r\n]/.test(text))throw Error('Use printable ASCII in the observation CSV.');
+    const lines=text.split(/\r\n|\r|\n/);
+    if(lines.at(-1)==='')lines.pop();
+    if(cells(lines.shift()||'').join(',')!==header)throw Error('Use only the four columns '+header+'.');
+    if(lines.length<2||lines.length>256)throw RangeError('Supply 2–256 observations.');
+    const groups={fit:[],check:[]};
+    for(let i=0;i<lines.length;i++){
+      const row=cells(lines[i]),at='Observation line '+(i+2);
+      if(row.length!==4)throw Error(at+' needs exactly four columns.');
+      const [d,w,t,split]=row;
+      if(![d,w,t].every(x=>decimal.test(x)))
+        throw Error(at+' needs unsigned numbers with up to three decimal places.');
+      const distance=Number(d),payload=Number(w),ms=Math.round(Number(t)*1000);
+      if(distance<3||distance>40)throw RangeError(at+' needs 3–40 metres of travel.');
+      if(payload>2000000)throw RangeError(at+' exceeds the payload input range.');
+      if(ms<1||ms>86400000)throw RangeError(at+' needs 0.001–86,400 observed seconds.');
+      if(split!=='fit'&&split!=='check')throw Error(at+' needs a split of fit or check.');
+      groups[split].push({distance,payload,ms,line:i+2});
+    }
+    if(!groups.fit.length||!groups.check.length)throw Error('Use at least one fit row and one independent check row.');
+    return groups;
+  }
+  function score(rows,plan,speed){
+    let total=0,signed=0,worstMs=-1,worstLine=0;
+    const times=new Map();
+    for(const {distance,payload,ms,line} of rows){
+      const key=distance+'/'+payload;
+      if(!times.has(key)){
+        const trip=M.run({...plan,distance,speed},payload);
+        if(!trip.ok)throw Error('Observation line '+line+' has no completed trip under the model. Check force, resistance and load.');
+        times.set(key,trip.duration);
+      }
+      const error=times.get(key)-ms,abs=Math.abs(error);
+      total+=abs;signed+=error;
+      if(abs>worstMs){worstMs=abs;worstLine=line;}
+    }
+    const n=rows.length;
+    return {total,stats:{n,maeMs:total/n,biasMs:signed/n,worstMs,worstLine}};
+  }
+  function analyze(csv,plan=M.defaults){
+    const {fit,check}=parse(csv);
+    const p=M.normalize(plan),original=score(fit,p,p.speed);
+    // Compare exact integer sums, then prefer the entered cap and the nearest
+    // grid point. Ascending iteration resolves a remaining tie to the lower cap.
+    let best=original,speed=p.speed,ties=1;
+    for(let i=2;i<=50;i++){
+      const cap=i/20;
+      if(cap===p.speed)continue;
+      const next=score(fit,p,cap);
+      if(next.total>best.total)continue;
+      if(next.total===best.total){
+        ties++;
+        if(Math.abs(cap-p.speed)>=Math.abs(speed-p.speed)-1e-12)continue;
+      }else ties=1;
+      best=next;speed=cap;
+    }
+    const before=score(check,p,p.speed),after=score(check,p,speed);
+    const entered={speed:p.speed,fit:original.stats,check:before.stats};
+    const fitted={speed,fit:best.stats,check:after.stats};
+    return {count:fit.length+check.length,entered,fitted,checkGainMs:(before.total-after.total)/check.length,ties};
+  }
+  return Object.freeze({analyze,example:()=>sample});
+});
+
+;
+// Seek the ledger in either direction. Intervals are closed at the start
+// and open at the end, including the last millisecond of a shift.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./cart-motion.js'));
+  else root.ShiftCartReplay=make(root.ShiftCartMotion);
+})(globalThis,function(M){
+  'use strict';
+  const order=(x,y)=>x-y;
+  function count(a,t){
+    let lo=0,hi=a.length;
+    while(lo<hi){
+      const m=(lo+hi)>>>1;
+      if(a[m]<=t)lo=m+1;else hi=m;
+    }
+    return lo;
+  }
+  function create(report){
+    const {floor,items,trips,plan}=report,end=floor.plan.minutes*60000;
+    const {distance}=plan,empty=M.run(plan,0);
+    const arrived=[],admitted=[],special=[],removed=[],delivered=[],due=[],starts=[],holds=[],leaves=[];
+    const turned=[];
+    let focus=-1,best=-Infinity;
+    trips.forEach((t,k)=>{
+      starts.push(t.start);
+      for(const _ of t.indices)removed.push(t.start);
+      // Open on a mid-aisle load from a busy interval when available.
+      const score=(t.arrive<=end?3:0)+t.indices.length-Math.abs(t.depart/end-.35);
+      if(score>best){focus=k;best=score;}
+    });
+    items.forEach((item,j)=>{
+      const row=floor.rows[j],visit=floor.items[j].visits[2],release=floor.items[j].end;
+      arrived.push(row.at);
+      if(visit&&visit.finish!==null){
+        holds.push(visit.finish);
+        if(release!==null)leaves.push(release);
+      }
+      if(release!==null)(item.reason?special:admitted).push(release);
+      if(item.end!==null){delivered.push(item.end);if(item.end<=row.due)due.push(item.end);}
+    });
+    for(const a of [admitted,special,delivered,due,holds,leaves])a.sort(order);
+    for(let j=0;j<trips.length;j++){
+      const t=trips[j];turned.push(t.delivered,t.home);
+    }
+    function totals(ms){
+      const released=count(admitted,ms),off=count(special,ms),loaded=count(removed,ms),done=count(delivered,ms);
+      const offered=count(arrived,ms);
+      return {arrived:offered,upstream:offered-released-off,special:off,waiting:released-loaded,riding:loaded-done,
+        completed:done,onTime:count(due,ms),held:count(holds,ms)-count(leaves,ms)};
+    }
+    const midpoint=k=>Math.min(end,Math.floor((trips[k].depart+trips[k].arrive)/2));
+    let cached=-1,loaded;
+    function sample(ms){
+      if(!Number.isSafeInteger(ms)||ms<0||ms>end)throw RangeError('Time outside the cart shift.');
+      const j=count(starts,ms)-1,t=trips[j];
+      const frame={...totals(ms),ms,distance,phase:'waiting',progress:0,trip:null,pieces:[],payload:0,
+        x:0,v:0,a:0,force:0,loadedDistance:Math.max(0,j)*distance,emptyDistance:Math.max(0,j)*distance};
+      if(t){
+        const section=(phase,from,to)=>{
+          frame.phase=phase;frame.progress=(ms-from)/(to-from);
+        };
+        if(ms<t.ready)frame.trip=j;
+        if(ms<t.delivered){frame.payload=t.mass;frame.pieces=t.indices.map(i=>floor.rows[i]);}
+        if(ms<t.depart)section('loading',t.start,t.depart);
+        else if(ms<t.arrive){
+          section('outbound',t.depart,t.arrive);
+          if(cached!==j){loaded=M.run(plan,t.mass);cached=j;}
+          Object.assign(frame,loaded.sample(ms-t.depart));
+        }else if(ms<t.back){
+          frame.x=distance;
+          if(ms<t.delivered)section('unloading',t.arrive,t.delivered);
+          else section('turnDock',t.delivered,t.back);
+        }else if(ms<t.home){
+          section('return',t.back,t.home);
+          const q=empty.sample(ms-t.back);
+          frame.x=distance-q.x;frame.v=-q.v;frame.a=-q.a;frame.force=-q.force;
+        }else if(ms<t.ready)section('turnOrigin',t.home,t.ready);
+        frame.loadedDistance+=ms<t.arrive?frame.x:distance;
+        frame.emptyDistance+=ms<t.back?0:distance-frame.x;
+      }
+      frame.off=!!report.rest&&ms>=report.rest.start&&ms<report.rest.end;
+      frame.travel=frame.loadedDistance+frame.emptyDistance;
+      frame.turns=count(turned,ms);
+      return frame;
+    }
+    return {sample,totals,end,midpoint,focus:focus<0?Math.min(end,floor.rows[0].at):midpoint(focus)};
+  }
+  return Object.freeze({create});
+});
+
+;
+// A rigid deck, two transfer tables and one operator. All dimensions in metres.
+// Every frame, including the walk-around, derives from the requested instant.
+(function(root,make){
+  if(typeof module==='object'&&module.exports)module.exports=make(require('./hub-scene.js'));
+  else root.ShiftCartScene=make(root.ShiftHubScene);
+})(globalThis,function(scene){
+  'use strict';
+  const {PI,sin,cos,abs,min,max,round,sqrt,hypot}=Math;
+  const sides=[-1,1],tau=2*PI;
+  const white=0xf6faf9,steel=0x9badb7,alloy=0xd1dae0,silver=0xe6eef1,iron=0x577080,
+    navy=0x233f54,ink=0x162d3d,black=0x202c38,teal=0x00827c,sea=0x05aba1,
+    mint=0x72ffdb,gold=0xffba31,orange=0xff721b,sky=0x3687bd;
+  const clamp=t=>max(0,min(1,t)),ease=t=>.5-.5*cos(PI*clamp(t));
+  const deck=.705,handle=.836,grip=1.033,tyre=.106,reach=1.322;
+  const turnRadius=.495,bend=PI/2*turnRadius,inset=.456,flat=2*(reach-turnRadius);
+  const walkAround=2*inset+2*bend+flat;
+  // Travel a rounded U around the free side of the cart. Arc length, not a
+  // Bezier parameter, controls the pace and the positions of planted boots.
+  function arc(s){
+    if(s<inset)return [-reach,-s,-PI/2];
+    s-=inset;
+    if(s<bend){
+      const a=s/turnRadius;
+      return [-flat/2-turnRadius*cos(a),-inset-turnRadius*sin(a),a-PI/2];
+    }
+    s-=bend;
+    if(s<flat)return [s-flat/2,-inset-turnRadius,0];
+    s-=flat;
+    if(s<bend){
+      const a=s/turnRadius;
+      return [flat/2+turnRadius*sin(a),-inset-turnRadius*cos(a),a];
+    }
+    return [reach,s-bend-inset,PI/2];
+  }
+  function route(p){
+    const back=p.phase==='return'||p.phase==='turnOrigin';
+    const turn=p.phase==='turnDock'||p.phase==='turnOrigin';
+    if(!turn){
+      const sign=back?-1:1;
+      return {n:p.distance,s:back?p.distance-p.x:p.x,touch:1,
+        path:t=>[(back?p.distance:0)+sign*(t-reach),0,back?PI:0]};
+    }
+    const t=clamp(p.progress);
+    const touch=1-ease(t/.065)*ease((1-t)/.065);
+    const yaw=PI/2*(1-ease((t-.045)/.117))+PI/2*(1-ease((1-t-.045)/.117));
+    // Ease over the first and last 10% of the walking interval.
+    const u=clamp((t-.145)/.71);
+    const distance=u<.1?5*u*u:u>.9?.9-5*(1-u)**2:u-.05;
+    return {n:walkAround,s:walkAround*distance/.9,touch,
+      path:q=>{
+        const [x,y,a]=arc(q);
+        return [p.x+(back?-x:x),y,back?PI-a-yaw:a+yaw];
+      }};
+  }
+  // Solve two rigid links given a preferred bending direction.
+  function joint(a,b,upper,lower,pole){
+    const d=b.map((v,i)=>v-a[i]),r=hypot(...d),u=d.map(v=>v/r);
+    const h=(r*r+upper*upper-lower*lower)/(2*r);
+    const dot=u[0]*pole[0]+u[1]*pole[1]+u[2]*pole[2];
+    const v=pole.map((x,i)=>x-dot*u[i]);
+    const m=sqrt(max(0,upper*upper-h*h))/hypot(...v);
+    return a.map((x,i)=>x+u[i]*h+v[i]*m);
+  }
+  // Alternate support legs. The ankle on the ground has fixed world
+  // coordinates until toe-off. First and final steps use half a stride.
+  function rig(p){
+    const {n,s,path,touch}=route(p),count=round(n/.574),step=n/count;
+    const [x,y,a]=path(s),j=round(s/step),k=s/step;
+    const u=clamp((k-max(j-.5,0))/(j===0||j===count?.5:1));
+    const swing=ease(u);
+    const lift=sin(PI*u)**2;
+    const feet=sides.map((side,i)=>{
+      const moving=j%2===i;
+      function foot(q){
+        const [X,Y,A]=path(min(n,max(0,q*step)));
+        const dx=X-side*.107*sin(A)-x,dy=Y+side*.107*cos(A)-y;
+        return [cos(a)*dx+sin(a)*dy,-sin(a)*dx+cos(a)*dy,A-a];
+      }
+      const r=moving?foot(j-1):foot(j),v=moving?foot(j+1):r;
+      const [dx,dy,angle]=r.map((d,i)=>d+(v[i]-d)*swing);
+      return {dx,dy,angle,h:moving?.099*lift:0};
+    });
+    const lean=touch*(.045+min(1,abs(p.v||0))*.048);
+    const hips=.888+.028*lift*(j===0||j===count?.45:1)-.012*max(...feet.map(f=>abs(f.dx)/.3));
+    const arms=[],legs=[];
+    sides.forEach((side,i)=>{
+      const f=feet[i],ankle=[f.dx,f.dy,f.h+.106],hip=[0,.095*side,hips];
+      const knee=joint(hip,ankle,.428,.438,[1,side*.06,0]);
+      legs.push({ankle,knee,hip});
+      const shoulder=[lean,side*.194,hips+.47];
+      const free=.077-.46*f.dx;
+      const hand=[free*(1-touch)+(reach-handle)*touch,side*(.242-.046*touch),
+        (hips-.067+.10*abs(f.dx))*(1-touch)+grip*touch];
+      const wrist=[hand[0]-.066*touch,hand[1]+side*.013,hand[2]+.086-.054*touch];
+      const elbow=joint(shoulder,wrist,.314,.282,[-.64,side*.59,-1]);
+      arms.push({shoulder,elbow,wrist,hand});
+    });
+    return {x,y,a,feet,arms,legs,hips,lean};
+  }
+  // Oval cross-sections preserve the front-to-back proportions of a torso.
+  function loft(g,rings,n=12){
+    let last;
+    for(const [z,x,y,w,d,color] of rings){
+      const rim=Array.from({length:n},(_,i)=>g.pt(x+w*cos(tau*i/n),y+d*sin(tau*i/n),z));
+      if(last)for(let i=0;i<n;i++)g.face(last[i],last[(i+1)%n],rim[(i+1)%n],rim[i],color);
+      last=rim;
+    }
+    const [z,x,y,,,color]=rings.at(-1),c=g.pt(x,y,z);
+    for(let i=0;i<n;i++)g.face(c,last[i],last[(i+1)%n],null,color);
+  }
+  function operator(g,p){
+    const {box,tube,local,upright,disc}=g,{x,y,a,feet,arms,legs,hips,lean}=rig(p);
+    const skin=0xc78b62,shirt=0x315a76,boot=0x604638,hi=0xfe8c2c;
+    local(x,y,0,a,()=>{
+      disc(.012,0,.009,.221,.163,0x91a2ac);
+      feet.forEach(({dx,dy,angle,h},i)=>{
+        local(dx,dy,h,angle,()=>{
+          box(.048,0,.019,.268,.118,.038,black);
+          box(.047,0,.062,.25,.114,.061,boot);
+          box(-.009,0,.1,.141,.112,.069,boot);
+          box(.145,0,.058,.074,.12,.052,ink);
+          for(let m=0;m<3;m++)box(.06+.02*m,0,.093,.007,.082,.007,iron);
+        });
+        const {ankle,knee,hip}=legs[i];
+        tube(hip,knee,.106,navy,8,.083);
+        tube(knee,ankle,.081,navy,8,.064);
+        const along=k=>ankle.map((v,i)=>v+(knee[i]-v)*k);
+        tube(along(.17),along(.24),.073,alloy,8,.074);
+        tube(along(.035),along(.085),.071,ink,8);
+        const thigh=hip.map((v,i)=>v+(knee[i]-v)*.45);
+        box(thigh[0],thigh[1]+sides[i]*.075,thigh[2],.11,.058,.125,shirt);
+      });
+      local(0,0,hips,0,()=>{
+        loft(g,[[-.06,0,0,.119,.174],[.067,0,0,.13,.175,navy],[.105,.008,0,.136,.18,black],
+          [.117,.01,0,.14,.187,hi],[.175,lean*.28,0,.142,.189,hi],
+          [.209,lean*.35,0,.143,.19,white],[.264,lean*.52,0,.146,.192,hi],
+          [.293,lean*.56,0,.147,.193,white],[.426,lean*.87,0,.143,.206,hi],
+          [.483,lean,0,.124,.197,hi],[.512,lean,0,.083,.117,shirt]]);
+        for(const sign of sides){
+          g.pipe([[lean*.5+.126,.093*sign,.288],[lean+.089,.124*sign,.466],
+            [lean,.113*sign,.502],[lean-.089,.124*sign,.466],[lean*.5-.126,.093*sign,.288]],.023,white);
+        }
+        box(lean+.117,-.063,.354,.014,.067,.067,navy);
+        box(lean+.126,-.063,.358,.005,.058,.044,silver);
+        local(lean+.036,0,0,-.08,()=>{
+          upright(-.028,0,.472,.104,.07,skin,9);
+          loft(g,[[.535,.044,0,.067,.067],[.566,.021,0,.094,.085,skin],
+            [.651,0,0,.126,.098,skin],[.707,-.004,0,.131,.106,skin],
+            [.758,-.016,0,.113,.093,boot]]);
+          box(-.086,0,.651,.071,.162,.147,boot);
+          box(.125,0,.625,.034,.032,.036,skin);
+          box(.108,0,.664,.047,.181,.05,ink);
+          box(.135,0,.667,.011,.148,.029,0x548998);
+          for(const sign of sides){
+            box(.045,sign*.096,.663,.144,.015,.023,ink);
+            box(-.011,sign*.101,.63,.041,.025,.051,skin);
+          }
+          loft(g,[[.708,.023,0,.176,.14],[.729,.023,0,.176,.14,white],
+            [.739,-.006,0,.15,.137,silver],[.816,-.012,0,.125,.107,white],
+            [.834,-.012,0,.087,.08,white]]);
+          box(0,0,.831,.191,.052,.018,silver);
+          box(.12,0,.775,.018,.047,.04,teal);
+        });
+      });
+      for(const {shoulder,elbow,wrist,hand} of arms){
+        tube(shoulder,elbow,.076,shirt,8,.064);
+        tube(elbow,wrist,.059,skin,8,.035);
+        tube(wrist,hand,.044,ink,8,.052);
+        box(...hand,.083,.091,.074,black);
+        box(hand[0]+.012,hand[1],hand[2]+.033,.047,.073,.016,steel);
+      }
+    });
+  }
+  function wheel(g,x,y,angle){
+    const {tube,disc,box,upright}=g,sign=Math.sign(y);
+    function ring(y0,y1,r,c,n=14){tube([x,y+y0,tyre],[x,y+y1,tyre],r,c,n);}
+    disc(x,y,.008,.116,.056,0x778d9c,14);
+    ring(-.044,.044,tyre,black,18);
+    ring(-.045,.045,.08,silver);
+    ring(sign*.045,sign*.047,.066,teal);
+    for(let i=0;i<5;i++){
+      const t=angle+i*tau/5;
+      const P=k=>[x+k*sin(t),y+sign*.048,tyre+k*cos(t)];
+      tube(P(.019),P(.059),.008,alloy,5);
+    }
+    box(x,y,.238,.131,.143,.031,iron);
+    upright(x,y,.252,.029,.056,steel,10);
+    for(const s of sides){
+      const u=y+s*.055;
+      g.extrude([[x-.036,.098],[x+.036,.098],[x+.049,.228],[x-.049,.228]],u,.012,iron);
+    }
+    ring(-.069,.069,.022,alloy,8);
+    ring(sign*.069,sign*.076,.014,navy,6);
+    box(x+.096*Math.sign(x),y,.211,.084,.068,.014,orange);
+  }
+  function platform(g,p){
+    const {box,local,tube,tile}=g;
+    local(p.x,0,0,0,()=>{
+      // Double-ended handrails and a welded underframe. Rollers run
+      // perpendicular to the assisted side-loading direction.
+      const angle=p.x/tyre;
+      for(const s of sides){
+        for(const t of sides){
+          wheel(g,s*.639,t*.273,angle);
+          box(s*.645,t*.278,.422,.057,.057,.284,iron);
+          tube([s*.642,t*.281,.311],[s*.289,t*.281,.551],.021,steel,6);
+          box(s*.641,t*.284,.53,.077,.074,.061,teal);
+          box(s*.635,t*.282,.289,.162,.147,.021,alloy);
+          tube([s*.776,t*.287,.546],[s*handle,t*.287,.767],.018,iron,8);
+          tube([s*handle,t*.287,.767],[s*handle,t*.287,grip],.018,steel,8);
+          box(s*.758,t*.337,.596,.078,.056,.079,ink);
+        }
+        box(0,s*.279,.308,1.41,.071,.041,teal);
+        box(s*.648,0,.307,.07,.55,.042,teal);
+        box(s*.775,0,.599,.049,.704,.113,teal);
+        box(0,s*.328,.599,1.52,.061,.118,sea);
+        box(0,s*.361,.568,1.491,.006,.018,teal);
+        box(0,s*.361,.641,1.491,.006,.012,alloy);
+        for(let i=-1;i<=1;i++){
+          box(i*.55,s*.363,.608,.124,.008,.031,i?gold:white);
+          box(i*.55,s*.369,.608,.061,.006,.02,i?orange:ink);
+        }
+        tube([s*handle,-.292,grip],[s*handle,.292,grip],.019,steel,9);
+        for(const t of sides){
+          tube([s*handle,t*.115,grip],[s*handle,t*.274,grip],.026,ink,9);
+          tube([s*handle,t*.105,grip],[s*handle,t*.117,grip],.026,orange,9);
+        }
+      }
+      box(0,0,.659,1.6,.72,.026,navy);
+      for(let i=-4;i<=4;i++){
+        const y=.08*i;
+        tube([-.791,y,deck-.034],[.791,y,deck-.034],.034,i%2?alloy:steel,8,.034,false);
+      }
+      for(const s of sides){
+        box(s*.793,0,.677,.014,.719,.046,teal);
+        tile(s*.793,0,.701,.014,.719,sea);
+      }
+    });
+  }
+  function parcels(g,p){
+    const {box,tile,local}=g;
+    const y=p.phase==='loading'?2*(1-ease(p.progress)):p.phase==='unloading'?2*ease(p.progress):0;
+    if(!['loading','outbound','unloading'].includes(p.phase))return;
+    p.pieces.forEach(({length:l,width:w,height:h},i)=>{
+      const x=p.x+(p.pieces.length===1?0:i?.4:-.4);
+      local(x,y,deck,0,()=>{
+        const strip=.096*w,L=min(.168,l*.43),D=min(.112,w*.33,h*.51);
+        box(0,0,h/2,l,w,h,i?0xd8a56d:0xef8c39);
+        tile(0,0,h+.0007,l,strip,0xffc579);
+        tile(0,0,h+.001,l,strip*.041,0xaa6b48);
+        for(const s of sides){
+          box(s*(l/2+.0003),0,h*.864,.0005,strip,h*.271,0xf7c587);
+          tile(0,s*w*.488,h+.0003,l,w*.003,0xa15e36);
+        }
+        const u=-.217*l,v=.246*w,z=.54*h;
+        tile(u,v,h+.001,L,D,white);
+        box(u,-w/2-.0005,z,L,.001,D,white);
+        for(let k=0;k<13;k++){
+          const d=(.012+.009*(k*3%5))*L,b=u+L*(k-6)*.06;
+          tile(b,v,h+.0015,d,D*.521,ink);
+          box(b,-w/2-.0014,z,d,.001,D*.521,ink);
+        }
+        tile(l*.334,w*.289,h+.001,L*.36,D*.65,teal);
+        for(const a of [-.01,.01])box(l*(.294+a*6),-w/2-.0006,h*.53,l*.027,.001,h*.231,0x976549);
+      });
+    });
+  }
+  // Recessed loading portals with enclosed rear feeds. A unit crosses
+  // through the portal mouth rather than appearing on an unattended cart.
+  function port(g,x,color,num){
+    const {box,local,tube,tile,upright}=g;
+    local(x,0,0,0,()=>{
+      box(0,1.673,.559,1.661,2.536,.136,navy);
+      for(let i=0;i<23;i++){
+        const y=.431+i*.09;
+        tube([-.802,y,deck-.04],[.802,y,deck-.04],.04,i%3?alloy:steel,8,.04,false);
+      }
+      for(const s of sides){
+        for(const y of [.52,1.427,2.698]){
+          box(s*.715,y,.265,.086,.095,.526,iron);
+          box(s*.715,y,.037,.16,.15,.074,navy);
+        }
+        box(s*.734,1.58,.184,.06,2.26,.068,steel);
+        box(s*.821,1.47,.625,.035,2.21,.154,color);
+        box(s*.953,2.042,1.026,.187,1.53,2.052,alloy);
+        box(s*.946,1.282,1.037,.218,.109,2.074,navy);
+        box(s*.946,1.194,.476,.256,.18,.909,gold);
+        box(s*.946,1.175,.094,.278,.234,.188,ink);
+        box(s*.946,1.187,.68,.261,.188,.13,navy);
+        box(s*.946,1.212,1.169,.166,.078,.283,iron);
+        box(s*.946,1.168,1.211,.132,.012,.103,ink);
+        box(s*.946,1.157,1.211,.097,.012,.044,mint);
+        box(s*.946,1.164,1.092,.069,.015,.06,orange);
+        box(s*.871,1.493,1.148,.082,.089,.876,ink);
+      }
+      box(0,2.665,1.149,1.794,.06,.91,black);
+      // Flexible strip curtain. Even the widest carton starts and finishes
+      // behind the curtain, out of sight on the enclosed conveyor.
+      for(let i=0;i<14;i++)box((i-6.5)*.119,1.577,1.13,.12,.013,.85,i%2?ink:black);
+      box(0,2.038,1.827,1.95,1.489,.469,steel);
+      box(0,1.708,1.614,1.678,.62,.131,iron);
+      box(0,1.276,1.825,2.121,.167,.493,navy);
+      box(0,1.183,1.608,1.824,.041,.068,color);
+      box(0,1.153,1.582,1.594,.027,.013,white);
+      box(0,1.182,1.834,1.984,.051,.344,color);
+      // Large geometric 01 and 02 numerals, with direction chevrons.
+      function glyph(x,v){
+        const segments=[[0,1],[1,.5],[1,-.5],[0,-1],[-1,-.5],[-1,.5],[0,0]];
+        segments.forEach(([i,j],k)=>{
+          if(['1111110','0110000','1101101'][v][k]==='1')
+            box(x+i*.058,1.151,1.837+j*.114,i?.027:.131,.018,i?.132:.028,white);
+        });
+      }
+      glyph(-.105,0);glyph(.085,num);
+      for(const s of sides)for(let i=0;i<3;i++){
+        const u=s*(.42+i*.13);
+        for(const t of sides)
+          tube([u-.037,1.141,1.837+t*.062],[u+.037,1.141,1.837],.015,white,5);
+      }
+      box(0,.42,.587,1.646,.064,.135,color);
+      box(0,.398,.682,1.599,.075,.044,steel);
+      for(const s of sides){
+        box(s*.645,.389,.591,.196,.02,.056,gold);
+        for(let i=-1;i<2;i++)box(s*.645+.056*i,.378,.591,.022,.01,.055,ink);
+        box(s*.649,.451,.332,.092,.071,.217,iron);
+      }
+      upright(.939,1.387,2.069,.221,.029,alloy,10);
+      upright(.939,1.387,2.284,.224,.066,ink,10);
+    });
+  }
+  function room(g,d){
+    const {tile,box,local}=g,w=d+4.6,n=Math.ceil(w/2.15),panel=w/n;
+    box(d/2,.345,-.145,w,5.57,.29,steel);
+    tile(d/2,.345,0,w,5.57,0xc1cdd3);
+    tile(d/2,0,.001,w,2.92,0xd7e0e3);
+    for(let i=1;i<n;i++)tile(-2.3+panel*i,.345,.002,.009,5.57,0xadbcc4);
+    for(const y of [-1.87,1.45])tile(d/2,y,.002,w,.009,0x9aaeb8);
+    for(const y of [-1.46,.394])tile(d/2,y,.003,w-.23,.038,white);
+    const steps=Math.ceil(w/.44);
+    for(let i=0;i<steps;i++)tile(-2.3+(i+.5)*w/steps,-1.46,.004,.215,.046,gold);
+    for(const [x,c] of [[0,sky],[d,teal]]){
+      tile(x,0,.003,1.748,.76,c);
+      tile(x,0,.004,1.651,.658,0xd3dfe3);
+      for(const s of sides)tile(x+.784*s,-.521,.004,.052,.206,c);
+    }
+    // Discrete ruler marks and arrows stay fixed under the follow camera.
+    for(let i=0;i<d-.05;i++){
+      const b=i%5===0;
+      tile(i,-1.289,.004,b?.071:.031,b?.276:.135,b?navy:iron);
+    }
+    tile(d,-1.289,.004,.071,.276,navy);
+    for(let i=0;i<Math.ceil(d/2);i++){
+      const x=(i+.5)*d/Math.ceil(d/2);
+      tile(x,-1.941,.003,.72,.077,white);
+      for(const s of sides)local(x+.369,-1.941,0,.673*s,()=>tile(-.174,0,.004,.353,.079,white));
+    }
+    // Structural bays, raised glazing, utilities and guarded wall lights.
+    box(d/2,3.009,1.33,w,.149,2.66,alloy);
+    box(d/2,2.859,.248,w,.158,.496,steel);
+    box(d/2,2.861,2.601,w,.25,.146,navy);
+    for(let i=0;i<n;i++){
+      const x=-2.3+(i+.5)*panel;
+      for(let k=-2;k<=2;k++)box(x+k*.193*panel,2.924,1.104,.025,.033,1.242,0xb7c7d0);
+      box(x,2.908,2.092,panel-.076,.082,.718,iron);
+      for(const s of sides){
+        box(x+s*panel*.23,2.854,2.082,panel*.431,.056,.642,0x9fc6d2);
+        box(x+s*panel*.23,2.819,1.871,panel*.431,.027,.212,0x86b4c3);
+      }
+      box(x,2.857,1.672,panel,.193,.086,white);
+      box(x,2.759,1.592,panel,.097,.057,orange);
+      box(x,2.618,2.506,panel*.667,.263,.086,iron);
+      box(x,2.609,2.464,panel*.635,.218,.039,white);
+      box(x,2.463,2.48,panel*.635,.034,.045,white);
+      for(const s of sides)box(x+s*panel*.25,2.735,2.566,.04,.297,.06,navy);
+    }
+    for(let i=0;i<=n;i++){
+      const x=-2.24+(w-.12)*i/n;
+      box(x,2.904,1.318,.125,.143,2.636,iron);
+      if(min(abs(x),abs(x-d))>1.2){
+        box(x,2.781,1.314,.172,.174,2.628,navy);
+        box(x,2.671,.343,.212,.166,.686,gold);
+      }
+    }
+    if(d>=6.8){
+      const L=d-3.012,h=round(L/2.39);
+      for(let i=0;i<h;i++){
+        const x=1.506+(i+.5)*L/h;
+        const len=L/h-.069;
+        box(x,2.015,.56,len,.685,1.114,steel);
+        box(x,2.016,1.114,len+.033,.754,.072,silver);
+        for(const s of sides){
+          box(x+s*len*.242,1.664,.55,len*.467,.046,.922,alloy);
+          box(x+s*.084,1.632,.652,.04,.023,.169,iron);
+          box(x+s*len*.38,1.632,.234,len*.139,.021,.052,iron);
+        }
+        box(x,1.659,.092,len,.101,.142,navy);
+        // Empty material bins, recessed panels and warning strip.
+        for(const s of sides){
+          const u=x+s*.367;
+          box(u,2,1.164,.624,.519,.033,teal);
+          for(const t of sides){
+            box(u+t*.301,2,1.28,.022,.515,.232,sea);
+            box(u,2+t*.243,1.28,.602,.029,.232,teal);
+          }
+          box(u,1.734,1.284,.183,.018,.075,white);
+          box(u,1.711,1.287,.131,.019,.025,iron);
+        }
+      }
+      for(const z of [.313,.633])g.tube([1.51,1.268,z],[d-1.51,1.268,z],.036,gold,8);
+      for(let i=0;i<=h;i++){
+        const x=1.506+i*L/h;
+        box(x,1.268,.362,.084,.086,.724,gold);
+        box(x,1.268,.072,.138,.142,.144,navy);
+      }
+    }
+    port(g,0,sky,1);port(g,d,teal,2);
+  }
+  function beacons(g,p){
+    for(const i of [0,1]){
+      const x=(i?p.distance:0)+.939;
+      const signal=i?p.phase==='unloading':p.phase==='loading';
+      g.upright(x,1.387,2.296,.084,.068,signal?mint:teal,10);
+      g.upright(x,1.387,2.404,.084,.068,!i&&p.waiting>0?gold:iron,10);
+    }
+  }
+  // Scale positions and camera together for long aisles so the 38 texel/m
+  // fixed light atlas covers both distant portals at all configured lengths.
+  const factor=d=>min(1,24/(d+4.6));
+  function fit(g,d){
+    const k=factor(d);
+    for(let i=0;i<g.a.length;i+=6){
+      g.a[i]=2.4+k*(g.a[i]-d/2);g.a[i+1]*=k;g.a[i+2]*=k;
+    }
+  }
+  function presets(canvas,d){
+    const k=factor(d),aspect=canvas.clientWidth/(canvas.clientHeight||1)||2;
+    const ratio=max(1/.578,aspect);
+    const pos=(x,y,z)=>[2.4+k*(x-d/2),k*y,k*z];
+    const W=d+4.6,D=1.825*W;
+    return {
+      overview:{target:pos(d/2-.154,.112,.659),distance:k*D,yaw:-.209,pitch:.529,
+        scale:min(ratio*D/(W*1.138),D*min(1,aspect*.578)/5.716)},
+      follow:{target:pos(0,0,.857),distance:k*5.88,yaw:.413,pitch:.312,scale:min(2.45,ratio*1.39)},
+      origin:{target:pos(-.115,.524,.926),distance:k*7.51,yaw:.443,pitch:.493,scale:2.206},
+      dock:{target:pos(d+.062,.531,.938),distance:k*7.51,yaw:-.437,pitch:.493,scale:2.192}
+    };
+  }
+  function create(canvas){
+    let renderer,d,selected='overview',destroyed=false,aspect,x=0,y=0;
+    const cameras={};
+    function focus(){
+      // The renderer retains this target array. Move it in place so orbit
+      // and zoom persist as the deck moves through the aisle.
+      cameras.follow.target[0]=2.4+factor(d)*(x-d/2);
+      cameras.follow.target[1]=factor(d)*y;
+    }
+    function resize(){
+      if(!renderer||destroyed)return;
+      const a=canvas.clientWidth/(canvas.clientHeight||1);
+      if(abs(a-aspect)>.003){
+        aspect=a;Object.assign(cameras,presets(canvas,d));
+        focus();renderer.view(selected);
+      }
+    }
+    function draw(p){
+      if(destroyed)return;
+      x=p.x;
+      // Give the operator room in the foreground during a walk-around.
+      const turning=p.phase==='turnOrigin'||p.phase==='turnDock';
+      y=turning?-.76*ease(3*min(p.progress,1-p.progress)):0;
+      if(!renderer||p.distance!==d){
+        d=p.distance;aspect=canvas.clientWidth/(canvas.clientHeight||1);
+        renderer?.destroy();Object.assign(cameras,presets(canvas,d));
+        renderer=scene.createCustom(canvas,{
+          cameras,
+          base(g){room(g,d);fit(g,d);},
+          moving(g,frame){
+            beacons(g,frame);platform(g,frame);parcels(g,frame);operator(g,frame);fit(g,d);
+          }
+        });
+        renderer.view(selected);
+      }
+      resize();focus();renderer.draw(p);
+    }
+    function view(key='overview'){
+      if(!['overview','follow','origin','dock'].includes(key))throw RangeError('Unknown cart view.');
+      selected=key;renderer?.view(key);
+    }
+    const watcher=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
+    watcher?.observe(canvas);
+    return {draw,view,zoom:k=>renderer?.zoom(k),turn:(yaw,pitch)=>renderer?.turn(yaw,pitch),
+      refresh(){resize();renderer?.refresh();},
+      destroy(){destroyed=true;watcher?.disconnect?.();renderer?.destroy();renderer=null;}};
+  }
+  return Object.freeze({create});
+});
+
+;
+(function(root){
+  'use strict';
+  const C=ShiftCart,R=ShiftCartReplay,K=ShiftCartCheck,F=ShiftCartField;
+  const phases=['loading','outbound','unloading','turnDock','return','turnOrigin'];
+  const names=['Load','Outbound','Unload','Turn','Return','Reset'];
+  const edges=['start','depart','arrive','delivered','back','home','ready'];
+  const views=['Overview','Follow','Origin','Dock'];
+  const why={size:'Outside deck envelope',weight:'Above cart limit',return:'Empty return unavailable',
+    stall:'Insufficient drive force',timeout:'Travel exceeds one day'};
+  const secs=t=>(t/1000).toFixed(3)+' s';
+  const setup=()=>({plan:C.example(),rows:undefined,label:'Synthetic · staffed parcel shift'});
+  const totalPeople=p=>p.staff.reduce((n,x)=>n+x,0);
+  const miss=(report,j)=>report.items[j].end===null||report.items[j].end>report.floor.rows[j].due;
+  function create(api){
+    const {$,on,change,txt,html,esc,disable,press,show,btn,number,numeric,dialog,close,num,time,span,sign,download,readFile,attempt,makeClock}=api;
+    const scene=ShiftCartScene.create($('ctWorld'));
+    let active=false,playing=false,source,result,index,side='base',now=0,camera='Follow',lastTrip='',timing='',firstMiss=null;
+    const current=()=>result[side],end=()=>index.base.end;
+    const clock=makeClock('ctRate',()=>active&&playing,dt=>{
+      now=Math.min(now+dt,end());if(now===end())playing=false;paint();
+    });
+    const pause=()=>{playing=false;clock(true);txt('ctPlay',index&&now===end()?'Replay':'▶ Play');};
+    function seek(t){pause();now=Math.max(0,Math.min(end(),Math.round(t)));paint();}
+    function view(v){camera=v;scene.view(v.toLowerCase());for(const k of views)press('ct'+k,v===k);}
+    function center(){ $('ctWorld').scrollIntoView?.({block:'center'}); }
+    function timeline(f){
+      const r=current(),trips=r.trips,k=f.trip;
+      let n=k;
+      if(n===null){
+        let l=0,h=trips.length;
+        while(l<h){const m=(l+h)>>>1;if(trips[m].ready<=now)l=m+1;else h=m;}
+        n=l;
+      }
+      const prev=n-1,next=k===null?n:n+1;
+      const signature=[side,n,k,f.off].join('/');
+      if(lastTrip!==signature){
+        lastTrip=signature;
+        disable('ctPrev',prev<0);disable('ctNext',next>=trips.length);
+        on('ctPrev',()=>seek(index[side].midpoint(prev)));
+        on('ctNext',()=>seek(index[side].midpoint(next)));
+        show('ctPhases',k!==null);show('ctRefs',k!==null);
+        txt('ctTrip',k!==null?'Trip '+num(k+1)+' of '+num(trips.length):
+          f.off?'Operator break':n<trips.length?'Waiting for pickup':'No further trips');
+        if(k===null){
+          txt('ctTripNote',f.off?'Available from '+time(r.rest.end):n<trips.length?'Next load at '+time(trips[n].start):
+            r.summary.special?'Check excluded loads below.':'All recorded movements through cutoff.');
+        }else{
+          const trip=trips[k];
+          txt('ctTripNote',trip.mass+' kg · '+secs(trip.ready-trip.start)+' round trip'+(trip.ready>end()?' · extends past cutoff':''));
+          html('ctRefs',trip.indices.map(j=>`<button class="link" id="ctRef${j}">${esc(r.items[j].ref)} ↗</button>`).join(''));
+          for(const j of trip.indices)on('ctRef'+j,()=>trace(j));
+          html('ctPhases',names.map((label,i)=>`<button id="ctSeg${i}"><b>${label}</b><span>${((trip[edges[i+1]]-trip[edges[i]])/1000).toFixed(1)} s</span></button>`).join(''));
+          phases.forEach((_,i)=>{
+            const from=trip[edges[i]],to=trip[edges[i+1]];
+            disable('ctSeg'+i,from>end());on('ctSeg'+i,()=>seek((from+Math.min(to,end()))/2));
+          });
+        }
+      }
+      if(k!==null)phases.forEach((p,i)=>press('ctSeg'+i,p===f.phase));
+    }
+    function paint(){
+      const r=current(),f=index[side].sample(now);
+      scene.draw(f);
+      txt('ctBadge',(f.off?'Operator break':f.phase==='waiting'?'Waiting':names[phases.indexOf(f.phase)])+'  ·  '+f.x.toFixed(1)+' / '+r.plan.distance+' m');
+      txt('ctTime',time(now));
+      txt('ctPlay',playing?'Ⅱ Pause':now===end()?'Replay':'▶ Play');
+      txt('ctKg',f.payload+' kg');txt('ctVelocity',Math.abs(f.v).toFixed(2)+' m/s');
+      txt('ctForceKind',f.force*f.v<0?'Braking':'Push');txt('ctForce',Math.abs(f.force).toFixed(1)+' N');
+      txt('ctDone',num(f.completed));
+      txt('ctBacklog',num(f.waiting)+' / '+r.plan.spaces+' staged · '+f.held+' dispatch positions held');
+      txt('ctOutside',num(f.upstream)+' upstream');
+      $('ctSeek').value=now;$('ctSeek').setAttribute('aria-valuetext',time(now));
+      timeline(f);
+    }
+    function flip(k){
+      side=k;press('ctBase',k==='base');press('ctTrial',k==='trial');
+      disable('ctFull',!current().summary.peakStaged);paint();
+    }
+    const policyName=k=>source.policy?(k==='base'?'Arrival':'Earliest due'):(k==='base'?'Current':'Trial');
+    function compareView(){
+      const {base:a,trial:b,gained,lost}=result,A=a.summary,B=b.summary;
+      const people=totalPeople(a.floor.plan),p=a.plan,q=b.plan;
+      const delta=B.onTime-A.onTime,policy=!!source.policy;
+      press('ctOrder',policy);press('ctLayout',!policy);
+      txt('ctVariable',policy?'Extra time per pickup':'Trial distance');
+      const route=x=>x.distance+' m · '+x.batch+' max';
+      txt('ctSource',source.label+' · '+num(A.offered)+' items · '+people+' on floor + 1 cart operator');
+      txt('ctBase',policy?'Arrival order':'Current · '+p.distance+' m');txt('ctTrial',policy?'Earliest due':'Trial · '+q.distance+' m');
+      txt('ctCheck','Both checked');
+      html('ctScore',`<div><small>${policyName("base")}</small>${num(A.onTime)}</div><span>→</span><div><small>${policyName("trial")}</small>${num(B.onTime)}</div><b class="${delta<0?'ctBad':''}">${sign(delta)}</b>`);
+      txt('ctEffect',num(gained.length)+' newly on time · '+num(lost.length)+' newly missed. '+(B.unfinished?num(B.unfinished)+' still unfinished at cutoff.':num(B.late)+' arrived late. Every item reached the bay.'));
+      $('ctEffect').classList.toggle('ctWarn',lost.length>0);
+      const metrics=[
+        ['One way · items per trip',r=>route(r.plan)],
+        ...(policy?[['Base intake time',r=>r.floor.plan.seconds[0]+' s']]:[]),
+        ['Delivered late',r=>num(r.summary.late)],['Unfinished',r=>num(r.summary.unfinished)],
+        ['Peak outside intake',r=>num(r.floor.summary.peakOutside)],
+        ['Dispatch time held',r=>span(r.floor.stations[3].blockedMs)],
+        ['Trips started',r=>num(r.trips.length)],
+        ['Cart travel',(_,k)=>(index[k].sample(end()).travel/1000).toFixed(2)+' km']];
+      html('ctStats',metrics.map(([name,fn])=>`<div><span>${name}</span><span>${fn(a,'base')}</span><b>${fn(b,'trial')}</b></div>`).join(''));
+      const distances=policy?[0,1,3,4,5]:[3,4,5,8,12];
+      html('ctPresets',distances.map(d=>`<button id="ctD${d}" aria-pressed="${d===(policy?source.extra:q.distance)}">${d} ${policy?"s":"m"}</button>`).join(''));
+      distances.forEach(d=>on('ctD'+d,()=>attempt(()=>policy?compute({...source,extra:d},p,q,'trial',true,timing):
+        compute(source,p,{...q,distance:d},'trial',true,timing))));
+      txt('ctBreak',p.pause?'Remove break':'Test 30 min break');
+      txt('ctConditions',p.spaces+' staging spaces · '+p.speed+' m/s cap · '+(p.pause?p.pause+' min off after '+time(p.breakAt*60000):'continuous coverage')+
+        (timing?' · '+timing:'')+'. '+(policy?'Earliest due adds '+source.extra+' s at intake for every item. Cart staging stays in arrival order.':
+          (source.plan.priority?'Earliest due first. ':'Arrival order. ')+'Distance changes the trial only.'));
+      firstMiss=null;
+      b.floor.rows.forEach((r,j)=>{if(miss(b,j)&&(firstMiss===null||r.due<b.floor.rows[firstMiss].due))firstMiss=j;});
+      disable('ctMiss',firstMiss===null);
+      const totals=[['On time','onTime'],['Late','late'],['On the cart','riding'],['Staged','staged'],['Upstream','upstream'],['Set aside','special']];
+      html('ctTotals',totals.map(([label,key])=>`<div><span>${label}</span><b>${num(A[key])} → ${num(B[key])}</b></div>`).join(''));
+      const note=Object.entries(B.reasons).map(([k,v])=>num(v)+' '+why[k].toLowerCase()).join(', ');
+      txt('ctFinding',(policy?'Arrival order → earliest due. All ':'Current → trial. All ')+num(A.offered)+' arrivals are counted. '+
+        (B.special?'Trial loads set aside remain unfinished. '+note+'. ':'')+
+        'The trial reached '+num(B.peakStaged)+' staged and '+num(b.floor.summary.peakOutside)+' waiting outside intake. Held time sums delays across all dispatch positions.'+
+        (a.floor.grouped?' Conveyor travel uses 5 kg groups. Cart travel uses each actual payload.':''));
+    }
+    function compute(data,p={},q={distance:5},k='base',keep=false,tag=''){
+      const comparison=data.policy?C.order(data.plan,data.rows,{...p,...q},data.extra):C.compare(data.plan,data.rows,p,q);
+      for(const r of [comparison.base,comparison.trial]){
+        const c=K.check(r);if(!c.ok)throw Error(c.errors[0]);
+      }
+      pause();lastTrip='';timing=tag;result=comparison;
+      source={...data,rows:comparison.base.floor.rows};
+      index={base:R.create(result.base),trial:R.create(result.trial)};
+      if(!keep)now=index[k].focus;
+      $('ctSeek').max=end();
+      compareView();flip(k);view(camera);
+    }
+    function edit(){
+      const p=result.base.plan,q=result.trial.plan;
+      const field=(key,label,value,lo,hi,step=.001)=>number('ctF'+key,label,value,lo,hi,step);
+      const both=(key,label,lo,hi,step)=>field(key,label,p[key],lo,hi,step);
+      dialog('Edit the bay transfer',`<p>Keep the same shift, arrivals and deadlines. Each plan uses one additional operator and a dedicated cart with a 1.60 × 0.72 m roller deck.</p>
+        ${source.policy?`<p>Compare arrival order with earliest deadlines first at every upstream queue. Both plans keep the same FIFO cart staging.</p><div class="fields three">${both('distance','Both routes (m)',3,40)}${both('batch','Maximum items',1,2,1)}${field('extra','Added pickup time (s)',source.extra,0,3600)}</div>`:`<div class="fields">${both('distance','Current route (m)',3,40)}${field('trial','Trial route (m)',q.distance,3,40)}
+          ${both('batch','Current maximum items',1,2,1)}${field('batchTrial','Trial maximum items',q.batch,1,2,1)}</div>`}
+        <h3>Shared operating conditions</h3>
+        <div class="fields three">${both('spaces','Staging slots',2,200,1)}${both('wait','Wait for a pair (s)',0,180)}${both('capacity','Payload limit (kg)',.1,500)}
+          ${both('load','Load cycle (s)',1,120)}${both('unload','Unload cycle (s)',1,120)}${both('turn','Walk around each end (s)',2,120)}</div>
+        <p class="fine">Both deck positions load together. A full staging buffer holds work at dispatch. Loads that cannot move are counted separately.</p>
+        <h3>Operator availability</h3>
+        <div class="fields">${both('breakAt','Break start (minute)',0,source.plan.minutes,1)}${both('pause','Duration (min)',0,source.plan.minutes,1)}</div>
+        <p class="fine">Zero means continuous coverage. The operator completes an active round trip before taking the entire break. This shift lasts ${source.plan.minutes} minutes.</p>
+        <h3>Motion assumptions</h3>
+        <div class="fields three">${both('tare','Empty cart (kg)',5,300)}${both('speed','Speed cap (m/s)',.1,2.5)}${both('accel','Acceleration cap (m/s²)',.1,3)}
+          ${both('force','Push cap (N)',1,500)}${both('power','Power cap (W)',1,1000)}${both('brake','Brake cap (N)',1,500)}
+          ${both('resistance','Rolling resistance',0,.15)}</div>
+        <p class="fine">Illustrative limits for a level aisle. Use measured settings. The model cannot establish safe operating limits.</p>
+        ${btn('ctApply','Run both routes','dark')}${btn('ctReset','Reset transfer settings')}`,true);
+      on('ctApply',()=>attempt(()=>{
+        const next=Object.fromEntries(Object.keys(p).map(key=>[key,numeric('ctF'+key)]));
+        compute(source.policy?{...source,extra:numeric('ctFextra')}:source,next,source.policy?next:{distance:numeric('ctFtrial'),batch:numeric('ctFbatchTrial')},'base',false,next.speed===p.speed?timing:'');close();
+      }));
+      on('ctReset',()=>{compute({...source,policy:false,extra:0});close();});
+    }
+    function demand(){
+      dialog('Choose a shift',`<p>Each example includes one dedicated cart operator in addition to its floor team. Switching examples or importing a manifest replaces the current inputs.</p>
+        ${btn('ctDefault','Parcel cross-dock · 4 on floor','dark')}
+        ${ShiftExamples.presets.filter(p=>p.id!=='parcel').map(p=>btn('ctDemo'+p.id,p.name+' · '+totalPeople(p)+' on floor')).join('')}
+        <h3>Use your own floor</h3>
+        <p>In Shift, set processing times, staffing and buffers. Choose Current or Trial and select <b>Test this plan</b> under the station details. This restarts the same floor with a finite outbound buffer.</p>
+        ${btn('ctShift','Go to Shift planner')}
+        <h3>Keep this floor and change its arrivals</h3>
+        <p class="fine">Up to 100,000 anonymous rows in arrival order within ${source.plan.minutes} minutes. Enter seconds from shift start. Calculations stay in this browser.</p>
+        <pre>ref,arrival_s,due_s,kg,length_mm,width_mm,height_mm,review
+A01,0,240,12,620,380,320,0</pre>
+        <label>Local arrivals CSV<input type="file" id="ctCsv" accept=".csv,text/csv"></label>${btn('ctSample','Get sample CSV')}`);
+      on('ctDefault',()=>{compute(setup());close();});
+      for(const p of ShiftExamples.presets)if(p.id!=='parcel')on('ctDemo'+p.id,()=>{
+        compute({plan:ShiftCell.defaults(p.id),label:'Synthetic · '+p.name});close();
+      });
+      on('ctShift',()=>{close();$('shiftTab').click();$('shiftCell').scrollIntoView?.({block:'start'});});
+      on('ctSample',()=>download('cart-shift-example.csv',ShiftInput.stringify(ShiftExamples.generate(source.plan.id,{...source.plan,volume:40}),source.plan.minutes)));
+      readFile('ctCsv',16000000,data=>{
+        const rows=ShiftInput.parse(data,source.plan.minutes);
+        compute({...source,plan:{...source.plan,volume:rows.length},rows,label:'Imported · '+ShiftExamples.presets.find(p=>p.id===source.plan.id).name},
+          result.base.plan,result.trial.plan,'base',false,timing);close();
+      });
+    }
+    function trace(j){
+      const {base,trial,gained,lost}=result;
+      if(!Number.isInteger(j)||j<0||j>=base.items.length)throw Error('No exact reference match.');
+      const row=base.floor.rows[j],ms=t=>t===null?'—':time(t)+'.'+String(t%1000).padStart(3,'0');
+      function history(r,k){
+        const item=r.items[j],released=r.floor.items[j].end,finish=r.floor.items[j].visits[2]?.finish??null;
+        const trip=item.trip===null?null:r.trips[item.trip];
+        const status=item.end===null?(why[item.reason]||(trip?'Still on cart':released!==null?'Still staged':'Still upstream')):
+          item.end===row.due?'On deadline':secs(Math.abs(item.end-row.due))+(item.end>row.due?' late':' early');
+        return `<section><h3>${policyName(k)} · ${r.plan.distance} m</h3>
+          <b class="${miss(r,j)?'ctBad':'ctGood'}">${status}</b>
+          <dl class="ctSteps">${[['Scan finished',finish],['Staged',item.reason?null:released],['Cart loading',trip?.start??null],['Bay handoff',item.end]].map(([label,t])=>'<dt>'+label+'</dt><dd>'+ms(t)+'</dd>').join('')}</dl>
+          ${trip?btn('ctJump'+k,'View trip '+num(item.trip+1)+' ↗'):''}</section>`;
+      }
+      dialog('Follow a shipment',`<div class="line"><input id="ctSearch" type="text" value="${esc(row.ref)}" aria-label="Item reference"><button class="dark" id="ctFind">Find</button></div>
+        <div class="line ctTraceBar"><button class="link" id="ctGains">Gained (${num(gained.length)})</button><button class="link" id="ctLosses">Lost (${num(lost.length)})</button><button class="link" id="ctLate">Next trial miss</button></div>
+        <p>${row.mass} kg · ${[row.length,row.width,row.height].map(v=>Math.round(v*1000)).join(' × ')} mm<br>Arrival ${ms(row.at)} · Due <b>${ms(row.due)}</b></p>
+        <div class="ctTrace">${history(base,'base')}${history(trial,'trial')}</div>
+        <p class="fine">The bay handoff is complete only after unloading. A dash marks an event that did not occur by cutoff, including any bypassed stage.</p>`,true);
+      const find=ref=>base.items.findIndex(x=>x.ref===ref);
+      on('ctFind',()=>attempt(()=>trace(find($('ctSearch').value.trim()))));
+      $('ctSearch').onkeydown=e=>{if(e.key==='Enter')$('ctFind').click();};
+      for(const [id,list] of [['ctGains',gained],['ctLosses',lost]]){
+        disable(id,!list.length);on(id,()=>trace(find(list[(list.indexOf(row.ref)+1)%list.length])));
+      }
+      disable('ctLate',firstMiss===null);
+      on('ctLate',()=>{for(let n=1;n<=trial.items.length;n++){const i=(j+n)%trial.items.length;if(miss(trial,i)){trace(i);break;}}});
+      for(const k of ['base','trial'])if(result[k].items[j].trip!==null)on('ctJump'+k,()=>{
+        close();pause();now=index[k].midpoint(result[k].items[j].trip);flip(k);view('Follow');center();
+      });
+    }
+    function field(){
+      dialog('Check travel against real times',`<p>Use anonymous observations from one straight, level route type. Measure from motion start to rest. Exclude loading, turns and stops. Reserve independent trips marked <b>check</b> before fitting.</p>
+        <pre>distance_m,payload_kg,observed_s,split
+12,0,12.650,fit
+12,40,12.420,check</pre>
+        <p class="fine">Keep equipment, surface and operator conditions comparable. Supply 2–256 rows with at least one per split. Only the speed cap changes. All other assumptions stay fixed.</p>
+        <label>Observed trips CSV<input type="file" id="ctObservations" accept=".csv,text/csv"></label>
+        <div class="line ctFieldBar"><button id="ctExample">Try synthetic observations</button><button id="ctFileExample">CSV template ↓</button></div>
+        <div id="ctErrors"></div>`,true);
+      function fit(csv,demo){
+        html('ctErrors','');txt('error','');
+        const x=F.analyze(csv,result.base.plan);
+        const signed=v=>(v>0?'+':'')+secs(v);
+        const measure=(label,run)=>`<section><h3>${label} · ${run.speed} m/s</h3>
+          <dl class="ctSteps"><dt>Fit error</dt><dd>${secs(run.fit.maeMs)}</dd><dt>Check error</dt><dd>${secs(run.check.maeMs)}</dd>
+          <dt>Check bias</dt><dd>${signed(run.check.biasMs)}</dd><dt>Worst check</dt><dd>${secs(run.check.worstMs)}</dd><dt>Worst CSV line</dt><dd>${run.check.worstLine}</dd></dl></section>`;
+        html('ctErrors',`<p><b>${demo?'Synthetic example':'Local observations'}</b> · ${x.entered.fit.n} fit · ${x.entered.check.n} held out</p>
+          <div class="ctTrace">${measure('Entered',x.entered)}${measure('Fitted',x.fitted)}</div>
+          <p>Mean absolute error on held-out trips ${x.checkGainMs===0?'was unchanged.':(x.checkGainMs>0?'fell':'rose')+' by '+secs(Math.abs(x.checkGainMs))+'.'} ${x.ties>1?x.ties+' speed caps tied on the fitting rows.':''}</p>
+          <p class="fine">Positive bias means predicted trips took longer. A fitted cap approximates travel time. A small sample cannot validate staffing, shift results or safe workloads.</p>
+          ${x.checkGainMs>0?btn('ctUseFit','Test fitted cap on both routes','dark'):''}${btn('ctSaveFit','Save timing comparison')}`);
+        if(x.checkGainMs>0)on('ctUseFit',()=>attempt(()=>{
+          const speed=x.fitted.speed;
+          compute(source,{...result.base.plan,speed},{...result.trial.plan,speed},side,true,demo?'synthetic timing fit':'local timing fit');close();
+        }));
+        on('ctSaveFit',()=>download('cart-fit.json',JSON.stringify({synthetic:demo,measurements:x},null,2)));
+      }
+      on('ctExample',()=>attempt(()=>fit(F.example(),true)));
+      on('ctFileExample',()=>download('cart-observations.csv',F.example()));
+      readFile('ctObservations',32768,data=>fit(data,false));
+    }
+    function save(){
+      dialog('Save transfer results',`<p>Only the summary omits individual references. Keep arrival lists and detailed results private.</p>
+        ${btn('ctSaveSummary','Summary · JSON','dark')}${btn('ctChanges','All deadlines · CSV')}${btn('ctManifest','Arrivals · CSV')}
+        ${btn('ctPlan','Current floor settings · JSON')}${btn('ctTrialPlan','Trial floor settings · JSON')}${btn('ctSettings','Current cart settings · JSON')}${btn('ctOther','Trial cart settings · JSON')}${btn('ctFullReport','Both complete ledgers · JSON')}`);
+      const json=(file,obj)=>download('cart-'+file+'.json',JSON.stringify(obj));
+      on('ctSaveSummary',()=>json('summary',{version:1,demand:source.label,timing,staff:totalPeople(source.plan)+1,
+        comparison:source.policy?'queue':'routes',current:{plan:result.base.plan,floor:result.base.floor.plan,summary:result.base.summary},
+        trial:{plan:result.trial.plan,floor:result.trial.floor.plan,summary:result.trial.summary},
+        gained:result.gained.length,lost:result.lost.length}));
+      on('ctChanges',()=>download('cart-changes.csv',C.changes(result)));
+      on('ctManifest',()=>download('cart-arrivals.csv',ShiftInput.stringify(source.rows,source.plan.minutes)));
+      on('ctPlan',()=>json('floor',result.base.floor.plan));on('ctTrialPlan',()=>json('floor-trial',result.trial.floor.plan));on('ctSettings',()=>json('current',result.base.plan));on('ctOther',()=>json('trial',result.trial.plan));
+      on('ctFullReport',()=>attempt(()=>json('report',result)));
+    }
+    function help(){
+      dialog('Count the last transfer',`<p>Use the same arrivals, shift team and individual promises on two dedicated cart routes. The example has one receiver, a powered transfer, one exception handler, two dispatch workers and one cart operator. Both routes include the 18-minute dispatch stop.</p>
+        <h3>Test one route without moving the bay</h3><p>Compare queue order uses the trial route for both runs. The trial serves the earliest known deadline in each available upstream queue, including outside intake. The cart still takes the next staged load. Add time for finding the right item at intake. This assumes the other queues are accessible. Check new misses and peak outside intake along with the headline total.</p>
+        <h3>Follow the work</h3><p>Choose Follow and Play at 1×, or pick any phase of a trip. Switch Current and Trial to compare the same instant. Outbound and return motion start and finish at rest. The operator walks around the cart at both ends. Higher speeds skip visible frames.</p>
+        <h3>Read the queue</h3><p>Finished scans wait at dispatch if all staging slots are full. This can delay the entire floor. The cart takes the first available item and can wait for a second. Only adjacent items that fit together can pair. A shipment counts as on time when unloading ends by its deadline.</p>
+        <h3>Account for every item</h3><p>Items exceeding 1.56 × 0.72 × 0.80 m or the weight limit, or failing the motion test, remain unresolved. Each paired item can be up to 0.78 m long. Separate space for rejected loads and waiting outside intake is unbounded. A replay shows one cart and its current cargo. The checker reconciles times, item custody and space.</p>
+        <h3>Make the comparison local</h3><p>In Shift, choose your operation, import anonymous arrivals, then select Test this plan. Use Check real times to compare model predictions with travel observations kept separate from fitting. This is a planning model. Check actual staffing, aisle conflicts, handling, surface and equipment at your facility.</p>`,true);
+    }
+    on('ctPlay',()=>{if(now===end())now=0;playing=!playing;clock(true);paint();});
+    on('ctStart',()=>seek(0));on('ctFinish',()=>seek(end()));on('ctFull',()=>seek(current().summary.peakAt));
+    on('ctBase',()=>flip('base'));on('ctTrial',()=>flip('trial'));
+    $('ctSeek').oninput=()=>seek(Number($('ctSeek').value));
+    for(const k of views)on('ct'+k,()=>view(k));
+    on('ctPlus',()=>scene.zoom(1.2));on('ctMinus',()=>scene.zoom(1/1.2));
+    $('ctWorld').addEventListener('keyup',e=>{if(e.key==='Home')view('Overview');});
+    on('ctEdit',edit);on('ctDemand',demand);on('ctField',field);
+    on('ctHelp',help);on('ctExplain',help);on('ctExport',save);
+    on('ctMiss',()=>trace(firstMiss));
+    on('ctTrace',()=>trace(Math.max(0,result.base.items.findIndex(x=>x.ref===(result.lost[0]||result.gained[0])))));
+    on('ctOrder',()=>attempt(()=>{
+      if(source.policy)return;
+      compute({...source,policy:true,extra:0,previous:result.base.plan},result.trial.plan,result.trial.plan,'base',true,timing);
+    }));
+    on('ctLayout',()=>attempt(()=>{
+      if(!source.policy)return;
+      const p=result.base.plan,old=source.previous;
+      compute({...source,policy:false,extra:0},{...p,distance:old?.distance??12,batch:old?.batch??p.batch},p,'base',true,timing);
+    }));
+    on('ctBreak',()=>attempt(()=>{
+      const pause=result.base.plan.pause?0:30,breakAt=pause?Math.min(Math.floor(source.plan.minutes/2),source.plan.minutes-pause):0;
+      compute(source,{...result.base.plan,breakAt,pause},{...result.trial.plan,breakAt,pause},side,true,timing);
+    }));
+    return {visible(value,input){
+      active=value;
+      if(!active){pause();return;}
+      if(input?.preset==='queue'){
+        const p={distance:5,breakAt:240,pause:30};
+        compute({...setup(),policy:true,extra:0},p,p);
+      }else if(input||!result)compute(input||setup());
+      else{scene.refresh();paint();}
+    }};
+  }
+  root.ShiftCartUI=Object.freeze({create});
 })(globalThis);
 
 ;
@@ -14666,7 +16260,7 @@ A02,15,1800,13.5,640,410,260,1</pre>
   const defaultId=c=>(c.stations.find(s=>s.type==='process'&&!s.machine)||c.stations.find(s=>s.type==='process')||c.stations[0]).id;
   const world=$('world'),scene=Scene.create(world);
   let m=new E.Model(C.preset('parcel')).advance(331000),mode='run',selection=defaultId(m.config);
-  let picking=false,wh,recovering=false,desk,testing=false,machine,planning=false,planner;
+  let picking=false,wh,recovering=false,desk,testing=false,machine,planning=false,planner,carting=false,cart;
   let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false;
   let draft,undo=[],redo=[],valid,pressed,viewMode='home',paths=true,tags=true,retro=false;
   let traffic=false,comp,refView=false,notice,epoch=0;
@@ -14857,7 +16451,7 @@ A02,15,1800,13.5,640,410,260,1</pre>
   on('play',()=>{if(m.now===m.end)return run(new E.Model(m.config));running=!running;floorClock();badge();});
   on('step',()=>advance(60000));on('jump',()=>advance(900000));on('finish',()=>advance(m.end));
   on('reset',()=>run(new E.Model(m.config),false));
-  const floorClock=makeClock('speed',()=>!planning&&!testing&&!recovering&&!picking&&running&&mode==='run',dt=>{
+  const floorClock=makeClock('speed',()=>!carting&&!planning&&!testing&&!recovering&&!picking&&running&&mode==='run',dt=>{
     m.advance(Math.min(m.end,m.now+dt));refresh();
   });
   // Editing keeps the current shift intact. Inputs and feeds are shared until replaced.
@@ -15231,7 +16825,7 @@ A02,15,1800,13.5,640,410,260,1</pre>
   world.onpointercancel=()=>{if(pressed&&mode==='build'){draft=pressed.ref;renderEditor();}pressed=null;};
   world.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);scene.zoom(Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.002))),p.x,p.y);},{passive:false});
   document.addEventListener('keydown',e=>{
-    if(planning||testing||recovering||picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(carting||planning||testing||recovering||picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
     const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
     if(mode==='build'&&d){e.preventDefault();const p=find();commit(D.move(draft,selection,p.x+d[0],p.y+d[1]));}
     else if(mode==='run'&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
@@ -15251,18 +16845,25 @@ A02,15,1800,13.5,640,410,260,1</pre>
     txt('legal',$('notice').textContent.trim());on('code',jsonEditor);
   });
   const api={makeClock,dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,press,toast,
-    load(c){if(planning||testing||picking||recovering)workspace(false);load(c);}};
-  function workspace(warehouse,board=false,test=false,plan=false){
+    load(c){if(carting||planning||testing||picking||recovering)workspace(false);load(c);}};
+  function workspace(warehouse,board=false,test=false,plan=false,transfer=false,payload){
+    carting=transfer;
     planning=plan;
     testing=test;
     picking=warehouse;recovering=board;floorClock();
     for(const id of ['recoveryDesk','rcLinks'])show(id,recovering);
     press('rcTab',recovering);
     for(const id of ['warehouse','whLinks'])show(id,picking);
-    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!planning&&!testing&&!picking&&!recovering);
-    press('warehouseTab',picking);press('floorTab',!planning&&!testing&&!picking&&!recovering);
+    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!carting&&!planning&&!testing&&!picking&&!recovering);
+    press('warehouseTab',picking);press('floorTab',!carting&&!planning&&!testing&&!picking&&!recovering);
     show('machine',testing);show('mcLinks',testing);press('machineTab',testing);
     show('shiftCell',planning);show('scLinks',planning);press('shiftTab',planning);
+    show('cartCell',carting);show('ctLinks',carting);press('cartTab',carting);
+    if(carting){
+      wh?.visible(false);desk?.visible(false);machine?.visible(false);planner?.visible(false);
+      cart??=ShiftCartUI.create(api);cart.visible(true,payload);return;
+    }
+    cart?.visible(false);
     if(planning){
       wh?.visible(false);desk?.visible(false);machine?.visible(false);
       planner??=ShiftCellUI.create(api);planner.visible(true);return;
@@ -15288,6 +16889,8 @@ A02,15,1800,13.5,640,410,260,1</pre>
       paint(null,true);
     }
   }
+  on('cartTab',()=>workspace(false,false,false,false,true));
+  on('scCart',()=>{workspace(false,false,false,false,true,planner.snapshot());$('cartCell').scrollIntoView?.({block:'start'});});
   on('shiftTab',()=>workspace(false,false,false,true));
   on('mcShift',()=>{workspace(false,false,false,true);planner.drive(machine.settings());});
   on('machineTab',()=>workspace(false,false,true));
@@ -15301,7 +16904,7 @@ A02,15,1800,13.5,640,410,260,1</pre>
   on('validateTab',()=>attempt(()=>ShiftFieldUI.open(api,project())));
   on('caseStudy',()=>attempt(()=>ShiftTrialsUI.open(api,C.preset('ecommerce'),null,true)));
   on('fieldStudy',()=>attempt(()=>ShiftFieldUI.open(api,mode==='run'?m.config:valid?.ok?valid.config:m.config,true)));
-  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,planning||testing||picking||recovering?m.config:project())));
+  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,carting||planning||testing||picking||recovering?m.config:project())));
   on('scaleStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'scale')));
   on('networkStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,true)));
   run(m,running);camera('home');
@@ -15310,6 +16913,8 @@ A02,15,1800,13.5,640,410,260,1</pre>
   function navigate(){
     const hash=window.location?.hash;
     close();
+    if(hash==='#queue'){workspace(false,false,false,false,true,{preset:'queue'});return;}
+    if(hash==='#cart'){workspace(false,false,false,false,true);return;}
     if(hash==='#shift'){workspace(false,false,false,true);return;}
     if(hash==='#machine'){workspace(false,false,true);return;}
     if(!hash||['#recovery','#motion','#globe','#decision','#target'].includes(hash)){

@@ -7,9 +7,10 @@ const modules=['floor/src/render','kit/config','kit/routes','kit/arrivals','kit/
   'kit/fulfillment','kit/rescue','kit/actuals','kit/slotting','kit/waves','kit/dispatch','kit/receipt-study','kit/dispatch-ui','kit/custody',
   'kit/custody-ui','kit/pick-scene','kit/warehouse',
   'kit/international','kit/recovery','kit/target','kit/manifest','kit/dock','kit/hub-scene','kit/dock-audit','kit/globe','kit/incident','kit/desk','kit/machine','kit/machine-network','kit/machine-scene','kit/machine-ui',
-  'kit/shift-examples','kit/shift-input','kit/shift','kit/shift-check','kit/shift-stress','kit/shift-replay','kit/shift-scene','kit/shift-ui','kit/ui'];
+  'kit/shift-examples','kit/shift-input','kit/shift','kit/shift-check','kit/shift-stress','kit/shift-replay','kit/shift-scene','kit/shift-ui',
+  'kit/cart-motion','kit/cart','kit/cart-check','kit/cart-field','kit/cart-replay','kit/cart-scene','kit/cart-ui','kit/ui'];
 const scale=JSON.stringify(JSON.parse(read('examples/network-scale.json')));
-const js='globalThis.ShiftScale='+scale+';\n'+modules.map(m=>read(m+'.js')).join('\n;\n'),css=read('kit/style.css')+read('kit/warehouse.css')+read('kit/desk.css')+read('kit/machine.css')+read('kit/shift.css'),license=read('LICENSE').trim();
+const js='globalThis.ShiftScale='+scale+';\n'+modules.map(m=>read(m+'.js')).join('\n;\n'),css=read('kit/style.css')+read('kit/warehouse.css')+read('kit/desk.css')+read('kit/machine.css')+read('kit/shift.css')+read('kit/cart.css'),license=read('LICENSE').trim();
 // Reject scripts pasted into styles before packaging the offline page.
 if(/(?:^|\n)\s*(?:\(function\s*\(|(?:const|let|var)\s+\w+\s*=)/.test(css))
   throw Error('Unexpected JavaScript in a stylesheet.');

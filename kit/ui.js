@@ -20,7 +20,7 @@
   const defaultId=c=>(c.stations.find(s=>s.type==='process'&&!s.machine)||c.stations.find(s=>s.type==='process')||c.stations[0]).id;
   const world=$('world'),scene=Scene.create(world);
   let m=new E.Model(C.preset('parcel')).advance(331000),mode='run',selection=defaultId(m.config);
-  let picking=false,wh,recovering=false,desk,testing=false,machine,planning=false,planner;
+  let picking=false,wh,recovering=false,desk,testing=false,machine,planning=false,planner,carting=false,cart;
   let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,prior=false;
   let draft,undo=[],redo=[],valid,pressed,viewMode='home',paths=true,tags=true,retro=false;
   let traffic=false,comp,refView=false,notice,epoch=0;
@@ -211,7 +211,7 @@
   on('play',()=>{if(m.now===m.end)return run(new E.Model(m.config));running=!running;floorClock();badge();});
   on('step',()=>advance(60000));on('jump',()=>advance(900000));on('finish',()=>advance(m.end));
   on('reset',()=>run(new E.Model(m.config),false));
-  const floorClock=makeClock('speed',()=>!planning&&!testing&&!recovering&&!picking&&running&&mode==='run',dt=>{
+  const floorClock=makeClock('speed',()=>!carting&&!planning&&!testing&&!recovering&&!picking&&running&&mode==='run',dt=>{
     m.advance(Math.min(m.end,m.now+dt));refresh();
   });
   // Editing keeps the current shift intact. Inputs and feeds are shared until replaced.
@@ -585,7 +585,7 @@
   world.onpointercancel=()=>{if(pressed&&mode==='build'){draft=pressed.ref;renderEditor();}pressed=null;};
   world.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);scene.zoom(Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.002))),p.x,p.y);},{passive:false});
   document.addEventListener('keydown',e=>{
-    if(planning||testing||recovering||picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(carting||planning||testing||recovering||picking||$('modal').open||e.ctrlKey||e.altKey||e.metaKey||pressed||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
     const d={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
     if(mode==='build'&&d){e.preventDefault();const p=find();commit(D.move(draft,selection,p.x+d[0],p.y+d[1]));}
     else if(mode==='run'&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click();}
@@ -605,18 +605,25 @@
     txt('legal',$('notice').textContent.trim());on('code',jsonEditor);
   });
   const api={makeClock,dialog,close,on,change,$,txt,html,show,disable,esc,opt,number,btn,num,time,span,pct,sign,numeric,download,attempt,readFile,press,toast,
-    load(c){if(planning||testing||picking||recovering)workspace(false);load(c);}};
-  function workspace(warehouse,board=false,test=false,plan=false){
+    load(c){if(carting||planning||testing||picking||recovering)workspace(false);load(c);}};
+  function workspace(warehouse,board=false,test=false,plan=false,transfer=false,payload){
+    carting=transfer;
     planning=plan;
     testing=test;
     picking=warehouse;recovering=board;floorClock();
     for(const id of ['recoveryDesk','rcLinks'])show(id,recovering);
     press('rcTab',recovering);
     for(const id of ['warehouse','whLinks'])show(id,picking);
-    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!planning&&!testing&&!picking&&!recovering);
-    press('warehouseTab',picking);press('floorTab',!planning&&!testing&&!picking&&!recovering);
+    for(const id of ['parcelWorkspace','parcelLinks'])show(id,!carting&&!planning&&!testing&&!picking&&!recovering);
+    press('warehouseTab',picking);press('floorTab',!carting&&!planning&&!testing&&!picking&&!recovering);
     show('machine',testing);show('mcLinks',testing);press('machineTab',testing);
     show('shiftCell',planning);show('scLinks',planning);press('shiftTab',planning);
+    show('cartCell',carting);show('ctLinks',carting);press('cartTab',carting);
+    if(carting){
+      wh?.visible(false);desk?.visible(false);machine?.visible(false);planner?.visible(false);
+      cart??=ShiftCartUI.create(api);cart.visible(true,payload);return;
+    }
+    cart?.visible(false);
     if(planning){
       wh?.visible(false);desk?.visible(false);machine?.visible(false);
       planner??=ShiftCellUI.create(api);planner.visible(true);return;
@@ -642,6 +649,8 @@
       paint(null,true);
     }
   }
+  on('cartTab',()=>workspace(false,false,false,false,true));
+  on('scCart',()=>{workspace(false,false,false,false,true,planner.snapshot());$('cartCell').scrollIntoView?.({block:'start'});});
   on('shiftTab',()=>workspace(false,false,false,true));
   on('mcShift',()=>{workspace(false,false,false,true);planner.drive(machine.settings());});
   on('machineTab',()=>workspace(false,false,true));
@@ -655,7 +664,7 @@
   on('validateTab',()=>attempt(()=>ShiftFieldUI.open(api,project())));
   on('caseStudy',()=>attempt(()=>ShiftTrialsUI.open(api,C.preset('ecommerce'),null,true)));
   on('fieldStudy',()=>attempt(()=>ShiftFieldUI.open(api,mode==='run'?m.config:valid?.ok?valid.config:m.config,true)));
-  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,planning||testing||picking||recovering?m.config:project())));
+  on('networkTab',()=>attempt(()=>ShiftNetworkUI.open(api,carting||planning||testing||picking||recovering?m.config:project())));
   on('scaleStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,'scale')));
   on('networkStudy',()=>attempt(()=>ShiftNetworkUI.open(api,m.config,true)));
   run(m,running);camera('home');
@@ -664,6 +673,8 @@
   function navigate(){
     const hash=window.location?.hash;
     close();
+    if(hash==='#queue'){workspace(false,false,false,false,true,{preset:'queue'});return;}
+    if(hash==='#cart'){workspace(false,false,false,false,true);return;}
     if(hash==='#shift'){workspace(false,false,false,true);return;}
     if(hash==='#machine'){workspace(false,false,true);return;}
     if(!hash||['#recovery','#motion','#globe','#decision','#target'].includes(hash)){

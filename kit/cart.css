@@ -1,0 +1,116 @@
+/* Direct outbound transfer */
+#cartCell{padding-bottom:34px}
+.ctGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,30vw,465px);gap:15px;align-items:start}
+.ctToolbar{padding:12px 15px;flex-wrap:wrap}
+#ctStage{isolation:isolate;position:relative;height:clamp(327px,min(38vw,calc(100svh - 462px)),630px);background:radial-gradient(#c7dad6 1px,transparent 1.5px) center/18px 18px,linear-gradient(#fff,#edf3f0)}
+#ctWorld{filter:drop-shadow(0 6px 7px #273e4f15)}
+#ctBadge{position:absolute;top:12px;left:13px;background:#0c3046e8;border:1px solid #ffffff50;box-shadow:0 2px 7px #16344720;color:white;padding:7px 10px;border-radius:8px;font:560 12px ui-monospace,monospace;pointer-events:none}
+#ctZoom{position:absolute;right:12px;bottom:11px;box-shadow:0 2px 6px #132e3e20}
+#ctZoom button{font-size:17px}
+#ctReadouts,#ctTotals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#f7f9f8;border-block:1px solid var(--line)}
+#ctReadouts>div,#ctTotals>div{padding:12px 16px;font-size:12px;color:var(--mid)}
+#ctReadouts>div+div,#ctTotals>div+div{border-left:1px solid var(--line)}
+#ctReadouts b,#ctTotals b{display:block;font-size:19px;color:var(--ink);letter-spacing:-.6px;padding-top:3px;font-weight:640}
+#ctReadouts div:last-child b{color:var(--green)}
+.ctControls{padding:14px 16px 10px}
+.ctPlayRow,.ctActions,.ctTraceBar,.ctFieldBar,#scBay,.ctReconcile>.line{flex-wrap:wrap}
+#ctPlay{min-width:80px}
+#ctTime{font-size:17px;font-weight:630;letter-spacing:-.4px}
+#ctSeek{padding:0;accent-color:var(--ink);margin:10px 0 3px;height:18px;cursor:ew-resize;display:block}
+#ctCycle{margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+#ctTripNote{margin-top:3px}
+#ctCycle .compact button{font-size:21px;font-weight:420;min-width:34px}
+#ctPhases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 3px}
+#ctPhases button{border-radius:7px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:9px;height:auto;font-size:12px}
+#ctPhases button b{font-weight:600}
+#ctPhases button span{opacity:.87;font-size:11px}
+#ctRefs{justify-content:flex-start;gap:12px;flex-wrap:wrap}
+#ctRefs button{font-family:ui-monospace,monospace;font-weight:540;white-space:normal;text-align:left;overflow-wrap:anywhere;height:auto;padding:6px 0}
+.ctCompare{display:grid;gap:13px;align-content:start;padding:18px}
+#ctCheck{color:var(--green);background:#e0f3eb;padding:5px 8px;font-weight:600;border-radius:8px}
+#ctScore{display:flex;align-items:flex-end;gap:14px;font-size:clamp(31px,2.6vw,42px);font-weight:665;letter-spacing:-.05em;line-height:1}
+#ctScore>span{margin-bottom:5px;color:#8ba19f;font-size:23px}
+#ctScore small{display:block;margin:0 0 6px;color:var(--mid);font-size:12px;font-weight:520;letter-spacing:0}
+#ctScore>div:last-of-type,#ctScore>b,.ctGood{color:var(--green)}
+#ctScore>b{font-size:18px;letter-spacing:-.35px;margin-left:auto;padding-bottom:3px}
+#ctEffect{font-size:13px;font-weight:580;line-height:1.44;color:#105750;padding:12px;background:#eaf5ef;border-radius:10px}
+#ctEffect.ctWarn{background:#ffefdf;color:#8e4018}
+.ctBad{color:#a3401c!important}
+#ctStats>div{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:8px 0;border-bottom:1px solid #e4ebe8;text-align:right;font-size:13px;align-items:center}
+#ctStats>div span:first-child{text-align:left;color:var(--mid)}
+#ctStats>div b,#ctStats>div span:nth-child(2){min-width:79px}
+#ctStats>div:first-child{font-size:12px}
+#ctPresets{margin-top:-9px}
+#ctPresets button,.ctActions button{flex:1}
+.ctActions button{height:39px}
+.ctReconcile{margin-top:15px;padding:16px 18px}
+#ctTotals{grid-template-columns:repeat(6,minmax(0,1fr));margin:12px 0;border:1px solid var(--line);border-radius:10px}
+#ctTotals b{font-size:16px}
+#ctFinding{color:var(--ink);margin:0 0 6px}
+#scBay{background:#edf4f3;margin-top:12px;padding:10px 12px;border-radius:9px;font-size:13px}
+.ctTrace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:12px}
+.ctTrace section{background:#f2f6f4;padding:14px;border-radius:12px}
+dialog.roomy .ctTrace h3{margin:0 0 8px}
+.ctSteps{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:13px;margin:12px 0 0}
+.ctSteps dt{color:var(--mid)}
+.ctSteps dd{margin:0;text-align:right;font-weight:620}
+.ctFieldBar{justify-content:flex-start;margin:10px 0 0}
+.ctTraceBar{margin:6px 0}
+@media(max-width:1460px){header .seg button{padding-inline:10px}}
+@media(max-width:1200px){header .seg button{padding-inline:6px;font-size:12px}.ctGrid{grid-template-columns:minmax(0,1fr) 362px;gap:10px}.ctCompare{padding:14px;gap:11px}#ctStats>div{gap:6px;font-size:12px}.ctControls,.ctToolbar{padding:11px}#ctPhases button{padding:8px 5px}}
+@media(max-width:1050px){
+ header>.wrap{height:auto;flex-wrap:wrap;padding:8px 0;gap:8px}
+ header .seg{width:100%;order:3;overflow:auto}
+ header .seg button{flex:auto;padding-inline:6px}
+ .ctGrid{grid-template-columns:minmax(0,1fr)}
+ #ctStage{height:47vw}
+ #ctTotals{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #ctTotals>div:nth-child(n+4){border-top:1px solid var(--line)}
+ #ctTotals>div:nth-child(4){border-left:none}
+ #ctStats>div{grid-template-columns:1.3fr 1fr 1fr}
+ #ctScore>div{flex:1}
+}
+@media(max-width:820px){
+ #cartCell .heading{flex-direction:column;align-items:stretch;gap:11px}
+ #cartCell .actions button{flex:auto;height:36px;padding:0 7px}
+ .ctTrace{grid-template-columns:1fr}
+ #ctStage{height:55vw;min-height:246px}
+ .ctReconcile{padding:12px}
+}
+@media(max-width:620px){
+ .ctToolbar .seg button,.ctToolbar .compact button{padding:0 7px;font-size:11px}
+ .ctToolbar,.ctPlayRow{gap:6px}
+ #ctPhases{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #ctPhases button{flex-direction:row;align-items:center;justify-content:space-between;padding:8px 7px;gap:3px;font-size:11px}
+ #ctReadouts>div,#ctTotals>div{padding:10px;font-size:11px}
+ #ctReadouts b,#ctTotals b{font-size:16px}
+ .ctPlayRow>.line{flex:auto}
+ .ctPlayRow button{flex:auto}
+ #ctTime{font-size:15px}
+ #ctBadge{top:9px;left:9px;padding:5px 8px;font-size:11px}
+ .ctWip{font-size:11px;flex-wrap:wrap}
+ .ctToolbar .line{flex:1}
+ .ctToolbar .line button{flex:1}
+ #ctTotals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ctTotals>div:nth-child(3){border-top:1px solid var(--line)}
+ #ctTotals>div:nth-child(odd){border-left:none}
+ #ctTotals>div:nth-child(4){border-left:1px solid var(--line)}
+}
+@media(max-width:465px){
+ #ctReadouts>div{padding:9px 6px}
+ #ctReadouts b{font-size:14px}
+ .ctToolbar .seg{flex-basis:100%}
+ #ctPhases button{flex-direction:column;align-items:flex-start}
+ #cartCell .actions{flex-wrap:wrap;gap:5px}
+ #cartCell .actions button{padding:0 4px;font-size:11px}
+ #ctStats>div{grid-template-columns:1fr auto auto}
+ #ctStats>div b,#ctStats>div span:nth-child(2){min-width:65px}
+ #ctScore{font-size:28px;gap:6px}
+ #ctScore>b{font-size:16px}
+ #ctPresets button{padding-inline:4px}
+ .ctCompare>.line{flex-wrap:wrap}
+}
+.ctMode button{flex:1;padding-inline:5px;font-size:12px}
+#ctScore small{line-height:1.2}
+#ctVariable{font-size:13px}
+@media(max-width:370px){.ctMode button{font-size:11px;padding-inline:2px}.ctActions button{font-size:12px}}
