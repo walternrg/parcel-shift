@@ -20,7 +20,7 @@
     return p;
   }
   const example=()=>({...S.defaults('parcel'),staff:[1,0,1,2],benchHandling:true});
-  function run(shiftPlan=example(),input,settings={}){
+  function run(shiftPlan=example(),input,settings={},scope){
     const plan=normalize(settings),trips=[],items=[],stage=[],cache=new Map();
     const {spaces,batch,capacity}=plan,wait=milli(plan.wait),turn=milli(plan.turn);
     const empty=M.run(plan,0);
@@ -85,7 +85,7 @@
         return plan.pause&&now<bell?Math.min(wake,bell):wake;
       };
     }
-    const floor=S.connect(shiftPlan,input,gate);
+    const floor=S.connect(shiftPlan,input,gate,scope);
     let delivered=0,onTime=0,riding=0,special=0,paired=0;
     const reasons={};
     for(let j=0;j<items.length;j++){

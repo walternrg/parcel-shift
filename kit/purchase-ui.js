@@ -37,7 +37,7 @@
     function run(data,options){
       const config=P.normalize(options);
       const token=++sequence;
-      const g=P.study(options);
+      const scope={},g=P.study(options,scope);
       const big=(options.rows?.length??config.plan.volume)>5000;
       const count=config.queue?8:4;
       if(big)dialog('Testing '+count+' plans','<p id="pcProgress">Checking the current layout…</p><p class="fine">Close to cancel. Each run uses the same shipments.</p>');
@@ -55,7 +55,7 @@
         const report=part.value;
         const optionsForPair={...config,rows:options.rows};
         const choices=pairs(report),[,from,to]=choices[0];
-        const pair=P.pair(optionsForPair,from,to);
+        const pair=P.pair(optionsForPair,from,to,scope);
         state={data,report,pairs:choices,options:{...config,rows:pair.base.floor.rows},
           queueSettings:config.queue??state?.queueSettings??{extra:3,setup:0,perShift:0}};
         close();show('purchase',true);render();
@@ -156,7 +156,7 @@
           <table aria-label="Costs and shift outcomes"><thead><tr><th scope="col">Plan</th><th>On time</th><th class="pcWide">Late</th><th>Open</th><th>Outside<br>limit ${num(c.space)}</th><th>Cost over<br>${num(c.shifts)} shifts</th></tr></thead>
           <tbody id="pcRows">${ids.map(row).join('')}</tbody></table>
           <p class="fine">Open items are unfinished at cutoff. The outside limit always applies. Costs assume ${money(c.routeCost)} for the route, ${money(c.perShift)} per equipment shift, ${money(c.lateCost)} per late item and ${money(c.unfinishedCost)} per unfinished item.</p>
-          <div class="pcChecks"><button id="pcRisk" class="dark">Stress test the quote ↗</button><button id="pcBacktest">Check recorded shifts ↗</button>
+          <div class="pcChecks"><button id="pcSearch" class="dark">Find a workable plan ↗</button><button id="pcRisk">Stress test the quote ↗</button><button id="pcBacktest">Check recorded shifts ↗</button>
           <button id="pcMoreDays">Check peak space across shifts ↗</button></div>
         </div></div>
         <div class="card pcReason"><div><h3>Can one cart finish?</h3><p id="pcBound">${bound}</p></div>
@@ -187,7 +187,7 @@
         run(state.data,{...state.options,queue:extra===null?undefined:{...state.queueSettings,extra}});
         $('pcDue'+i)?.focus();
       })));
-      on('pcRisk',()=>risk());
+      on('pcSearch',()=>search());on('pcRisk',()=>risk());
       on('pcBacktest',()=>backtest());
       on('pcMoreDays',()=>space());
       on('pcWhy',explain);
@@ -262,6 +262,9 @@
     function space(demo=false){
       return ShiftSpaceUI.open(api,{...state.options,decision:state.report.decision},names,money,demo);
     }
+    function search(demo=false){
+      return ShiftPlanUI.open(api,state.options,names,money,demo,state.evidence?.status);
+    }
     function risk(demo=false){
       return ShiftQuoteUI.open(api,state.options,names,money,demo,state.evidence?.status);
     }
@@ -278,7 +281,7 @@
         txt('pcVerdict',failed?'Model missed recorded events':missing?'Baseline needs more evidence':current.headline);
       });
     }
-    return {opening,clear,edit,explain,space,backtest,risk,summary:()=>state.evidence?
+    return {opening,clear,edit,explain,space,backtest,risk,search,summary:()=>state.evidence?
       {...state.report,baselineCheck:state.evidence}:state.report};
   }
   root.ShiftPurchaseUI=Object.freeze({create});

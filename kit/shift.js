@@ -52,7 +52,23 @@
   }
   // Keep exact simulation affordable on CSVs with thousands of distinct SKUs.
   // Screen the original dimensions first. Group ONLY the cycle-time estimate.
-  function prepare(p,input){
+  // A search reuses identical roller calculations across hundreds of ledgers.
+  // Scope the cache to its caller. Keep only cycle summaries, never manifests
+  // or frame arrays, and give each ledger its own mutable copy.
+  const scopes=new WeakMap();
+  function cycle(args,scope){
+    if(!scope)return M.simulateOne(args);
+    let cache=scopes.get(scope);
+    if(!cache){cache=new Map();scopes.set(scope,cache);}
+    const key=JSON.stringify(args);
+    if(!cache.has(key)){
+      const {config,summary}=M.simulateOne(args);
+      if(cache.size>=24)cache.delete(cache.keys().next().value);
+      cache.set(key,{config,summary});
+    }
+    return {...structuredClone(cache.get(key)),replay:()=>M.simulateOne(args)};
+  }
+  function prepare(p,input,scope){
     const rows=I.validate(input===undefined?E.generate(p.id,p):input,p.minutes);
     const reasons=rows.map(r=>screen(r,p)),profiles=new Map(),keys=[];
     function key(r){return [r.mass,r.length,r.width,r.height].join('/');}
@@ -69,7 +85,7 @@
         const physical=grouped?{mass:Math.ceil(mass/5)*5,length:.6,width:.38,height:.32}:{mass,length,width,height};
         const k=key(physical);keys[i]=k;
         if(!profiles.has(k)){
-          const clip=M.simulateOne({...physical,...drive(p)});
+          const clip=cycle({...physical,...drive(p)},scope);
           profiles.set(k,clip);
         }
         const clip=profiles.get(k);
@@ -235,14 +251,17 @@
       p95:flow.length?flow[Math.ceil(flow.length*.95)-1]:null,breakdown};
     assert(stations.reduce((n,s)=>n+s.waiting+s.working+s.blocked,summary.outside)===summary.unfinished,'Inconsistent shift inventory.');
     const result={plan,rows,items,summary,stations,grouped,profiles:[...profiles.values()].map(x=>({config:x.config,summary:x.summary}))};
-    Object.defineProperty(result,'clip',{value:j=>profiles.get(keys[j])});
+    Object.defineProperty(result,'clip',{value:j=>{
+      const clip=profiles.get(keys[j]);
+      return clip?.replay?clip.replay():clip;
+    }});
     return result;
   }
   function run(plan=defaults(),rows){
     const p=normalize(plan);return simulate(p,prepare(p,rows));
   }
-  function connect(plan,rows,makeGate){
-    const p=normalize(plan),d=prepare(p,rows);
+  function connect(plan,rows,makeGate,scope){
+    const p=normalize(plan),d=prepare(p,rows,scope);
     return simulate(p,d,makeGate(d.rows,p.minutes*minute));
   }
   const timely=(r,j)=>r.items[j].end!==null&&r.items[j].end<=r.rows[j].due;

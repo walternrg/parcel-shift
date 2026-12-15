@@ -673,6 +673,7 @@
   function navigate(){
     const hash=window.location?.hash;
     close();
+    if(hash==='#search'){workspace(false,false,false,false,true,{preset:'search'});return;}
     if(hash==='#risk'){workspace(false,false,false,false,true,{preset:'risk'});return;}
     if(hash==='#backtest'){workspace(false,false,false,false,true,{preset:'backtest'});return;}
     if(hash==='#space'){workspace(false,false,false,false,true,{preset:'space'});return;}

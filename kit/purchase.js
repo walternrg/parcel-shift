@@ -63,9 +63,9 @@
     }
     return {plan,cart};
   }
-  function checked(config,id,rows){
+  function checked(config,id,rows,scope){
     const {plan,cart}=scenario(config,id);
-    const result=C.run(plan,rows,cart);
+    const result=C.run(plan,rows,cart,scope);
     const verify=K.check(result);
     if(!verify.ok)throw Error('Failed to check '+id+' · '+verify.errors[0]);
     return result;
@@ -101,11 +101,11 @@
     return {gained,lost,same:a.length-gained-lost};
   }
   // Advance once per complete option so a browser can yield between large runs.
-  function* study(options={}){
+  function* study(options={},scope={}){
     const config=normalize(options),metrics={},states={};
     let rows=options.rows,checks=0;
     for(const id of config.queue?allIds:ids){
-      const r=checked(config,id,rows);
+      const r=checked(config,id,rows,scope);
       if(!checks)rows=r.floor.rows;
       const values=new Uint8Array(rows.length);
       for(let j=0;j<rows.length;j++){
@@ -140,9 +140,9 @@
     for(;;){const step=g.next();if(step.done)return step.value;}
   }
   // Only retain the full ledgers when following a specific pair in 3D.
-  function pair(options,from='keep',to='equipment'){
+  function pair(options,from='keep',to='equipment',scope={}){
     const config=normalize(options);
-    const base=checked(config,from,options?.rows),trial=checked(config,to,base.floor.rows);
+    const base=checked(config,from,options?.rows,scope),trial=checked(config,to,base.floor.rows,scope);
     const gained=[],lost=[];
     base.items.forEach((item,j)=>{
       if(item.ref!==trial.items[j].ref||base.floor.rows[j].due!==trial.floor.rows[j].due)throw Error('Mismatched shipments.');
