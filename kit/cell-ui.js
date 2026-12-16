@@ -35,7 +35,7 @@
     let screen=I.sample(),hold=I.sample(9,24),sample=true,p=C.example(),report,r,extended;
     let day=0,offset=0,key='slow',trial=0;
     const transfer=ShiftUnloadUI.create(api,home);
-    function unload(){attempt(()=>transfer.open(report,r,screen,hold,extended));}
+    function unload(direct){attempt(()=>transfer.open(report,r,screen,hold,extended,direct==='receiver'));}
     const send=(name,data)=>download(name+'.json',JSON.stringify(data,null,2));
     function compute(study,plan,a,b,synthetic){
       const next=C.study(study,plan,a,b);
@@ -58,7 +58,7 @@
         dialog('No shift forecast','<p>The mixed-load study found no qualifying speed. Close this window and check the cartons, stop reserve or obstruction before scheduling the station.</p>');return;
       }
       if(report!==study)compute(study,p,screen,hold,sample);else home();
-      if(direct)unload();
+      if(direct)unload(direct);
     }
     function home(){
       const s=r.stress,t=r.timing,slow=s.test.filter(x=>x.key==='slow'),n=hold.length*3;

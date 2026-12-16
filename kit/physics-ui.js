@@ -18,7 +18,7 @@
     const cell=ShiftTransferUI.create(api,m=>{close();select('Inspect',m);});
     function capacity(unload){
       player.pause();
-      attempt(()=>cell.open(report,unload===true));
+      attempt(()=>cell.open(report,unload==='receiver'?unload:unload===true));
     }
     const send=()=>download('roller-study.json',JSON.stringify(report,null,2));
     function open(){

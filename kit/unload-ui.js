@@ -16,9 +16,12 @@
   function create(api,back){
     const {$,on,txt,html,dialog,attempt,press,num,download,numeric,number,esc}=api;
     let source,cell,first,last,demo=false,r,extended,key='proposed',least=false,s=U.example(),ticket=null;
-    function open(physics,study,screen,holdout,standard){
+    const receiver=ShiftReceiverUI.create(api,home);
+    function downstream(){receiver.open(source,cell,s,first,last,extended);}
+    function open(physics,study,screen,holdout,standard,direct=false){
       source=physics;cell=study;first=screen;last=holdout;demo=standard;
       calculate(s);
+      if(direct&&r.compact)downstream();
     }
     function calculate(input){
       const out=U.build(source,cell,input,first,last);
@@ -52,6 +55,7 @@
       const max=r.maxDistance,free=r.plan.queueLimit-peak('compact');
       dialog('Can two cartons clear in '+Number((s.target/1000).toFixed(3))+' s?',`<div class="phDoc ul">
         ${top()}
+        <div class="line spCall"><b>What if the receiver stops?</b><button class="link" id="ulReceiver">Test the line ↗</button></div>
         <div class="ulChoices">${card('proposed')}${card('compact')}</div>
         <div class="line ulInfo"><b id="ulPhase"></b><span id="ulRead"></span></div>
         <div id="ulView"></div>
@@ -68,7 +72,7 @@
       bind();
       for(const k of ['proposed','compact'])action('ul'+k,()=>{key=k;load();});
       action('ulPose',()=>{least=!least;load();});
-      action('ulPhysics',physics);action('ulStress',stress);
+      action('ulReceiver',downstream);action('ulPhysics',physics);action('ulStress',stress);
       load();
     }
     function peak(k){

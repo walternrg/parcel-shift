@@ -226,5 +226,15 @@
     const cell=C.study(report,plan,screen,holdout);
     return build(report,cell,fixture,screen,holdout);
   }
-  return Object.freeze({example,normalize,ranges,move,scene,frame,batch,build,study});
+  // Qualify a compact transfer without presuming receiver availability.
+  function compactCycle(report,fixture){
+    const s=normalize(fixture);
+    if(report.status!=='passed')return {status:'physics-blocked'};
+    const gx=support(report,s);
+    if(gx.issues.length)return {status:'geometry-blocked',issues:gx.issues};
+    const m=model(s.compact,s,gx);
+    return {status:'qualified',transfer:m.duration,wait:s.wait,total:m.duration+s.wait,
+      limit:m.limit,withinTarget:m.slack>=s.wait,checked:gx.tests};
+  }
+  return Object.freeze({example,normalize,ranges,move,scene,frame,batch,build,study,compactCycle});
 });

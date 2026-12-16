@@ -1,0 +1,55 @@
+.spCall{color:#0b6056;background:#eaf5ef;border-radius:9px;margin:0 0 10px;padding:4px 12px}
+.sp .line{flex-wrap:wrap;gap:4px 10px}
+.sp .link{padding:0;height:30px;font-size:13px}
+.spTop{color:var(--mid);font-size:12px;margin:-4px 0 8px}
+.spInputs{display:grid;grid-template-columns:.8fr 1fr 1fr 1.4fr;gap:9px}
+.spInputs label{font-size:11px;display:grid;gap:3px;min-width:0}
+.spInputs select{width:100%;height:32px}
+.spPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 8px}
+.spSide{background:#fff5ed;min-width:0;border-radius:12px;padding:12px 15px;line-height:1.4;font-size:12px;color:#633822;overflow-wrap:anywhere}
+.spSide+.spSide{background:#eaf6f2;color:#0d4e49}
+.spSide>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.spSide b{font-size:14px}
+.spSide b:before{content:"";display:inline-block;width:9px;height:9px;background:#b84b19;border-radius:50%;vertical-align:1px;margin-right:7px}
+.spSide+.spSide b:before{border-radius:1px;background:#007369}
+.spOK,.spFail{font-size:11px;font-weight:670;border-radius:6px;padding:2px 7px;color:#006354;background:#cceade}
+.spFail{color:#893616;background:#ffdfcc}
+.spCount{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+.spCount strong{font-size:30px;letter-spacing:-1px;color:var(--ink)}
+.spCount small{font-weight:500;font-size:19px;color:var(--mid);letter-spacing:-.5px}
+.spStats{color:var(--mid)}
+.spNow{font-weight:620;margin:7px 0 2px;padding:7px 0 0;border-top:1px solid #365f6530}
+.spState{font-size:11.5px}
+#spGraph{max-width:690px;margin:auto}
+.spControls{display:grid;grid-template-columns:72px 1fr 100px 75px;align-items:center;gap:10px}
+#spTime{padding:0;cursor:pointer}
+.spControls output{font-size:13px;text-align:center}
+.spJumps{margin:4px 0 10px}
+.spResult{display:grid;padding:12px 15px;background:#173949;color:#d1e2e4;border-radius:10px;line-height:1.5;font-size:12px}
+.spResult strong{font-size:16px;letter-spacing:-.2px;color:white}
+.spLinks{margin-top:9px}
+.sp .ledger td,.sp .ledger th{text-align:right}
+.sp .ledger td:first-child,.sp .ledger th:first-child{text-align:left}
+.sp .fine{margin:8px 0 0}
+@media(max-width:650px){
+  .spPlot{font-size:19px}
+  .spTop span{order:3;width:100%}
+  .spInputs{grid-template-columns:1fr 1fr;gap:5px 9px}
+  .spPair{gap:6px;margin-top:10px}
+  .spSide{padding:9px 8px;font-size:11px}
+  .spSide b{font-size:12px}
+  .spSide b:before{width:7px;height:7px;margin-right:4px}
+  .spOK,.spFail{font-size:10px;padding:1px 4px}
+  .spCount{gap:0;flex-direction:column;font-size:10px}
+  .spCount strong{font-size:23px}
+  .spCount small{font-size:16px}
+  .spState{font-size:10.5px}
+  .spControls{grid-template-columns:66px 1fr 61px;gap:3px 8px}
+  #spTime{grid-column:1/-1;grid-row:1;height:20px}
+  .spControls select{padding:0 3px}
+  .sp .link{font-size:12px}
+  .spJumps{justify-content:flex-start}
+  .spResult strong{font-size:14px}
+  .spLinks button{padding:0 7px;font-size:12px}
+  .sp .ledger td,.sp .ledger th{padding:5px 4px;font-size:11px}
+}
