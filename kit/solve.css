@@ -1,0 +1,39 @@
+.sz{font-size:14px;line-height:1.42}
+.szNav,.szActions,.szTitle,.szParts>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.szNav{border-bottom:1px solid var(--line);padding-bottom:12px;margin:12px 0 16px}
+.szNav button:last-of-type.link{margin-left:auto}
+.szHero{padding:16px 19px;background:#e5f4ec;border-radius:12px;color:#005849}
+.szHero.szBad{background:#fff0e5;color:#953610}
+.szTag{font-weight:700;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
+.szTitle{justify-content:space-between;margin:5px 0 0;font-size:23px;letter-spacing:-.7px;line-height:1.2}
+dialog.roomy .sz p{margin:8px 0;line-height:1.5;font-size:13px}
+dialog.roomy .szHero p{color:inherit;margin:5px 0 0}
+dialog.roomy .sz h3{margin:17px 0 7px}
+.szMetrics,.szGrid,.szFiles{display:grid;gap:11px;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+.szMetrics>div{display:grid;gap:2px;border-left:2px solid #d9e1df;padding-left:11px;color:var(--mid);font-size:12px}
+.szMetrics b{font-size:19px;color:var(--ink)}
+.szMetrics em{font-style:normal;color:var(--green)}
+.szParts>div{display:grid;grid-template-columns:1fr 1fr auto;border-bottom:1px solid var(--line);padding:9px 0;font-size:13px}
+.szParts span{color:var(--mid)}
+.szParts b:last-child{min-width:62px;text-align:right}
+.sz .szNotice{background:#fff1e6;color:#873910;border-radius:7px;padding:9px 12px}
+.szActions{margin:14px 0 9px}
+.sz label{display:grid;gap:4px;min-width:0;font-size:12px;color:var(--mid)}
+.sz input,.sz select{width:100%;color:var(--ink);font-size:14px}
+.sz input[type=file]{padding:5px}
+.szFiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sz output{font-size:13px;font-weight:620;display:block;text-align:center}
+.sz progress{width:100%;height:16px;accent-color:var(--green)}
+.sz .overflow{max-width:100%}
+.sz .ledger{width:100%;font-size:12px}
+.sz .ledger th:not(:first-child),.sz .ledger td:not(:first-child){text-align:right}
+.sz .ledger td:first-child{white-space:normal;min-width:106px}
+.sz .ledger th:first-child,.sz .ledger td:first-child{text-align:left}
+@media(max-width:650px){
+  .solvePlot{font-size:19px}
+  .szHero{padding:13px}.szTitle{font-size:19px}
+  .szMetrics{gap:5px}.szMetrics>div{padding-left:5px;font-size:11px}
+  .szMetrics b{font-size:14px}.szGrid,.szNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .szFiles{grid-template-columns:1fr}.szParts>div{grid-template-columns:1fr auto}
+  .szParts span{grid-row:2;grid-column:1/-1}.sz input,.sz select{font-size:16px}
+}

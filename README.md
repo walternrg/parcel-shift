@@ -4,13 +4,29 @@
 
 Parcel Shift is a free, MIT-licensed simulator for warehouses and courier networks. Test an equipment quote against changes to the route and the order of work. Follow individual shipments in 3D to see where they waited and which deadlines changed. Run offline in a browser or with Node.js.
 
-**[Test a receiver stop](https://walternrg.github.io/parcel-shift/?v=0.27.0#receiver)** · **[Test the unloader](https://walternrg.github.io/parcel-shift/?v=0.27.0#unload)** · **[Test a full station shift](https://walternrg.github.io/parcel-shift/?v=0.27.0#cell)** · **[Test mixed cartons](https://walternrg.github.io/parcel-shift/?v=0.27.0#physics)** · **[Prevent queue overflow](https://walternrg.github.io/parcel-shift/?v=0.27.0#appointment)** · **[Test stop recovery](https://walternrg.github.io/parcel-shift/?v=0.27.0#continuity)** · [Find a workable plan](https://walternrg.github.io/parcel-shift/?v=0.27.0#search) · [Stress test a quote](https://walternrg.github.io/parcel-shift/?v=0.27.0#risk) · [Check recorded shifts](https://walternrg.github.io/parcel-shift/?v=0.27.0#backtest) · [Test 24 shifts](https://walternrg.github.io/parcel-shift/?v=0.27.0#space) · [Try Before you buy](https://walternrg.github.io/parcel-shift/?v=0.27.0#buy) · [Compare cart routes](https://walternrg.github.io/parcel-shift/#cart) · [Download the source](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip) · [Use local data](docs/SHIFT-INPUT15.md) · [Contribute](CONTRIBUTING.md)
+**[Find and fix failures](https://walternrg.github.io/parcel-shift/?v=0.28.0#solve)** · **[Test a receiver stop](https://walternrg.github.io/parcel-shift/?v=0.28.0#receiver)** · **[Test the unloader](https://walternrg.github.io/parcel-shift/?v=0.28.0#unload)** · **[Test a full station shift](https://walternrg.github.io/parcel-shift/?v=0.28.0#cell)** · **[Test mixed cartons](https://walternrg.github.io/parcel-shift/?v=0.28.0#physics)** · **[Prevent queue overflow](https://walternrg.github.io/parcel-shift/?v=0.28.0#appointment)** · **[Test stop recovery](https://walternrg.github.io/parcel-shift/?v=0.28.0#continuity)** · [Find a workable plan](https://walternrg.github.io/parcel-shift/?v=0.28.0#search) · [Stress test a quote](https://walternrg.github.io/parcel-shift/?v=0.28.0#risk) · [Check recorded shifts](https://walternrg.github.io/parcel-shift/?v=0.28.0#backtest) · [Test 24 shifts](https://walternrg.github.io/parcel-shift/?v=0.28.0#space) · [Try Before you buy](https://walternrg.github.io/parcel-shift/?v=0.28.0#buy) · [Compare cart routes](https://walternrg.github.io/parcel-shift/#cart) · [Download the source](https://github.com/walternrg/parcel-shift/archive/refs/heads/main.zip) · [Use local data](docs/SHIFT-INPUT15.md) · [Contribute](CONTRIBUTING.md)
 
-[![An operator moving two cartons to a shipping bay on a roller platform cart](docs/cart.png)](https://walternrg.github.io/parcel-shift/?v=0.27.0#buy)
+[![An operator moving two cartons to a shipping bay on a roller platform cart](docs/cart.png)](https://walternrg.github.io/parcel-shift/?v=0.28.0#buy)
+
+## Which fix survives a bad shift?
+
+[Run the automatic search](https://walternrg.github.io/parcel-shift/?v=0.28.0#solve). Start with two cartons per cycle. The solver finds the busiest ten minutes, tests overlapping and repeated equipment stops and traces the first blocked pair. Remove each problem in the replay to see which limits still fail.
+
+On synthetic day D862, **224 cartons needed 170 waiting places**. Even removing both sets of stops left 170 waiting, with no room for the required four spare places. The example search considered 8,960 combinations of new or reused space, grip maintenance, break timing and restart improvements.
+
+| Illustrative change | Cost | Screening result |
+| --- | ---: | --- |
+| Target 20-second restarts on both machines and add 8 intake places | $10,500 | Fails 300 cases when restarts slip |
+| Same targets and 14 extra intake places | $11,400 | Moving the stops 35 seconds leaves just two spare places |
+| Same targets and 16 extra intake places | $11,700 | Passes 5,994 cases, including restarts taking 40 seconds |
+
+The final design was fixed before testing 48 different synthetic days. The starting line failed on 17 days. The proposed design passed every tested case, although 174 of the 9,504 paired comparisons had more late cartons. Scenarios reuse the same shifts. These counts do not predict failure rates at a site.
+
+Choose **Set limits** to change quotes, exclude actions, set a budget and load two sets of anonymous shifts. **Trace failure** shows the timed events. **Evidence** lists vetoes, deadline tradeoffs and the additional 3,000-day check. [Review assumptions and reproduce the study](docs/SOLVE28.md) before relying on a result.
 
 ## What happens when the receiving line stops?
 
-[Follow the first blocked pair](https://walternrg.github.io/parcel-shift/?v=0.27.0#receiver). The compact transfer from the previous study had two spare intake places. After 350 pairs, reduce the assumed grip on one belt. Stop the downstream processor for four minutes during a surge. The station has to hold pair P0422 for 214 seconds.
+[Follow the first blocked pair](https://walternrg.github.io/parcel-shift/?v=0.28.0#receiver). The compact transfer from the previous study had two spare intake places. After 350 pairs, reduce the assumed grip on one belt. Stop the downstream processor for four minutes during a surge. The station has to hold pair P0422 for 214 seconds.
 
 | Same 2,000 cartons on synthetic day D862 | Peak / intake places | Late | Shift |
 | --- | ---: | ---: | --- |
@@ -25,7 +41,7 @@ Choose **Size the buffer** to check each position count, or **Compare shifts** t
 
 ## Can two cartons actually unload in 4.25 seconds?
 
-[Replay the powered handoff](https://walternrg.github.io/parcel-shift/?v=0.27.0#unload). Both cartons start where the roller solver leaves them. Compare two sideways transfers using the same loads, drive assumptions and stop policy. The 5 kg carton limits acceleration because of its lower assumed grip.
+[Replay the powered handoff](https://walternrg.github.io/parcel-shift/?v=0.28.0#unload). Both cartons start where the roller solver leaves them. Compare two sideways transfers using the same loads, drive assumptions and stop policy. The 5 kg carton limits acceleration because of its lower assumed grip.
 
 | Example route | Transfer | With 250 ms extra wait | Peak waiting with delay |
 | --- | ---: | ---: | ---: |
@@ -38,7 +54,7 @@ The shorter route meets the shift requirements on 3,000 synthetic days under bot
 
 ## Would a passing stop test keep up for a whole shift?
 
-[Run 2,000 parcels through one paired transfer station](https://walternrg.github.io/parcel-shift/?v=0.27.0#cell). Hold the roller speed, two carton types, deadlines and 35 minutes of downtime fixed. Changing when the station pauses takes the example from 0 to 68 passing scenarios out of 72. Waiting for the queue to clear within a fixed window passes all 72.
+[Run 2,000 parcels through one paired transfer station](https://walternrg.github.io/parcel-shift/?v=0.28.0#cell). Hold the roller speed, two carton types, deadlines and 35 minutes of downtime fixed. Changing when the station pauses takes the example from 0 to 68 passing scenarios out of 72. Waiting for the queue to clear within a fixed window passes all 72.
 
 Then four of the next 1,000 synthetic days break the flexible rule. Select **Inspect failures & fix** to see why. On one shift, 194 cartons need 170 waiting places and 130 miss their deadlines. The first tested unload time that clears every repeat is 4.25 seconds per pair. That leaves zero spare waiting places at peak. The result is a target to investigate, with no evidence that a physical unloader can meet it.
 
@@ -46,13 +62,13 @@ Then four of the next 1,000 synthetic days break the flexible rule. Select **Ins
 
 ## What can two identical cartons hide?
 
-[Replay the mixed-load failure](https://walternrg.github.io/parcel-shift/?v=0.27.0#physics). Two 45 kg cartons stop inside their zones. Replace the second with a 5 kg low-grip carton and it crosses its boundary at 0.195 m/s. Compare that run with a lower request, edit either load or inspect the 3D replay at quarter speed.
+[Replay the mixed-load failure](https://walternrg.github.io/parcel-shift/?v=0.28.0#physics). Two 45 kg cartons stop inside their zones. Replace the second with a 5 kg low-grip carton and it crosses its boundary at 0.195 m/s. Compare that run with a lower request, edit either load or inspect the 3D replay at quarter speed.
 
 The simulator checks its force, torque and power against a published Interroll calculation. It also checks motion, support reactions and energy accounting. The example tests 64 combinations at three time steps and challenges the chosen request on 96 additional cases. [See the equations, limits and reproducible tests](docs/PHYSICS24.md). These are synthetic engineering checks. No warehouse deployment or measured field accuracy is claimed.
 
 ## Can you fix an overflow before buying equipment?
 
-[Compare two inbound appointments](https://walternrg.github.io/parcel-shift/?v=0.27.0#appointment). The same 240 parcels arrive earlier with their original deadlines. On one synthetic shift the outside queue falls from 186 to 72. On a second, a 47.74-second overflow disappears and 17 more parcels finish on time.
+[Compare two inbound appointments](https://walternrg.github.io/parcel-shift/?v=0.28.0#appointment). The same 240 parcels arrive earlier with their original deadlines. On one synthetic shift the outside queue falls from 186 to 72. On a second, a 47.74-second overflow disappears and 17 more parcels finish on time.
 
 **Test how late the supplier can be.** Select the 02:40 stress case and set the delay to ten minutes. The first plan needs 180 places against a limit of 170. If a 35-minute advance is possible, the revised plan needs 126 places on that same shift. A fixed-arrival floor change failed on fresh shifts. Both appointment examples depend on earlier supplier release and dock availability.
 
@@ -60,7 +76,7 @@ The simulator checks its force, torque and power against a published Interroll c
 
 ## Would 24 good shifts be enough to buy equipment?
 
-[Replay a 47.74-second overflow](https://walternrg.github.io/parcel-shift/?v=0.27.0#continuity). A 2,000-parcel shift delivers 1,983 on time and still runs out of waiting space. Inspect the exact arrival and admission events that pushed the queue from a 170-place limit to 173.
+[Replay a 47.74-second overflow](https://walternrg.github.io/parcel-shift/?v=0.28.0#continuity). A 2,000-parcel shift delivers 1,983 on time and still runs out of waiting space. Inspect the exact arrival and admission events that pushed the queue from a 170-place limit to 173.
 
 The planner screens 36 layouts with the same staff, machines and total waiting places. The selected layout moves 16 places to intake, shortens the cart route and recognizes a stop already in progress when the break window opens. It meets the 95% on-time and 170-place limits on all 24 separate synthetic shifts across 379 cases each.
 
@@ -68,7 +84,7 @@ The planner screens 36 layouts with the same staff, machines and total waiting p
 
 ## Can one minute change the decision?
 
-[Search 64 plans](https://walternrg.github.io/parcel-shift/?v=0.27.0#search) for an eight-hour shift handling 2,000 parcels with 170 waiting spaces and a 95% on-time target. All eight options with the original break request fail. Three pass after allowing other request times. The lowest projected worst-case cost comes from shortening the route to 5 m, keeping arrival order and requesting a full 30-minute break when dispatch stops inside an approved window.
+[Search 64 plans](https://walternrg.github.io/parcel-shift/?v=0.28.0#search) for an eight-hour shift handling 2,000 parcels with 170 waiting spaces and a 95% on-time target. All eight options with the original break request fail. Three pass after allowing other request times. The lowest projected worst-case cost comes from shortening the route to 5 m, keeping arrival order and requesting a full 30-minute break when dispatch stops inside an approved window.
 
 **That plan is sensitive to when the stop begins.** On 24 additional synthetic shifts it passes every main case. Move the start of a 35-minute stop one minute before the window opens and all 24 shifts miss a limit. The operator waits for the fallback time. At the window opening, one shift still needs six more spaces.
 
@@ -76,7 +92,7 @@ Inspect a rejected plan to see the first failure. Compare the same parcels under
 
 ## What if the machine runs slower than quoted?
 
-[Stress test a $25,000 quote](https://walternrg.github.io/parcel-shift/?v=0.27.0#risk) on six synthetic shifts. Compare eight fixed plans, then check the selected plan on 24 other shifts. With 170 outside spaces and no service minimum, two plans survive every case. Both shorten the route. Only one buys equipment.
+[Stress test a $25,000 quote](https://walternrg.github.io/parcel-shift/?v=0.28.0#risk) on six synthetic shifts. Compare eight fixed plans, then check the selected plan on 24 other shifts. With 170 outside spaces and no service minimum, two plans survive every case. Both shorten the route. Only one buys equipment.
 
 | Operating conditions | Projected effect of buying over 250 shifts |
 |---|---:|
@@ -89,19 +105,19 @@ Inspect a rejected plan to see the first failure. Compare the same parcels under
 
 ## Would the model have caught last week's overflow?
 
-[Replay three synthetic shifts](https://walternrg.github.io/parcel-shift/?v=0.27.0#backtest). On the first shift both runs deliver all 2,000 parcels on time. A quarter second of extra intake work per item changes the peak queue from 134 to **162**. With 150 places, the model misses almost ten minutes of overflow. The other two shifts show the effects of slow loading and a longer stoppage.
+[Replay three synthetic shifts](https://walternrg.github.io/parcel-shift/?v=0.28.0#backtest). On the first shift both runs deliver all 2,000 parcels on time. A quarter second of extra intake work per item changes the peak queue from 134 to **162**. With 150 places, the model misses almost ten minutes of overflow. The other two shifts show the effects of slow loading and a longer stoppage.
 
 In **Cart → Before you buy → Check recorded shifts**, compare a fixed operating plan with anonymous arrival, intake and unloading records. Set error limits first. The report flags missed and false overflows, incorrect delivery predictions and missing observations. [Run a local backtest](docs/BACKTEST19.md) with up to 100 shifts and 250,000 arrivals. The test covers the current operation. A proposed change still needs evidence from a pilot.
 
 ## Can a warehouse hit every deadline and still run out of room?
 
-[Compare two fixed plans on 24 shifts](https://walternrg.github.io/parcel-shift/?v=0.27.0#space). Both deliver all 48,000 synthetic parcels on time. On shift 5 the plan without new equipment needs **155 places outside intake**. Only 150 are available. It spends just over six minutes above the limit.
+[Compare two fixed plans on 24 shifts](https://walternrg.github.io/parcel-shift/?v=0.28.0#space). Both deliver all 48,000 synthetic parcels on time. On shift 5 the plan without new equipment needs **155 places outside intake**. Only 150 are available. It spends just over six minutes above the limit.
 
 Select **Test with 155 spaces**. If those five places are already available, the equipment adds $28,750 over 250 shifts without recovering a single deadline. Change the extra pickup time from 3 to 3.25 seconds and even the equipped plan needs 164 places at peak. [See how to test your own shifts](docs/SPACE18.md) with up to 24 local CSVs, one per shift.
 
 ## When does a $25,000 upgrade pay off?
 
-In **[Before you buy](https://walternrg.github.io/parcel-shift/?v=0.27.0#buy)**, a warehouse moves a cart drop-off from 12 m to 5 m away. The equipment quote halves loading and unloading time. Try **Off**, **+3 s** and **+4 s** to see what happens when a worker can pick the earliest deadline first.
+In **[Before you buy](https://walternrg.github.io/parcel-shift/?v=0.28.0#buy)**, a warehouse moves a cart drop-off from 12 m to 5 m away. The equipment quote halves loading and unloading time. Try **Off**, **+3 s** and **+4 s** to see what happens when a worker can pick the earliest deadline first.
 
 | Picking rule on the 5 m route | On time without upgrade | On time with upgrade | Peak waiting without upgrade | Cost of adding equipment over 250 shifts |
 |---|---:|---:|---:|---:|

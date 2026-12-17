@@ -69,9 +69,10 @@
           ${jump('Over','First overflow',left.firstOver)}${jump('Peak','Peak queue',left.peakAt)}</div>
         <div class="spResult"><strong>${spare<0?num(-spare)+' places short':spare===0?'No spare intake space':num(spare)+' spare intake places'} in the comparison</strong>
           <span>${detail}</span><span>${num(x.gained)} deadlines recovered · ${num(x.lost)} newly missed. Counted at receiver exit.</span></div>
-        <div class="line spLinks"><button class="link" id="spExplain">Inspect events ↗</button><button id="spSize">Size the buffer ↗</button><button id="spStudy">Compare shifts ↗</button>
+        <div class="line spLinks"><button class="dark" id="spSolve">Find fixes ↗</button><button class="link" id="spExplain">Inspect events ↗</button><button id="spSize">Size the buffer ↗</button><button id="spStudy">Compare shifts ↗</button>
           <button class="link" id="spSave">Save both ledgers ↓</button></div>
         <p class="fine">The original receiver stops ${minutes(a.jamAt)} after opening for ${seconds(a.jamMs)}. The shaded interval and jump buttons follow the original. ${which==='shared'?'The dotted green line marks the reduced intake limit.':''} Counts include active reservations. The plot zooms around the stop. Drag outside it to view the whole shift.</p></div>`,true);
+      action('spSolve',()=>ShiftSolveUI.open(api,{model,first,last,back:()=>home(true)}));
       action('spBack',back);action('spEdit',edit);action('spExplain',()=>explain(x));
       action('spSize',size);action('spStudy',study);action('spSave',()=>send('receiver-replay',{model:r,...x}));
       for(const id of ['spDay','spOffset','spTiming','spOption'])change(id,()=>{
