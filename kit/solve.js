@@ -9,8 +9,10 @@
   const example=()=>({budget:12000,reserve:4,floorPairs:8,movePairs:4,slotCost:850,moveCost:400,intakeCost:300,
     receiverCost:6500,loaderCost:2800,gripCost:1200,loaderMs:120000,loaderTarget:20000,padMs:20000,retime:true});
   const screen=()=>[...I.sample(),...I.sample(862,1)],holdout=()=>I.sample(12129,48);
+  const protectedPolicy=()=>({...example(),protectDeadlines:true,referenceCost:0});
+  const protectedHoldout=()=>I.sample(15177,48);
   function normalize(p){
-    const keys=Object.keys(example());
+    const keys=Object.keys(p?.protectDeadlines===true?protectedPolicy():example());
     if(!p||typeof p!=='object'||Array.isArray(p)||keys.length!==Object.keys(p).length||!keys.every(k=>Object.hasOwn(p,k)))
       throw Error('Use the complete search settings.');
     if(!int(p.budget,0,1e8)||!int(p.reserve,0,1000)||!int(p.floorPairs,0,24)||!int(p.movePairs,0,24))
@@ -95,20 +97,30 @@
     return {trigger:r.trigger,slots:r.receiver.slots,protect:false,fast:false,maintain:false,
       bought:0,moved:0,intake:0,space:0,limit:r.plan.queueLimit,cost:0};
   }
-  function config(r,p,d,info){
+  // The shadow grants permission once the unchanged controller begins
+  // its break. In a replay the signal is represented by a timestamp.
+  // No start is held in anticipation of this signal. The original
+  // compulsory stop and the full break duration remain in force.
+  function controlPlan(d,p){
+    return d?.gate?{...d,gate:false,cost:d.cost-p.referenceCost}:null;
+  }
+  function config(r,p,d,info,referenceStop){
     const c=R.settings(r,info.key),rx=d.fast?r.receiver.restoreMs+(info.receiverPad||0):r.receiver.jamMs;
     const load=d.protect?p.loaderTarget+(info.loaderPad||0):p.loaderMs;
     const stops=(times,ms)=>ms?times.map(at=>({at,ms})):[];
-    return {...c,trigger:d.trigger,slots:d.slots,queueLimit:d.limit,wearAfter:d.maintain?5000:c.wearAfter,
+    if(d.gate&&(!p.protectDeadlines||p.referenceCost<0||!p.retime||d.trigger!==r.trigger||
+       !int(referenceStop,r.trigger,Number.MAX_SAFE_INTEGER)))throw Error('Missing valid reference break signal.');
+    return {...c,trigger:d.gate?Math.min(c.latest,referenceStop):d.trigger,slots:d.slots,queueLimit:d.limit,wearAfter:d.maintain?5000:c.wearAfter,
       stops:stops(info.recv,rx),stationStops:stops(info.feed,load)};
   }
-  function reasons(x,c,p){
+  function reasons(x,c,p,lost=0){
     const out=[];
     if(x.peak>c.queueLimit)out.push('space');
     else if(x.peak+p.reserve>c.queueLimit)out.push('reserve');
     if(x.onTime*100<2*x.pairs*c.goal)out.push('service');
     if(x.unfinished)out.push('cutoff');
     if(!x.breakOK)out.push('break');
+    if(p.protectDeadlines&&lost>0)out.push('promise');
     return out;
   }
   function totals(){
@@ -124,33 +136,71 @@
     for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];
     return 0;
   }
-  function count(z,x,c,p,info,days){
-    const issues=reasons(x,c,p),rank=severity(x,c,p);
+  function count(z,x,c,p,info,days,lost=0){
+    const issues=reasons(x,c,p,lost),rank=severity(x,c,p);
+    if(p.protectDeadlines&&z.promise===undefined)z.promise=0;
     z.runs++;
     if(issues.length){z.failed++;days.add(info.id);z.failedDays=days.size;}
     for(const k of issues)z[k]++;
     for(const k of ['blockedMs','overMs','late','onTime','unfinished'])z[k]+=x[k];
     z.peak=Math.max(z.peak,x.peak);
     z.worstBps=Math.min(z.worstBps,Math.floor(x.onTime*10000/(2*x.pairs)));
-    if(!z.worst||compareKey(rank,severity(z.worst.summary,c,p))>0)z.worst={info,issues,summary:x};
+    if(!z.worst||(!p.protectDeadlines||(issues.length>0)===(z.worst.issues.length>0)?
+      compareKey(rank,severity(z.worst.summary,c,p))>0:issues.length>0))z.worst={info,issues,summary:x};
     return rank;
+  }
+  // A single bit for each on-time carton is enough to veto losses
+  // during screening. Recount both full ledgers for the final decision.
+  function promises(day,run,cutoff){
+    const result=new Uint8Array(day.pairs.length);
+    for(let i=0;i<result.length;i++){
+      const t=run.rows[i].exit,x=day.pairs[i];
+      if(t<=cutoff)result[i]=Number(t<=x.front)+2*Number(t<=x.rear);
+    }
+    return result;
+  }
+  function firstLoss(day,hits,run,cutoff){
+    for(let i=0;i<hits.length;i++){
+      const t=run.rows[i].exit,x=day.pairs[i];
+      if((hits[i]&1)&&t>Math.min(cutoff,x.front))return {pair:x.id,side:'front',due:x.front,exit:t};
+      if((hits[i]&2)&&t>Math.min(cutoff,x.rear))return {pair:x.id,side:'rear',due:x.rear,exit:t};
+    }
+    return null;
+  }
+  const outcome=()=>({gained:0,lost:0,regressions:0,maxLost:0,harmedCases:0,witness:null});
+  function plus(t,m,info){
+    t.gained+=m.gained;t.lost+=m.lost;
+    if(m.lost>m.gained)t.regressions++;
+    if(m.lost)t.harmedCases++;
+    if(m.lost>t.maxLost){t.maxLost=m.lost;t.witness={info,...m};}
   }
   function measure(r,p,cases,choice,sort=false){
     const base=baseline(r),before=totals(),after=choice?totals():null,ids=new Set(),other=new Set();
-    let gained=0,lost=0,regressions=0,maxLost=0;
+    const normal=controlPlan(choice,p),control=normal?outcome():null,delta=outcome();
     for(const item of cases){
       const {day,info}=item,a=config(r,p,base,info),x=S.simulate(day,a);
       const rank=count(before,x.summary,a,p,info,ids);
-      if(sort)item.rank=rank;
+      if(sort){
+        item.rank=rank;
+        if(p.protectDeadlines){
+          item.hits=promises(day,x,a.cutoff);
+          item.referenceStop=x.summary.stop;
+        }
+      }
       if(choice){
-        const b=config(r,p,choice,info),y=S.simulate(day,b);
-        count(after,y.summary,b,p,info,other);
+        const b=config(r,p,choice,info,x.summary.stop),y=S.simulate(day,b);
         const m=S.compare(day,x,y,a.cutoff);
-        gained+=m.gained;lost+=m.lost;maxLost=Math.max(maxLost,m.lost);
-        if(m.lost>m.gained)regressions++;
+        count(after,y.summary,b,p,info,other,m.lost);
+        plus(delta,m,info);
+        if(normal){
+          const c=config(r,p,normal,info),ungated=c.trigger===b.trigger?y:S.simulate(day,c);
+          plus(control,S.compare(day,x,ungated,a.cutoff),info);
+        }
       }
     }
+    const {gained,lost,regressions,maxLost}=delta;
     if(after&&before.onTime+gained-lost!==after.onTime)throw Error('Unreconciled final exits.');
+    if(p.protectDeadlines)return {before,after,...delta,control};
     return {before,after,gained,lost,maxLost,regressions};
   }
   // Each layout states exactly where every position came from. A new
@@ -180,10 +230,16 @@
             }
             if(options.length)out.push(options.sort(order));
           }
+    if(p.protectDeadlines&&p.retime&&p.referenceCost>=0){
+      // This is a separate controller option. Evaluate it at the original
+      // trigger only. Duplicating the other triggers would imply foreknowledge.
+      for(const family of out.filter(xs=>xs[0].trigger===r.trigger))
+        out.push(family.map(d=>({...d,gate:true,cost:d.cost+p.referenceCost})));
+    }
     return out.sort((a,b)=>order(a[0],b[0]));
   }
   const order=(a,b)=>a.cost-b.cost||a.space-b.space||a.moved-b.moved||a.slots-b.slots||
-    a.trigger-b.trigger||Number(a.fast)-Number(b.fast)||Number(a.protect)-Number(b.protect)||Number(a.maintain)-Number(b.maintain);
+    a.trigger-b.trigger||Number(a.fast)-Number(b.fast)||Number(a.protect)-Number(b.protect)||Number(a.maintain)-Number(b.maintain)||Number(!!a.gate)-Number(!!b.gate);
   const better=(a,b)=>a.plan.cost-b.plan.cost||a.late-b.late||a.peak-b.peak||a.blockedMs-b.blockedMs||order(a.plan,b.plan);
   function category(d){
     if(d.fast||d.protect)return d.bought+d.moved>0?'combined':'recovery';
@@ -208,12 +264,13 @@
       ledger.pruned+=options.length-allowed.length;
       const maxLimit=Math.max(...allowed.map(d=>d.limit));
       let peak=0,late=0,blockedMs=0,failure=null;
-      for(const {day,info} of sorted){
-        const c=config(r,p,base,info),x=S.simulate(day,c).summary;
+      for(const {day,info,hits,referenceStop} of sorted){
+        const c=config(r,p,base,info,referenceStop),run=S.simulate(day,c),x=run.summary;
         ledger.simulations++;peak=Math.max(peak,x.peak);late+=x.late;blockedMs+=x.blockedMs;
-        const miss=reasons(x,{...c,queueLimit:maxLimit},p);
+        const loss=p.protectDeadlines?firstLoss(day,hits,run,c.cutoff):null;
+        const miss=reasons(x,{...c,queueLimit:maxLimit},p,loss?1:0);
         if(miss.length){
-          failure={info,issues:miss,summary:c.queueLimit===maxLimit?x:S.simulate(day,{...c,queueLimit:maxLimit}).summary,limit:maxLimit};
+          failure={info,issues:miss,...(loss?{loss}:{}),summary:c.queueLimit===maxLimit?x:S.simulate(day,{...c,queueLimit:maxLimit}).summary,limit:maxLimit};
           break;
         }
       }
@@ -235,7 +292,7 @@
     if(!raw||raw.id!==info.id)throw Error('Supply the matching incident day.');
     const day=C.shift(I.validate([raw])[0],info.offset);
     const a=config(model,policy,baseline(model),info),before=S.simulate(day,a);
-    const b=choice?config(model,policy,choice,info):a,after=choice?S.simulate(day,b):before;
+    const b=choice?config(model,policy,choice,info,before.summary.stop):a,after=choice?S.simulate(day,b):before;
     const delta=S.compare(day,before,after,a.cutoff);
     return {day,info,a,b,before,after,...delta};
   }
@@ -251,9 +308,10 @@
       if(removed.includes('receiver'))cfg.stops=[];
       if(removed.includes('loader'))cfg.stationStops=[];
       if(removed.includes('grip'))cfg.wearAfter=5000;
-      const x=mask?S.simulate(day,cfg):before,issues=reasons(x.summary,cfg,p);
+      const x=mask?S.simulate(day,cfg):before,delta=S.compare(day,before,x,a.cutoff);
+      const issues=reasons(x.summary,cfg,p,delta.lost);
       tests.push({removed,issues,peak:x.summary.peak,late:x.summary.late,unfinished:x.summary.unfinished,
-        blockedMs:x.summary.blockedMs,breakOK:x.summary.breakOK,...S.compare(day,before,x,a.cutoff)});
+        blockedMs:x.summary.blockedMs,breakOK:x.summary.breakOK,...delta});
     }
     const minimal=tests.filter(x=>!x.issues.length&&!tests.some(y=>!y.issues.length&&y.removed.length<x.removed.length&&
       y.removed.every(k=>x.removed.includes(k)))).map(x=>x.removed);
@@ -262,7 +320,66 @@
       from:s.firstBlock,until:before.rows[i].reserve};
     return {info,tests,minimal,block};
   }
-  function* study(model,input=example(),first=screen(),second=holdout()){
+  // Expose a failure just outside the quoted tolerance on one screening
+  // incident. Whole-second probes only, never binary-search an assumption
+  // that missing a deadline or a break is monotone in outage length.
+  function restartProbe(r,p,d,raw,info){
+    const rx=d.fast&&info.recv.length?r.receiver.jamMs-r.receiver.restoreMs:0;
+    const ld=d.protect&&info.feed.length?p.loaderMs-p.loaderTarget:0;
+    if(Math.max(rx,ld)<=p.padMs)return null;
+    const shots=[];
+    for(const mode of ['both','receiver','loader']){
+      const x=mode!=='loader'&&rx>p.padMs,y=mode!=='receiver'&&ld>p.padMs;
+      if(mode==='both'?!(x&&y):!(x||y))continue;
+      const room=Math.max(x?rx-p.padMs:0,y?ld-p.padMs:0);
+      const until=Math.min(room,60000);
+      let failure=null,checked=0,extra=0;
+      while(extra<until){
+        extra=Math.min(until,extra+1000);
+        const res={...info,receiverPad:Math.min(rx,p.padMs+(x?extra:0)),
+          loaderPad:Math.min(ld,p.padMs+(y?extra:0))};
+        const q=replay(r,p,raw,res,d),s=q.after.summary;
+        const issues=reasons(s,q.b,p,q.lost);
+        checked++;
+        if(!issues.length)continue;
+        const pairs=Math.ceil(Math.max(0,s.peak+p.reserve-d.limit)/2);
+        failure={info:res,issues,peak:s.peak,late:s.late,lost:q.lost,
+          receiverMs:d.fast?r.receiver.restoreMs+res.receiverPad:r.receiver.jamMs,
+          loaderMs:d.protect?p.loaderTarget+res.loaderPad:p.loaderMs,
+          intakePairs:pairs,additionalFloor:Math.max(0,pairs+d.space-p.floorPairs)};
+        break;
+      }
+      shots.push({mode,checked,extra,failure});
+    }
+    return {id:raw.id,stepMs:1000,shots};
+  }
+  // Recheck all screening calendars at the smallest failing extra delay
+  // on the incident. Preserve the chosen equipment, policy and prices.
+  // Additional intake space has no timing effect in this line model.
+  function resize(r,p,d,days,probe){
+    const misses=probe.shots.filter(x=>x.failure);
+    if(!misses.length)return null;
+    const padMs=p.padMs+Math.min(...misses.map(x=>x.extra)),alt={...p,padMs};
+    const trials=scenarios(r,alt,days),base=baseline(r);
+    let peak=-1,worst=null,otherFailures=0,lost=0,failed=0;
+    for(const {day,info} of trials){
+      const a=config(r,alt,base,info),before=S.simulate(day,a);
+      const b=config(r,alt,d,info,before.summary.stop),after=S.simulate(day,b);
+      const delta=S.compare(day,before,after,a.cutoff);
+      const issues=reasons(after.summary,b,alt,delta.lost);
+      if(issues.length)failed++;
+      if(issues.some(k=>k!=='space'&&k!=='reserve'))otherFailures++;
+      if(after.summary.peak>peak){peak=after.summary.peak;worst={info,issues};}
+      lost+=delta.lost;
+    }
+    const pairs=Math.ceil(Math.max(0,peak+p.reserve-d.limit)/2);
+    const limit=d.limit+pairs*2,additionalFloor=Math.max(0,d.space+pairs-p.floorPairs);
+    const cost=pairs&&p.intakeCost<0?null:d.cost+pairs*p.intakeCost;
+    const aboveBudget=cost===null?null:Math.max(0,cost-p.budget);
+    return {padMs,runs:trials.length,failed,peak,worst,lost,otherFailures,pairs,limit,cost,additionalFloor,aboveBudget,
+      fits:!otherFailures&&limit<=10000&&cost!==null&&!aboveBudget&&!additionalFloor};
+  }
+  function* study(model,input=example(),first=screen(),second=input?.protectDeadlines?protectedHoldout():holdout()){
     const policy=normalize(input),[a,b]=samples(model,first,second);
     const trials=scenarios(model,policy,a);
     yield {phase:'inspect',count:trials.length};
@@ -282,14 +399,28 @@
     const choice=initial.before.failed===0?baseline(model):best&&best.cost<=policy.budget?best:null;
     const selection=choice?measure(model,policy,trials,choice):initial;
     if(selection.after?.failed)throw Error('Search disagrees with the selected plan replay.');
+    const extra={};
+    if(policy.protectDeadlines&&choice&&(choice.fast||choice.protect)){
+      const issue=selection.after.worst.info;
+      const active=i=>(choice.fast&&i.recv.length&&model.receiver.jamMs-model.receiver.restoreMs>policy.padMs)||
+        (choice.protect&&i.feed.length&&policy.loaderMs-policy.loaderTarget>policy.padMs);
+      const info=active(issue)?issue:trials.filter(t=>active(t.info)).sort((x,y)=>compareKey(y.rank,x.rank))[0]?.info;
+      if(info){
+        extra.probe=restartProbe(model,policy,choice,a.find(d=>d.id===info.id),info);
+        if(extra.probe.shots.some(x=>x.failure)){
+          yield {phase:'resize'};
+          extra.probe.resize=resize(model,policy,choice,a,extra.probe);
+        }
+      }
+    }
     yield {phase:'challenge',count:b.length};
     // Only now build validation scenarios. A failure cannot rerank or
     // modify the choice. An absent choice still gets a baseline check.
     const test=measure(model,policy,scenarios(model,policy,b,true),choice);
     const status=!choice?(best?'over-budget':'no-fit'):test.after.failed?'rejected':
       !initial.before.failed?'unchanged':'passed';
-    return {version:1,status,model,policy,trainingDays:a.length,testDays:b.length,diagnosis,
-      ...design,choice,quoteOnly,screen:selection,test};
+    return {version:policy.protectDeadlines?2:1,status,model,policy,trainingDays:a.length,testDays:b.length,diagnosis,
+      ...design,choice,quoteOnly,screen:selection,test,...extra};
   }
   function run(...args){
     const it=study(...args);
@@ -299,5 +430,5 @@
     const p=normalize(input);
     return measure(model,p,scenarios(model,p,I.validate(days),true),choice);
   }
-  return Object.freeze({example,normalize,screen,holdout,study,run,baseline,families,scenarios,config,reasons,diagnose,replay,check});
+  return Object.freeze({example,protectedPolicy,protectedHoldout,controlPlan,restartProbe,resize,normalize,screen,holdout,study,run,baseline,families,scenarios,config,reasons,diagnose,replay,check});
 });

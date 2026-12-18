@@ -37,3 +37,31 @@ dialog.roomy .sz h3{margin:17px 0 7px}
   .szFiles{grid-template-columns:1fr}.szParts>div{grid-template-columns:1fr auto}
   .szParts span{grid-row:2;grid-column:1/-1}.sz input,.sz select{font-size:16px}
 }
+
+/* Deadline comparisons share the same time scale and cutoff. */
+.pmSelect{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.pmPanel{border:1px solid var(--line);border-radius:12px;padding:13px 17px;background:#f8faf9;margin-top:14px}
+.pmPanel .szTitle{font-size:18px;margin:0}
+.pmPanel .szTag{color:var(--green);font-size:11px}
+.pmRow{display:grid;grid-template-columns:135px 1fr 170px;gap:18px;align-items:center;font-size:13px;color:var(--green);padding:8px 0}
+.pmRow.pmLate{color:#ac411a}
+.pmRow>div:first-child{color:var(--ink);display:grid}
+.pmRow span{font-size:12px;color:var(--mid)}
+.pmRow strong{text-align:right}
+.pmTrack{position:relative;height:3px;background:#dce4e4}
+.pmTrack b,.pmTrack i{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.pmTrack b{width:12px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px white}
+.pmTrack i{height:52px;border-left:1.5px dashed #405662}
+.pmSummary{display:flex;align-items:center;gap:15px;background:#f0f5f4;border-radius:10px;padding:10px 14px;margin-top:15px}
+.pmSummary div{flex-grow:1}
+dialog.roomy .pmSummary p{margin:2px 0}
+.pmSummary b{color:var(--ink)}
+.szNav button.link{margin-left:auto}
+@media(max-width:650px){
+ .pmSelect,.pmSummary{display:grid;grid-template-columns:minmax(0,1fr)}
+ .pmSummary{gap:6px}.pmRow{grid-template-columns:100px 1fr;gap:2px 9px}
+ .pmRow strong{grid-column:2;font-size:11px}.pmTrack i{height:42px}
+ .pmRow>div:first-child{grid-row:1/3}
+ .pmPanel{padding:11px}.pmRow{font-size:12px}
+ .szNav button.link{margin-left:0}
+}

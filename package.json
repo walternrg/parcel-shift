@@ -1,6 +1,6 @@
 {
   "name": "parcel-shift",
-  "version": "0.28.0",
+  "version": "0.29.0",
   "description": "Simulate warehouses and courier networks, validate handoffs and compare capacity plans offline.",
   "license": "MIT",
   "type": "commonjs",

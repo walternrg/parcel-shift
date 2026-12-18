@@ -30,6 +30,7 @@ module.exports=Object.freeze({
   shiftExamples:require('./kit/shift-examples.js'),
   shiftStress:require('./kit/shift-stress.js'),
   shiftReplay:require('./kit/shift-replay.js'),
+  promiseAudit:require('./kit/promise-audit.js'),
   solve:require('./kit/solve.js'),
   receiver:require('./kit/receiver.js'),
   spill:require('./kit/spill.js'),

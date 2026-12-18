@@ -14,6 +14,17 @@ const help=`Parcel Shift | find failures and compare fixes for a paired line
   node tools/solve.js --verify-report SETTINGS.json SCREEN.csv HOLDOUT.csv REPORT.json
   node tools/solve.js --demo
   node tools/solve.js --verify
+  node tools/solve.js --protected-example > SETTINGS.json
+  node tools/solve.js --protected-holdout > HOLDOUT.csv
+  node tools/solve.js --protected-demo
+  node tools/solve.js --verify-protected
+  node tools/solve.js --changes SETTINGS.json SCREEN.csv HOLDOUT.csv REPORT.json > CHANGES.csv
+
+For a deadline-protected search use --protected-example and
+--protected-holdout with the same --screen, --run and --verify-report
+commands. A single newly missed carton vetoes a protected candidate.
+Set referenceCost to the price of the extra break rule or -1 to exclude
+it. --verify-protected checks the published protected example.
 
 SETTINGS.json contains physics, plan, unloader, receiver and policy.
 Replace the synthetic assumptions and example costs with site inputs.
@@ -37,6 +48,15 @@ Equivalent formatting shares a hash. Changing a promise changes the hash.
 the study from your settings and both CSVs and compares the full result
 with the saved report. A match verifies reproducibility only. It does
 not establish feasibility or measured performance.
+
+--changes first verifies the entire saved --run report. With a selected
+plan it exports just one incident per stage, preferring a case with the
+most new misses under the choice, then the same hardware without the
+extra break rule, then the choice's worst case. Only cartons whose
+on-time outcome differs from the original in either comparison appear.
+An empty selection produces a header only. Times use milliseconds.
+Control columns are empty for plans without the extra break rule.
+Import day and pair IDs as text. Check study_status before acting.
 `;
 
 function read(file,limit){
@@ -47,7 +67,7 @@ function read(file,limit){
   if(bytes.length>limit)throw Error('Invalid file.');
   return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
 }
-const settings=()=>({physics:P.example(),plan:C.example(),unloader:U.example(),receiver:R.example(),policy:Z.example()});
+const settings=(policy=Z.example())=>({physics:P.example(),plan:C.example(),unloader:U.example(),receiver:R.example(),policy});
 
 function run(input,screen,holdout){
   const keys=['physics','plan','unloader','receiver','policy'];
@@ -70,11 +90,45 @@ function verify(result,expected){
     throw Error('Report differs from the recomputed study.');
   return 'Saved report matches a complete rerun. Check the reported decision separately.\n';
 }
+function changes(report,screen,holdout){
+  const {model,policy,choice,status}=report;
+  if(!choice)throw Error('A comparison requires a selected plan.');
+  const audit=require('../kit/promise-audit.js'),control=choice.gate?Z.controlPlan(choice,policy):null;
+  const output=['stage,study_status,day,case,offset_ms,rollers,receiver_stops_ms,loader_stops_ms,receiver_pad_ms,loader_pad_ms,'+
+    'pair,side,due_ms,limit_ms,before_ms,control_ms,after_ms,control_kind,kind,late_by_ms,delta_ms'];
+  for(const [key,days] of [['screen',screen],['test',holdout]]){
+    const stage=report[key];
+    const info=stage.witness?.info??stage.control?.witness?.info??stage.after.worst.info;
+    const raw=days.find(day=>day.id===info.id);
+    const chosen=Z.replay(model,policy,raw,info,choice);
+    const other=control?Z.replay(model,policy,raw,info,control):null;
+    const changed=new Set();
+    for(const row of other?[chosen,other]:[chosen]){
+      const checked=audit.inspect(row.day,row.before,row.after,row.a.cutoff);
+      if(checked.gained!==row.gained||checked.lost!==row.lost)throw Error('Promise counts differ.');
+      for(const x of checked.changes)changed.add(x.pair+'/'+x.side);
+    }
+    // Identifiers have already passed manifest validation. Case fields
+    // come from the fresh simulation, never the caller's report text.
+    const incident=[key,status,info.id,info.name,info.offset,info.key,info.recv.join('|'),info.feed.join('|'),
+      info.receiverPad,info.loaderPad];
+    for(const [i,pair] of chosen.day.pairs.entries())for(const side of ['front','rear']){
+      if(!changed.has(pair.id+'/'+side))continue;
+      const due=pair[side],limit=Math.min(due,chosen.a.cutoff);
+      const before=chosen.before.rows[i].exit,after=chosen.after.rows[i].exit;
+      const ref=other?.after.rows[i].exit;
+      const outcome=t=>before<=limit?(t<=limit?'kept':'lost'):(t<=limit?'gained':'missed');
+      output.push([...incident,pair.id,side,due,limit,before,ref??'',after,other?outcome(ref):'',outcome(after),
+        Math.max(0,after-limit),after-before].join(','));
+    }
+  }
+  return output.join('\n')+'\n';
+}
 function execute(args){
   const [action,config,first,second,saved]=args;
   if(!args.length||args.length===1&&['--help','-h'].includes(action))return help;
-  if(action==='--run'||action==='--verify-report'){
-    const check=action==='--verify-report';
+  if(action==='--run'||action==='--verify-report'||action==='--changes'){
+    const check=action!=='--run';
     if(args.length!==(check?5:4))throw Error('Invalid arguments.');
     const expected=check?JSON.parse(read(saved,64000000)):null;
     const screen=I.parse(read(first,16000003)),holdout=I.parse(read(second,16000003));
@@ -82,14 +136,24 @@ function execute(args){
     // or deadline. Hash canonical rows before any scenario transformations.
     const manifests={screen:digest(screen),holdout:digest(holdout)};
     const result={...run(JSON.parse(read(config,1000000)),screen,holdout),manifests};
-    return check?verify(result,expected):result;
+    if(!check)return result;
+    const message=verify(result,expected);
+    return action==='--changes'?changes(result,screen,holdout):message;
   }
   if(args.length!==1)throw Error('Invalid arguments.');
   switch(action){
     case '--example':return settings();
+    case '--protected-example':return settings(Z.protectedPolicy());
     case '--screen':return I.csv(Z.screen());
     case '--holdout':return I.csv(Z.holdout());
+    case '--protected-holdout':return I.csv(Z.protectedHoldout());
     case '--demo':return run(settings(),Z.screen(),Z.holdout());
+    case '--protected-demo':return run(settings(Z.protectedPolicy()),Z.screen(),Z.protectedHoldout());
+    case '--verify-protected':{
+      const result=execute(['--protected-demo']);
+      if(result.model.status!=='ready')throw Error('Example model blocked.');
+      return verify(result,require('../examples/protect.json'));
+    }
     case '--verify':{
       const result=run(settings(),Z.screen(),Z.holdout());
       if(result.model.status!=='ready')throw Error('Example model blocked.');

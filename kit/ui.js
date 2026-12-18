@@ -682,7 +682,7 @@
     if(hash==='#space'){workspace(false,false,false,false,true,{preset:'space'});return;}
     if(hash==='#buy'){workspace(false,false,false,false,true,{preset:'buy'});return;}
     if(hash==='#queue'){workspace(false,false,false,false,true,{preset:'queue'});return;}
-    if(hash==='#solve'){workspace(false,false,true);ShiftSolveUI.open(api);return;}
+    if(hash==='#solve'||hash==='#protect'){workspace(false,false,true);ShiftSolveUI.open(api,null,hash==='#protect');return;}
     if(hash==='#cart'){workspace(false,false,false,false,true);return;}
     if(hash==='#shift'){workspace(false,false,false,true);return;}
     if(['#physics','#cell','#unload','#receiver'].includes(hash)){

@@ -1,0 +1,1073 @@
+{
+  "version": 2,
+  "status": "passed",
+  "model": {
+    "version": 1,
+    "plan": {
+      "cutoff": 28800000,
+      "load": 6000,
+      "unload": 6000,
+      "reset": 1000,
+      "breakMs": 2100000,
+      "baseline": 10500000,
+      "earliest": 8700000,
+      "latest": 18600000,
+      "step": 900000,
+      "queueLimit": 170,
+      "goal": 95,
+      "drift": 900000
+    },
+    "physics": {
+      "line": {
+        "gear": 18,
+        "speed": 0.78,
+        "accel": 1.2,
+        "delay": 120,
+        "jam": false,
+        "torqueFactor": 1,
+        "lead": {
+          "mass": 45,
+          "length": 0.68,
+          "width": 0.46,
+          "height": 0.42,
+          "mu": 0.35,
+          "resistance": 0.06,
+          "cg": 0.21,
+          "offset": 0
+        },
+        "follow": {
+          "mass": 5,
+          "length": 0.6,
+          "width": 0.32,
+          "height": 0.27,
+          "mu": 0.07,
+          "resistance": 0.025,
+          "cg": 0.135,
+          "offset": 0
+        }
+      },
+      "reserve": 40,
+      "delayMax": 160,
+      "gripPct": 80,
+      "torquePct": 80
+    },
+    "unloader": {
+      "target": 4250,
+      "distance": 1050,
+      "compact": 680,
+      "gap": 20,
+      "offset": 20,
+      "lift": 300,
+      "lower": 300,
+      "confirm": 200,
+      "response": 160,
+      "wait": 250,
+      "stroke": 12,
+      "liftKg": 15,
+      "liftN": 800,
+      "speed": 0.8,
+      "accel": 1.2,
+      "jerk": 5,
+      "muA": 0.3,
+      "muB": 0.07,
+      "gripPct": 80,
+      "usePct": 85,
+      "tare": 10,
+      "drag": 10,
+      "force": 65,
+      "watts": 40
+    },
+    "receiver": {
+      "slots": 2,
+      "expanded": 13,
+      "service": 14000,
+      "jamAt": 12000000,
+      "jamMs": 240000,
+      "restoreMs": 20000,
+      "wearAfter": 350,
+      "muB": 0.06
+    },
+    "status": "ready",
+    "trigger": 15900000,
+    "speed": 0.6,
+    "times": {
+      "nominal": {
+        "AB": 8764,
+        "BA": 8484,
+        "AA": 8954,
+        "BB": 8294
+      },
+      "slow": {
+        "AB": 10284,
+        "BA": 9948,
+        "AA": 11172,
+        "BB": 9060
+      }
+    },
+    "fresh": {
+      "status": "qualified",
+      "transfer": 3861,
+      "wait": 250,
+      "total": 4111,
+      "limit": "B grip",
+      "withinTarget": true,
+      "checked": 288
+    },
+    "worn": {
+      "status": "qualified",
+      "transfer": 4093,
+      "wait": 250,
+      "total": 4343,
+      "limit": "B grip",
+      "withinTarget": false,
+      "checked": 288
+    },
+    "envelope": {
+      "gap": 19405,
+      "maxTransfer": 4343,
+      "slots": 14,
+      "outage": 20467
+    }
+  },
+  "policy": {
+    "budget": 12000,
+    "reserve": 4,
+    "floorPairs": 8,
+    "movePairs": 4,
+    "slotCost": 850,
+    "moveCost": 400,
+    "intakeCost": 300,
+    "receiverCost": 6500,
+    "loaderCost": 2800,
+    "gripCost": 1200,
+    "loaderMs": 120000,
+    "loaderTarget": 20000,
+    "padMs": 20000,
+    "retime": true,
+    "protectDeadlines": true,
+    "referenceCost": 0
+  },
+  "trainingDays": 9,
+  "testDays": 48,
+  "diagnosis": {
+    "info": {
+      "id": "D862",
+      "offset": 900000,
+      "key": "slow",
+      "name": "sweep",
+      "recv": [
+        12066000,
+        12366000
+      ],
+      "feed": [
+        12186000,
+        12666000
+      ],
+      "receiverPad": 0,
+      "loaderPad": 0
+    },
+    "tests": [
+      {
+        "removed": [],
+        "issues": [
+          "space",
+          "service"
+        ],
+        "peak": 224,
+        "late": 120,
+        "unfinished": 0,
+        "blockedMs": 432962,
+        "breakOK": true,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "removed": [
+          "receiver"
+        ],
+        "issues": [
+          "space",
+          "promise"
+        ],
+        "peak": 194,
+        "late": 61,
+        "unfinished": 0,
+        "blockedMs": 0,
+        "breakOK": true,
+        "gained": 62,
+        "lost": 3
+      },
+      {
+        "removed": [
+          "loader"
+        ],
+        "issues": [
+          "space",
+          "promise"
+        ],
+        "peak": 212,
+        "late": 93,
+        "unfinished": 0,
+        "blockedMs": 432962,
+        "breakOK": true,
+        "gained": 28,
+        "lost": 1
+      },
+      {
+        "removed": [
+          "receiver",
+          "loader"
+        ],
+        "issues": [
+          "reserve",
+          "promise"
+        ],
+        "peak": 170,
+        "late": 37,
+        "unfinished": 0,
+        "blockedMs": 0,
+        "breakOK": true,
+        "gained": 88,
+        "lost": 5
+      },
+      {
+        "removed": [
+          "grip"
+        ],
+        "issues": [
+          "space",
+          "service",
+          "promise"
+        ],
+        "peak": 220,
+        "late": 114,
+        "unfinished": 0,
+        "blockedMs": 433426,
+        "breakOK": true,
+        "gained": 7,
+        "lost": 1
+      },
+      {
+        "removed": [
+          "receiver",
+          "grip"
+        ],
+        "issues": [
+          "space",
+          "promise"
+        ],
+        "peak": 190,
+        "late": 53,
+        "unfinished": 0,
+        "blockedMs": 0,
+        "breakOK": true,
+        "gained": 69,
+        "lost": 2
+      },
+      {
+        "removed": [
+          "loader",
+          "grip"
+        ],
+        "issues": [
+          "space",
+          "promise"
+        ],
+        "peak": 210,
+        "late": 84,
+        "unfinished": 0,
+        "blockedMs": 433426,
+        "breakOK": true,
+        "gained": 38,
+        "lost": 2
+      },
+      {
+        "removed": [
+          "receiver",
+          "loader",
+          "grip"
+        ],
+        "issues": [
+          "reserve",
+          "promise"
+        ],
+        "peak": 168,
+        "late": 34,
+        "unfinished": 0,
+        "blockedMs": 0,
+        "breakOK": true,
+        "gained": 91,
+        "lost": 5
+      }
+    ],
+    "minimal": [],
+    "block": {
+      "pair": "P0489",
+      "waitingFor": "P0607",
+      "from": 12103420,
+      "until": 12319733
+    }
+  },
+  "ledger": {
+    "plans": 10752,
+    "families": 576,
+    "overBudget": 2946,
+    "excluded": 7663,
+    "pruned": 3084,
+    "passed": 5,
+    "simulations": 12431
+  },
+  "shortlist": [
+    {
+      "plan": {
+        "trigger": 15900000,
+        "slots": 2,
+        "fast": true,
+        "protect": true,
+        "maintain": false,
+        "bought": 0,
+        "moved": 0,
+        "intake": 8,
+        "space": 8,
+        "limit": 186,
+        "cost": 11700,
+        "gate": true
+      },
+      "late": 30283,
+      "peak": 182,
+      "blockedMs": 73731789,
+      "kind": "recovery"
+    },
+    {
+      "plan": {
+        "trigger": 15900000,
+        "slots": 3,
+        "fast": true,
+        "protect": true,
+        "maintain": false,
+        "bought": 0,
+        "moved": 1,
+        "intake": 7,
+        "space": 7,
+        "limit": 182,
+        "cost": 11800,
+        "gate": true
+      },
+      "late": 28785,
+      "peak": 178,
+      "blockedMs": 0,
+      "kind": "combined"
+    }
+  ],
+  "rejections": {
+    "space": {
+      "plan": {
+        "trigger": 8700000,
+        "slots": 2,
+        "fast": false,
+        "protect": false,
+        "maintain": false,
+        "bought": 0,
+        "moved": 0,
+        "intake": 8,
+        "space": 8,
+        "limit": 186,
+        "cost": 2400
+      },
+      "info": {
+        "id": "D862",
+        "offset": 900000,
+        "key": "slow",
+        "name": "sweep",
+        "recv": [
+          12066000,
+          12366000
+        ],
+        "feed": [
+          12186000,
+          12666000
+        ],
+        "receiverPad": 0,
+        "loaderPad": 0
+      },
+      "issues": [
+        "space",
+        "service",
+        "promise"
+      ],
+      "loss": {
+        "pair": "P0001",
+        "side": "front",
+        "due": 10508000,
+        "exit": 11161652
+      },
+      "summary": {
+        "pairs": 1000,
+        "stop": 9027593,
+        "breakOK": true,
+        "peak": 380,
+        "peakAt": 12995000,
+        "firstOver": 11881000,
+        "overMs": 4861457,
+        "blockedMs": 430850,
+        "firstBlock": 12097780,
+        "blocks": 2,
+        "maxOccupied": 2,
+        "stationOnTime": 1457,
+        "onTime": 1451,
+        "late": 549,
+        "unfinished": 0,
+        "drainedAt": 26904352,
+        "pass": false
+      },
+      "limit": 186
+    },
+    "promise": {
+      "plan": {
+        "trigger": 15000000,
+        "slots": 2,
+        "fast": true,
+        "protect": true,
+        "maintain": false,
+        "bought": 0,
+        "moved": 0,
+        "intake": 8,
+        "space": 8,
+        "limit": 186,
+        "cost": 11700
+      },
+      "info": {
+        "id": "D862",
+        "offset": 900000,
+        "key": "slow",
+        "name": "sweep",
+        "recv": [
+          12066000,
+          12366000
+        ],
+        "feed": [
+          12186000,
+          12666000
+        ],
+        "receiverPad": 0,
+        "loaderPad": 0
+      },
+      "issues": [
+        "promise"
+      ],
+      "loss": {
+        "pair": "P0652",
+        "side": "front",
+        "due": 18149000,
+        "exit": 18681813
+      },
+      "summary": {
+        "pairs": 1000,
+        "stop": 16548410,
+        "breakOK": true,
+        "peak": 174,
+        "peakAt": 12995000,
+        "firstOver": null,
+        "overMs": 0,
+        "blockedMs": 0,
+        "firstBlock": null,
+        "blocks": 0,
+        "maxOccupied": 2,
+        "stationOnTime": 1960,
+        "onTime": 1956,
+        "late": 44,
+        "unfinished": 0,
+        "drainedAt": 26904352,
+        "pass": true
+      },
+      "limit": 186
+    },
+    "reserve": {
+      "plan": {
+        "trigger": 15000000,
+        "slots": 4,
+        "fast": true,
+        "protect": true,
+        "maintain": false,
+        "bought": 0,
+        "moved": 2,
+        "intake": 5,
+        "space": 5,
+        "limit": 176,
+        "cost": 11600
+      },
+      "info": {
+        "id": "D862",
+        "offset": 900000,
+        "key": "slow",
+        "name": "sweep",
+        "recv": [
+          12066000,
+          12366000
+        ],
+        "feed": [
+          12186000,
+          12666000
+        ],
+        "receiverPad": 0,
+        "loaderPad": 0
+      },
+      "issues": [
+        "reserve",
+        "promise"
+      ],
+      "loss": {
+        "pair": "P0652",
+        "side": "front",
+        "due": 18149000,
+        "exit": 18681813
+      },
+      "summary": {
+        "pairs": 1000,
+        "stop": 16548410,
+        "breakOK": true,
+        "peak": 174,
+        "peakAt": 12995000,
+        "firstOver": null,
+        "overMs": 0,
+        "blockedMs": 0,
+        "firstBlock": null,
+        "blocks": 0,
+        "maxOccupied": 2,
+        "stationOnTime": 1960,
+        "onTime": 1956,
+        "late": 44,
+        "unfinished": 0,
+        "drainedAt": 26904352,
+        "pass": true
+      },
+      "limit": 176
+    }
+  },
+  "choice": {
+    "trigger": 15900000,
+    "slots": 2,
+    "fast": true,
+    "protect": true,
+    "maintain": false,
+    "bought": 0,
+    "moved": 0,
+    "intake": 8,
+    "space": 8,
+    "limit": 186,
+    "cost": 11700,
+    "gate": true
+  },
+  "quoteOnly": {
+    "plan": {
+      "trigger": 15900000,
+      "slots": 2,
+      "fast": true,
+      "protect": true,
+      "maintain": false,
+      "bought": 0,
+      "moved": 0,
+      "intake": 4,
+      "space": 4,
+      "limit": 178,
+      "cost": 10500,
+      "gate": true
+    },
+    "nominalRuns": 2916,
+    "exposed": {
+      "runs": 5994,
+      "failed": 300,
+      "failedDays": 1,
+      "space": 150,
+      "reserve": 150,
+      "service": 0,
+      "cutoff": 0,
+      "break": 0,
+      "peak": 182,
+      "blockedMs": 73731789,
+      "overMs": 2012292,
+      "late": 30283,
+      "onTime": 11957717,
+      "unfinished": 0,
+      "worstBps": 9775,
+      "worst": {
+        "info": {
+          "id": "D862",
+          "offset": 900000,
+          "key": "slow",
+          "name": "sweep",
+          "recv": [
+            12136000,
+            12436000
+          ],
+          "feed": [
+            12256000,
+            12736000
+          ],
+          "receiverPad": 20000,
+          "loaderPad": 20000
+        },
+        "issues": [
+          "space"
+        ],
+        "summary": {
+          "pairs": 1000,
+          "stop": 17222778,
+          "breakOK": true,
+          "peak": 182,
+          "peakAt": 12995000,
+          "firstOver": 12991000,
+          "overMs": 35942,
+          "blockedMs": 32423,
+          "firstBlock": 12165517,
+          "blocks": 2,
+          "maxOccupied": 2,
+          "stationOnTime": 1958,
+          "onTime": 1955,
+          "late": 45,
+          "unfinished": 0,
+          "drainedAt": 26904352,
+          "pass": false
+        }
+      },
+      "promise": 0
+    }
+  },
+  "screen": {
+    "before": {
+      "runs": 5994,
+      "failed": 2875,
+      "failedDays": 5,
+      "space": 2004,
+      "reserve": 871,
+      "service": 588,
+      "cutoff": 0,
+      "break": 0,
+      "peak": 224,
+      "blockedMs": 2410988148,
+      "overMs": 1281514372,
+      "late": 143123,
+      "onTime": 11844877,
+      "unfinished": 0,
+      "worstBps": 9400,
+      "worst": {
+        "info": {
+          "id": "D862",
+          "offset": 900000,
+          "key": "slow",
+          "name": "sweep",
+          "recv": [
+            12066000,
+            12366000
+          ],
+          "feed": [
+            12186000,
+            12666000
+          ],
+          "receiverPad": 0,
+          "loaderPad": 0
+        },
+        "issues": [
+          "space",
+          "service"
+        ],
+        "summary": {
+          "pairs": 1000,
+          "stop": 17221635,
+          "breakOK": true,
+          "peak": 224,
+          "peakAt": 12995000,
+          "firstOver": 12707000,
+          "overMs": 1326025,
+          "blockedMs": 432962,
+          "firstBlock": 12103420,
+          "blocks": 2,
+          "maxOccupied": 2,
+          "stationOnTime": 1882,
+          "onTime": 1880,
+          "late": 120,
+          "unfinished": 0,
+          "drainedAt": 26904352,
+          "pass": false
+        }
+      },
+      "promise": 0
+    },
+    "after": {
+      "runs": 5994,
+      "failed": 0,
+      "failedDays": 0,
+      "space": 0,
+      "reserve": 0,
+      "service": 0,
+      "cutoff": 0,
+      "break": 0,
+      "peak": 182,
+      "blockedMs": 73731789,
+      "overMs": 0,
+      "late": 30283,
+      "onTime": 11957717,
+      "unfinished": 0,
+      "worstBps": 9775,
+      "worst": {
+        "info": {
+          "id": "D862",
+          "offset": 900000,
+          "key": "slow",
+          "name": "sweep",
+          "recv": [
+            12066000,
+            12366000
+          ],
+          "feed": [
+            12186000,
+            12666000
+          ],
+          "receiverPad": 20000,
+          "loaderPad": 20000
+        },
+        "issues": [],
+        "summary": {
+          "pairs": 1000,
+          "stop": 17221635,
+          "breakOK": true,
+          "peak": 182,
+          "peakAt": 12995000,
+          "firstOver": null,
+          "overMs": 0,
+          "blockedMs": 33850,
+          "firstBlock": 12103420,
+          "blocks": 2,
+          "maxOccupied": 2,
+          "stationOnTime": 1958,
+          "onTime": 1955,
+          "late": 45,
+          "unfinished": 0,
+          "drainedAt": 26904352,
+          "pass": true
+        }
+      },
+      "promise": 0
+    },
+    "gained": 112840,
+    "lost": 0,
+    "regressions": 0,
+    "maxLost": 0,
+    "harmedCases": 0,
+    "witness": null,
+    "control": {
+      "gained": 121870,
+      "lost": 6488,
+      "regressions": 6,
+      "maxLost": 8,
+      "harmedCases": 1948,
+      "witness": {
+        "info": {
+          "id": "D001",
+          "offset": 900000,
+          "key": "nominal",
+          "name": "repeat",
+          "recv": [
+            11828000,
+            12128000
+          ],
+          "feed": [],
+          "receiverPad": 0,
+          "loaderPad": 0
+        },
+        "gained": 11,
+        "lost": 8
+      }
+    }
+  },
+  "test": {
+    "before": {
+      "runs": 9504,
+      "failed": 744,
+      "failedDays": 13,
+      "space": 504,
+      "reserve": 235,
+      "service": 78,
+      "cutoff": 0,
+      "break": 0,
+      "peak": 194,
+      "blockedMs": 3022739656,
+      "overMs": 200090670,
+      "late": 101657,
+      "onTime": 18906343,
+      "unfinished": 0,
+      "worstBps": 9280,
+      "worst": {
+        "info": {
+          "id": "D15200",
+          "offset": 900000,
+          "key": "slow",
+          "name": "staggered",
+          "recv": [
+            11494000,
+            11794000
+          ],
+          "feed": [
+            11614000,
+            12094000
+          ],
+          "receiverPad": 0,
+          "loaderPad": 0
+        },
+        "issues": [
+          "space",
+          "service"
+        ],
+        "summary": {
+          "pairs": 1000,
+          "stop": 17458773,
+          "breakOK": true,
+          "peak": 186,
+          "peakAt": 12519000,
+          "firstOver": 12138000,
+          "overMs": 1746499,
+          "blockedMs": 431738,
+          "firstBlock": 11526688,
+          "blocks": 2,
+          "maxOccupied": 2,
+          "stationOnTime": 1862,
+          "onTime": 1856,
+          "late": 144,
+          "unfinished": 0,
+          "drainedAt": 26949139,
+          "pass": false
+        }
+      },
+      "promise": 0
+    },
+    "after": {
+      "runs": 9504,
+      "failed": 0,
+      "failedDays": 0,
+      "space": 0,
+      "reserve": 0,
+      "service": 0,
+      "cutoff": 0,
+      "break": 0,
+      "peak": 152,
+      "blockedMs": 94143225,
+      "overMs": 0,
+      "late": 19447,
+      "onTime": 18988553,
+      "unfinished": 0,
+      "worstBps": 9765,
+      "worst": {
+        "info": {
+          "id": "D15214",
+          "offset": 900000,
+          "key": "slow",
+          "name": "sweep",
+          "recv": [
+            11167000,
+            11467000
+          ],
+          "feed": [
+            11287000,
+            11767000
+          ],
+          "receiverPad": 20000,
+          "loaderPad": 20000
+        },
+        "issues": [],
+        "summary": {
+          "pairs": 1000,
+          "stop": 17431795,
+          "breakOK": true,
+          "peak": 152,
+          "peakAt": 11995000,
+          "firstOver": null,
+          "overMs": 0,
+          "blockedMs": 30298,
+          "firstBlock": 11200008,
+          "blocks": 2,
+          "maxOccupied": 2,
+          "stationOnTime": 1958,
+          "onTime": 1953,
+          "late": 47,
+          "unfinished": 0,
+          "drainedAt": 26987939,
+          "pass": true
+        }
+      },
+      "promise": 0
+    },
+    "gained": 82210,
+    "lost": 0,
+    "regressions": 0,
+    "maxLost": 0,
+    "harmedCases": 0,
+    "witness": null,
+    "control": {
+      "gained": 91036,
+      "lost": 8862,
+      "regressions": 197,
+      "maxLost": 10,
+      "harmedCases": 2611,
+      "witness": {
+        "info": {
+          "id": "D15177",
+          "offset": 900000,
+          "key": "slow",
+          "name": "staggered",
+          "recv": [
+            11499000,
+            11799000
+          ],
+          "feed": [
+            11619000,
+            12099000
+          ],
+          "receiverPad": 0,
+          "loaderPad": 0
+        },
+        "gained": 56,
+        "lost": 10
+      }
+    }
+  },
+  "probe": {
+    "id": "D862",
+    "stepMs": 1000,
+    "shots": [
+      {
+        "mode": "both",
+        "checked": 9,
+        "extra": 9000,
+        "failure": {
+          "info": {
+            "id": "D862",
+            "offset": 900000,
+            "key": "slow",
+            "name": "sweep",
+            "recv": [
+              12066000,
+              12366000
+            ],
+            "feed": [
+              12186000,
+              12666000
+            ],
+            "receiverPad": 29000,
+            "loaderPad": 29000
+          },
+          "issues": [
+            "reserve"
+          ],
+          "peak": 184,
+          "late": 47,
+          "lost": 0,
+          "receiverMs": 49000,
+          "loaderMs": 49000,
+          "intakePairs": 1,
+          "additionalFloor": 1
+        }
+      },
+      {
+        "mode": "receiver",
+        "checked": 14,
+        "extra": 14000,
+        "failure": {
+          "info": {
+            "id": "D862",
+            "offset": 900000,
+            "key": "slow",
+            "name": "sweep",
+            "recv": [
+              12066000,
+              12366000
+            ],
+            "feed": [
+              12186000,
+              12666000
+            ],
+            "receiverPad": 34000,
+            "loaderPad": 20000
+          },
+          "issues": [
+            "reserve"
+          ],
+          "peak": 184,
+          "late": 47,
+          "lost": 0,
+          "receiverMs": 54000,
+          "loaderMs": 40000,
+          "intakePairs": 1,
+          "additionalFloor": 1
+        }
+      },
+      {
+        "mode": "loader",
+        "checked": 15,
+        "extra": 15000,
+        "failure": {
+          "info": {
+            "id": "D862",
+            "offset": 900000,
+            "key": "slow",
+            "name": "sweep",
+            "recv": [
+              12066000,
+              12366000
+            ],
+            "feed": [
+              12186000,
+              12666000
+            ],
+            "receiverPad": 20000,
+            "loaderPad": 35000
+          },
+          "issues": [
+            "reserve"
+          ],
+          "peak": 184,
+          "late": 46,
+          "lost": 0,
+          "receiverMs": 40000,
+          "loaderMs": 55000,
+          "intakePairs": 1,
+          "additionalFloor": 1
+        }
+      }
+    ],
+    "resize": {
+      "padMs": 29000,
+      "runs": 5994,
+      "failed": 180,
+      "peak": 186,
+      "worst": {
+        "info": {
+          "id": "D862",
+          "offset": -900000,
+          "key": "slow",
+          "name": "sweep",
+          "recv": [
+            10276000,
+            10576000
+          ],
+          "feed": [
+            10396000,
+            10876000
+          ],
+          "receiverPad": 29000,
+          "loaderPad": 29000
+        },
+        "issues": [
+          "reserve"
+        ]
+      },
+      "lost": 0,
+      "otherFailures": 0,
+      "pairs": 2,
+      "limit": 190,
+      "cost": 12300,
+      "additionalFloor": 2,
+      "aboveBudget": 300,
+      "fits": false
+    }
+  }
+}

@@ -2,8 +2,8 @@
 // completed decision separate so cancelling a search cannot relabel a run.
 (function(root){
   'use strict';
-  const Z=ShiftSolve,I=ShiftCellInput,example=ShiftSolveExample;
-  const issues={space:'Overflow',reserve:'Low reserve',service:'On-time target',cutoff:'Unfinished',break:'Break window'};
+  const Z=ShiftSolve,I=ShiftCellInput;
+  const issues={space:'Overflow',reserve:'Low reserve',service:'On-time target',cutoff:'Unfinished',break:'Break window',promise:'Newly missed deadline'};
   const fault={loader:'Loader stops',receiver:'Receiver stops',grip:'Grip wear'};
   const labels=xs=>xs.map(k=>issues[k]).join(' · ')||'Clear';
   const costs={intakeCost:'New intake pair',slotCost:'New receiver pair',moveCost:'Reuse intake pair',
@@ -11,22 +11,25 @@
   const sec=n=>+(n/1000).toFixed(3)+' s';
   const table=(head,rows)=>`<div class="overflow"><table class="ledger"><thead><tr>${head.map(k=>'<th>'+k+'</th>').join('')}</tr></thead>
     <tbody>${rows.map(cols=>'<tr>'+cols.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;
-  function open(api,active){
+  function open(api,active,protectedMode=true){
+    const example=protectedMode?ShiftProtectExample:ShiftSolveExample;
+    const proof=protectedMode?ShiftProtectStress:ShiftSolveStress;
     const {$,on,txt,html,esc,dialog,readFile,opt,num,time,number,numeric,attempt,download}=api;
     const click=(id,fn)=>on(id,()=>attempt(fn)),usd=n=>'$'+num(n);
     const save=(name,data)=>download('parcel-shift-'+name+'.json',JSON.stringify(data,null,2));
     const inputs=(m,p)=>({physics:m.physics,plan:m.plan,unloader:m.unloader,receiver:m.receiver,policy:p});
-    const fresh=()=>({first:Z.screen(),second:Z.holdout(),settings:inputs(example.model,example.policy),origin:'Synthetic shifts'});
+    const fresh=()=>({first:Z.screen(),second:protectedMode?Z.protectedHoldout():Z.holdout(),settings:inputs(example.model,example.policy),origin:'Synthetic shifts'});
     let data=active?null:fresh(),r=active?null:example;
-    let draft=active?{first:active.first,second:active.last,settings:inputs(active.model,Z.example()),origin:'Receiver study'}:data;
+    let draft=active?{first:active.first,second:active.last,settings:inputs(active.model,protectedMode?Z.protectedPolicy():Z.example()),origin:'Receiver study'}:data;
     const extended=()=>r&&data.origin==='Synthetic shifts'&&
       ['model','policy','choice','screen','test'].every(k=>JSON.stringify(r[k])===JSON.stringify(example[k]))&&
-      ['model','policy','choice'].every(k=>JSON.stringify(ShiftSolveStress[k])===JSON.stringify(r[k]))?ShiftSolveStress:null;
-    const tabs={Decision:decision,Trace:trace,Evidence:evidence,Limits:edit};
+      ['model','policy','choice'].every(k=>JSON.stringify(proof[k])===JSON.stringify(r[k]))?proof:null;
+    const cartons=()=>ShiftPromiseUI.draw(api,view,r,data,extended());
+    const tabs={Decision:decision,Trace:trace,Cartons:cartons,Evidence:evidence,Limits:edit};
     function view(tab,body){
-      const names={Decision:'Decision',Trace:'Trace failure',Evidence:'Evidence',Limits:'Set limits'};
-      dialog('Find and fix failures',`<div class="sz">
-        <div class="szNav">${Object.keys(names).map(k=>`<button id="sz${k}" aria-pressed="${tab===k}" ${!r&&k!=='Limits'?'disabled':''}>${names[k]}</button>`).join('')}
+      const names={Decision:'Decision',Trace:'Trace failure',Cartons:'Cartons',Evidence:'Evidence',Limits:'Set limits'};
+      dialog((tab==='Limits'?draft.settings.policy:r.policy).protectDeadlines?'Protect individual deadlines':'Find and fix failures',`<div class="sz">
+        <div class="szNav">${Object.keys(names).map(k=>`<button id="sz${k}" aria-pressed="${tab===k}" ${(!r&&k!=='Limits')||(k==='Cartons'&&!r?.choice)?'disabled':''}>${names[k]}</button>`).join('')}
         ${active?'<button id="szBack" class="link">← Receiver</button>':''}</div>${body}</div>`,true);
       for(const key of Object.keys(tabs))click('sz'+key,()=>{if(key!==tab)tabs[key]();});
       if(active)click('szBack',active.back);
@@ -39,11 +42,29 @@
       if(d.fast)lines.push(['Receiver restart',sec(y.jamMs)+' → '+sec(y.restoreMs),p.receiverCost]);
       if(d.protect)lines.push(['Loader restart',sec(p.loaderMs)+' → '+sec(p.loaderTarget),p.loaderCost]);
       if(d.maintain)lines.push(['Maintain grip','Keep fresh timing all shift',p.gripCost]);
+      if(d.gate)lines.push(['Coordinate the break','Wait for the original line’s signal',p.referenceCost]);
       if(d.trigger!==m.trigger)lines.push(['Change break trigger',time(m.trigger)+' → '+time(d.trigger),0]);
       return lines;
     }
     function caption(d){
       return parts(d).map(x=>x[0]).join(' · ')||'Keep current line';
+    }
+    const shotName={both:'Both',receiver:'Receiver',loader:'Loader'};
+    const misses=()=>r.probe?.shots.filter(x=>x.failure)||[];
+    function exposure(){
+      const v=r.probe?.resize;
+      if(!v)return '';
+      const short=[];
+      if(v.otherFailures)short.push(num(v.otherFailures)+' cases also fail a non-space limit');
+      if(v.limit>10000)short.push('the required intake exceeds the model limit');
+      if(v.cost===null)short.push('intake expansion is disabled');
+      if(v.additionalFloor)short.push(num(v.additionalFloor)+' extra floor positions beyond the allowance');
+      if(v.aboveBudget)short.push(usd(v.aboveBudget)+' over budget');
+      return `<div class="pmSummary"><div><b>${v.fits?'Recheck on fresh shifts':'Outside current constraints'}</b>
+        <p>At +${sec(v.padMs)} beyond the quoted times, ${num(v.failed)} of ${num(v.runs)} screening cases fail. Peak demand reaches ${num(v.peak)}.
+        Keeping this equipment requires ${num(v.pairs*2)} more intake places for the reserve${v.cost===null?'':' · '+usd(v.cost)+' total'}.
+        ${short.length?'Limits exceeded · '+short.join(' · ')+'.':''}</p></div>
+        <button id="pmSize">Replay peak ↗</button></div>`;
     }
     function decision(){
       const {model:m,policy:p,choice:d,test,screen,ledger,quoteOnly:q,status}=r;
@@ -63,6 +84,14 @@
         ' Removing both sets of stops still leaves '+num(cleared.peak)+' cartons waiting. With '+p.reserve+' places reserved, the limit is '+num(m.plan.queueLimit-p.reserve)+'.':'';
       const lead=a.issues.length?`On ${esc(a.info.id)}, ${num(a.summary.peak)} cartons waited for ${num(m.plan.queueLimit)} places. ${num(a.summary.late)} missed their deadlines.${mechanism}`:
         'The starting line cleared the screening shifts.';
+      const strict=p.protectDeadlines,control=test.control;
+      const boundary=misses().sort((a,b)=>a.extra-b.extra)[0]?.failure;
+      const caution=boundary?`<p class="szNotice"><b>Outside the tested allowance</b> · ${esc(boundary.info.id)} fails with
+        ${boundary.info.recv.length?'receiver restart in '+sec(boundary.receiverMs):''}${boundary.info.feed.length&&boundary.info.recv.length?' and ':''}${boundary.info.feed.length?'loader restart in '+sec(boundary.loaderMs):''}.
+        ${labels(boundary.issues)}. <button class="link" id="pmBeyond">Replay ↗</button></p>`:'';
+      const compare=control?`<div class="pmSummary"><div><b>${num(control.lost)} → ${num(test.lost)} newly missed deadlines</b>
+        <p>Same equipment, different break timing. Over ${num(test.before.runs)} test cases, the proposed plan recovered ${num(test.gained)} deadlines the original line missed. ${num(test.after.late)} were late.</p></div>
+        <button id="pmSee">Inspect cartons ↗</button></div>`:'';
       view('Decision',`<div class="szHero ${bad?'szBad':''}">
         <div class="szTag">${data.origin} · ${num(ledger.plans)} designs · ${usd(p.budget)} limit</div>
         <div class="szTitle"><strong>${title}</strong>${d?'<strong>'+usd(d.cost)+'</strong>':''}</div>
@@ -70,20 +99,31 @@
         <div class="szMetrics">${metric('Failed screen cases',screen.before.failed,screen.after?.failed)}
           ${metric('Failed test days / '+r.testDays,test.before.failedDays,test.after?.failedDays)}
           ${metric('Peak waiting · screen',screen.before.peak,screen.after?.peak)}</div>
-        <p>${lead} <button class="link" id="szWhy">Trace the cause ↗</button></p>
+        ${compare}<p>${lead} <button class="link" id="szWhy">Trace the cause ↗</button></p>
         ${lines.length?`<h3>${bad?'Rejected changes':'What would change'}</h3>
         <div class="szParts">${lines.map(([label,description,cost])=>`<div><b>${label}</b><span>${description}</span><b>${usd(cost)}</b></div>`).join('')}</div>`:''}
-        ${q?.exposed.failed?`<p class="szNotice">The ${usd(q.plan.cost)} plan based on quoted times fails ${num(q.exposed.failed)} screening cases when restarts slip by up to ${sec(p.padMs)}.</p>`:''}
-        ${test.after?`<p>Across ${num(test.before.runs)} paired test cases, ${num(test.gained)} deadlines were recovered and <b>${num(test.lost)} were newly missed</b>. ${num(test.regressions)} cases had more late cartons overall.</p>`:''}
+        ${caution|| (q?.exposed.failed?`<p class="szNotice">The ${usd(q.plan.cost)} plan based on quoted times fails ${num(q.exposed.failed)} screening cases when restarts slip by up to ${sec(p.padMs)}.</p>`:'')}
+        ${test.after&&!control?`<p>Across ${num(test.before.runs)} paired test cases, ${num(test.gained)} deadlines were recovered and <b>${num(test.lost)} were newly missed</b>. ${num(test.regressions)} cases had more late cartons overall.</p>`:''}
+        ${strict&&d?.gate?`<p class="fine">Run the original line in parallel as a simulation. Once it begins its break, the upgraded line may take its full break when idle. The latest allowed start still applies. Remaining budget · ${usd(p.budget-d.cost)}.</p>`:''}
+        ${!strict?'<div class="pmSummary"><div><b>Require every previously on-time carton to stay on time</b><p>Compare alternatives under a stricter rule.</p></div><button id="pmProtect">Protect deadlines ↗</button></div>':''}
         <div class="szActions"><button id="szRun" class="dark">Run search again</button><button id="szEdit">Change inputs</button><button id="szProof" class="link">Review the tests ↗</button></div>
         <p class="fine">Paired conveyor line · ${m.plan.goal}% on time at final exit · ${p.reserve} spare intake places required. Cases reuse shifts. Confirm prices, floor space and restart times on site before purchasing.</p>`);
+      if(boundary)click('pmBeyond',()=>trace(boundary));
+      if(control)click('pmSee',cartons);
+      if(!strict)click('pmProtect',()=>{
+        if(r===ShiftSolveExample)return open(api,null,true);
+        draft={...data,settings:{...data.settings,policy:{...p,protectDeadlines:true,referenceCost:0}}};edit();
+      });
       click('szWhy',trace);click('szEdit',edit);click('szProof',evidence);click('szRun',()=>run(data));
     }
     function trace(index=0){
       const {model,policy,choice:d,screen,test}=r;
       const picks=[[r.status==='rejected'?'Rejected on test':'Screen · proposed plan',r.status==='rejected'?test.after:screen.after],
         ['Screen · current line',screen.before],['Test · current line',test.before],['Test · proposed plan',test.after],
-        ['Quote only · delayed restart',r.quoteOnly?.exposed]].filter(x=>x[1]);
+        ['Quote only · delayed restart',r.quoteOnly?.exposed],
+        ...misses().map(x=>['Beyond allowance · '+shotName[x.mode],{worst:x.failure}]),
+        ['Wider test · peak',r.probe?.resize]].filter(x=>x[1]);
+      if(typeof index==='object')index=picks.findIndex(x=>x[1].worst===index);
       const [key,group]=picks[index],info=group.worst.info,raw=[...data.first,...data.second].find(x=>x.id===info.id);
       const plan=key.startsWith('Quote')?r.quoteOnly.plan:d;
       const pair=Z.replay(model,policy,raw,info,plan),{day,a,b,before,after}=pair;
@@ -94,14 +134,16 @@
       const jumps=[['First block',x.firstBlock],['Overflow',x.firstOver],['Original peak',x.peakAt],['Revised peak',plan?y.peakAt:null]].filter(([,t])=>t!=null&&t<=a.cutoff);
       view('Trace',`<label>Most severe case in each group<select id="szPick">${picks.map(([name,v],i)=>opt(i,name+' · '+v.worst.info.id,index)).join('')}</select></label>
         <p>${esc(info.id)} · ${info.key} rollers · ${info.offset/60000} min arrival shift · ${info.recv.length} receiver stops · ${info.feed.length} loader stops</p>
+        ${key.startsWith('Wider')?`<p class="szNotice">Wider restart test · Same equipment and original floor allowance. Peak intake needs ${group.pairs*2} additional places for the reserve.</p>`:''}
+        ${key.startsWith('Beyond')?`<p class="szNotice">Outside the design allowance. Receiver restart ${sec(group.worst.receiverMs)} · Loader restart ${sec(group.worst.loaderMs)}. ${group.worst.intakePairs?num(2*group.worst.intakePairs)+' additional carton places needed for the reserve in this case.':''}</p>`:''}
         <div id="szPlot"></div><input id="szTime" type="range" min="0" max="${a.cutoff}" step="1" aria-label="Shift time in milliseconds">
         <output id="szRead" aria-live="polite"></output>
         <div class="szActions">${jumps.map(([label],i)=>`<button id="szJump${i}">${label}</button>`).join('')}</div>
-        ${plan?`<p><b>${usd(plan.cost)}</b> · ${caption(plan)}. ${num(pair.gained)} recovered deadlines, ${num(pair.lost)} newly missed. ${num(x.late)} → ${num(y.late)} late. ${labels(Z.reasons(y,b,policy))}.</p>`:''}
+        ${plan?`<p><b>${usd(plan.cost)}</b> · ${caption(plan)}. ${num(pair.gained)} recovered deadlines, ${num(pair.lost)} newly missed. ${num(x.late)} → ${num(y.late)} late. ${labels(Z.reasons(y,b,policy,pair.lost))}.</p>`:''}
         ${block?`<p>At ${atLabel(block.from)}, pair <b>${esc(block.pair)}</b> waited ${sec(block.until-block.from)} for ${esc(block.waitingFor)} to clear the receiver.</p>`:''}
         <h3>What changes when a problem is removed?</h3>
         <p>Replay the original line with the same arrivals, disabling one or more problems. ${end.issues.length&&diag.tests.length>1?'Even removing all listed problems leaves a violation.':'Check the smallest changes that clear every limit.'}</p>
-        ${table(['Problem removed','Peak','Late','Limit missed'],diag.tests.map(z=>[result(z),num(z.peak),num(z.late),labels(z.issues)]))}
+        ${table(['Problem removed','Peak','Late','New misses','Limit missed'],diag.tests.map(z=>[result(z),num(z.peak),num(z.late),num(z.lost),labels(z.issues)]))}
         <button id="szLedger" class="link">Save the timed events ↓</button>`);
       const draw=t=>{
         $('szTime').value=t;
@@ -125,20 +167,30 @@
           line('Screen',r.trainingDays,screen),line('New shifts',r.testDays,test),...(ext?[line('Extended',ext.days,ext.overview)]:[])])}
         <p>Choose on screening shifts only. Hold that design fixed for new shifts, including different outage times. Each case pairs the same arrivals, deadlines and fault starts. Baseline runs repeat when only a proposed restart time changes. These counts cannot estimate failure probabilities.</p>
         ${ext?`<p class="szNotice">On ${num(ext.days)} further synthetic shifts, ${num(ext.overview.before.failedDays)} days failed before and ${num(ext.overview.after.failedDays)} after. ${num(ext.overview.gained)} deadlines recovered, ${num(ext.overview.lost)} newly missed. ${num(ext.overview.regressions)} cases got worse. <button class="link" id="szExtra">Save extended test ↓</button></p>`:''}
+        ${test.control?`<h3>Effect of coordinating the break</h3>
+        ${table(['Case set','Equipment only · new misses','With rule','Recovered with rule','Late after changes'],
+          [['Screen',screen],['Test',test],...(ext?[['Extended',ext.overview]]:[])].map(([k,v])=>[k,num(v.control.lost),num(v.lost),num(v.gained),num(v.after.late)]))}
+        <p class="fine">Recovered and newly missed deadlines are counted against the original line in each case. Counts include repeated shifts.</p>`:''}
+        ${r.probe?`<h3>What fails beyond the restart allowance?</h3>
+        <p>On ${esc(r.probe.id)}, add delay beyond the allowed ${sec(p.padMs)} in one-second steps. Stop at the first failure, 60 extra seconds or the original stop duration. The line stays fixed. These extra checks are outside the pass criteria.</p>
+        ${table(['Slower restart','Extra time','Peak','First failed check'],r.probe.shots.map(x=>[shotName[x.mode],sec(x.extra),x.failure?.peak??'—',x.failure?labels(x.failure.issues):'None found']))}
+        ${exposure()}<p class="fine">The wider check compares the same equipment on every screening case. It leaves the recommended plan unchanged. Use Set limits to change the restart slip, prices or space and provide fresh test days.</p>`:''}
         <h3>Failures by limit</h3>
-        ${table(['Limit missed','Screen before','After','Test before','After'],Object.entries(issues).map(([k,t])=>row(k,t)))}
-        <p>Each violation vetoes that case. A case can miss several limits. The on-time target is ${m.plan.goal}% by receiver exit. At least ${p.reserve} intake places must stay free. Every pair must exit by ${time(m.plan.cutoff)} and the break must start in its window.</p>
+        ${table(['Limit missed','Screen before','After','Test before','After'],Object.entries(issues).filter(([k])=>k!=='promise'||p.protectDeadlines).map(([k,t])=>row(k,t)))}
+        <p>${p.protectDeadlines?'Even one newly missed carton vetoes a design. ':''}Each violation vetoes that case. A case can miss several limits. The on-time target is ${m.plan.goal}% by receiver exit. At least ${p.reserve} intake places must stay free. Every pair must exit by ${time(m.plan.cutoff)} and the break must start in its window.</p>
         <h3>How the search chose</h3>
+        ${r.quoteOnly?.exposed.failed?`<p>The ${usd(r.quoteOnly.plan.cost)} plan based on quoted restart times failed ${num(r.quoteOnly.exposed.failed)} cases with delays.</p>`:''}
         <p>Of ${num(l.plans)} designs, ${num(l.excluded)} failed, ${num(l.pruned)} cost more than a passing design of the same type and ${num(l.passed)} passed all screening checks. ${num(l.overBudget)} of all designs exceeded the budget. The search ranks passing designs by added cost, late cartons, peak queue and blocking time.</p>
         ${shortlist.length?table(['Best in class on screen','Cost','Peak','Late'],shortlist.map(x=>[caption(x.plan),usd(x.plan.cost),num(x.peak),num(x.late)])):''}
         ${Object.keys(rejections).length?`<h3>Examples ruled out</h3>${table(['Plan','Day','Peak / places','Reason'],Object.values(rejections).map(x=>[caption(x.plan),esc(x.info.id),x.summary.peak+' / '+x.limit,labels(x.issues)]))}`:''}
         <p class="fine">Scope covers one paired line at ${m.speed} m/s. Break trigger ${time(m.trigger)} from the station study. Stops are imposed. Verify recovery, grip, staffing, maintenance costs and actual space independently. Changing inputs after seeing a test needs fresh test days.</p>
         <div class="szActions"><button id="szReport">Save report ↓</button><button id="szConfig">Save settings ↓</button>
         <button class="link" id="szFirst">Screen CSV ↓</button><button class="link" id="szLast">Test CSV ↓</button></div>
-        <p class="fine">${r.manifests?'Report includes SHA-256 fingerprints of the two shift files. Use the CLI to repeat and compare the decision.':r===example?'Bundled sample. Run node tools/solve.js --verify to reproduce it.':'This browser did not supply CSV fingerprints. Save both files for reproduction.'}</p>`);
+        <p class="fine">${r.manifests?'Report includes SHA-256 fingerprints of the two shift files. Use the CLI to repeat and compare the decision.':r===example?'Bundled sample. Run node tools/solve.js '+(p.protectDeadlines?'--verify-protected':'--verify')+' to reproduce it.':'This browser did not supply CSV fingerprints. Save both files for reproduction.'}</p>`);
       click('szReport',()=>save('report',r));click('szConfig',()=>save('settings',data.settings));
       click('szFirst',()=>download('screen.csv',I.csv(data.first)));
       click('szLast',()=>download('holdout.csv',I.csv(data.second)));
+      if(r.probe?.resize)click('pmSize',()=>trace(r.probe.resize.worst));
       if(ext)click('szExtra',()=>save('extended',ext));
     }
     function edit(){
@@ -155,6 +207,10 @@
         <div class="szGrid">${limit('budget','Spending limit · USD',0,1e8)}${field('plan','goal','On-time target · %',1,100)}
         ${field('plan','queueLimit','Intake · cartons',0,10000)}${limit('reserve','Keep free · cartons',0,1000)}
         ${limit('floorPairs','New floor positions · pairs',0,24)}${limit('movePairs','Reusable intake pairs',0,24)}</div>
+        <h3>Individual deadlines</h3>
+        <div class="pmSelect"><label>For every simulated case<select id="pmRule">${opt(1,'Keep every on-time carton on time',p.protectDeadlines?1:0)}${opt(0,'Allow tradeoffs within the shift target',p.protectDeadlines?1:0)}</select></label>
+          ${number('pmCost','Break control cost · USD',p.referenceCost??0,-1,1e8)}</div>
+        <p class="fine">The optional rule waits for a simulation of the starting line to signal a break. Price the integration here. Use −1 to exclude the rule. Keeping the station trigger also excludes it.</p>
         <h3>Actions and prices</h3><div class="szGrid">${Object.entries(costs).map(([k,v])=>limit(k,v,-1,1e8)).join('')}</div>
         <h3>Line conditions</h3><div class="szGrid">
         ${rx('jamMs','Receiver stop · s',0,86400,1000)}${rx('restoreMs','Target restart · s',0,86400,1000)}
@@ -168,6 +224,8 @@
         <div class="szActions"><button id="szStart" class="dark">Find the lowest cost</button><button id="szReset">Load example</button>
           <button id="szTemplate" class="link">Sample CSV ↓</button></div>
         <p class="fine">The line runs for ${time(a.cutoff)}. Arrivals also shift by ±${a.drift/60000} min. Receiver stop at ${time(y.jamAt)} and extra outages near surges. Grip changes after ${y.wearAfter} pairs. For other equipment, open the receiver study or edit the CLI settings.</p>`);
+      $('pmRule').onchange=()=>{$('pmCost').disabled=$('pmRule').value==='0';};
+      $('pmRule').onchange();
       const picked={},pending=new Set();
       for(const k of ['first','second']){
         const id='sz_'+k,node=$(id);
@@ -192,6 +250,11 @@
           settings[name][k]=Math.round(v);
         }
         settings.policy.retime=!!numeric('sz_retime');
+        if(numeric('pmRule')){
+          settings.policy.protectDeadlines=true;settings.policy.referenceCost=numeric('pmCost');
+        }else{
+          delete settings.policy.protectDeadlines;delete settings.policy.referenceCost;
+        }
         Z.normalize(settings.policy);ShiftTransfer.normalize(settings.plan);
         ShiftReceiver.normalize(settings.receiver,settings.plan,settings.unloader);
         draft={...draft,...picked,settings,origin:picked.first?'Local shifts':draft.origin};
@@ -215,14 +278,16 @@
       modal.addEventListener('close',end);
       click('szCancel',()=>{end();draft=input;edit();});
       worker.onerror=()=>fail('Local worker failed. Check browser support or run the CLI.');
+      let quote=false;
       worker.onmessage=({data:message})=>{
         if(!current())return;
         if(message.error)return fail(message.error);
         if(message.progress){
           const {phase,index,count}=message.progress;
           const names={physics:'Checking roller and transfer physics',inspect:'Finding failures',search:'Comparing designs',
-            sensitivity:'Testing quoted restart times',challenge:'Checking the locked design on new shifts'};
-          txt('szStage',names[phase]+(index==null?'…':' · '+index+' / '+count));
+            sensitivity:'Testing quoted restart times',resize:'Checking space at slower restarts',challenge:'Checking the locked design on new shifts'};
+          if(phase==='sensitivity')quote=true;
+          txt('szStage',(phase==='search'&&quote?'Checking quote-only plans':names[phase])+(index==null?'…':' · '+index+' / '+count));
           if(index!=null){$('szProgress').max=count;$('szProgress').value=index;}
           else $('szProgress').removeAttribute?.('value');
           return;
